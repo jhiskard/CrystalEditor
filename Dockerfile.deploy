@@ -1,0 +1,78 @@
+# ------------------------------------------------------------
+# Stage 1: Next.js build
+# ------------------------------------------------------------
+FROM node:22-alpine AS node-builder
+
+WORKDIR /app
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Puppeteer / Playwright browser download skip
+# WASM/Next.js build에는 브라우저 바이너리 다운로드가 필요 없음
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
+# Install dependencies
+# package-lock.json이 Windows 전용 SWC 문제를 만들고 있다면 package.json만 복사
+COPY package.json ./
+
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN npm config set strict-ssl false && \
+    npm install --verbose --foreground-scripts
+
+
+RUN npm install --verbose
+
+# Copy application source
+COPY app/ ./app/
+COPY components/ ./components/
+COPY lib/ ./lib/
+COPY types/ ./types/
+
+# Copy config files
+COPY *.json *.js *.ts *.mjs ./
+
+# Create public/wasm and copy prebuilt WASM files
+RUN mkdir -p ./public/wasm
+
+COPY build-wasm-output/web/ ./public/wasm/
+
+# Validate WASM files
+RUN echo "=== WASM files ===" && \
+    ls -la public/wasm/ && \
+    test -f public/wasm/VTK-Workbench.js && \
+    test -f public/wasm/VTK-Workbench.wasm && \
+    test -f public/wasm/VTK-Workbench.data
+
+# Build Next.js only
+# WASM build는 여기서 하지 않음
+RUN npm run build
+
+
+# ------------------------------------------------------------
+# Stage 2: Production runtime
+# ------------------------------------------------------------
+FROM node:22-alpine AS runtime
+
+WORKDIR /app
+
+ENV PORT=3000
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
+
+# Copy Next.js standalone output
+COPY --from=node-builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=node-builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=node-builder --chown=nextjs:nodejs /app/public ./public
+
+USER nextjs
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]

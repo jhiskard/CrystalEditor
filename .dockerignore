@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.vscode
+.vs
+webassembly
+build-wasm-output/vscode
+*.log
+.DS_Store
+._*
+Thumbs.db

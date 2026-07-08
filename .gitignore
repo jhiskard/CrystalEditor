@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.vscode/
+.vs/
+
+docs/
+dependencies/
+build-wasm-output/
+public/wasm/
+webassembly/build/
+
+*.log
+.DS_Store
+Thumbs.db
