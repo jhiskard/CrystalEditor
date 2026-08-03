@@ -1,3 +1,12 @@
+/**
+ * @file vtk_viewer.cpp
+ * @brief VtkViewer singleton의 VTK/WebGL framebuffer, ImGui Viewer window, camera/input 처리를 구현한다.
+ *
+ * @details App frame loop에서 호출되는 Viewer 렌더링의 실제 구현부이다. VTK render window를
+ * WebGL framebuffer와 color texture에 연결하고, ImGui::Image로 표시할 texture를 갱신한다.
+ * 헤더에는 public/private API 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상
+ * 주의가 필요한 내부 흐름만 별도로 설명한다.
+ */
 #include "vtk_viewer.h"
 #include "app.h"
 #include "atoms/domain/cell_manager.h"
@@ -43,6 +52,9 @@ constexpr Mesh::VolumeQuality kInteractionVolumeQuality = Mesh::VolumeQuality::L
 constexpr float kFpsSmoothingFactor = 0.15f;
 constexpr auto kWheelInteractionLodHoldDuration = std::chrono::milliseconds(150);
 
+/**
+ * @brief wheel zoom 직후 짧은 시간 동안 interaction LOD를 유지해야 하는지 판정한다.
+ */
 bool isWheelInteractionLodHoldActive(const std::chrono::steady_clock::time_point& lastWheelTime,
     const std::chrono::steady_clock::time_point& now) {
     if (lastWheelTime == std::chrono::steady_clock::time_point{}) {
@@ -51,6 +63,9 @@ bool isWheelInteractionLodHoldActive(const std::chrono::steady_clock::time_point
     return (now - lastWheelTime) <= kWheelInteractionLodHoldDuration;
 }
 
+/**
+ * @brief glReadPixels로 읽은 RGBA buffer를 top-left origin image로 뒤집는다.
+ */
 void flipRgbaRows(std::vector<uint8_t>& pixels, int width, int height) {
     if (width <= 0 || height <= 1) {
         return;
@@ -70,10 +85,16 @@ void flipRgbaRows(std::vector<uint8_t>& pixels, int width, int height) {
     }
 }
 
+/**
+ * @brief 3D vector length를 계산한다.
+ */
 double norm3(const double v[3]) {
     return std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
+/**
+ * @brief 3D vector를 제자리 정규화한다.
+ */
 bool normalize3(double v[3], double epsilon = 1e-8) {
     const double n = norm3(v);
     if (n <= epsilon) {
@@ -85,12 +106,18 @@ bool normalize3(double v[3], double epsilon = 1e-8) {
     return true;
 }
 
+/**
+ * @brief double[3] vector 값을 복사한다.
+ */
 void setVec3(double dst[3], const double src[3]) {
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
 }
 
+/**
+ * @brief VTK bounds 배열이 finite하고 각 축 min/max 순서가 유효한지 확인한다.
+ */
 bool isFiniteBounds(const double bounds[6]) {
     return std::isfinite(bounds[0]) && std::isfinite(bounds[1]) &&
            std::isfinite(bounds[2]) && std::isfinite(bounds[3]) &&
@@ -98,7 +125,6 @@ bool isFiniteBounds(const double bounds[6]) {
            bounds[1] >= bounds[0] && bounds[3] >= bounds[2] && bounds[5] >= bounds[4];
 }
 }
-
 
 VtkViewer::VtkViewer()
     : m_Renderer(vtkSmartPointer<vtkRenderer>::New())
@@ -2017,6 +2043,9 @@ void VtkViewer::FitViewToVisibleProps() {
 }
 
 namespace {
+/**
+ * @brief 임의의 3D 축과 up 후보를 이용해 renderer active camera를 정렬한다.
+ */
 bool AlignCameraToAxisImpl(vtkRenderer* renderer, const double axis[3], const double upCandidate[3]) {
     if (!renderer) {
         return false;
@@ -2096,13 +2125,12 @@ bool AlignCameraToAxisImpl(vtkRenderer* renderer, const double axis[3], const do
         focalPoint[2] + dir[2] * dist
     };
 
-
     camera->SetPosition(newPos);
     camera->SetViewUp(up);
     camera->OrthogonalizeViewUp();
     renderer->ResetCameraClippingRange();
 
-    // ✅ 설정 후 확인
+    // Keep the final camera state query near the alignment path for debugger inspection.
     double finalPos[3], finalUp[3];
     camera->GetPosition(finalPos);
     camera->GetViewUp(finalUp);
@@ -2121,7 +2149,7 @@ void VtkViewer::AlignCameraToCellAxis(int axisIndex) {
 
     float cell[3][3];
     atoms::domain::getCellMatrix(cell);
-    // ✅ 디버그 로그 추가
+    // Log the source cell basis before camera alignment to diagnose invalid or unexpected cell data.
     SPDLOG_INFO("AlignCameraToCellAxis({}) - Cell matrix:", axisIndex);
     SPDLOG_INFO("  a1 (cell[0]): [{:.4f}, {:.4f}, {:.4f}]", cell[0][0], cell[0][1], cell[0][2]);
     SPDLOG_INFO("  a2 (cell[1]): [{:.4f}, {:.4f}, {:.4f}]", cell[1][0], cell[1][1], cell[1][2]);
@@ -2133,7 +2161,7 @@ void VtkViewer::AlignCameraToCellAxis(int axisIndex) {
         static_cast<double>(cell[axisIndex][2])
     };
     SPDLOG_INFO("  Selected axis[{}]: [{:.4f}, {:.4f}, {:.4f}]", axisIndex, axis[0], axis[1], axis[2]);
-    // axis 벡터 길이 체크
+    // Keep the vector length visible in logs because near-zero axes cause alignment fallback.
     double axisNorm = std::sqrt(axis[0]*axis[0] + axis[1]*axis[1] + axis[2]*axis[2]);
     SPDLOG_INFO("  Axis norm: {:.6f}", axisNorm);
 

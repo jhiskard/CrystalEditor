@@ -1,4 +1,10 @@
-// webassembly/src/atoms/domain/crystal_structure.cpp
+/**
+ * @file crystal_structure.cpp
+ * @brief Bravais lattice type을 primitive cell matrix와 UI metadata 문자열로 변환한다.
+ *
+ * @details BravaisLatticeUI가 전달한 parameter를 기반으로 row-vector 형식의 cell matrix를 계산한다.
+ * centered lattice는 conventional basis atom을 추가하는 대신 primitive vector set으로 변환한다.
+ */
 #include "crystal_structure.h"
 #include "../../config/log_config.h"
 #include <cmath>
@@ -6,10 +12,6 @@
 
 namespace atoms {
 namespace domain {
-
-// ============================================================================
-// 격자 벡터 생성
-// ============================================================================
 
 void CrystalStructureGenerator::generateLatticeVectors(
     BravaisLatticeType type,
@@ -21,10 +23,10 @@ void CrystalStructureGenerator::generateLatticeVectors(
                  static_cast<int>(type), params.a, params.b, params.c,
                  params.alpha, params.beta, params.gamma);
     
-    // 행렬 초기화
+    // 1) 모든 type이 필요한 성분만 채우므로 출력 matrix를 먼저 0으로 초기화한다.
     std::memset(cellMatrix, 0, sizeof(float) * 9);
     
-    // 각도를 라디안으로 변환
+    // 2) general lattice vector 공식과 monoclinic primitive 계산에 필요한 삼각함수를 준비한다.
     float alpha_rad = degToRad(params.alpha);
     float beta_rad = degToRad(params.beta);
     float gamma_rad = degToRad(params.gamma);
@@ -35,12 +37,12 @@ void CrystalStructureGenerator::generateLatticeVectors(
     float sin_alpha = std::sin(alpha_rad);
     float sin_gamma = std::sin(gamma_rad);
     
-    // 🔧 변수를 switch 밖으로 이동하여 초기화 에러 방지
+    // 3) triclinic/general formula의 z 성분 제곱항을 switch 밖에서 계산한다.
     float term = 1.0f - cos_alpha*cos_alpha - cos_beta*cos_beta - cos_gamma*cos_gamma
                       + 2.0f*cos_alpha*cos_beta*cos_gamma;
     
-    // Primitive cell로 변환
-    // 🔧 행 벡터 형식: cellMatrix[row][col] = row번째 벡터의 col번째 성분
+    // 4) Bravais lattice type별 primitive vector set을 row-vector 형식으로 채운다.
+    // cellMatrix[row][col] = row번째 lattice vector의 col번째 Cartesian 성분이다.
     switch (type) {
         case BravaisLatticeType::SIMPLE_CUBIC:
         case BravaisLatticeType::SIMPLE_TETRAGONAL:
@@ -49,7 +51,7 @@ void CrystalStructureGenerator::generateLatticeVectors(
         case BravaisLatticeType::TRICLINIC:
         case BravaisLatticeType::HEXAGONAL:
         case BravaisLatticeType::RHOMBOHEDRAL:
-            // Simple 격자는 이미 Primitive
+            // Simple 계열은 lattice parameter에서 직접 세 vector를 구성한다.
             // v1 = (a, 0, 0)
             cellMatrix[0][0] = params.a;
             cellMatrix[0][1] = 0.0f;
@@ -67,7 +69,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::BODY_CENTERED_CUBIC:
-            // BCC primitive: v1=a/2*(-1,1,1), v2=a/2*(1,-1,1), v3=a/2*(1,1,-1)
+            // Body-centered cubic conventional cell을 primitive vector 세 개로 변환한다.
+            // v1=a/2*(-1,1,1), v2=a/2*(1,-1,1), v3=a/2*(1,1,-1)
             cellMatrix[0][0] = -params.a / 2.0f;
             cellMatrix[0][1] = params.a / 2.0f;
             cellMatrix[0][2] = params.a / 2.0f;
@@ -82,7 +85,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::FACE_CENTERED_CUBIC:
-            // FCC primitive: v1=a/2*(0,1,1), v2=a/2*(1,0,1), v3=a/2*(1,1,0)
+            // Face-centered cubic conventional cell을 primitive vector 세 개로 변환한다.
+            // v1=a/2*(0,1,1), v2=a/2*(1,0,1), v3=a/2*(1,1,0)
             cellMatrix[0][0] = 0.0f;
             cellMatrix[0][1] = params.a / 2.0f;
             cellMatrix[0][2] = params.a / 2.0f;
@@ -97,7 +101,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::BODY_CENTERED_TETRAGONAL:
-            // BCT primitive (ASE): 0.5 * [[-a, a, c], [a, -a, c], [a, a, -c]]
+            // Body-centered tetragonal primitive vector set.
+            // 0.5 * [[-a, a, c], [a, -a, c], [a, a, -c]]
             cellMatrix[0][0] = -params.a / 2.0f;
             cellMatrix[0][1] = params.a / 2.0f;
             cellMatrix[0][2] = params.c / 2.0f;
@@ -112,7 +117,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::BODY_CENTERED_ORTHORHOMBIC:
-            // BCO primitive: v1=1/2*(-a,b,c), v2=1/2*(a,-b,c), v3=1/2*(a,b,-c)
+            // Body-centered orthorhombic primitive vector set.
+            // v1=1/2*(-a,b,c), v2=1/2*(a,-b,c), v3=1/2*(a,b,-c)
             cellMatrix[0][0] = -params.a / 2.0f;
             cellMatrix[0][1] = params.b / 2.0f;
             cellMatrix[0][2] = params.c / 2.0f;
@@ -127,7 +133,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::FACE_CENTERED_ORTHORHOMBIC:
-            // FCO primitive: v1=1/2*(0,b,c), v2=1/2*(a,0,c), v3=1/2*(a,b,0)
+            // Face-centered orthorhombic primitive vector set.
+            // v1=1/2*(0,b,c), v2=1/2*(a,0,c), v3=1/2*(a,b,0)
             cellMatrix[0][0] = 0.0f;
             cellMatrix[0][1] = params.b / 2.0f;
             cellMatrix[0][2] = params.c / 2.0f;
@@ -142,7 +149,8 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::BASE_CENTERED_ORTHORHOMBIC:
-            // Base-centered (C-centered) primitive: v1=1/2*(a,-b,0), v2=1/2*(a,b,0), v3=(0,0,c)
+            // Base-centered orthorhombic primitive vector set.
+            // v1=1/2*(a,-b,0), v2=1/2*(a,b,0), v3=(0,0,c)
             cellMatrix[0][0] = params.a / 2.0f;
             cellMatrix[0][1] = -params.b / 2.0f;
             cellMatrix[0][2] = 0.0f;
@@ -157,7 +165,7 @@ void CrystalStructureGenerator::generateLatticeVectors(
             break;
             
         case BravaisLatticeType::BASE_CENTERED_MONOCLINIC:
-            // Base-centered monoclinic primitive (ASE MCLC)
+            // Base-centered monoclinic primitive vector set.
             // v1 = (a/2,  b/2, 0)
             // v2 = (-a/2, b/2, 0)
             // v3 = (0, c*cos(alpha), c*sin(alpha))
@@ -184,17 +192,12 @@ void CrystalStructureGenerator::generateLatticeVectors(
                  cellMatrix[2][0], cellMatrix[2][1], cellMatrix[2][2]);
 }
 
-// ============================================================================
-// 원자 위치 생성
-// ============================================================================
-
 std::vector<std::array<float, 3>> CrystalStructureGenerator::generateAtomPositions(
     BravaisLatticeType type
 ) {
     std::vector<std::array<float, 3>> positions;
     
-    // Primitive cell은 항상 원점에 원자 1개만 가짐
-    // (Centered 격자의 추가 원자들은 primitive 변환으로 제거됨)
+    // centered lattice는 generateLatticeVectors()에서 primitive vector로 변환하므로 basis는 원점 하나이다.
     positions.push_back({0.0f, 0.0f, 0.0f});
     
     SPDLOG_DEBUG("Generated {} atom position(s) for PRIMITIVE lattice type {}",
@@ -202,10 +205,6 @@ std::vector<std::array<float, 3>> CrystalStructureGenerator::generateAtomPositio
     
     return positions;
 }
-
-// ============================================================================
-// 격자 정보 반환
-// ============================================================================
 
 const char* CrystalStructureGenerator::getLatticeName(BravaisLatticeType type) {
     static const char* names[] = {

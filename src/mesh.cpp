@@ -1,3 +1,13 @@
+/**
+ * @file mesh.cpp
+ * @brief Mesh의 VTK mapper/actor/volume pipeline, 표시 속성 setter, quality fallback을 구현한다.
+ *
+ * @details MeshManager::InsertMesh()로 생성된 Mesh가 edge/face/volume vtkDataSet을 VTK prop으로
+ * 변환하는 구현부이다. 일반 mesh surface 표시와 XSF/CHGCAR grid volume 표시를 모두 처리하며,
+ * property 변경 후에는 VtkViewer::RequestRender()로 다음 frame 갱신을 예약한다. 헤더에는 API와
+ * 상태 의미를 기록하고, 이 파일에는 window/level 보정, volume rendering 가능 dataset 조건,
+ * quality dataset fallback 같은 구현 규칙만 별도로 설명한다.
+ */
 #include "mesh.h"
 #include "app.h"
 #include "vtk_viewer.h"
@@ -5,8 +15,6 @@
 
 // Standard library
 #include <cmath>
-
-// 표준 라이브러리
 #include <algorithm>
 
 // VTK
@@ -33,6 +41,9 @@
 #include <vtkRectilinearGrid.h>
 
 namespace {
+/**
+ * @brief volume window/level 입력을 현재 scalar range 안에서 유효한 표시 구간으로 보정한 결과.
+ */
 struct VolumeWindowLevelRange {
     double rangeMin;
     double rangeMax;
@@ -40,6 +51,9 @@ struct VolumeWindowLevelRange {
     double level;
 };
 
+/**
+ * @brief data range와 window/level 입력을 color/opacity transfer function에 쓸 유효 구간으로 보정한다.
+ */
 VolumeWindowLevelRange resolveVolumeWindowLevelRange(double dataMin, double dataMax, double window, double level) {
     if (dataMin == dataMax) {
         dataMax = dataMin + 1.0;
@@ -89,7 +103,7 @@ MeshUPtr Mesh::New(const char* name,
     mesh->m_Id = GenerateNewId();
     mesh->m_Name = name;
 
-    // Set data set
+    // Dataset ownership is shared with VTK smart pointers; Mesh owns the pipeline state built from them.
     if (edgeDataSet) {
         mesh->m_EdgeDataSet = edgeDataSet;
     }
@@ -102,7 +116,7 @@ MeshUPtr Mesh::New(const char* name,
         mesh->m_VolumeRenderQualityDataSets[static_cast<int>(VolumeQuality::High)] = volumeDataSet;
     }
 
-    // Create mesh mapper and actor
+    // Surface mapper/actor creation is done before manager registration so MeshManager can add ready props.
     mesh->createMeshMapper();
     mesh->createMeshActor();
 
@@ -122,7 +136,7 @@ Mesh::Mesh() {
 Mesh::~Mesh() {
     SPDLOG_DEBUG("Mesh ({}) destroyed.", m_Name);
 
-    // Remove vtk actors from the VtkViewer
+    // MeshManager erases MeshUPtr during delete; destructor is the last chance to detach props from VtkViewer.
     VtkViewer& vtkViewer = VtkViewer::Instance();   
     vtkViewer.RemoveActor(m_EdgeMeshActor);
     vtkViewer.RemoveActor(m_FaceMeshActor);
@@ -139,7 +153,7 @@ void Mesh::createMeshMapper() {
         return;
     }
 
-    // Set edge data set to the mapper
+    // Each dataset kind owns a separate mapper because edge/face/volume surface actors have independent properties.
     if (m_EdgeDataSet != nullptr) {
         if (m_EdgeMeshMapper == nullptr) {
             m_EdgeMeshMapper = vtkSmartPointer<vtkDataSetMapper>::New();
@@ -148,7 +162,6 @@ void Mesh::createMeshMapper() {
         m_EdgeMeshMapper->Update();
     }
     
-    // Set face data set to the mapper
     if (m_FaceDataSet != nullptr) {
         if (m_FaceMeshMapper == nullptr) {
             m_FaceMeshMapper = vtkSmartPointer<vtkDataSetMapper>::New();
@@ -157,7 +170,7 @@ void Mesh::createMeshMapper() {
         m_FaceMeshMapper->Update();
     }
 
-    // Set volume data set to the mapper
+    // VolumeDataSet is used both as a surface mapper input and as the source of scalar range/color transfer state.
     if (m_VolumeDataSet != nullptr) {
         if (m_VolumeMeshMapper == nullptr) {
             m_VolumeMeshMapper = vtkSmartPointer<vtkDataSetMapper>::New();
@@ -176,7 +189,7 @@ void Mesh::createMeshActor() {
         return;
     }
 
-    // Set edge mesh actor
+    // Surface actor creation stays lazy: missing dataset kinds simply leave their actor pointers null.
     if (m_EdgeMeshMapper != nullptr) {
         if (m_EdgeMeshActor == nullptr) {
             m_EdgeMeshActor = vtkSmartPointer<vtkActor>::New();
@@ -184,7 +197,6 @@ void Mesh::createMeshActor() {
         m_EdgeMeshActor->SetMapper(m_EdgeMeshMapper);
     }
 
-    // Set face mesh actor
     if (m_FaceMeshMapper != nullptr) {
         if (m_FaceMeshActor == nullptr) {
             m_FaceMeshActor = vtkSmartPointer<vtkActor>::New();
@@ -192,7 +204,6 @@ void Mesh::createMeshActor() {
         m_FaceMeshActor->SetMapper(m_FaceMeshMapper);
     }
 
-    // Set volume mesh actor
     if (m_VolumeMeshMapper != nullptr) {
         if (m_VolumeMeshActor == nullptr) {
             m_VolumeMeshActor = vtkSmartPointer<vtkActor>::New();
@@ -200,7 +211,7 @@ void Mesh::createMeshActor() {
         m_VolumeMeshActor->SetMapper(m_VolumeMeshMapper);
     }
 
-    // Set default properties - color, opacity, edge color
+    // Default visibility keeps imported surfaces quiet until ModelTree/MeshDetail explicitly shows them.
     SetEdgeMeshColor(0.95, 0.95, 0.95);   // Light gray
     SetEdgeMeshOpacity(1.0);
     SetEdgeMeshVisibility(false);  // Hide by default
@@ -218,6 +229,7 @@ void Mesh::createMeshActor() {
     SetDisplayMode(Toolbar::Instance().GetMeshDisplayMode());
 
     if (m_VolumeDataSet != nullptr) {
+        // Prepare volume rendering early when possible; unsupported dataset types fall back to surface mode.
         vtkSmartPointer<vtkDataSet> volumeData = m_VolumeRenderQualityDataSets[static_cast<int>(m_VolumeQuality)];
         if (!volumeData) {
             volumeData = m_VolumeDataSet;
@@ -272,7 +284,7 @@ void Mesh::createStreamLineMapper() {
     m_VolumeMeshMapper->ScalarVisibilityOn();
     m_VolumeMeshMapper->SetScalarRange(minRange, maxRange);
 
-    // TODO: Line and sphere sources should be moved to VtkViewer class
+    // Streamline setup is currently not called from Mesh::New(); if re-enabled, move seed source ownership out of Mesh.
 
     // Stream tracer setup with point cloud
     // int sourceCount = 200;
@@ -336,7 +348,7 @@ void Mesh::createScalarBarActor() {
 }
 
 void Mesh::SetDisplayMode(MeshDisplayMode mode) {
-    // Edge mesh actor is not affected by the display mode.
+    // Edge mesh actor is not affected by the display mode; face/volume surface actors carry representation state.
     if (m_FaceMeshActor == nullptr &&
         m_VolumeMeshActor == nullptr) {
         return;
@@ -519,6 +531,7 @@ void Mesh::SetEdgeMeshVisibility(bool visibility) {
 
 void Mesh::SetVolumeMeshVisibility(bool visibility) {
     m_VolumeMeshVisibility = visibility;
+    // Reuse the volume refresh path so visibility toggles preserve current color and opacity transfer state.
     updateVolumeColorTransfer();
     updateVolumeOpacityFunction();
     updateVolumeRenderVisibility();
@@ -760,7 +773,7 @@ void Mesh::SetVolumeQuality(VolumeQuality quality) {
     }
     vtkSmartPointer<vtkDataSet> volumeData = m_VolumeRenderQualityDataSets[qualityIndex];
     if (!volumeData) {
-        // 중저품질 데이터가 없으면 고품질 볼륨 데이터를 재사용해서 볼륨 모드를 유지
+        // 중저품질 데이터가 없으면 고품질 볼륨 데이터를 재사용해서 볼륨 모드를 유지한다.
         volumeData = m_VolumeRenderQualityDataSets[static_cast<int>(VolumeQuality::High)];
     }
     if (!volumeData) {
@@ -780,6 +793,8 @@ void Mesh::SetVolumeQuality(VolumeQuality quality) {
 
     m_VolumeQuality = quality;
 
+    // Surface and true volume inputs may differ: non-axis-aligned structured grids use surfaceData for geometry
+    // and resampled image data for vtkSmartVolumeMapper.
     if (surfaceData) {
         if (!m_VolumeMeshMapper || !m_VolumeMeshActor) {
             m_VolumeDataSet = surfaceData;
@@ -817,6 +832,7 @@ void Mesh::SetVolumeQualityDataSets(vtkSmartPointer<vtkDataSet> highSurface,
     vtkSmartPointer<vtkDataSet> highVolume,
     vtkSmartPointer<vtkDataSet> mediumVolume,
     vtkSmartPointer<vtkDataSet> lowVolume) {
+    // Volume rendering slots prefer explicit image data but fall back to the matching surface dataset.
     m_VolumeMeshQualityDataSets[static_cast<int>(VolumeQuality::High)] = highSurface;
     m_VolumeMeshQualityDataSets[static_cast<int>(VolumeQuality::Medium)] = mediumSurface;
     m_VolumeMeshQualityDataSets[static_cast<int>(VolumeQuality::Low)] = lowSurface;
@@ -833,6 +849,7 @@ void Mesh::SetMeshGroups(std::vector<MeshGroupUPtr>&& meshGroups) {
 
     m_MeshGroups = std::move(meshGroups);
     
+    // Mesh owns MeshGroup objects, but their actors live in the same Viewer scene as normal Mesh actors.
     for (auto& meshGroup : m_MeshGroups) {
         VtkViewer::Instance().AddActor(meshGroup->GetGroupActor());
     }
@@ -845,6 +862,7 @@ void Mesh::DeleteMeshGroup(int32_t groupId) {
         });
 
     if (it != m_MeshGroups.end()) {
+        // Remove the actor before erasing the owning MeshGroup pointer.
         VtkViewer::Instance().RemoveActor((*it)->GetGroupActor());
         m_MeshGroups.erase(it, m_MeshGroups.end());
     }
@@ -879,6 +897,7 @@ void Mesh::ensureVolumeMeshPipeline() {
     m_VolumeMeshMapper->Update();
 
     if (!m_VolumeMeshActor) {
+        // This path is used when a quality switch introduces a surface dataset after initial actor creation.
         m_VolumeMeshActor = vtkSmartPointer<vtkActor>::New();
         m_VolumeMeshActor->SetMapper(m_VolumeMeshMapper);
         SetVolumeMeshColor(0.95, 0.95, 0.95);
@@ -898,6 +917,7 @@ void Mesh::ensureVolumeRenderPipeline(vtkSmartPointer<vtkDataSet> dataSet) {
     }
     if (!vtkImageData::SafeDownCast(dataSet) &&
         !vtkRectilinearGrid::SafeDownCast(dataSet)) {
+        // vtkSmartVolumeMapper cannot consume every vtkDataSet; structured grids are resampled before reaching here.
         SPDLOG_WARN("Volume rendering requires vtkImageData or vtkRectilinearGrid. Falling back to surface.");
         m_VolumeRenderMode = VolumeRenderMode::Surface;
         return;
@@ -927,6 +947,7 @@ void Mesh::ensureVolumeRenderPipeline(vtkSmartPointer<vtkDataSet> dataSet) {
         m_VolumeRenderActor->SetProperty(m_VolumeRenderProperty);
     }
     if (!m_VolumeRenderAdded) {
+        // MeshManager may also add the actor after Mesh::New(); this flag prevents duplicate AddVolume() calls.
         VtkViewer::Instance().AddVolume(m_VolumeRenderActor, false);
         m_VolumeRenderAdded = true;
     }
@@ -964,6 +985,7 @@ void Mesh::updateVolumeDataRange(vtkSmartPointer<vtkDataSet> dataSet) {
     }
 
     if (m_VolumeWindowLevelAuto) {
+        // Before the user edits window/level, each new dataset range resets the displayed scalar interval.
         m_VolumeWindow = m_VolumeDataRange[1] - m_VolumeDataRange[0];
         m_VolumeLevel = (m_VolumeDataRange[0] + m_VolumeDataRange[1]) * 0.5;
         return;
@@ -999,6 +1021,7 @@ void Mesh::updateVolumeColorTransfer() {
         m_VolumeRenderProperty->SetColor(m_VolumeRenderColor);
     }
     if (m_VolumeMeshMapper) {
+        // Surface mode and volume mode share the same color window so switching modes preserves visual intent.
         m_VolumeMeshMapper->SetLookupTable(m_VolumeRenderColor);
         m_VolumeMeshMapper->SetColorModeToMapScalars();
         m_VolumeMeshMapper->ScalarVisibilityOn();
@@ -1045,6 +1068,7 @@ void Mesh::updateVolumeSampleDistance() {
     }
     vtkImageData* image = vtkImageData::SafeDownCast(volumeData);
     if (image) {
+        // Use the smallest image spacing as the base step so anisotropic grids do not undersample thin axes.
         double spacing[3] = { 1.0, 1.0, 1.0 };
         image->GetSpacing(spacing);
         baseDistance = std::min(spacing[0], std::min(spacing[1], spacing[2]));
@@ -1057,6 +1081,7 @@ void Mesh::updateVolumeSampleDistance() {
 
 void Mesh::updateVolumeRenderVisibility() {
     if (m_VolumeMeshSuppressed) {
+        // Suppression is a higher-priority visibility override used by external UI flows.
         if (m_VolumeMeshActor) {
             m_VolumeMeshActor->SetVisibility(false);
         }

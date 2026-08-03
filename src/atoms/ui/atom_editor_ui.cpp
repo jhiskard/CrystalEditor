@@ -1,4 +1,15 @@
-// webassembly/src/atoms/ui/atom_editor_ui.cpp
+/**
+ * @file atom_editor_ui.cpp
+ * @brief AtomEditorUI의 Created Atoms table, 선택/이동/radius 편집 UI를 구현한다.
+ *
+ * @details 이 구현은 createdAtoms와 선택적으로 surroundingAtoms를 한 table에 표시한다.
+ * ORIGINAL atom은 직접 선택/편집할 수 있고, SURROUNDING atom은 boundary 시각화 결과로만 표시한다.
+ * 좌표 입력은 Cartesian/Fractional 양쪽 임시 좌표를 즉시 동기화하고, edit mode 종료 또는 bulk
+ * 적용 버튼에서 AtomsTemplate를 통해 renderer와 bond 상태를 갱신한다.
+ *
+ * @warning 삭제/복원과 bulk 편집은 createdAtoms, atomGroups, surroundingAtoms, createdBonds를 함께
+ * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
+ */
 #include "atom_editor_ui.h"
 #include "ui_color_utils.h"
 #include "../atoms_template.h"
@@ -24,18 +35,19 @@ AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
 }
 
 void AtomEditorUI::render() {
-    // 편집 모드 상태 (static으로 유지)
+    // 이 세 값은 기존 frame-local UI 상태 보존을 위해 static으로 유지한다.
+    // class member 후보가 있지만 현재 동작은 이 static 상태가 실제 source of truth이다.
     static bool editMode = false;
-    static bool hasChanges = false; // 변경사항 추적
+    static bool hasChanges = false;
     static bool useFractionalCoords = false;
 
-    // 기본 정보 표시
+    // 현재 domain container 규모를 먼저 보여 사용자가 table 내용과 주변 원자 표시 상태를 해석하게 한다.
     ImGui::Text("Total atoms: %d", (int)createdAtoms.size());
     ImGui::Text("Total bonds: %d", (int)createdBonds.size());
 
     ImGui::Separator();
 
-    // Fractional coordinates 체크박스 추가
+    // 좌표 표시 mode만 전환한다. 실제 좌표 mirror는 개별 cell 편집 시 동기화한다.
     if (ImGui::Checkbox("Fractional coordinates", &useFractionalCoords)) {
         SPDLOG_DEBUG("Fractional coordinates mode changed to: {}", useFractionalCoords ? "enabled" : "disabled");
     }
@@ -45,8 +57,7 @@ void AtomEditorUI::render() {
 
     ImGui::SameLine();
         
-    // Boundary atoms 체크박스
-    // UI 상태는 AtomsTemplate::isSurroundingsVisible()와 항상 동기화
+    // Boundary atom checkbox는 parent의 surroundings 상태를 표시 직전에 다시 읽어 UI drift를 막는다.
     if (m_parent) {
         m_boundaryAtomsEnabled = m_parent->isSurroundingsVisible();
     }
@@ -61,22 +72,19 @@ void AtomEditorUI::render() {
         }
     }
 
-    // 도움말 텍스트
     if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip("Show/hide atoms at unit cell boundaries\nand their bonds with original atoms");
     }
 
     ImGui::SameLine();
     
-    // Edit mode 체크박스 추가
+    // edit mode 종료 시에만 pending row edit를 한 번 적용한다.
+    // bulk selection panel 작업은 button handler에서 즉시 apply한다.
     bool previousEditMode = editMode;
     if (ImGui::Checkbox("Edit mode##atomEdit", &editMode)) {
         if (!editMode && previousEditMode && hasChanges) {
-            // Edit mode 해제 시 변경사항 저장 및 업데이트
             SPDLOG_INFO("Exiting edit mode - applying changes and updating rendering");
-            
-            // 🔧 변경점: applyAtomChanges()가 내부에서 BatchGuard 사용
-            // UI 스레드에서 직접 호출 가능
+
             if (m_parent) {
                 m_parent->applyAtomChanges();
             }
@@ -96,13 +104,12 @@ void AtomEditorUI::render() {
     
     ImGui::Separator();
     
-    // 🔧 변경점: 배치 모드 상태 표시 추가 (사용자 피드백)
+    // parent가 batch mode이면 사용자가 지연/최적화된 renderer update 상태를 알 수 있도록 표시한다.
     if (m_parent && m_parent->isBatchMode()) {
         ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "⚡ Batch mode active - updates optimized");
         ImGui::Separator();
     }
-    
-    // 원자 테이블 렌더링 - editMode와 useFractionalCoords를 전달
+
     bool tableHasChanges = renderAtomTable(editMode, useFractionalCoords);
     if (tableHasChanges) {
         hasChanges = true;
@@ -112,15 +119,14 @@ void AtomEditorUI::render() {
 bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
     static std::vector<atoms::domain::AtomInfo> lastDeletedAtoms;
 
-    // 🎯 통합 원자 리스트 생성 (ORIGINAL + SURROUNDING)
-    std::vector<std::pair<atoms::domain::AtomInfo*, bool>> allAtoms; // pair<원자포인터, 원본여부>
-    
-    // 원본 원자들 추가
+    // 1. table에 표시할 atom 목록을 만든다.
+    // bool 값은 ORIGINAL 여부이며, SURROUNDING atom은 parent에서 boundary 표시가 켜졌을 때만 포함한다.
+    std::vector<std::pair<atoms::domain::AtomInfo*, bool>> allAtoms;
+
     for (auto& atom : createdAtoms) {
         allAtoms.push_back({&atom, true});
     }
-    
-    // 주변 원자들 추가 (surroundingsVisible일 때만)
+
     if (m_parent && m_parent->isSurroundingsVisible()) {
         for (auto& atom : surroundingAtoms) {
             allAtoms.push_back({&atom, false});
@@ -131,12 +137,12 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No atoms created yet.");
         return false;
     }
-    
-    // 🎯 원본 원자 ID → 인덱스 매핑 생성 (SURROUNDING 원자 표시용)
+
+    // 2. SURROUNDING row의 label과 tooltip에서 원본 atom 번호를 보여주기 위한 lookup을 만든다.
     std::map<uint32_t, size_t> originalIdToIndex;
     for (size_t i = 0; i < createdAtoms.size(); ++i) {
         if (createdAtoms[i].id != 0) {
-            originalIdToIndex[createdAtoms[i].id] = i + 1; // 1-based 인덱스
+            originalIdToIndex[createdAtoms[i].id] = i + 1;
         }
     }
     
@@ -150,24 +156,24 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
 
     ImGuiTableFlags columnFlags = ImGuiTableColumnFlags_WidthStretch;
     
-    // 테이블 시작 - 원자 개수에 따른 크기 조정
+    // 3. atom 수가 많을 때만 table 내부 scroll을 사용해 surrounding atom까지 한 화면에 압축한다.
     ImVec2 tableSize = ImVec2(0.0f, 0.0f);
     if (allAtoms.size() > 20) {
         tableSize = ImVec2(0.0f, 1000.0f);
         tableFlags |= ImGuiTableFlags_ScrollY;  
     }
-    
-    // 🔧 컬럼 수 설정 - Radius 컬럼 추가
-    int columnCount = editMode ? 9 : 8; // Edit 모드: Select + Edit + Radius 컬럼 표시
+
+    // edit mode에서는 변경 표시용 Edit column이 추가된다. Select와 Radius는 두 mode 모두 표시한다.
+    int columnCount = editMode ? 9 : 8;
     
     if (ImGui::BeginTable("AtomsTable", columnCount, tableFlags, tableSize)) {
-        
-        // 🔧 테이블 헤더 설정 - Edit 모드에서도 Select 컬럼 포함
+
+        // 4. table header를 현재 좌표 표시 mode에 맞춰 구성한다.
         ImGui::TableSetupColumn("#", ImGuiTableColumnFlags_WidthFixed);
-        ImGui::TableSetupColumn("Select", ImGuiTableColumnFlags_WidthFixed); // 항상 표시
+        ImGui::TableSetupColumn("Select", ImGuiTableColumnFlags_WidthFixed);
         
         if (editMode) {
-            ImGui::TableSetupColumn("Edit", ImGuiTableColumnFlags_WidthFixed); // Edit 모드에서만 추가
+            ImGui::TableSetupColumn("Edit", ImGuiTableColumnFlags_WidthFixed);
         }
         
         ImGui::TableSetupColumn("Type", ImGuiTableColumnFlags_WidthFixed);
@@ -186,23 +192,21 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
-        
-        // 🎯 통합된 원자 데이터 렌더링
+
+        // 5. atom row 렌더링. ORIGINAL row는 선택/편집 가능하고, SURROUNDING row는 읽기 전용이다.
         for (size_t i = 0; i < allAtoms.size(); ++i) {
             atoms::domain::AtomInfo* atom = allAtoms[i].first;
             bool isOriginal = allAtoms[i].second;
             
             ImGui::TableNextRow();
             
-            // 1. 일련번호 (#)
+            // Row identity와 선택 상태. SURROUNDING atom은 원본 atom과 같이 표시되지만 선택 대상은 아니다.
             ImGui::TableSetColumnIndex(0);
             ImGui::Text("%zu", i + 1);
-            
-            // 2. 선택 체크박스 (Select) - 항상 표시
+
             ImGui::TableSetColumnIndex(1);
-            ImGui::PushID(static_cast<int>(i * 2)); // Edit 컬럼과 ID 충돌 방지
-            
-            // SURROUNDING 원자는 선택 불가
+            ImGui::PushID(static_cast<int>(i * 2));
+
             if (isOriginal) {
                 bool selected = atom->selected;
                 if (ImGui::Checkbox("##select", &selected)) {
@@ -214,7 +218,6 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                                i + 1, atom->symbol, selected ? "selected" : "deselected");
                 }
             } else {
-                // SURROUNDING 원자는 비활성화된 체크박스
                 ImGui::BeginDisabled();
                 bool dummySelected = false;
                 ImGui::Checkbox("##select_disabled", &dummySelected);
@@ -224,26 +227,25 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 }
             }
             ImGui::PopID();
-            
-            // 🔧 3. 편집 표시 (Edit) - Edit 모드에서만 표시
+
+            // Edit column은 row가 ORIGINAL이고 임시 값이 변경되었는지 표시한다.
             int nextColumnIndex = 2;
             if (editMode) {
                 ImGui::TableSetColumnIndex(2);
-                ImGui::PushID(static_cast<int>(i * 2 + 1)); // Select 컬럼과 ID 충돌 방지
+                ImGui::PushID(static_cast<int>(i * 2 + 1));
                 
                 if (isOriginal && atom->modified) {
                     ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "MOD");
                 } else if (isOriginal) {
                     ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "---");
                 } else {
-                    // SURROUNDING 원자는 편집 불가 표시
                     ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f), "N/A");
                 }
                 ImGui::PopID();
                 nextColumnIndex = 3;
             }
-            
-            // 4 (또는 3). Type 컬럼 (원자 타입 구분)
+
+            // Type과 symbol cell. SURROUNDING symbol은 원본 atom 번호를 함께 표시해 복제 출처를 드러낸다.
             ImGui::TableSetColumnIndex(nextColumnIndex);
             if (atom->atomType == atoms::domain::AtomType::ORIGINAL) {
                 ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "ORIG");
@@ -251,14 +253,12 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "SURR");
             }
             
-            // ID 정보를 툴팁으로 표시 (원본 원자 정보 포함)
             if (ImGui::IsItemHovered()) {
                 std::string tooltipText = "Atom ID: " + std::to_string(atom->id) + 
                                         "\nInstance Index: " + std::to_string(atom->instanceIndex) + 
                                         "\nInstanced: " + (atom->isInstanced ? "Yes" : "No") +
                                         "\nEditable: " + (isOriginal ? "Yes" : "No");
-                
-                // 🎯 SURROUNDING 원자의 경우 원본 원자 정보 추가
+
                 if (!isOriginal && atom->originalAtomId != 0) {
                     auto it = originalIdToIndex.find(atom->originalAtomId);
                     if (it != originalIdToIndex.end()) {
@@ -272,50 +272,38 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 
                 ImGui::SetTooltip("%s", tooltipText.c_str());
             }
-            
-            // 5 (또는 4). 원소 기호 (Symbol) - 🎯 SURROUNDING 원자는 원본 ID 포함 표시
+
             ImGui::TableSetColumnIndex(nextColumnIndex + 1);
-            
-            // SURROUNDING 원자는 색상을 약간 어둡게 표시
-            // ImVec4 bgColor = atom->color;
+
             ImVec4 bgColor = atoms::ui::ToImVec4(atom->color);
             if (!isOriginal) {
-                // SURROUNDING 원자는 색상을 더 어둡게
                 bgColor.x *= 0.7f;
                 bgColor.y *= 0.7f;
                 bgColor.z *= 0.7f;
             }
             bgColor.w = 0.3f;
-            // ImVec4 textColor = GetContrastTextColor(atom->color);
             ImVec4 textColor = GetContrastTextColor(bgColor);
             
             ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, ImGui::ColorConvertFloat4ToU32(bgColor));
             
             if (!editMode || !isOriginal) {
-                // 읽기 전용 모드 또는 SURROUNDING 원자
                 if (isOriginal) {
-                    // ORIGINAL 원자: 일반 표시
                     ImGui::TextColored(textColor, "%s", atom->symbol.c_str());
                 } else {
-                    // 🎯 SURROUNDING 원자: Symbol(OriginalID) 형식으로 표시
                     std::string displayText;
                     if (atom->originalAtomId != 0) {
                         auto it = originalIdToIndex.find(atom->originalAtomId);
                         if (it != originalIdToIndex.end()) {
-                            // 원본 원자를 찾은 경우: Symbol(#Index)
                             displayText = atom->symbol + "(#" + std::to_string(it->second) + ")";
                         } else {
-                            // 원본 원자를 찾지 못한 경우: Symbol(ID:XXX)
                             displayText = atom->symbol + "(ID:" + std::to_string(atom->originalAtomId) + ")";
                         }
                     } else {
-                        // originalAtomId가 설정되지 않은 경우: Symbol(?)
                         displayText = atom->symbol + "(?)";
                     }
                     
                     ImGui::TextColored(textColor, "%s", displayText.c_str());
-                    
-                    // 🎯 SURROUNDING 원자 Symbol에 마우스 오버 시 상세 정보 표시
+
                     if (ImGui::IsItemHovered()) {
                         if (atom->originalAtomId != 0) {
                             auto it = originalIdToIndex.find(atom->originalAtomId);
@@ -332,13 +320,13 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                     }
                 }
             } else {
-                // 편집 모드 (ORIGINAL 원자만)
+                // ORIGINAL symbol edit는 tempSymbol에만 기록하고 edit mode 종료 시 apply한다.
                 char symbolBuffer[16];
                 strncpy(symbolBuffer, atom->tempSymbol.c_str(), sizeof(symbolBuffer) - 1);
                 symbolBuffer[sizeof(symbolBuffer) - 1] = '\0';
                 
                 ImGui::SetNextItemWidth(-1);
-                ImGui::PushID(static_cast<int>(i * 10 + 5)); // Symbol InputText 고유 ID
+                ImGui::PushID(static_cast<int>(i * 10 + 5));
                 if (ImGui::InputText("##symbol", symbolBuffer, sizeof(symbolBuffer))) {
                     atom->tempSymbol = std::string(symbolBuffer);
                     atom->modified = true;
@@ -347,8 +335,8 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 }
                 ImGui::PopID();
             }
-            
-            // 🔧 좌표 표시 및 편집 (컬럼 인덱스: nextColumnIndex + 2, 3, 4)
+
+            // Coordinate/radius cells. 편집 mode에서는 temp 좌표를 수정하고 반대 좌표계를 즉시 갱신한다.
             float* coords;
             float* tempCoords;
             
@@ -360,13 +348,12 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 tempCoords = atom->tempPosition;
             }
             
-            // 첫 번째 좌표 (X 또는 a)
             ImGui::TableSetColumnIndex(nextColumnIndex + 2);
             if (!editMode || !isOriginal) {
                 ImGui::Text("%.4f", coords[0]);
             } else {
                 ImGui::SetNextItemWidth(-1);
-                ImGui::PushID(static_cast<int>(i * 10 + 6)); // Coord0 InputFloat 고유 ID
+                ImGui::PushID(static_cast<int>(i * 10 + 6));
                 if (ImGui::InputFloat("##coord0", &tempCoords[0], 0.01f, 0.1f, "%.4f")) {
                     atom->modified = true;
                     hasChanges = true;
@@ -380,14 +367,13 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 }
                 ImGui::PopID();
             }
-            
-            // 두 번째 좌표 (Y 또는 b)
+
             ImGui::TableSetColumnIndex(nextColumnIndex + 3);
             if (!editMode || !isOriginal) {
                 ImGui::Text("%.4f", coords[1]);
             } else {
                 ImGui::SetNextItemWidth(-1);
-                ImGui::PushID(static_cast<int>(i * 10 + 7)); // Coord1 InputFloat 고유 ID
+                ImGui::PushID(static_cast<int>(i * 10 + 7));
                 if (ImGui::InputFloat("##coord1", &tempCoords[1], 0.01f, 0.1f, "%.4f")) {
                     atom->modified = true;
                     hasChanges = true;
@@ -401,14 +387,13 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 }
                 ImGui::PopID();
             }
-            
-            // 세 번째 좌표 (Z 또는 c)
+
             ImGui::TableSetColumnIndex(nextColumnIndex + 4);
             if (!editMode || !isOriginal) {
                 ImGui::Text("%.4f", coords[2]);
             } else {
                 ImGui::SetNextItemWidth(-1);
-                ImGui::PushID(static_cast<int>(i * 10 + 8)); // Coord2 InputFloat 고유 ID
+                ImGui::PushID(static_cast<int>(i * 10 + 8));
                 if (ImGui::InputFloat("##coord2", &tempCoords[2], 0.01f, 0.1f, "%.4f")) {
                     atom->modified = true;
                     hasChanges = true;
@@ -423,13 +408,12 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 ImGui::PopID();
             }
 
-            // Radius 컬럼 (Z/c 옆)
             ImGui::TableSetColumnIndex(nextColumnIndex + 5);
             if (!editMode || !isOriginal) {
                 ImGui::Text("%.4f", atom->radius);
             } else {
                 ImGui::SetNextItemWidth(-1);
-                ImGui::PushID(static_cast<int>(i * 10 + 9)); // Radius InputFloat 고유 ID
+                ImGui::PushID(static_cast<int>(i * 10 + 9));
                 float tempRadius = atom->tempRadius;
                 if (ImGui::InputFloat("##radius", &tempRadius, 0.01f, 0.1f, "%.4f")) {
                     const float clampedRadius = std::max(tempRadius, 0.001f);
@@ -447,12 +431,12 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         ImGui::EndTable();
     }
 
+    // 6. table 아래에서 ORIGINAL atom selection을 일괄 조작하고 선택 atom bulk edit를 처리한다.
     renderSelectionPanel(editMode, useFractionalCoords, &hasChanges);
-    
-    // 🎯 테이블 하단 정보 - 통합된 통계 표시 (원본 추적 정보 포함)
+
+    // 7. 현재 표시 목록에 대한 통계와 mode badge를 출력한다.
     ImGui::Text("Showing %zu atoms", allAtoms.size());
-    
-    // 타입별 개수 계산 및 표시
+
     int originalCount = 0, surroundingCount = 0;
     int trackedSurrounding = 0, untrackedSurrounding = 0;
     
@@ -461,7 +445,6 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
             originalCount++;
         } else {
             surroundingCount++;
-            // 🎯 SURROUNDING 원자의 원본 추적 상태 확인
             if (atom->originalAtomId != 0) {
                 auto it = originalIdToIndex.find(atom->originalAtomId);
                 if (it != originalIdToIndex.end()) {
@@ -480,8 +463,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "(%d ORIG", originalCount);
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "+ %d SURR)", surroundingCount);
-        
-        // 🎯 SURROUNDING 원자의 추적 상태 표시
+
         if (trackedSurrounding > 0 || untrackedSurrounding > 0) {
             ImGui::SameLine();
             if (trackedSurrounding > 0) {
@@ -503,8 +485,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f), "(Scrollable)");
     }
-    
-    // 🔧 모드 정보 표시 - Edit 모드에서도 선택 기능 언급
+
     ImGui::SameLine();
     if (editMode) {
         ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "[Edit + Select Mode]");
@@ -522,9 +503,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         }
     }
 
-// void AtomEditorUI::renderEditPanel() {
-
-    // 선택된 원자 정보 표시 (ORIGINAL 원자만 계산) - Edit 모드에서도 표시
+    // 8. 선택된 ORIGINAL atom 요약을 만든다. SURROUNDING atom은 선택 불가이므로 통계에서 제외한다.
     ImGui::Separator();
     
     std::vector<size_t> selectedAtomIndices;
@@ -534,7 +513,6 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
         atoms::domain::AtomInfo* atom = allAtoms[i].first;
         bool isOriginal = allAtoms[i].second;
         
-        // ORIGINAL 원자만 선택 가능하므로 ORIGINAL 원자만 계산
         if (isOriginal && atom->selected) {
             selectedAtomIndices.push_back(i + 1);
             selectedElementCounts[atom->symbol]++;
@@ -571,6 +549,8 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
     }
 
 
+    // 9. 선택 삭제/복원. 삭제 전 surrounding 표시를 끄고, createdAtoms/atomGroups/bonds를 정리한 뒤
+    // 이전 boundary 상태에 맞춰 surrounding atom 또는 bond를 재생성한다.
     bool hasSelectedAtoms = !selectedAtomIndices.empty();
     ImGui::BeginDisabled(!hasSelectedAtoms);
     if (ImGui::Button("Delete Selected")) {
@@ -630,6 +610,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
 
     ImGui::SameLine();
 
+    // 마지막 삭제 목록은 원본 AtomInfo snapshot이다. 복원은 새 actor/group을 생성하므로 기존 id를 재사용하지 않는다.
     bool hasRestoreData = !lastDeletedAtoms.empty();
     ImGui::BeginDisabled(!hasRestoreData);
     if (ImGui::Button("Restore Deleted")) {
@@ -665,8 +646,8 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
     if (!hasSelectedAtoms) {
         ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No atoms selected");
     }
-    
-    // 🎯 SURROUNDING 원자 정보 표시 (원본 추적 상태 포함)
+
+    // 10. boundary atom 표시가 켜진 경우 read-only 상태와 원본 추적 품질을 사용자에게 알려준다.
     if (surroundingCount > 0) {
         ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "Surrounding atoms: %d (view only)", surroundingCount);
         if (trackedSurrounding > 0) {
@@ -682,8 +663,8 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
             }
         }
     }
-    
-    // Edit 모드에서 수정 상태 정보 추가 표시
+
+    // 11. edit mode에서는 pending 수정 개수와 apply 방법을 별도로 표시한다.
     if (editMode) {
         ImGui::Separator();
         
@@ -717,6 +698,7 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
         return;
     }
 
+    // 1. element별 전체/선택 개수를 모아 checkbox 상태와 tooltip에 사용한다.
     std::map<std::string, std::pair<int, int>> elementStats;
     int selectedCount = 0;
     for (const auto& atom : createdAtoms) {
@@ -736,6 +718,7 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
     ImGui::Text("Select by element");
     ImGui::Spacing();
 
+    // 2. 전체 선택/해제/반전은 domain selection flag를 바꾼 뒤 renderer selection visual을 동기화한다.
     if (ImGui::Button("Select all")) {
         for (auto& atom : createdAtoms) {
             atom.selected = true;
@@ -764,6 +747,7 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
     }
     ImGui::Spacing();
 
+    // 3. element별 checkbox는 해당 symbol의 ORIGINAL atom만 일괄 선택/해제한다.
     int index = 0;
     for (const auto& [symbol, counts] : elementStats) {
         if (index > 0) {
@@ -796,10 +780,8 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
     ImGui::Text("Translate selected");
     ImGui::Spacing();
 
-    // if (selectedCount == 0) {
-    //     ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No atoms selected.");
-    // }
-
+    // 4. 선택 atom translation은 현재 좌표 mode의 delta를 temp 좌표에 더하고 반대 좌표계를 즉시 갱신한다.
+    // 이 bulk action은 버튼 즉시 applyAtomChanges()를 호출하므로 caller의 pending flag는 false로 되돌린다.
     bool canTranslate = selectedCount > 0;
     ImGui::BeginDisabled(!canTranslate);
 
@@ -845,6 +827,8 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
     ImGui::Text("Set radius (selected) as");
     ImGui::Spacing();
 
+    // 5. 선택 atom radius bulk set. 입력값은 UI에서 허용 범위를 제한하고, 적용 시 tempRadius를 통해
+    // parent의 applyAtomChanges() 경로로 renderer를 갱신한다.
     static float selectedRadiusValue = 1.000f;
     constexpr float kMinSelectedRadius = 0.300f;
     constexpr float kMaxSelectedRadius = 5.000f;

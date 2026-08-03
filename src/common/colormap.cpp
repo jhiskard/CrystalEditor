@@ -1,3 +1,12 @@
+/**
+ * @file colormap.cpp
+ * @brief 공통 colormap preset의 보간과 VTK lookup/transfer function 적용을 구현한다.
+ *
+ * @details 이 파일은 preset별 color stop을 anonymous namespace에 숨기고,
+ * 외부에는 common::ColorMapPreset과 public 함수만 노출한다. Mesh volume, charge density slice,
+ * histogram preview 등 호출부가 전달한 VTK 객체에 색상 값만 기록하며 객체 생성/소유와 렌더링 pipeline
+ * 구성은 호출부가 담당한다.
+ */
 #include "colormap.h"
 
 #include <vtkColorTransferFunction.h>
@@ -11,13 +20,23 @@
 namespace common {
 namespace {
 
+/**
+ * @brief colormap 보간 stop 하나를 나타낸다.
+ *
+ * @details t는 0.0~1.0 범위의 정규화 위치이고, r/g/b는 VTK에 전달할 선형 RGB 성분이다.
+ */
 struct ColorStop {
-    float t;
-    float r;
-    float g;
-    float b;
+    float t; ///< 정규화 위치.
+    float r; ///< red 성분.
+    float g; ///< green 성분.
+    float b; ///< blue 성분.
 };
 
+/**
+ * @brief UI 표시용 colormap label 목록.
+ *
+ * @warning 배열 순서는 ColorMapPreset의 숫자 값과 일치해야 한다.
+ */
 constexpr std::array<const char*, kColorMapPresetCount> kColorMapLabels = {
     "Grayscale",
     "Rainbow",
@@ -26,6 +45,9 @@ constexpr std::array<const char*, kColorMapPresetCount> kColorMapLabels = {
     "Plasma"
 };
 
+/// @name Preset color stop tables
+/// ColorMapPreset별 정규화 위치와 RGB stop 정의. 새 preset을 추가하면 enum, label, switch 문도 함께 갱신한다.
+/// @{
 constexpr std::array<ColorStop, 5> kViridisStops = {{
     {0.00f, 0.267004f, 0.004874f, 0.329415f},
     {0.25f, 0.229739f, 0.322361f, 0.545706f},
@@ -58,7 +80,20 @@ constexpr std::array<ColorStop, 2> kGrayscaleStops = {{
     {0.00f, 0.0f, 0.0f, 0.0f},
     {1.00f, 1.0f, 1.0f, 1.0f}
 }};
+/// @}
 
+/**
+ * @brief stop 배열에서 t 위치의 RGB 값을 선형 보간한다.
+ *
+ * @tparam N stop 개수.
+ * @param[in] stops 정렬된 color stop 배열.
+ * @param[in] t 0.0~1.0 정규화 위치. 내부에서 clamp된다.
+ * @param[out] r red 성분.
+ * @param[out] g green 성분.
+ * @param[out] b blue 성분.
+ *
+ * @note N == 0 경로는 template 일반성을 위한 방어 코드이며 현재 preset 배열은 모두 비어 있지 않다.
+ */
 template <size_t N>
 void sampleStops(const std::array<ColorStop, N>& stops, float t, float& r, float& g, float& b) {
     if (N == 0) {
@@ -100,6 +135,17 @@ void sampleStops(const std::array<ColorStop, N>& stops, float t, float& r, float
     b = stops.back().b;
 }
 
+/**
+ * @brief preset stop을 vtkColorTransferFunction point로 등록한다.
+ *
+ * @tparam N stop 개수.
+ * @param[in,out] ctf point를 추가할 transfer function. 호출부가 nullptr가 아님을 보장해야 한다.
+ * @param[in] stops ColorStop 배열.
+ * @param[in] rangeMin scalar 범위 최소값.
+ * @param[in] rangeMax scalar 범위 최대값.
+ * @param[in] midpoint VTK AddRGBPoint midpoint 인자.
+ * @param[in] sharpness VTK AddRGBPoint sharpness 인자.
+ */
 template <size_t N>
 void addStopsToTransferFunction(vtkColorTransferFunction* ctf,
                                 const std::array<ColorStop, N>& stops,

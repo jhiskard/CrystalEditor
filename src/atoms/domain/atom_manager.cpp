@@ -1,3 +1,12 @@
+/**
+ * @file atom_manager.cpp
+ * @brief AtomInfo 전역 container와 symbol별 atom group 조작을 구현한다.
+ *
+ * @details AtomsTemplate에서 생성한 atom은 createdAtoms/surroundingAtoms에 저장되고,
+ * renderer update 입력은 atomGroups의 transform/color/id 병렬 배열에 저장된다.
+ * AtomEditorUI의 temp 편집값 적용 시에는 AtomInfo, atomGroups, surrounding atom, bond
+ * 재생성 여부를 함께 동기화한다.
+ */
 #include "atom_manager.h"
 #include "../atoms_template.h"
 #include "bond_manager.h"
@@ -11,12 +20,13 @@
 namespace atoms {
 namespace domain {
 
-// 전역 원자 벡터 정의 (실제 메모리 할당)
+// atoms 기능 전체가 공유하는 atom domain state.
 std::vector<atoms::domain::AtomInfo> createdAtoms;
 std::vector<atoms::domain::AtomInfo> surroundingAtoms;
 std::map<std::string, atoms::domain::AtomGroupInfo> atomGroups;
-static bool surroundingsVisible = false;
-static uint32_t nextAtomId = 1;
+
+static bool surroundingsVisible = false; ///< atom_manager 내부 legacy 주변 atom 표시 flag.
+static uint32_t nextAtomId = 1; ///< ORIGINAL/SURROUNDING atom이 공유하는 monotonic id counter.
 
 bool isSurroundingsVisible() {
     return surroundingsVisible;
@@ -43,6 +53,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
     int changesApplied = 0;
     bool hasModifications = false;
 
+    // 1) AtomEditorUI가 modified로 표시한 original atom index를 먼저 수집한다.
     for (size_t i = 0; i < createdAtoms.size(); ++i) {
         if (createdAtoms[i].modified) {
             hasModifications = true;
@@ -55,6 +66,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
         return;
     }
 
+    // 2) 적용 중 필요한 판정 기준과 bond 재생성 필요 여부를 초기화한다.
     SPDLOG_INFO("Applying atom changes for {} modified atoms", modifiedAtomIndices.size());
 
     constexpr float kMinAtomRadius = 0.001f;
@@ -65,6 +77,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
     for (size_t idx : modifiedAtomIndices) {
         atoms::domain::AtomInfo& atom = createdAtoms[idx];
 
+        // 3) temp 편집값과 현재 확정값을 비교해 변경 종류를 나눈다.
         bool symbolChanged = (atom.symbol != atom.tempSymbol);
         bool positionChanged =
             std::fabs(atom.position[0] - atom.tempPosition[0]) > kPositionEpsilon ||
@@ -74,6 +87,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             std::fabs(atom.radius - atom.tempRadius) > kRadiusEpsilon;
 
         if (symbolChanged) {
+            // 4-A) symbol 변경은 기존 symbol group에서 제거하고 새 symbol group에 다시 등록한다.
             hasBondAffectingChanges = true;
             SPDLOG_DEBUG("Symbol changed for atom {}: {} -> {}", idx + 1, atom.symbol, atom.tempSymbol);
 
@@ -92,8 +106,8 @@ void applyAtomChanges(::AtomsTemplate* parent,
             atom.fracPosition[0] = atom.tempFracPosition[0];
             atom.fracPosition[1] = atom.tempFracPosition[1];
             atom.fracPosition[2] = atom.tempFracPosition[2];
-            // Keep manually edited radius when symbol and radius are edited together.
-            // If radius was not edited, follow element default radius for the new symbol.
+
+            // 4-B) symbol과 radius를 같이 바꿨으면 수동 radius를 유지하고, 아니면 새 원소 기본값을 따른다.
             if (radiusChanged) {
                 const float clampedRadius = std::max(atom.tempRadius, kMinAtomRadius);
                 atom.radius = clampedRadius;
@@ -107,9 +121,11 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
             atom.color = elementDB.getDefaultColor(atom.symbol);
 
+            // 4-C) 새 symbol group과 renderer pipeline을 준비한다.
             initializeAtomGroup(atom.symbol, atom.radius);
             parent->initializeUnifiedAtomGroupVTK(atom.symbol, atom.radius);
 
+            // 4-D) 현재 atom 위치/반지름으로 instancing transform을 다시 만든다.
             float adjustedRadius = atom.radius * 0.5f;
             vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
             transform->Identity();
@@ -127,11 +143,13 @@ void applyAtomChanges(::AtomsTemplate* parent,
                         idx + 1, oldSymbol, atom.symbol, atom.id);
 
         } else if (positionChanged || radiusChanged) {
+            // 5-A) symbol이 같으면 기존 group instance transform만 갱신한다.
             SPDLOG_DEBUG("Position/radius changed for atom {}: updating transform", idx + 1);
             if (positionChanged) {
                 hasBondAffectingChanges = true;
             }
 
+            // 5-B) 확정 좌표/반지름과 fractional 좌표를 temp 값으로 교체한다.
             float oldPosition[3] = {atom.position[0], atom.position[1], atom.position[2]};
             atom.position[0] = atom.tempPosition[0];
             atom.position[1] = atom.tempPosition[1];
@@ -151,6 +169,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             bool hasPositionChange =
                 (positionDelta[0] != 0.0f || positionDelta[1] != 0.0f || positionDelta[2] != 0.0f);
 
+            // 5-C) atom id로 group instance를 찾아 transform translation/scale을 갱신한다.
             if (atom.id != 0 && atomGroups.find(atom.symbol) != atomGroups.end()) {
                 auto& group = atomGroups[atom.symbol];
                 auto it = std::find(group.atomIds.begin(), group.atomIds.end(), atom.id);
@@ -177,6 +196,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
                 }
             }
 
+            // 5-D) 주변 atom 표시 중이면 원본 atom에서 파생된 SURROUNDING atom도 같은 delta로 갱신한다.
             if (parent->isSurroundingsVisible() && atom.id != 0 && (hasPositionChange || radiusChanged)) {
                 SPDLOG_DEBUG("Updating SURROUNDING atoms derived from original atom {} (ID: {}, positionChanged: {}, radiusChanged: {})",
                            idx + 1, atom.id, hasPositionChange, radiusChanged);
@@ -188,6 +208,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
                     atoms::domain::AtomInfo& surroundingAtom = surroundingAtoms[j];
 
                     if (surroundingAtom.originalAtomId == atom.id) {
+                        // 5-E) 위치 변경은 periodic image의 Cartesian/Fractional/temp 좌표를 함께 이동시킨다.
                         float oldSurroundingPosition[3] = {
                             surroundingAtom.position[0],
                             surroundingAtom.position[1],
@@ -213,11 +234,13 @@ void applyAtomChanges(::AtomsTemplate* parent,
                             surroundingAtom.tempFracPosition[2] = surroundingAtom.fracPosition[2];
                         }
 
+                        // 5-F) 표시 반지름 변경은 surrounding atom에도 동일하게 반영한다.
                         if (radiusChanged) {
                             surroundingAtom.radius = atom.radius;
                             surroundingAtom.tempRadius = surroundingAtom.radius;
                         }
 
+                        // 5-G) surrounding atom의 group transform을 갱신하고 symbol별 update 대상에 기록한다.
                         if (surroundingAtom.id != 0 && atomGroups.find(surroundingAtom.symbol) != atomGroups.end()) {
                             auto& surroundingGroup = atomGroups[surroundingAtom.symbol];
                             auto surr_it = std::find(surroundingGroup.atomIds.begin(),
@@ -268,6 +291,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
                     }
                 }
 
+                // 5-H) 수정된 surrounding group만 batch update 대상으로 예약한다.
                 for (const std::string& groupSymbol : updatedSurroundingGroups) {
                     if (auto* batch = parent->batchSystem()) {
                         batch->scheduleAtomGroupUpdate(groupSymbol);
@@ -284,6 +308,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             SPDLOG_DEBUG("No actual changes detected for atom {} despite modified flag", idx + 1);
         }
 
+        // 6) 적용이 끝난 atom은 temp 값을 확정 값과 동기화하고 modified flag를 내린다.
         atom.tempSymbol = atom.symbol;
         atom.tempPosition[0] = atom.position[0];
         atom.tempPosition[1] = atom.position[1];
@@ -302,6 +327,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
     SPDLOG_INFO("Applied changes to {} atoms", changesApplied);
 
+    // 7) 표시 radius만 바뀐 경우 bondRadius는 유지되므로 bond 재생성을 생략한다.
     if (!hasBondAffectingChanges) {
         SPDLOG_INFO("Skipping bond regeneration: only visual radius changes were applied");
         return;
@@ -311,15 +337,18 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
     bool wasSurroundingsVisible = parent->isSurroundingsVisible();
     if (wasSurroundingsVisible) {
+        // 8) bond를 깨끗하게 재생성하기 위해 surrounding atom/bond를 임시 제거한다.
         SPDLOG_DEBUG("Temporarily disabling surrounding atoms for clean bond regeneration");
         parent->hideSurroundingAtoms();
     }
 
+    // 9) original atom 기준 bond를 full rebuild한다.
     SPDLOG_DEBUG("Creating all bonds from scratch");
     parent->createAllBonds();
     SPDLOG_DEBUG("All bonds recreated successfully");
 
     if (wasSurroundingsVisible) {
+        // 10) 기존에 주변 atom 표시 중이었다면 새 atom/bond 상태 기준으로 다시 생성한다.
         SPDLOG_DEBUG("Re-enabling surrounding atoms with updated bonds");
         parent->createSurroundingAtoms();
     }
@@ -330,6 +359,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
 void initializeAtomGroup(const std::string& symbol, float radius) {
     auto it = atomGroups.find(symbol);
     if (it == atomGroups.end()) {
+        // 새 symbol group은 renderer update가 들어오기 전 instance 배열을 받을 준비만 한다.
         AtomGroupInfo group;
         group.element    = symbol;
         group.baseRadius = radius;
@@ -337,6 +367,7 @@ void initializeAtomGroup(const std::string& symbol, float radius) {
         atomGroups.emplace(symbol, std::move(group));
         SPDLOG_INFO("Initialized new atom group: {} (radius = {})", symbol, radius);
     } else {
+        // 이미 존재하는 group은 기준 반지름만 갱신한다. 기존 instance 배열은 유지한다.
         it->second.baseRadius = radius;
         SPDLOG_INFO("Updated atom group radius: {} (radius = {})", symbol, radius);
     }
@@ -369,6 +400,7 @@ void addAtomToGroup(const std::string& symbol,
     }
 
     auto& group = it->second;
+    // AtomGroupInfo의 병렬 배열은 같은 index가 하나의 atom instance를 나타낸다.
     group.transforms.push_back(transform);
     group.colors.push_back(color);
     group.atomIds.push_back(atomId);
@@ -394,6 +426,7 @@ bool removeAtomFromGroup(const std::string& symbol, uint32_t atomId) {
 
     size_t index = static_cast<size_t>(std::distance(ids.begin(), pos));
 
+    // 같은 index의 transform/color/id/type/source-index를 함께 제거해 병렬 배열 정합성을 유지한다.
     group.transforms.erase(group.transforms.begin() + index);
     group.colors.erase(group.colors.begin() + index);
     group.atomIds.erase(group.atomIds.begin() + index);
@@ -424,10 +457,11 @@ bool getAtomPositionAndRadius(
     const atoms::domain::AtomInfo& atom, double position[3], double& radius
 ) {
     try {
+        // 1) bond 계산에는 표시 radius가 아니라 bondRadius를 사용하고 최소값을 보장한다.
         const double bondRadius = static_cast<double>(
             std::max(atom.bondRadius, 0.001f));
 
-        // 편집 모드에서는 임시 위치만 사용 (결합 반경은 내부 bondRadius 고정)
+        // 2) 편집 중인 atom은 아직 apply 전이라도 temp 위치로 bond preview를 계산한다.
         if (atom.modified) {
             position[0] = static_cast<double>(atom.tempPosition[0]);
             position[1] = static_cast<double>(atom.tempPosition[1]);
@@ -436,7 +470,7 @@ bool getAtomPositionAndRadius(
             return true;
         }
         
-        // ✅ AtomInfo의 기본 위치 + 결합 전용 반경 사용
+        // 3) 일반 상태에서는 확정 Cartesian 좌표와 bondRadius를 반환한다.
         position[0] = static_cast<double>(atom.position[0]);
         position[1] = static_cast<double>(atom.position[1]);
         position[2] = static_cast<double>(atom.position[2]);

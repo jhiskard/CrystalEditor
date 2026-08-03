@@ -1,3 +1,16 @@
+/**
+ * @file toolbar.cpp
+ * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
+ *
+ * @details Toolbar는 VtkViewer::Render()에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
+ * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, ChargeDensityUI 호출로 바로 이어진다.
+ * 이 파일은 UI 배치와 입력 위젯 연결만 담당하고, 실제 mesh property 변경, camera 계산,
+ * charge density isosurface 갱신은 각 대상 모듈에 위임한다.
+ *
+ * @warning icon image path, Texture 생성, fixed button size, Viewer docking/resize 상태,
+ * charge density animation update 경로를 수정할 때는 작은 Viewer 창에서 버튼 겹침과
+ * RequestRender() 호출 여부를 함께 확인해야 한다.
+ */
 #include "toolbar.h"
 #include "config/log_config.h"
 #include "app.h"
@@ -14,11 +27,21 @@
 #include "atoms/ui/charge_density_ui.h"
 
 
+/**
+ * @brief Toolbar singleton 생성자.
+ *
+ * @details App::DevicePixelRatio()로 기본 padding을 정하고 init()에서 icon texture를 생성한다.
+ */
 Toolbar::Toolbar()
     : m_Padding(5 * App::DevicePixelRatio()) {
     init();
 }
 
+/**
+ * @brief Toolbar singleton 소멸자.
+ *
+ * @details TextureUPtr map이 소멸하면서 icon texture resource도 정리된다.
+ */
 Toolbar::~Toolbar() {
 }
 
@@ -80,7 +103,7 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
         renderCellAlignButtons();
     }
     
-    // ✅ Charge Density 컨트롤 추가
+    // Charge density quick controls are shown only in simple view.
     if (AtomsTemplate::Instance().HasChargeDensity() &&
         AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
         ImGui::SameLine();
@@ -109,7 +132,7 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
     ImGui::PopStyleColor();
     ImGui::PopStyleVar();
     
-    // ✅ 애니메이션 업데이트 (매 프레임)
+    // Keep charge density animation progressing while the toolbar is visible.
     if (AtomsTemplate::Instance().HasChargeDensity() &&
         AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
         auto* cdUI = AtomsTemplate::Instance().chargeDensityUI();
@@ -199,7 +222,7 @@ void Toolbar::renderChargeDensityControls() {
         if (isPlaying) {
             cdUI->stopAnimation();          // Pause
         } else {
-            cdUI->startAnimation(10.0f);    // ▶ 현재 level에서 재생
+            cdUI->startAnimation(10.0f);    // 현재 level에서 재생
         }
     }
     App::AddTooltip("Play/Pause", playTooltip);
@@ -263,6 +286,10 @@ void Toolbar::renderChargeDensityControls() {
     }
 }
 
+// Legacy implementation note:
+// This older Render() path created a separate transparent ImGui window named "Toolbar".
+// The active path renders child windows inside the Viewer window, so z-order management via
+// BringWindowToDisplayFront() is no longer used.
 //void Toolbar::Render(const ImVec2& windowPos, const ImVec2& windowSize) {
 //    if (m_Anchor == Anchor::TOP) {
 //        float xPos = windowPos.x + windowSize.x / 2;

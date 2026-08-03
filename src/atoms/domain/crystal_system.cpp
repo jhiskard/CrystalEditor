@@ -1,14 +1,14 @@
-// webassembly/src/atoms/domain/crystal_system.cpp
+/**
+ * @file crystal_system.cpp
+ * @brief Bravais 격자 유형과 결정계 간의 정적 매핑을 구현한다.
+ */
 #include "crystal_system.h"
 
 namespace atoms {
 namespace domain {
 
-// ============================================================================
-// 결정계 매핑
-// ============================================================================
-
 CrystalSystem CrystalSystemMapper::getCrystalSystem(BravaisLatticeType type) {
+    // 14개 Bravais 격자를 결정계별로 묶어 단방향 매핑한다.
     switch (type) {
         case BravaisLatticeType::SIMPLE_CUBIC:
         case BravaisLatticeType::BODY_CENTERED_CUBIC:
@@ -39,13 +39,15 @@ CrystalSystem CrystalSystemMapper::getCrystalSystem(BravaisLatticeType type) {
             return CrystalSystem::HEXAGONAL;
             
         default:
-            return CrystalSystem::TRICLINIC; // 기본값
+            // 기존 호출부와의 호환성을 위해 알 수 없는 값은 최저 대칭계로 처리한다.
+            return CrystalSystem::TRICLINIC;
     }
 }
 
 std::vector<BravaisLatticeType> CrystalSystemMapper::getLatticeTypes(CrystalSystem system) {
     std::vector<BravaisLatticeType> types;
     
+    // 결정계를 기준으로 UI 표시 순서에 맞춘 Bravais 격자 목록을 구성한다.
     switch (system) {
         case CrystalSystem::CUBIC:
             types.push_back(BravaisLatticeType::SIMPLE_CUBIC);
@@ -87,6 +89,7 @@ std::vector<BravaisLatticeType> CrystalSystemMapper::getLatticeTypes(CrystalSyst
 }
 
 const char* CrystalSystemMapper::getCrystalSystemName(CrystalSystem system) {
+    // UI와 로그에서 공통으로 사용하는 안정적인 영문 표시명을 반환한다.
     switch (system) {
         case CrystalSystem::CUBIC:
             return "Cubic";
@@ -108,6 +111,7 @@ const char* CrystalSystemMapper::getCrystalSystemName(CrystalSystem system) {
 }
 
 const char* CrystalSystemMapper::getSymmetryDescription(CrystalSystem system) {
+    // 결정계별 축 조건과 대표 점군을 짧은 설명 문자열로 제공한다.
     switch (system) {
         case CrystalSystem::CUBIC:
             return "Highest symmetry: Three equal axes at 90° angles. "

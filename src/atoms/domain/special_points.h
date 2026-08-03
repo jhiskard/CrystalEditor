@@ -1,4 +1,7 @@
-// atoms/domain/special_points.h
+/**
+ * @file special_points.h
+ * @brief Brillouin zone 경로 생성을 위한 특수 k-point, 기본 경로, 보간 헬퍼를 제공한다.
+ */
 #pragma once
 
 #include "../../config/log_config.h"
@@ -12,24 +15,38 @@ namespace atoms {
 namespace domain {
 
 /**
- * @brief 특수점 데이터 (분수 좌표)
+ * @brief reciprocal cell 기준의 특수 k-point 분수 좌표.
+ *
+ * 좌표 성분은 reciprocal basis에 대한 분수 좌표이며,
+ * @ref SpecialPointsDatabase::fractionalToCartesian()에서 Cartesian k-space 좌표로 변환된다.
  */
 using SpecialPoint = std::array<double, 3>;
 
 /**
- * @brief 격자 타입별 특수점 맵
+ * @brief 특수점 라벨과 분수 좌표를 연결하는 맵.
+ *
+ * 라벨은 `"G"`, `"X"`, `"M"`처럼 ASCII 문자열로 저장된다. UI에서 감마 기호가 필요하면
+ * 표시 계층에서 `"G"`를 `Γ`로 변환한다.
  */
 using SpecialPointsMap = std::map<std::string, SpecialPoint>;
 
 /**
- * @brief 격자 정보 및 특수점 데이터베이스
- * 
- * Python의 get_cellinfo() 및 special_points에 해당
+ * @brief 격자 유형별 특수점과 기본 BZ path를 제공하는 header-only 데이터베이스.
+ *
+ * Python 구현의 `get_cellinfo()` 및 `special_points` 역할을 C++ 정적 유틸리티로 옮긴
+ * 모듈이다. 지원 lattice type 문자열은 `"cubic"`, `"fcc"`, `"bcc"`,
+ * `"tetragonal"`, `"orthorhombic"`, `"hexagonal"`이다.
+ *
+ * @note 이 클래스는 상태를 보유하지 않으며 모든 함수는 값을 새로 반환한다.
+ * @warning 지원되지 않는 lattice type은 cubic 특수점/경로로 폴백한다. BZ UI에서
+ *          자동 판별 결과와 path 문자열을 함께 검증해야 한다.
  */
 class SpecialPointsDatabase {
 public:
     /**
-     * @brief 격자 타입별 특수점 맵 초기화
+     * @brief simple cubic 격자의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `M`, `R`, `X` 라벨을 포함하는 특수점 맵.
      */
     static SpecialPointsMap getCubicPoints() {
         return {
@@ -40,6 +57,11 @@ public:
         };
     }
     
+    /**
+     * @brief face-centered cubic primitive cell의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `K`, `L`, `U`, `W`, `X` 라벨을 포함하는 특수점 맵.
+     */
     static SpecialPointsMap getFCCPoints() {
         return {
             {"G", {0.0, 0.0, 0.0}},
@@ -51,6 +73,11 @@ public:
         };
     }
     
+    /**
+     * @brief body-centered cubic primitive cell의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `H`, `P`, `N` 라벨을 포함하는 특수점 맵.
+     */
     static SpecialPointsMap getBCCPoints() {
         return {
             {"G", {0.0, 0.0, 0.0}},
@@ -60,6 +87,11 @@ public:
         };
     }
     
+    /**
+     * @brief tetragonal 격자의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `A`, `M`, `R`, `X`, `Z` 라벨을 포함하는 특수점 맵.
+     */
     static SpecialPointsMap getTetragonalPoints() {
         return {
             {"G", {0.0, 0.0, 0.0}},
@@ -71,6 +103,11 @@ public:
         };
     }
     
+    /**
+     * @brief orthorhombic 격자의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `R`, `S`, `T`, `U`, `X`, `Y`, `Z` 라벨을 포함하는 특수점 맵.
+     */
     static SpecialPointsMap getOrthorhombicPoints() {
         return {
             {"G", {0.0, 0.0, 0.0}},
@@ -84,6 +121,11 @@ public:
         };
     }
     
+    /**
+     * @brief hexagonal 격자의 특수점 분수 좌표를 반환한다.
+     *
+     * @return `G`, `A`, `H`, `K`, `L`, `M` 라벨을 포함하는 특수점 맵.
+     */
     static SpecialPointsMap getHexagonalPoints() {
         return {
             {"G", {0.0, 0.0, 0.0}},
@@ -96,7 +138,10 @@ public:
     }
     
     /**
-     * @brief 기본 경로 문자열
+     * @brief lattice type에 대응하는 기본 BZ path 문자열을 반환한다.
+     *
+     * @param latticeType 특수점 세트를 선택할 lattice type 문자열.
+     * @return path parser가 해석할 기본 경로 문자열. 지원하지 않는 값은 cubic 경로를 반환한다.
      */
     static std::string getDefaultPath(const std::string& latticeType) {
         static const std::map<std::string, std::string> defaultPaths = {
@@ -113,11 +158,15 @@ public:
             return it->second;
         }
         
-        return "GXMGRX";  // 기본값 (cubic)
+        // BZ path가 비어 렌더링이 중단되지 않도록 cubic 경로로 폴백한다.
+        return "GXMGRX";
     }
     
     /**
-     * @brief 격자 타입별 특수점 맵 가져오기
+     * @brief lattice type에 대응하는 특수점 맵을 반환한다.
+     *
+     * @param latticeType 특수점 세트를 선택할 lattice type 문자열.
+     * @return 선택된 lattice type의 특수점 맵. 지원하지 않는 값은 cubic 특수점을 반환한다.
      */
     static SpecialPointsMap getSpecialPoints(const std::string& latticeType) {
         if (latticeType == "cubic") return getCubicPoints();
@@ -127,37 +176,20 @@ public:
         if (latticeType == "orthorhombic") return getOrthorhombicPoints();
         if (latticeType == "hexagonal") return getHexagonalPoints();
         
-        // 기본값 (cubic)
+        // 지원되지 않는 lattice type은 가장 보편적인 cubic 특수점으로 처리한다.
         return getCubicPoints();
     }
 
     /**
-     * @brief Special points를 SPDLOG로 출력
-     */
-    // static void printSpecialPointsTable(const std::map<std::string, std::array<double, 3>>& specialPoints) {
-    //     SPDLOG_INFO("========================================");
-    //     SPDLOG_INFO("Special Points Table");
-    //     SPDLOG_INFO("========================================");
-    //     SPDLOG_INFO(" Label |      a      |      b      |      c      ");
-    //     SPDLOG_INFO("-------|-------------|-------------|-------------");
-        
-    //     for (const auto& [label, coords] : specialPoints) {
-    //         SPDLOG_INFO("  {:<4} | {:>11.6f} | {:>11.6f} | {:>11.6f}", 
-    //                     label, coords[0], coords[1], coords[2]);
-    //     }
-        
-    //     SPDLOG_INFO("========================================");
-    // }
-
-    /**
-     * @brief 분수 좌표를 카르테시안 좌표로 변환
-     * 
-     * Python: skpts_kc → ckpts_kv
-     * ckpts = np.dot(skpts, icell.T) * 2π
-     * 
-     * @param fractional 분수 좌표 (특수점 정의)
-     * @param icell 역격자 행렬 (3x3)
-     * @return 카르테시안 좌표
+     * @brief reciprocal basis 분수 좌표를 Cartesian k-space 좌표로 변환한다.
+     *
+     * Python 기준식은 `ckpts = np.dot(skpts, icell.T) * 2π`이다. 이 코드의
+     * `icell`은 이미 `2π * inv(cell).T`가 반영된 행렬로 전달되므로 추가 2π
+     * 배율은 적용하지 않는다.
+     *
+     * @param fractional 특수점 정의에 저장된 reciprocal fractional coordinate.
+     * @param icell 2π 스케일이 포함된 3x3 역격자 행렬.
+     * @return Cartesian k-space 좌표.
      */
     static std::array<double, 3> fractionalToCartesian(
         const SpecialPoint& fractional,
@@ -165,10 +197,7 @@ public:
     {
         std::array<double, 3> cartesian = {0.0, 0.0, 0.0};
         
-        // ckpts = np.dot(skpts, icell.T) * 2π
-        // 하지만 icell은 이미 2π * inv(cell).T이므로
-        // 실제로는 np.dot(skpts, icell.T)만 필요
-        
+        // fractional row vector와 icell.T의 곱을 성분별로 계산한다.
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 cartesian[i] += fractional[j] * icell[j][i];
@@ -178,21 +207,17 @@ public:
         return cartesian;
     }
 
-    // ========================================================================
-    // ⭐ 격자 타입 자동 감지 (신규 추가)
-    // ========================================================================
-    
     /**
-     * @brief 격자 행렬로부터 격자 타입 자동 감지 (float 버전)
-     * 
-     * 격자 벡터의 길이와 각도를 분석하여 격자 타입을 결정합니다.
-     * 
-     * @param matrix 격자 벡터 3x3 행렬
-     *               matrix[0] = a1, matrix[1] = a2, matrix[2] = a3
-     * @return 격자 타입 문자열 ("cubic", "fcc", "bcc", "tetragonal", etc.)
+     * @brief float cell matrix에서 lattice type을 자동 추정한다.
+     *
+     * @param matrix 격자 벡터 3x3 행렬. `matrix[0]`, `matrix[1]`, `matrix[2]`는
+     *        각각 a1, a2, a3 벡터이다.
+     * @return `getSpecialPoints()`와 `getDefaultPath()`에 전달 가능한 lattice type 문자열.
+     *
+     * @note 내부 판별 로직은 double overload와 동일하며, 입력만 double로 승격한다.
      */
     static std::string detectLatticeType(const float matrix[3][3]) {
-        // float → double 변환하여 double 버전 호출
+        // 판별 기준을 한 곳에 유지하기 위해 float 입력만 double 행렬로 변환한다.
         double matrixDouble[3][3];
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
@@ -203,13 +228,20 @@ public:
     }
     
     /**
-     * @brief 격자 행렬로부터 격자 타입 자동 감지 (double 버전)
-     * 
-     * @param matrix 격자 벡터 3x3 행렬
-     * @return 격자 타입 문자열
+     * @brief double cell matrix의 길이와 각도를 기준으로 lattice type을 자동 추정한다.
+     *
+     * 지원 판별 순서는 simple cubic, FCC primitive, BCC primitive, tetragonal,
+     * orthorhombic, hexagonal이다. 어떤 조건에도 맞지 않으면 cubic으로 폴백한다.
+     *
+     * @param matrix 격자 벡터 3x3 행렬. `matrix[0]`, `matrix[1]`, `matrix[2]`는
+     *        각각 a1, a2, a3 벡터이다.
+     * @return `getSpecialPoints()`와 `getDefaultPath()`에 전달 가능한 lattice type 문자열.
+     *
+     * @warning 영벡터 또는 거의 영벡터가 포함된 cell은 각도 계산에서 유효하지 않은
+     *          결과를 만들 수 있으므로 호출 전에 cell 유효성을 보장해야 한다.
      */
     static std::string detectLatticeType(const double matrix[3][3]) {
-        // 1. 격자 벡터 길이 계산
+        // 1. 각 cell basis vector의 길이를 계산한다.
         double a = std::sqrt(
             matrix[0][0] * matrix[0][0] +
             matrix[0][1] * matrix[0][1] +
@@ -228,7 +260,7 @@ public:
             matrix[2][2] * matrix[2][2]
         );
         
-        // 2. 격자 벡터 간 각도 계산 (내적 이용)
+        // 2. 벡터 내적으로 각도 계산에 사용할 cosine 값을 구한다.
         auto dotProduct = [&](int i, int j) -> double {
             return matrix[i][0] * matrix[j][0] +
                 matrix[i][1] * matrix[j][1] +
@@ -239,12 +271,12 @@ public:
         double cos_beta  = dotProduct(0, 2) / (a * c);  // a1 · a3
         double cos_gamma = dotProduct(0, 1) / (a * b);  // a1 · a2
         
-        // 라디안으로 변환
+        // 3. acos 입력 범위를 보정한 뒤 degree 단위의 cell angle로 변환한다.
         double alpha = std::acos(std::max(-1.0, std::min(1.0, cos_alpha))) * 180.0 / M_PI;
         double beta  = std::acos(std::max(-1.0, std::min(1.0, cos_beta)))  * 180.0 / M_PI;
         double gamma = std::acos(std::max(-1.0, std::min(1.0, cos_gamma))) * 180.0 / M_PI;
         
-        // ⭐ 로깅 추가 - 격자 파라미터 출력
+        // 4. 자동 판별 결과를 추적할 수 있도록 입력 cell parameter를 로그로 남긴다.
         SPDLOG_INFO("========================================");
         SPDLOG_INFO("Lattice Type Detection - Cell Parameters");
         SPDLOG_INFO("========================================");
@@ -258,13 +290,11 @@ public:
         SPDLOG_INFO("  Angles:  α = {:.3f}°, β = {:.3f}°, γ = {:.3f}°", alpha, beta, gamma);
         SPDLOG_INFO("");
         
-        // 3. 허용 오차 설정
+        // 5. 실수 오차와 사용자 입력 흔들림을 흡수할 판별 허용 오차를 설정한다.
         const double LENGTH_TOL = 0.01;  // 길이 비교 허용 오차 (1%)
         const double ANGLE_TOL = 1.0;    // 각도 비교 허용 오차 (1도)
         
-        // 4. 격자 타입 판별
-        
-        // Cubic: a = b = c, α = β = γ = 90°
+        // 6. Conventional simple cubic: a = b = c, alpha = beta = gamma = 90°.
         if (isLengthEqual(a, b, LENGTH_TOL) && 
             isLengthEqual(b, c, LENGTH_TOL) &&
             isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
@@ -277,11 +307,7 @@ public:
             return "cubic";
         }
         
-        // ⭐ FCC 판별 추가
-        // FCC는 conventional cell 기준으로 cubic이지만, 
-        // primitive cell 기준으로는 다음과 같은 특징을 가짐:
-        // - a = b = c (모든 벡터 길이 동일)
-        // - α = β = γ = 60° (모든 각도 60도)
+        // 7. FCC primitive cell: 같은 길이의 세 basis vector가 60°로 만난다.
         if (isLengthEqual(a, b, LENGTH_TOL) && 
             isLengthEqual(b, c, LENGTH_TOL) &&
             isAngleEqual(alpha, 60.0, ANGLE_TOL) &&
@@ -294,10 +320,7 @@ public:
             return "fcc";
         }
         
-        // ⭐ BCC 판별 추가
-        // BCC primitive cell의 특징:
-        // - a = b = c (모든 벡터 길이 동일)
-        // - α = β = γ ≈ 109.47° (cos^-1(-1/3))
+        // 8. BCC primitive cell: 같은 길이의 세 basis vector가 arccos(-1/3)로 만난다.
         const double BCC_ANGLE = std::acos(-1.0/3.0) * 180.0 / M_PI;  // ≈ 109.47°
         const double BCC_ANGLE_TOL = 2.0;  // BCC는 조금 더 넓은 허용 오차
         
@@ -313,7 +336,7 @@ public:
             return "bcc";
         }
         
-        // Tetragonal: a = b ≠ c, α = β = γ = 90°
+        // 9. Tetragonal: a = b != c, alpha = beta = gamma = 90°.
         if (isLengthEqual(a, b, LENGTH_TOL) && 
             !isLengthEqual(a, c, LENGTH_TOL) &&
             isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
@@ -326,7 +349,7 @@ public:
             return "tetragonal";
         }
         
-        // Orthorhombic: a ≠ b ≠ c, α = β = γ = 90°
+        // 10. Orthorhombic: 세 길이가 모두 다르고 세 각도는 모두 90°이다.
         if (!isLengthEqual(a, b, LENGTH_TOL) && 
             !isLengthEqual(b, c, LENGTH_TOL) && 
             !isLengthEqual(a, c, LENGTH_TOL) &&
@@ -340,7 +363,7 @@ public:
             return "orthorhombic";
         }
         
-        // Hexagonal: a = b ≠ c, α = β = 90°, γ = 120°
+        // 11. Hexagonal: a = b != c, alpha = beta = 90°, gamma = 120°.
         if (isLengthEqual(a, b, LENGTH_TOL) && 
             !isLengthEqual(a, c, LENGTH_TOL) &&
             isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
@@ -353,7 +376,7 @@ public:
             return "hexagonal";
         }
         
-        // ⭐ 기본값: cubic (로깅 추가)
+        // 12. 지원 규칙으로 판별하지 못한 cell은 기존 동작대로 cubic으로 폴백한다.
         SPDLOG_WARN("Could not match any standard lattice type");
         SPDLOG_WARN("  Defaulting to: CUBIC");
         SPDLOG_INFO("========================================");
@@ -362,14 +385,24 @@ public:
 
 private:
     /**
-     * @brief 두 길이가 허용 오차 내에서 같은지 비교
+     * @brief 두 길이가 상대 허용 오차 내에서 같은지 비교한다.
+     *
+     * @param val1 첫 번째 길이.
+     * @param val2 두 번째 길이.
+     * @param tolerance 상대 허용 오차. 예: `0.01`은 1% 허용 오차를 의미한다.
+     * @return 두 길이의 차이가 상대 허용 오차보다 작으면 `true`.
      */
     static bool isLengthEqual(double val1, double val2, double tolerance) {
         return std::abs(val1 - val2) < tolerance * std::max(val1, val2);
     }
     
     /**
-     * @brief 두 각도가 허용 오차 내에서 같은지 비교
+     * @brief 두 각도가 절대 허용 오차 내에서 같은지 비교한다.
+     *
+     * @param angle1 첫 번째 각도(degree).
+     * @param angle2 두 번째 각도(degree).
+     * @param tolerance 절대 허용 오차(degree).
+     * @return 두 각도의 차이가 허용 오차보다 작으면 `true`.
      */
     static bool isAngleEqual(double angle1, double angle2, double tolerance) {
         return std::abs(angle1 - angle2) < tolerance;
@@ -377,22 +410,25 @@ private:
 };
 
 /**
- * @brief Path 문자열 파싱
- * 
- * Python의 parse_path_string() 함수
- * 
- * 예:
- * - "GX" → [["G", "X"]]
- * - "GXMGRX" → [["G", "X", "M", "G", "R", "X"]]
- * - "GXMGRX,MR" → [["G", "X", "M", "G", "R", "X"], ["M", "R"]]
+ * @brief BZ path 문자열을 라벨 세그먼트 목록으로 파싱한다.
+ *
+ * Python 구현의 `parse_path_string()` 역할을 수행한다. 쉼표는 독립 branch를
+ * 구분하며, 각 branch 안에서는 대문자로 시작하는 토큰을 하나의 특수점 라벨로
+ * 해석한다.
+ *
+ * @code
+ * PathParser::parse("GX");       // [["G", "X"]]
+ * PathParser::parse("GXMGRX");   // [["G", "X", "M", "G", "R", "X"]]
+ * PathParser::parse("GXMGRX,MR"); // [["G", "X", "M", "G", "R", "X"], ["M", "R"]]
+ * @endcode
  */
 class PathParser {
 public:
     /**
-     * @brief Path 문자열을 세그먼트로 분리
-     * 
-     * @param pathString 입력 문자열 (예: "GXMGRX,MR")
-     * @return 세그먼트 리스트 (예: [["G","X","M","G","R","X"], ["M","R"]])
+     * @brief path 문자열을 branch별 라벨 배열로 분리한다.
+     *
+     * @param pathString 입력 path 문자열. 예: `"GXMGRX,MR"`.
+     * @return branch별 라벨 목록. 빈 입력은 빈 목록을 반환한다.
      */
     static std::vector<std::vector<std::string>> parse(const std::string& pathString) {
         std::vector<std::vector<std::string>> segments;
@@ -401,9 +437,10 @@ public:
             return segments;
         }
         
-        // 쉼표로 분리 (branch)
+        // 1. 쉼표로 독립 branch를 분리한다.
         std::vector<std::string> branches = splitByComma(pathString);
         
+        // 2. 각 branch를 특수점 라벨 시퀀스로 변환하고 빈 branch는 제외한다.
         for (const auto& branch : branches) {
             std::vector<std::string> labels = parseLabels(branch);
             if (!labels.empty()) {
@@ -416,12 +453,16 @@ public:
     
 private:
     /**
-     * @brief 쉼표로 문자열 분리
+     * @brief 쉼표를 기준으로 비어 있지 않은 branch 문자열을 분리한다.
+     *
+     * @param str 분리할 path 문자열.
+     * @return 쉼표로 분리된 branch 문자열 목록.
      */
     static std::vector<std::string> splitByComma(const std::string& str) {
         std::vector<std::string> result;
         std::string current;
         
+        // 연속 쉼표나 선행/후행 쉼표에서 생기는 빈 branch는 버린다.
         for (char c : str) {
             if (c == ',') {
                 if (!current.empty()) {
@@ -441,19 +482,21 @@ private:
     }
     
     /**
-     * @brief 라벨 문자열 파싱 (대문자로 시작하는 토큰)
-     * 
-     * "GXMGRX" → ["G", "X", "M", "G", "R", "X"]
-     * "M1A" → ["M1", "A"]
+     * @brief branch 문자열을 대문자로 시작하는 라벨 토큰으로 파싱한다.
+     *
+     * 숫자와 소문자는 직전 대문자 라벨의 일부로 취급한다.
+     *
+     * @param str branch 문자열. 예: `"GXMGRX"`, `"M1A"`.
+     * @return 파싱된 라벨 목록. 예: `["G", "X", "M"]`, `["M1", "A"]`.
      */
     static std::vector<std::string> parseLabels(const std::string& str) {
         std::vector<std::string> labels;
         std::string current;
         
+        // 대문자는 새 라벨의 시작, 숫자/소문자는 현재 라벨의 suffix로 처리한다.
         for (size_t i = 0; i < str.length(); i++) {
             char c = str[i];
             
-            // 대문자로 시작하는 새로운 라벨
             if (std::isupper(c)) {
                 if (!current.empty()) {
                     labels.push_back(current);
@@ -461,7 +504,6 @@ private:
                 }
                 current += c;
             }
-            // 숫자 또는 소문자 (라벨의 일부)
             else if (std::isdigit(c) || std::islower(c)) {
                 current += c;
             }
@@ -476,19 +518,20 @@ private:
 };
 
 /**
- * @brief K-points 보간
- * 
- * Python의 bandpath() 함수 일부
+ * @brief 특수점 path를 따라 Cartesian k-point 배열을 생성한다.
+ *
+ * Python 구현의 `bandpath()` 일부를 담당한다. 입력 특수점은 이미 Cartesian
+ * k-space 좌표로 변환되어 있어야 한다.
  */
 class KpointsInterpolator {
 public:
     /**
-     * @brief 두 점 사이를 선형 보간
-     * 
-     * @param start 시작점
-     * @param end 끝점
-     * @param numPoints 생성할 점 개수 (start, end 포함)
-     * @return 보간된 점들
+     * @brief 두 k-point 사이를 선형 보간한다.
+     *
+     * @param start 시작 k-point.
+     * @param end 끝 k-point.
+     * @param numPoints 생성할 점 개수. 시작점과 끝점을 포함하며 2보다 작으면 2로 보정한다.
+     * @return 보간된 Cartesian k-point 목록.
      */
     static std::vector<std::array<double, 3>> interpolate(
         const std::array<double, 3>& start,
@@ -497,10 +540,12 @@ public:
     {
         std::vector<std::array<double, 3>> points;
         
+        // 선형 구간은 최소한 시작점과 끝점이 필요하다.
         if (numPoints < 2) {
             numPoints = 2;
         }
         
+        // t = 0..1 범위의 등간격 parameter로 세 좌표 성분을 각각 보간한다.
         for (int i = 0; i < numPoints; i++) {
             double t = static_cast<double>(i) / (numPoints - 1);
             
@@ -516,12 +561,17 @@ public:
     }
     
     /**
-     * @brief Path 세그먼트를 따라 k-points 생성
-     * 
-     * @param pathSegments Path 문자열 파싱 결과
-     * @param specialPoints 특수점 맵 (카르테시안 좌표)
-     * @param totalPoints 전체 점 개수
-     * @return k-points 배열
+     * @brief path 세그먼트를 따라 k-point 배열을 생성한다.
+     *
+     * 전체 path 길이에 비례해 각 label-to-label 구간의 점 수를 배분한다. 서로
+     * 이어지는 구간의 공통 끝점은 한 번만 포함되도록 중복을 제거한다.
+     *
+     * @param pathSegments @ref PathParser::parse()가 반환한 branch별 라벨 목록.
+     * @param specialPoints 특수점 라벨과 Cartesian k-space 좌표의 맵.
+     * @param totalPoints 전체 path에 배분할 목표 점 개수.
+     * @return 생성된 Cartesian k-point 배열. 유효한 구간이 없으면 빈 배열을 반환한다.
+     *
+     * @note `specialPoints`에 없는 라벨이 포함된 구간은 건너뛴다.
      */
     static std::vector<std::array<double, 3>> generateKpoints(
         const std::vector<std::vector<std::string>>& pathSegments,
@@ -530,7 +580,7 @@ public:
     {
         std::vector<std::array<double, 3>> allKpoints;
         
-        // 각 세그먼트의 총 거리 계산
+        // 1. 유효한 label-to-label 구간의 거리와 전체 path 길이를 계산한다.
         std::vector<double> segmentLengths;
         double totalLength = 0.0;
         
@@ -550,11 +600,12 @@ public:
             }
         }
         
+        // 유효한 구간이 없으면 보간할 기준 길이가 없으므로 빈 결과를 반환한다.
         if (totalLength < 1e-10) {
             return allKpoints;
         }
         
-        // 각 세그먼트에 점 할당
+        // 2. 구간 길이에 비례해 점 수를 배분하고 순서대로 보간한다.
         int remainingPoints = totalPoints;
         size_t segmentIdx = 0;
         
@@ -570,19 +621,19 @@ public:
                     continue;
                 }
                 
-                // 이 세그먼트의 점 개수 계산
+                // 현재 구간 길이가 전체 path에서 차지하는 비율로 점 개수를 정한다.
                 double ratio = segmentLengths[segmentIdx] / totalLength;
                 int numPoints = std::max(2, static_cast<int>(ratio * totalPoints));
                 
-                // 마지막 세그먼트면 남은 점 모두 사용
+                // 마지막 유효 구간은 반올림/절삭 오차를 흡수하기 위해 남은 점을 모두 사용한다.
                 if (segmentIdx == segmentLengths.size() - 1) {
                     numPoints = remainingPoints;
                 }
                 
-                // 보간
+                // 두 특수점 사이를 선형 보간한다.
                 auto segmentPoints = interpolate(it1->second, it2->second, numPoints);
                 
-                // 중복 제거 (끝점 제외)
+                // 이전 구간의 끝점과 현재 구간의 시작점이 같으면 현재 시작점을 제거한다.
                 if (!allKpoints.empty() && segmentIdx > 0) {
                     segmentPoints.erase(segmentPoints.begin());
                 }
@@ -599,7 +650,11 @@ public:
     
 private:
     /**
-     * @brief 두 점 사이의 유클리드 거리
+     * @brief 두 Cartesian k-point 사이의 유클리드 거리를 계산한다.
+     *
+     * @param p1 첫 번째 k-point.
+     * @param p2 두 번째 k-point.
+     * @return 두 점 사이의 거리.
      */
     static double distance(
         const std::array<double, 3>& p1,

@@ -1,4 +1,10 @@
-// atoms/infrastructure/bz_plot_layer.cpp
+/**
+ * @file atoms/infrastructure/bz_plot_layer.cpp
+ * @brief BZPlotLayer의 actor group visibility와 VtkViewer 등록/제거 동작을 구현한다.
+ *
+ * @details add*Actor()는 actor를 VtkViewer에 등록한 뒤 category group에 보관하고, clear()는 group에
+ * 보관된 actor를 VtkViewer에서 제거한다. section을 나누는 기존 // 주석은 유지한다.
+ */
 #include "bz_plot_layer.h"
 #include "../../vtk_viewer.h"
 

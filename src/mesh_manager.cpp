@@ -1,3 +1,12 @@
+/**
+ * @file mesh_manager.cpp
+ * @brief MeshManager singleton의 Mesh 생성/삭제, tree visibility, shared volume 설정, XSF placeholder 등록을 구현한다.
+ *
+ * @details FileLoader와 AtomsTemplate에서 넘어온 dataset을 Mesh로 만들고 VtkViewer scene에
+ * actor/volume을 등록한 뒤, LCRS tree와 id map에 같은 id로 저장한다. 이 파일은 header의 API
+ * 계약을 반복하지 않고, tree-map-scene 동기화 순서와 shared volume setting snapshot 적용 흐름만
+ * 구현부에서 보강한다.
+ */
 #include "mesh_manager.h"
 #include "vtk_viewer.h"
 #include "mesh_detail.h"
@@ -14,11 +23,11 @@
 
 
 MeshManager::MeshManager() {
-    // Create new mesh
+    // Root Mesh는 import dataset을 갖지 않고 ModelTree와 child insertion의 anchor 역할만 한다.
     MeshUPtr meshRoot = Mesh::New("Mesh");
     assert(meshRoot != nullptr && "Failed to create mesh root!");
 
-    // Create mesh tree
+    // Mesh id와 TreeNode id가 같은 root를 먼저 만든 뒤 id map에 유일 소유권을 저장한다.
     m_MeshTree = LcrsTree::New(meshRoot->GetId(), meshRoot->GetName());
     m_IdToMeshMap[meshRoot->GetId()] = std::move(meshRoot);
 
@@ -30,10 +39,10 @@ MeshManager::MeshManager() {
 MeshManager::~MeshManager() {
 }
 
-// ============================================================================
-// ✅ 추가: Helper function to build VolumeDisplaySettings from Mesh
-// ============================================================================
 namespace {
+/**
+ * @brief Mesh 하나의 현재 volume 표시 상태를 shared settings snapshot으로 복사한다.
+ */
 MeshManager::VolumeDisplaySettings buildVolumeDisplaySettingsFromMesh(const Mesh& mesh) {
     MeshManager::VolumeDisplaySettings settings;
     settings.renderMode = mesh.GetVolumeRenderMode();
@@ -65,6 +74,8 @@ MeshManager::VolumeDisplaySettings buildVolumeDisplaySettingsFromMesh(const Mesh
 }
 }  // namespace
 
+// DEBUG_BUILD에서는 실제 file loading 없이 tree link, traversal, PrintMeshTree() 출력을 확인할 수 있도록
+// synthetic Mesh hierarchy를 생성한다.
 #ifdef DEBUG_BUILD
 void MeshManager::createTestMeshItems() {
     MeshUPtr mesh1 = Mesh::New("Mesh1");
@@ -129,7 +140,7 @@ Mesh* MeshManager::InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edge
         return nullptr;
     }
 
-    // Create new mesh
+    // Mesh::New()가 dataset별 mapper/actor/volume pipeline을 만든 뒤 manager가 소유권을 넘겨받는다.
     MeshUPtr newMesh = Mesh::New(name, edgeDataSet, faceDataSet, volumeDataSet);
     if (newMesh == nullptr) {
         return nullptr;
@@ -140,23 +151,23 @@ Mesh* MeshManager::InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edge
         return nullptr;
     }
 
-    // Add the mesh actor to the VtkViewer
+    // Scene prop 등록을 먼저 끝낸 뒤 tree와 id map을 갱신해 node-map-scene 상태가 한 방향으로 쌓이게 한다.
     VtkViewer& vtkViewer = VtkViewer::Instance();
     vtkViewer.AddActor(newMesh->GetEdgeMeshActor(), true);
     vtkViewer.AddActor(newMesh->GetFaceMeshActor(), true);
     vtkViewer.AddActor(newMesh->GetVolumeMeshActor(), true);
     
-    // ✅ 추가: Volume Render Actor 추가 (있는 경우)
+    // VTK volume actor는 surface actor와 별도 prop이므로 중복 AddVolume() 방지를 Mesh에 기록한다.
     if (newMesh->GetVolumeRenderActor()) {
         vtkViewer.AddVolume(newMesh->GetVolumeRenderActor(), true);
         newMesh->MarkVolumeRenderAdded();
     }
 
-    // Save mesh data
+    // TreeNode id와 Mesh id를 같게 유지한 상태로 Mesh 객체의 유일 소유권을 id map에 저장한다.
     TreeNode* addedNode = m_MeshTree->InsertItem(newMesh->GetId(), newMesh->GetName(), parentNode);
     m_IdToMeshMap[newMesh->GetId()] = std::move(newMesh);
 
-    // ✅ 추가: 공유 설정이 있으면 새 메시에 적용
+    // shared volume UI가 이미 초기화된 뒤 들어오는 Mesh도 기존 volume 표시 정책을 따른다.
     if (m_HasSharedVolumeDisplaySettings) {
         applyVolumeDisplaySettingsToMesh(m_IdToMeshMap.at(addedNode->GetId()).get(),
             m_SharedVolumeDisplaySettings);
@@ -277,6 +288,7 @@ void MeshManager::DeleteMesh(int32_t id) {
         assert(false && "Node is null.");
     }
 
+    // MeshUPtr erase가 Mesh 소멸자를 호출하고, 소멸자가 Viewer actor/volume 제거를 담당한다.
     Instance().GetMeshTree()->TraverseTreeMutable([&](TreeNode* node, void*) {
         auto it = m_IdToMeshMap.find(node->GetId());
         if (it != m_IdToMeshMap.end()) {
@@ -331,9 +343,8 @@ void MeshManager::SetAllDisplayMode(MeshDisplayMode mode) {
     }
 }
 
-// ============================================================================
-// ✅ 추가: Volume Display Settings Functions
-// ============================================================================
+// Shared volume setting은 MeshDetail UI snapshot을 보관하고, 기존 Mesh와 이후 InsertMesh()로 들어오는
+// volume Mesh에 같은 표시 정책을 적용하기 위한 경로이다.
 void MeshManager::SetSharedVolumeDisplaySettings(const VolumeDisplaySettings& settings) {
     m_SharedVolumeDisplaySettings = settings;
     m_HasSharedVolumeDisplaySettings = true;
@@ -347,6 +358,7 @@ void MeshManager::EnsureSharedVolumeDisplaySettingsFromMesh(const Mesh& mesh) {
     
     double rangeMin = 0.0;
     double rangeMax = 1.0;
+    // 단일 Mesh의 window/level 대신 현재 scene의 volume scalar range를 기준으로 shared 기본값을 만든다.
     if (GetGlobalVolumeDataRange(rangeMin, rangeMax)) {
         if (rangeMin == rangeMax) {
             rangeMax = rangeMin + 1.0;
@@ -421,9 +433,7 @@ bool MeshManager::GetGlobalVolumeDataRange(double& minOut, double& maxOut) const
     return true;
 }
 
-// ============================================================================
-// XSF Structure Management (기존 코드 유지)
-// ============================================================================
+// XSF/POSCAR/CHGCAR structure node는 actor 없는 placeholder Mesh이며, grid Mesh의 parent anchor로 쓰인다.
 int32_t MeshManager::RegisterXsfStructure(const std::string& fileName) {
     MeshUPtr newMesh = Mesh::New(fileName.c_str(), nullptr, nullptr, nullptr);
     if (newMesh == nullptr) {

@@ -1,13 +1,17 @@
+/**
+ * @file element_database.cpp
+ * @brief ElementDatabase singleton의 원소 metadata lookup과 정적 데이터 적재를 구현한다.
+ *
+ * @details 원소 기호, 영문명, 원자량, 공유결합 반지름, Jmol 색상, 주기율표 위치/분류 배열을
+ * initializeDatabase()에서 ElementInfo map으로 변환한다. 호출부는 이 map을 통해 atom 기본 반지름,
+ * 기본 색상, periodic table UI metadata를 조회한다.
+ */
 #include "element_database.h"
 #include <stdexcept>
 #include <algorithm>
 
 namespace atoms {
 namespace domain {
-
-// ============================================================================
-// ⭐ 원소 분류명 반환 함수 (추가)
-// ============================================================================
 
 const char* getClassificationName(ElementClassification classification) {
     switch (classification) {
@@ -26,13 +30,8 @@ const char* getClassificationName(ElementClassification classification) {
     }
 }
 
-// ============================================================================
-// ⭐ ElementInfo 구현 (확장된 생성자)
-// ============================================================================
-
 ElementInfo::ElementInfo(const std::string& sym, const std::string& nm, 
     float aRadius, float cRadius, 
-    // const ImVec4& color,
     const Color4f& color, 
     int atomicNum, float mass, 
     const std::string& grp, int per,
@@ -43,12 +42,9 @@ ElementInfo::ElementInfo(const std::string& sym, const std::string& nm,
 }
 
 
-// ========================================================================
-// ElementDatabase 구현
-// ========================================================================
-
 ElementDatabase& ElementDatabase::getInstance() {
     static ElementDatabase instance;
+    // 첫 접근 시 정적 원소 데이터를 singleton map에 적재한다.
     if (!instance.m_initialized) {
         instance.initializeDatabase();
         instance.m_initialized = true;
@@ -70,13 +66,11 @@ bool ElementDatabase::hasElement(const std::string& symbol) const {
 
 float ElementDatabase::getDefaultRadius(const std::string& symbol) const {
     const ElementInfo* info = getElementInfo(symbol);
-    return info ? info->covalentRadius : 1.0f;  // 기본값 1.0f (기존 로직 유지)
+    return info ? info->covalentRadius : 1.0f;
 }
 
-// ImVec4 ElementDatabase::getDefaultColor(const std::string& symbol) const {
 Color4f ElementDatabase::getDefaultColor(const std::string& symbol) const {
     const ElementInfo* info = getElementInfo(symbol);
-    // return info ? info->defaultColor : ImVec4(0.7f, 0.7f, 0.7f, 1.0f);  // 기본값 회색
     return info ? info->defaultColor : Color4f(0.7f, 0.7f, 0.7f, 1.0f); 
 }
 
@@ -103,7 +97,7 @@ std::vector<std::string> ElementDatabase::getAllSymbols() const {
         symbols.push_back(pair.first);
     }
     
-    // 원자 번호 순으로 정렬
+    // UI와 export 경로에서 안정적인 순서를 쓰도록 atomic number 오름차순으로 정렬한다.
     std::sort(symbols.begin(), symbols.end(), [this](const std::string& a, const std::string& b) {
         const ElementInfo* infoA = getElementInfo(a);
         const ElementInfo* infoB = getElementInfo(b);
@@ -137,10 +131,6 @@ std::vector<std::string> ElementDatabase::getElementsByGroup(const std::string& 
     return result;
 }
 
-// ============================================================================
-// ⭐ 주기율표 렌더링을 위한 새 메서드들 (추가)
-// ============================================================================
-
 PeriodicTablePosition ElementDatabase::getElementPosition(const std::string& symbol) const {
     const ElementInfo* info = getElementInfo(symbol);
     if (info) {
@@ -163,7 +153,7 @@ std::vector<std::string> ElementDatabase::getElementsByClassification(const std:
         }
     }
     
-    // 원자 번호 순으로 정렬
+    // Periodic table filter 결과도 atomic number 오름차순으로 반환한다.
     std::sort(result.begin(), result.end(), [this](const std::string& a, const std::string& b) {
         const ElementInfo* infoA = getElementInfo(a);
         const ElementInfo* infoB = getElementInfo(b);
@@ -192,13 +182,8 @@ int ElementDatabase::getPeriodNumber(const std::string& symbol) const {
     return info ? info->period : 0;
 }
 
-// ============================================================================
-// ⭐ addElement 메서드 시그니처 확장
-// ============================================================================
-
 void ElementDatabase::addElement(const std::string& symbol, const std::string& name,
     float atomicRadius, float covalentRadius, 
-    // const ImVec4& color,
     const Color4f& color,  
     int atomicNumber, float mass,
     const std::string& group, int period,
@@ -207,14 +192,9 @@ void ElementDatabase::addElement(const std::string& symbol, const std::string& n
                                           color, atomicNumber, mass, 
                                           group, period, groupNumber, classification));
 }
-// ========================================================================
-// 기존 atoms_template.cpp 데이터 마이그레이션
-// ========================================================================
-
 void ElementDatabase::initializeDatabase() {
-    // 기존 atoms_template.cpp에서 추출한 정적 배열들
-    
-    // *** 추가: 기존 chemical_symbols 배열 데이터 ***
+    // 1) 기존 atoms_template 계층에 흩어져 있던 원소별 기호/이름/물성 배열을 한 곳에 둔다.
+    // 배열 index는 원자 번호와 일치하며 0번 항목은 sentinel이다.
     static const char* chemical_symbols[] = {
         "", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
         "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
@@ -230,7 +210,7 @@ void ElementDatabase::initializeDatabase() {
         "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"
     };
     
-    // *** 추가: 기존 atomic_names 배열 데이터 ***
+    // chemical_symbols와 같은 index를 사용한다.
     static const char* atomic_names[] = {
         "", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", 
         "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium", 
@@ -254,7 +234,7 @@ void ElementDatabase::initializeDatabase() {
         "Flerovium", "Moscovium", "Livermorium", "Tennessine", "Oganesson"
     };
     
-    // *** 추가: 기존 atomic_masses 배열 데이터 ***
+    // atomic mass lookup용 원자량 배열.
     static const float atomic_masses[] = {
         1.0f, 1.008f, 4.002602f, 6.94f, 9.0121831f, 10.81f, 12.011f, 14.007f, 
         15.999f, 18.998403163f, 20.1797f, 22.98976928f, 24.305f, 26.9815385f, 
@@ -276,7 +256,7 @@ void ElementDatabase::initializeDatabase() {
         293.208f, 294.214f
     };
     
-    // *** 추가: 기존 covalent_radii 배열 데이터 ***
+    // atom 기본 반지름과 bond 거리 판정에 사용하는 공유결합 반지름 배열.
     static const float covalent_radii[] = {
         0.0f, 0.31f, 0.28f, 1.28f, 0.96f, 0.84f, 0.76f, 0.71f, 0.66f, 0.57f, 
         0.58f, 1.66f, 1.41f, 1.21f, 1.11f, 1.07f, 1.05f, 1.02f, 1.06f, 2.03f, 
@@ -292,13 +272,13 @@ void ElementDatabase::initializeDatabase() {
         1.28f, 1.21f, 1.22f, 1.36f, 1.43f, 1.62f, 1.75f, 1.65f, 1.57f
     };
     
-    // *** 추가: 기존 jmol_colors 구조체 정의 ***
+    // initializeDatabase() 내부에서만 사용하는 Jmol RGB 값.
     struct Color {
         float r, g, b;
         Color(float red, float green, float blue) : r(red), g(green), b(blue) {}
     };
     
-    // *** 추가: 기존 jmol_colors 배열 데이터 (Jmol 표준 색상) ***
+    // Jmol 기본 색상. index는 원자 번호와 일치한다.
     static const Color jmol_colors[] = {
         Color(1.0f, 0.078f, 0.576f),    // 0: 기본 (사용 안함)
         Color(1.0f, 1.0f, 1.0f),        // 1: H  - 흰색
@@ -421,62 +401,17 @@ void ElementDatabase::initializeDatabase() {
         Color(0.922f, 0.0f, 0.149f)     // 118: Og - 보라색
     };
     
-    // 배열 크기 확인
+    // 2) 입력 배열의 기준 크기를 계산한다. 아래 loop는 1~118번 원소만 적재한다.
     const size_t numElements = sizeof(chemical_symbols) / sizeof(chemical_symbols[0]);
-    
-    // // *** 수정: 모든 원소 데이터를 ElementDatabase에 추가 ***
-    // for (size_t i = 1; i < numElements && i < 119; ++i) {  // 0번 인덱스는 빈 문자열이므로 제외
-    //     std::string symbol = chemical_symbols[i];
-    //     std::string name = atomic_names[i];
-    //     float mass = atomic_masses[i];
-    //     float covalentR = covalent_radii[i];
-        
-    //     // Jmol 색상 (인덱스 범위 체크)
-    //     ImVec4 color(0.7f, 0.7f, 0.7f, 1.0f);  // 기본 회색
-    //     if (i < sizeof(jmol_colors) / sizeof(jmol_colors[0])) {
-    //         const Color& jmolColor = jmol_colors[i];
-    //         color = ImVec4(jmolColor.r, jmolColor.g, jmolColor.b, 1.0f);
-    //     }
-        
-    //     // 원자 반지름은 공유결합 반지름 사용 (기존 로직 유지)
-    //     float atomicR = covalentR;
-        
-    //     // 주기와 족 정보 (간단한 계산으로 추정)
-    //     int period = 1;
-    //     std::string group = "Unknown";
-        
-    //     // 간단한 주기 계산
-    //     if (i <= 2) period = 1;
-    //     else if (i <= 10) period = 2;
-    //     else if (i <= 18) period = 3;
-    //     else if (i <= 36) period = 4;
-    //     else if (i <= 54) period = 5;
-    //     else if (i <= 86) period = 6;
-    //     else period = 7;
-        
-    //     addElement(symbol, name, atomicR, covalentR, color, 
-    //               static_cast<int>(i), mass, group, period);
-    // }
-    
-    // // *** 추가: 특수 원소들 (*La, *Ac) - 기존 lanthanides 벡터에서 추출 ***
-    // // Lanthanum 변형
-    // addElement("*La", "Lanthanum", covalent_radii[57], covalent_radii[57],
-    //            ImVec4(jmol_colors[57].r, jmol_colors[57].g, jmol_colors[57].b, 1.0f),
-    //            57, atomic_masses[57], "Lanthanide", 6);
-    
-    // // Actinium 변형 
-    // addElement("*Ac", "Actinium", covalent_radii[89], covalent_radii[89],
-    //            ImVec4(jmol_colors[89].r, jmol_colors[89].g, jmol_colors[89].b, 1.0f),
-    //            89, atomic_masses[89], "Actinide", 7);
 
-    // ⭐ 주기율표 위치 매핑 데이터 (Period, Group)
+    // 3) Periodic table UI에서 사용하는 period/group/classification metadata.
     struct ElementPosition {
         int period;
         int group;
         const char* classification;
     };
 
-    // 118개 원소의 주기율표 위치 정보
+    // 118개 원소의 위치 정보. 8번 period는 lanthanide row, 9번 period는 actinide row이다.
     static const ElementPosition positions[] = {
         {0, 0, ""},                          // 0: 빈 자리
         {1, 1, "Non-metals"},                // 1: H
@@ -599,30 +534,28 @@ void ElementDatabase::initializeDatabase() {
         {7, 18, "Noble Gases"}               // 118: Og
     };
     
-    // ⭐ 모든 원소 데이터를 확장된 정보와 함께 추가
+    // 4) 원자 번호 순서로 ElementInfo를 구성해 symbol lookup map에 적재한다.
     for (size_t i = 1; i < numElements && i < 119; ++i) {
         std::string symbol = chemical_symbols[i];
         std::string name = atomic_names[i];
         float mass = atomic_masses[i];
         float covalentR = covalent_radii[i];
         
-        // Jmol 색상
-        // ImVec4 color(0.7f, 0.7f, 0.7f, 1.0f);
+        // 색상 배열이 부족한 경우에도 원소를 등록할 수 있도록 neutral gray를 fallback으로 사용한다.
         Color4f color(0.7f, 0.7f, 0.7f, 1.0f);
         if (i < sizeof(jmol_colors) / sizeof(jmol_colors[0])) {
             const Color& jmolColor = jmol_colors[i];
-            // color = ImVec4(jmolColor.r, jmolColor.g, jmolColor.b, 1.0f);
             color = Color4f(jmolColor.r, jmolColor.g, jmolColor.b, 1.0f);
         }
         
         float atomicR = covalentR;
         
-        // ⭐ 주기율표 위치 정보 가져오기
+        // Periodic table renderer가 사용할 위치와 분류 label을 같은 index에서 가져온다.
         int period = positions[i].period;
         int group = positions[i].group;
         const char* classification = positions[i].classification;
         
-        // 족 정보 문자열 생성
+        // 기존 API는 group을 문자열로도 제공하므로 숫자 group을 문자열로 보관한다.
         std::string groupStr = (group > 0) ? std::to_string(group) : "Unknown";
         
         addElement(symbol, name, atomicR, covalentR, color, 
@@ -630,14 +563,12 @@ void ElementDatabase::initializeDatabase() {
                   groupStr, period, group, classification);
     }
     
-    // ⭐ 특수 원소들 (*La, *Ac) - 주기율표 위치 표시용
+    // 5) Periodic table UI에서 f-block 시작 marker로 쓰는 alias를 별도 symbol로 등록한다.
     addElement("*La", "Lanthanum", covalent_radii[57], covalent_radii[57],
-            //    ImVec4(jmol_colors[57].r, jmol_colors[57].g, jmol_colors[57].b, 1.0f),
                Color4f(jmol_colors[57].r, jmol_colors[57].g, jmol_colors[57].b, 1.0f),
                57, atomic_masses[57], "3", 6, 3, "Lanthanide");
     
     addElement("*Ac", "Actinium", covalent_radii[89], covalent_radii[89],
-            //    ImVec4(jmol_colors[89].r, jmol_colors[89].g, jmol_colors[89].b, 1.0f),
                Color4f(jmol_colors[89].r, jmol_colors[89].g, jmol_colors[89].b, 1.0f),
                89, atomic_masses[89], "3", 7, 3, "Actinide");
 }

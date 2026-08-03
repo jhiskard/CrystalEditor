@@ -1,3 +1,11 @@
+/**
+ * @file bond_manager.cpp
+ * @brief BondInfo 전역 container와 2-color bond group 조작을 구현한다.
+ *
+ * @details bond 생성은 atom pair 후보를 거리 기준으로 판정하고, 각 bond를 두 segment
+ * transform으로 나누어 BondGroupInfo에 저장한다. renderer 갱신은 AtomsTemplate을 통해
+ * BondRenderer 또는 legacy VTKRenderer로 위임된다.
+ */
 #include "bond_manager.h"
 #include "../atoms_template.h"
 #include "../../vtk_viewer.h"
@@ -11,11 +19,18 @@
 namespace atoms {
 namespace domain {
 
+// atoms 기능 전체가 공유하는 bond domain state.
 std::vector<atoms::domain::BondInfo> createdBonds;
-std::vector<atoms::domain::BondInfo> surroundingBonds; // 주변 원자들의 결합
+std::vector<atoms::domain::BondInfo> surroundingBonds;
 std::map<std::string, atoms::domain::BondGroupInfo> bondGroups;
 
 namespace {
+/**
+ * @brief bond group renderer pipeline을 생성한다.
+ *
+ * @details BondRenderer가 있으면 해당 facade를 우선 사용하고, 없으면 AtomsTemplate의
+ * legacy VTKRenderer bridge로 fallback한다.
+ */
 void initializeBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey, float radius) {
     if (!parent) {
         return;
@@ -27,26 +42,33 @@ void initializeBondGroupRenderer(AtomsTemplate* parent, const std::string& bondT
     parent->initializeBondGroupVTK(bondTypeKey, radius);
 }
 
+/**
+ * @brief bond group renderer update를 batch 상태에 맞춰 예약하거나 즉시 실행한다.
+ */
 void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey) {
     if (!parent) {
         return;
     }
+    // 1) BatchUpdateSystem이 batch mode이면 renderer update를 queue에 넣고 반환한다.
     if (auto* batch = parent->batchSystem()) {
         if (batch->isBatchMode()) {
             batch->scheduleBondGroupUpdate(bondTypeKey);
             return;
         }
     }
+    // 2) parent batch 상태 fallback도 같은 queue 경로로 처리한다.
     if (parent->isBatchMode()) {
         if (auto* batch = parent->batchSystem()) {
             batch->scheduleBondGroupUpdate(bondTypeKey);
         }
         return;
     }
+
     auto it = bondGroups.find(bondTypeKey);
     if (it == bondGroups.end()) {
         return;
     }
+    // 3) batch가 아니면 renderer에 즉시 반영하고 viewer render를 요청한다.
     if (auto* renderer = parent->bondRenderer()) {
         renderer->updateBondGroup(bondTypeKey, it->second);
         VtkViewer::Instance().RequestRender();
@@ -56,6 +78,9 @@ void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeK
     VtkViewer::Instance().RequestRender();
 }
 
+/**
+ * @brief 모든 bond group renderer pipeline을 정리한다.
+ */
 void clearAllBondGroupsRenderer(AtomsTemplate* parent) {
     if (!parent) {
         return;
@@ -80,12 +105,14 @@ BondGroupInfo* findBondGroup(const std::string& key) {
 void initializeBondGroup(const std::string& key, float baseRadius) {
     auto it = bondGroups.find(key);
     if (it == bondGroups.end()) {
+        // 새 bond type group은 renderer update가 들어오기 전 2-color instance 배열을 받을 준비만 한다.
         BondGroupInfo info;
         info.key = key;
         info.baseRadius = baseRadius;
         bondGroups.emplace(key, std::move(info));
         SPDLOG_DEBUG("Domain: Initialized bond group '{}' (radius={})", key, baseRadius);
     } else {
+        // 이미 존재하는 group은 기준 반지름만 갱신하고 기존 instance 배열은 유지한다.
         it->second.baseRadius = baseRadius;
         SPDLOG_DEBUG("Domain: Updated bond group '{}' (radius={})", key, baseRadius);
     }
@@ -101,6 +128,7 @@ const std::map<std::string, BondGroupInfo>& getBondGroups() {
 }
 
 std::string generateBondTypeKey(const std::string& element1, const std::string& element2) {
+    // element order에 관계없이 같은 bond type key가 나오도록 정렬한다.
     if (element1 <= element2) {
         return element1 + "-" + element2;
     }
@@ -108,6 +136,7 @@ std::string generateBondTypeKey(const std::string& element1, const std::string& 
 }
 
 float calculateBondRadius(const atoms::domain::AtomInfo& atom1, const atoms::domain::AtomInfo& atom2) {
+    // bond cylinder는 두 endpoint bondRadius 중 작은 값을 기준으로 얇게 표시한다.
     float radius1 = std::max(atom1.bondRadius, 0.001f);
     float radius2 = std::max(atom2.bondRadius, 0.001f);
 
@@ -115,6 +144,7 @@ float calculateBondRadius(const atoms::domain::AtomInfo& atom1, const atoms::dom
 }
 
 int findAtomIndex(const atoms::domain::AtomInfo& atom, const std::vector<atoms::domain::AtomInfo>& atomList) {
+    // 1) 현재 경로에서는 atom id가 가장 안정적인 식별자이다.
     if (atom.id != 0) {
         for (size_t i = 0; i < atomList.size(); ++i) {
             if (atomList[i].id == atom.id) {
@@ -125,6 +155,7 @@ int findAtomIndex(const atoms::domain::AtomInfo& atom, const std::vector<atoms::
         SPDLOG_DEBUG("Atom ID {} not found in atom list", atom.id);
     }
 
+    // 2) legacy 호출에서는 참조 identity가 유일한 단서일 수 있어 pointer 비교로 fallback한다.
     for (size_t i = 0; i < atomList.size(); ++i) {
         if (&atomList[i] == &atom) {
             SPDLOG_DEBUG("Found atom by pointer at index {}", i);
@@ -157,6 +188,7 @@ std::pair<vtkSmartPointer<vtkTransform>, vtkSmartPointer<vtkTransform>>
 calculateBondTransforms2Color(
     const atoms::domain::AtomInfo& atom1, const atoms::domain::AtomInfo& atom2
 ) {
+    // 1) modified atom은 temp position을 사용해 edit preview와 bond 생성 기준을 맞춘다.
     double position1[3], position2[3];
     double radius1 = static_cast<double>(std::max(atom1.bondRadius, 0.001f));
     double radius2 = static_cast<double>(std::max(atom2.bondRadius, 0.001f));
@@ -181,6 +213,7 @@ calculateBondTransforms2Color(
         position2[2] = atom2.position[2];
     }
 
+    // 2) endpoint vector와 bond 길이를 계산하고 degenerate bond를 거른다.
     double dx = position2[0] - position1[0];
     double dy = position2[1] - position1[1];
     double dz = position2[2] - position1[2];
@@ -191,6 +224,7 @@ calculateBondTransforms2Color(
         return std::make_pair(nullptr, nullptr);
     }
 
+    // 3) bondRadius 비율로 두 색상 segment가 만나는 내부 분할점을 잡는다.
     double ratio = (radius1/(radius1+radius2));
     double centerX = (position1[0] + ratio*dx);
     double centerY = (position1[1] + ratio*dy);
@@ -207,6 +241,7 @@ calculateBondTransforms2Color(
     double centerCB_Y = (centerY + position2[1]) / 2.0;
     double centerCB_Z = (centerZ + position2[2]) / 2.0;
 
+    // 4) cylinder local Y축을 bond direction에 맞추기 위한 orthonormal basis를 만든다.
     double v1[3] = {0.0, 0.0, 0.0};
     double v2[3] = {0.0, 0.0, 0.0};
     double v3[3] = {direction[0], direction[1], direction[2]};
@@ -267,6 +302,7 @@ calculateBondTransforms2Color(
         return std::make_pair(nullptr, nullptr);
     }
 
+    // 5) 첫 번째 color segment transform을 midpoint(position1-center)에 배치한다.
     vtkSmartPointer<vtkTransform> transform1 = vtkSmartPointer<vtkTransform>::New();
     vtkSmartPointer<vtkMatrix4x4> matrix1 = vtkSmartPointer<vtkMatrix4x4>::New();
 
@@ -287,8 +323,9 @@ calculateBondTransforms2Color(
     matrix1->SetElement(2, 3, centerAC_Z);
 
     transform1->SetMatrix(matrix1);
-    transform1->Scale(1.0, halfHeight, 1.0);  // Y축 방향으로 스케일
+    transform1->Scale(1.0, halfHeight, 1.0);
 
+    // 6) 두 번째 color segment transform을 midpoint(center-position2)에 배치한다.
     vtkSmartPointer<vtkTransform> transform2 = vtkSmartPointer<vtkTransform>::New();
     vtkSmartPointer<vtkMatrix4x4> matrix2 = vtkSmartPointer<vtkMatrix4x4>::New();
 
@@ -309,7 +346,7 @@ calculateBondTransforms2Color(
     matrix2->SetElement(2, 3, centerCB_Z);
 
     transform2->SetMatrix(matrix2);
-    transform2->Scale(1.0, halfHeight, 1.0);  // Y축 방향으로 스케일
+    transform2->Scale(1.0, halfHeight, 1.0);
 
     SPDLOG_DEBUG("Calculated 2-color bond transforms: length={:.3f}, centers=({:.3f},{:.3f},{:.3f})-({:.3f},{:.3f},{:.3f})",
                 height, centerAC_X, centerAC_Y, centerAC_Z, centerCB_X, centerCB_Y, centerCB_Z);
@@ -332,6 +369,7 @@ void addBondToGroup2Color(
 
     auto& group = bondGroups[bondTypeKey];
 
+    // BondGroupInfo의 병렬 배열은 같은 index가 하나의 2-color bond instance를 나타낸다.
     group.transforms1.push_back(transform1);
     group.transforms2.push_back(transform2);
 
@@ -358,6 +396,7 @@ bool removeBondFromGroup(const std::string& bondTypeKey, size_t instanceIndex) {
         return false;
     }
 
+    // 같은 index의 두 transform, 두 color, bond id를 함께 제거해 병렬 배열 정합성을 유지한다.
     group.transforms1.erase(group.transforms1.begin() + instanceIndex);
     group.transforms2.erase(group.transforms2.begin() + instanceIndex);
     group.colors1.erase(group.colors1.begin() + instanceIndex);
@@ -381,12 +420,14 @@ void createBond(
         return;
     }
 
+    // 1) 원소쌍 key와 renderer cylinder radius를 계산하고 group/pipeline을 보장한다.
     std::string bondTypeKey = atoms::domain::generateBondTypeKey(atom1.symbol, atom2.symbol);
     float bondRadius = atoms::domain::calculateBondRadius(atom1, atom2);
 
     atoms::domain::initializeBondGroup(bondTypeKey, bondRadius);
     initializeBondGroupRenderer(parent, bondTypeKey, bondRadius);
 
+    // 2) 하나의 bond를 endpoint별 색상 segment 두 개로 나누는 transform을 계산한다.
     auto transforms = atoms::domain::calculateBondTransforms2Color(atom1, atom2);
     if (!transforms.first || !transforms.second) {
         SPDLOG_ERROR("Failed to calculate 2-color bond transforms between {} and {}", 
@@ -396,6 +437,7 @@ void createBond(
 
     uint32_t bondId = parent->generateUniqueBondId();
 
+    // 3) surrounding bond는 원본 atom보다 어둡게 표시한다.
     atoms::domain::Color4f adjustedColor1 = atom1.color;
     atoms::domain::Color4f adjustedColor2 = atom2.color;
 
@@ -413,6 +455,7 @@ void createBond(
         bondTypeKey, transforms.first, transforms.second, 
         adjustedColor1, adjustedColor2, bondId);
 
+    // 4) BondInfo에는 id 기반 endpoint와 legacy index 기반 endpoint를 함께 저장한다.
     atoms::domain::BondInfo bondInfo;
     bondInfo.id = bondId;
     bondInfo.isInstanced = true;
@@ -423,6 +466,7 @@ void createBond(
     bondInfo.atom2Id = atom2.id;
 
     if (bondType == atoms::domain::BondType::ORIGINAL) {
+        // original bond는 createdAtoms index를 우선 사용하고 surrounding endpoint는 음수 index로 fallback한다.
         bondInfo.atom1Index = findAtomIndex(atom1, createdAtoms);
         bondInfo.atom2Index = findAtomIndex(atom2, createdAtoms);
 
@@ -440,6 +484,7 @@ void createBond(
             }
         }
     } else {
+        // surrounding bond는 surroundingAtoms index를 우선 사용하고 original endpoint는 createdAtoms index로 fallback한다.
         bondInfo.atom1Index = findAtomIndex(atom1, surroundingAtoms);
         bondInfo.atom2Index = findAtomIndex(atom2, surroundingAtoms);
 
@@ -462,6 +507,7 @@ void createBond(
         bondInfo.instanceIndex = bondGroups[bondTypeKey].transforms1.size() - 1;
     }
 
+    // 5) bond type에 맞는 domain container에 저장한 뒤 renderer update를 예약/실행한다.
     if (bondType == atoms::domain::BondType::ORIGINAL) {
         createdBonds.push_back(bondInfo);
     } else {
@@ -492,6 +538,7 @@ void createBondsForAtoms(
     SPDLOG_INFO("  Original: {}, Surrounding: {}, Clear existing: {}, Target IDs: {}", 
                 includeOriginal, includeSurrounding, clearExisting, atomIds.size());
 
+    // 1) full rebuild 요청이면 domain bond state와 renderer group을 먼저 정리한다.
     if (clearExisting) {
         SPDLOG_DEBUG("Clearing existing bonds in batch mode");
         if (includeOriginal) {
@@ -505,6 +552,7 @@ void createBondsForAtoms(
         }
     }
 
+    // 2) 처리 대상 atom pointer와 original/surrounding flag를 하나의 목록으로 만든다.
     std::vector<std::pair<const atoms::domain::AtomInfo*, bool>> atomsToProcess;
 
     if (includeOriginal) {
@@ -536,6 +584,7 @@ void createBondsForAtoms(
         return;
     }
 
+    // 3) symbol pair key 조합을 미리 계산해 로그/확장용 cache 상태를 만든다.
     SPDLOG_DEBUG("🎯 Pre-computing bond type keys for caching optimization");
 
     std::set<std::string> uniqueElements;
@@ -556,6 +605,7 @@ void createBondsForAtoms(
     SPDLOG_DEBUG("Pre-computed {} bond type key combinations for {} unique elements", 
                 bondTypeKeyCache.size(), uniqueElements.size());
 
+    // 4) spatial grid cell size에 사용할 최대 bond 후보 거리를 추정한다.
     float maxBondDistance = 0.0f;
     for (const auto& [atom, isOriginal] : atomsToProcess) {
         (void)isOriginal;
@@ -570,6 +620,7 @@ void createBondsForAtoms(
     float minPos[3] = {FLT_MAX, FLT_MAX, FLT_MAX};
     float maxPos[3] = {-FLT_MAX, -FLT_MAX, -FLT_MAX};
 
+    // 5) 처리 대상 atom의 bounding box를 계산한다. modified atom은 temp position을 사용한다.
     for (const auto& [atom, isOriginal] : atomsToProcess) {
         (void)isOriginal;
         double position[3];
@@ -594,6 +645,7 @@ void createBondsForAtoms(
     float gridSize[3];
     int gridDimensions[3];
 
+    // 6) 최대 bond 후보 거리 기준으로 grid dimension을 정한다.
     for (int i = 0; i < 3; i++) {
         gridSize[i] = maxPos[i] - minPos[i];
         gridDimensions[i] = std::max(1, static_cast<int>(std::ceil(gridSize[i] / maxBondDistance)));
@@ -607,6 +659,7 @@ void createBondsForAtoms(
 
     std::unordered_map<int, std::vector<size_t>> spatialGrid;
 
+    // 7) atom index를 spatial grid cell에 배치한다.
     for (size_t atomIdx = 0; atomIdx < atomsToProcess.size(); atomIdx++) {
         const auto& [atom, isOriginal] = atomsToProcess[atomIdx];
         (void)isOriginal;
@@ -650,6 +703,7 @@ void createBondsForAtoms(
 
     SPDLOG_DEBUG("🚀 Starting batch bond creation loop (updates deferred)");
 
+    // 8) 각 cell과 26개 neighbor cell만 검사해 O(N^2) 전체 pair 검사를 줄인다.
     for (const auto& [cellIndex, atomIndicesInCell] : spatialGrid) {
         if (atomIndicesInCell.empty()) continue;
 
@@ -694,16 +748,17 @@ void createBondsForAtoms(
 
                     totalPairsChecked++;
 
-                    // 주변-주변 결합은 생성하지 않음 (원본 원자 기반 주변 표시 정책)
+                    // 9-A) 주변-주변 결합은 원본 atom 기반 주변 표시 정책상 만들지 않는다.
                     if (isSurroundingSurrounding) {
                         continue;
                     }
 
-                    // 주변 원자 생성 후 증분 결합 생성 시 기존 원본-원본 결합 중복 방지
+                    // 9-B) 주변 atom 증분 생성 시 기존 original-original bond 중복 생성을 막는다.
                     if (!clearExisting && includeOriginal && includeSurrounding && isOriginalOriginal) {
                         continue;
                     }
 
+                    // 9-C) atomIds가 지정된 original-only 경로에서는 선택된 id pair만 허용한다.
                     if (!atomIds.empty() && isOriginalOriginal) {
                         uint32_t id1 = atom1->id;
                         uint32_t id2 = atom2->id;
@@ -718,6 +773,7 @@ void createBondsForAtoms(
                         SPDLOG_DEBUG("Both atoms (ID: {}, ID: {}) are in selected list, creating bond", id1, id2);
                     }
 
+                    // 10) 거리 판정을 통과한 pair만 BondInfo와 2-color group instance로 만든다.
                     if (atoms::domain::shouldCreateBond(*atom1, *atom2, elementDB, bondScalingFactor)) {
                         atoms::domain::BondType bondType = isOriginalOriginal ?
                         atoms::domain::BondType::ORIGINAL : 
@@ -735,6 +791,7 @@ void createBondsForAtoms(
         }
     }
 
+    // 11) spatial grid가 실제로 줄인 candidate pair 수와 생성 결과를 로그로 남긴다.
     size_t totalAtoms = atomsToProcess.size();
     size_t naivePairCount = totalAtoms * (totalAtoms - 1) / 2;
     float reductionPercentage = totalAtoms > 1 ? 
@@ -756,9 +813,11 @@ void clearAllBonds(AtomsTemplate* parent) {
     SPDLOG_INFO("Clearing all bonds with unified batch system...");
     
     try {
+        // 1) 로그용 기존 bond 수를 보존한다.
         int originalBondsCount = createdBonds.size();
         int surroundingBondsCount = surroundingBonds.size();
 
+        // 2) renderer group을 먼저 비우고 domain group/state를 정리한다.
         SPDLOG_INFO("Clearing bond groups within batch...");
         clearAllBondGroups();
         clearAllBondGroupsRenderer(parent);
@@ -771,6 +830,7 @@ void clearAllBonds(AtomsTemplate* parent) {
 
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error during clearAllBonds: {}", e.what());
+        // 예외가 발생해도 domain bond container는 빈 상태로 맞춰 둔다.
         createdBonds.clear();
         surroundingBonds.clear();
         throw;
@@ -801,6 +861,7 @@ void addBondsToGroups(
     SPDLOG_DEBUG("Adding bonds for atom {} with unified data structure", atomIndex);
 
     try {
+        // 1) target original atom과 다른 created atom 사이의 bond를 검사한다.
         for (size_t i = 0; i < createdAtoms.size(); i++) {
             if (i == static_cast<size_t>(atomIndex)) continue;
 
@@ -812,6 +873,7 @@ void addBondsToGroups(
             }
         }
 
+        // 2) 주변 atom 표시 중이면 target original atom과 surrounding atom 사이도 검사한다.
         if (parent->isSurroundingsVisible()) {
             for (const auto& surroundingAtom : surroundingAtoms) {
                 if (atoms::domain::shouldCreateBond(targetAtom, surroundingAtom, elementDB, bondScalingFactor)) {
@@ -837,11 +899,13 @@ void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness) {
         return;
     }
 
+    // 1) renderer property를 즉시 갱신한다.
     auto* renderer = parent->vtkRenderer();
     if (renderer) {
         renderer->updateAllBondGroupThickness(thickness);
     }
 
+    // 2) 모든 bond group을 batch update 대상으로 예약해 instancing buffer와 표시 상태를 맞춘다.
     if (auto* batch = parent->batchSystem()) {
         for (const auto& [bondTypeKey, group] : bondGroups) {
             (void)group;
@@ -856,11 +920,13 @@ void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity) {
         return;
     }
 
+    // 1) renderer property를 즉시 갱신한다.
     auto* renderer = parent->vtkRenderer();
     if (renderer) {
         renderer->updateAllBondGroupOpacity(opacity);
     }
 
+    // 2) 모든 bond group을 batch update 대상으로 예약해 instancing buffer와 표시 상태를 맞춘다.
     if (auto* batch = parent->batchSystem()) {
         for (const auto& [bondTypeKey, group] : bondGroups) {
             (void)group;
@@ -879,6 +945,7 @@ bool shouldCreateBond(
     double position1[3], position2[3];
     double radius1, radius2;
 
+    // 1) atom_manager helper를 통해 modified atom의 temp position까지 반영한다.
     if (!getAtomPositionAndRadius(atom1, position1, radius1)) {
         SPDLOG_DEBUG("Failed to get position/radius for atom1");
         return false;
@@ -893,6 +960,7 @@ bool shouldCreateBond(
         return false;
     }
 
+    // 2) 두 atom 사이의 Cartesian distance를 계산하고 zero-length pair를 제외한다.
     double dx = position2[0] - position1[0];
     double dy = position2[1] - position1[1];
     double dz = position2[2] - position1[2];
@@ -903,11 +971,13 @@ bool shouldCreateBond(
         return false;
     }
 
+    // 3) 두 atom의 bondRadius 합에 UI scaling factor와 내부 보정값을 적용한다.
     double bondDistance = radius1 + radius2;
-    double scaledBondDistance = bondDistance * bondScalingFactor * 0.8; // 0.8 : magic number
+    double scaledBondDistance = bondDistance * bondScalingFactor * 0.8;
 
-    double minBondDistance = 0.1;                      // 너무 가까우면 결합 없음
-    double maxBondDistance = scaledBondDistance * 1.5; // 너무 멀면 결합 없음
+    // 4) 너무 가깝거나 너무 먼 pair는 bond로 만들지 않는다.
+    double minBondDistance = 0.1;
+    double maxBondDistance = scaledBondDistance * 1.5;
 
     bool shouldBond = (distance >= minBondDistance && distance <= maxBondDistance);
 

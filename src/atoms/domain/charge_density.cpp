@@ -1,4 +1,10 @@
-// atoms/domain/charge_density.cpp
+/**
+ * @file charge_density.cpp
+ * @brief ChargeDensity의 CHGCAR 로딩, grid 샘플링, 통계, 축 정렬 slice 추출을 구현한다.
+ *
+ * @details 파일 문법 분석은 infrastructure::ChgcarParser에 위임하고, 이 파일은
+ * 파싱 결과를 z-fastest 내부 grid 표현으로 보관한 뒤 periodic lookup과 보간을 제공한다.
+ */
 #include "charge_density.h"
 #include "../infrastructure/chgcar_parser.h"
 #include "../../config/log_config.h"
@@ -16,16 +22,20 @@ ChargeDensity::ChargeDensity(
     const std::array<int, 3>& gridShape,
     const float lattice[3][3]
 ) : m_data(data), m_gridShape(gridShape) {
+    // 1. 호출자가 전달한 lattice matrix를 내부 상태로 복사한다.
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
             m_lattice[i][j] = lattice[i][j];
         }
     }
+
+    // 2. 좌표 변환과 통계 값은 생성 직후 사용할 수 있도록 즉시 계산한다.
     computeInverseLattice();
     updateStatistics();
 }
 
 std::unique_ptr<ChargeDensity> ChargeDensity::fromFile(const std::string& filePath) {
+    // CHGCAR 문법과 atom/lattice/density block 해석은 전용 parser에 위임한다.
     auto result = infrastructure::ChgcarParser::parse(filePath);
     
     if (!result.success) {
@@ -33,6 +43,7 @@ std::unique_ptr<ChargeDensity> ChargeDensity::fromFile(const std::string& filePa
         return nullptr;
     }
     
+    // Parser 결과의 density/grid/lattice payload만 domain 객체로 감싼다.
     auto cd = std::make_unique<ChargeDensity>(
         result.density,
         result.gridShape,
@@ -43,7 +54,7 @@ std::unique_ptr<ChargeDensity> ChargeDensity::fromFile(const std::string& filePa
 }
 
 void ChargeDensity::computeInverseLattice() {
-    // 3x3 행렬의 역행렬 계산
+    // 1. 3x3 determinant를 계산해 inverse 가능 여부를 확인한다.
     float det = 
         m_lattice[0][0] * (m_lattice[1][1] * m_lattice[2][2] - m_lattice[1][2] * m_lattice[2][1]) -
         m_lattice[0][1] * (m_lattice[1][0] * m_lattice[2][2] - m_lattice[1][2] * m_lattice[2][0]) +
@@ -54,6 +65,7 @@ void ChargeDensity::computeInverseLattice() {
         return;
     }
     
+    // 2. adjugate matrix에 1/det를 곱해 inverse lattice를 구성한다.
     float invDet = 1.0f / det;
     
     m_invLattice[0][0] = (m_lattice[1][1] * m_lattice[2][2] - m_lattice[1][2] * m_lattice[2][1]) * invDet;
@@ -70,16 +82,12 @@ void ChargeDensity::computeInverseLattice() {
 }
 
 int ChargeDensity::flatIndex(int ix, int iy, int iz) const {
-    // VASP 포맷: z가 가장 빠르게 변함 (Fortran 순서)
-    // index = ix + iy * nx + iz * nx * ny (C 순서로 변환)
-    // 또는 VASP 원본: iz + iy * nz + ix * ny * nz
-    
-    // 주기 경계 조건 적용
+    // 1. 음수/초과 index를 periodic cell 안으로 되돌린다.
     ix = ((ix % m_gridShape[0]) + m_gridShape[0]) % m_gridShape[0];
     iy = ((iy % m_gridShape[1]) + m_gridShape[1]) % m_gridShape[1];
     iz = ((iz % m_gridShape[2]) + m_gridShape[2]) % m_gridShape[2];
     
-    // Internal density order (z fastest)
+    // 2. 내부 density order는 z-fastest이다: iz + iy * nz + ix * ny * nz.
     return iz + iy * m_gridShape[2] + ix * m_gridShape[1] * m_gridShape[2];
 }
 
@@ -88,12 +96,12 @@ float ChargeDensity::getValue(int ix, int iy, int iz) const {
 }
 
 float ChargeDensity::getInterpolatedValue(float fx, float fy, float fz) const {
-    // 주기 경계 조건
+    // 1. fractional coordinate를 [0, 1) 범위로 wrapping한다.
     fx = fx - std::floor(fx);
     fy = fy - std::floor(fy);
     fz = fz - std::floor(fz);
     
-    // 그리드 좌표로 변환
+    // 2. fractional coordinate를 grid coordinate와 cell-local offset으로 나눈다.
     float gx = fx * m_gridShape[0];
     float gy = fy * m_gridShape[1];
     float gz = fz * m_gridShape[2];
@@ -106,7 +114,7 @@ float ChargeDensity::getInterpolatedValue(float fx, float fy, float fz) const {
     float dy = gy - iy0;
     float dz = gz - iz0;
     
-    // 삼선형 보간 (trilinear interpolation)
+    // 3. 현재 cell corner 8개의 값을 periodic lookup으로 가져온다.
     float c000 = getValue(ix0, iy0, iz0);
     float c001 = getValue(ix0, iy0, iz0 + 1);
     float c010 = getValue(ix0, iy0 + 1, iz0);
@@ -116,6 +124,7 @@ float ChargeDensity::getInterpolatedValue(float fx, float fy, float fz) const {
     float c110 = getValue(ix0 + 1, iy0 + 1, iz0);
     float c111 = getValue(ix0 + 1, iy0 + 1, iz0 + 1);
     
+    // 4. x, y, z 순서로 삼선형 보간을 수행한다.
     float c00 = c000 * (1 - dx) + c100 * dx;
     float c01 = c001 * (1 - dx) + c101 * dx;
     float c10 = c010 * (1 - dx) + c110 * dx;
@@ -128,6 +137,7 @@ float ChargeDensity::getInterpolatedValue(float fx, float fy, float fz) const {
 }
 
 void ChargeDensity::getLattice(float lattice[3][3]) const {
+    // 내부 lattice 배열을 호출자 제공 버퍼로 복사한다.
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
             lattice[i][j] = m_lattice[i][j];
@@ -136,18 +146,20 @@ void ChargeDensity::getLattice(float lattice[3][3]) const {
 }
 
 void ChargeDensity::updateStatistics() {
+    // 빈 grid는 시각화 범위와 total charge를 모두 0으로 취급한다.
     if (m_data.empty()) {
         m_minValue = m_maxValue = m_totalCharge = 0.0f;
         return;
     }
     
+    // 1. scalar range는 renderer/UI slider의 기본 범위로 사용된다.
     auto [minIt, maxIt] = std::minmax_element(m_data.begin(), m_data.end());
     m_minValue = *minIt;
     m_maxValue = *maxIt;
     
+    // 2. grid 값 합을 구한 뒤 cell volume을 곱해 총량 추정값으로 보정한다.
     m_totalCharge = std::accumulate(m_data.begin(), m_data.end(), 0.0f);
     
-    // 셀 부피로 정규화 (VASP 데이터는 부피당 전하)
     float volume = 
         m_lattice[0][0] * (m_lattice[1][1] * m_lattice[2][2] - m_lattice[1][2] * m_lattice[2][1]) -
         m_lattice[0][1] * (m_lattice[1][0] * m_lattice[2][2] - m_lattice[1][2] * m_lattice[2][0]) +
@@ -166,9 +178,10 @@ float ChargeDensity::totalCharge() const {
 ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const {
     Slice2D slice;
     
-    // 위치를 0~1 범위로 정규화
+    // 1. 고정 축 위치를 periodic fractional coordinate로 정규화한다.
     position = position - std::floor(position);
     
+    // 2. 요청된 축 정렬 plane에 맞춰 width/height와 고정 index를 결정한다.
     switch (plane) {
         case 0: // XY plane (z = const)
         {
@@ -177,6 +190,7 @@ ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const 
             slice.height = m_gridShape[1];
             slice.data.resize(slice.width * slice.height);
             
+            // z index를 고정하고 x-y grid를 row-major 2D 배열로 복사한다.
             for (int iy = 0; iy < m_gridShape[1]; ++iy) {
                 for (int ix = 0; ix < m_gridShape[0]; ++ix) {
                     slice.data[iy * slice.width + ix] = getValue(ix, iy, iz);
@@ -191,6 +205,7 @@ ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const 
             slice.height = m_gridShape[2];
             slice.data.resize(slice.width * slice.height);
             
+            // y index를 고정하고 x-z grid를 row-major 2D 배열로 복사한다.
             for (int iz = 0; iz < m_gridShape[2]; ++iz) {
                 for (int ix = 0; ix < m_gridShape[0]; ++ix) {
                     slice.data[iz * slice.width + ix] = getValue(ix, iy, iz);
@@ -205,6 +220,7 @@ ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const 
             slice.height = m_gridShape[2];
             slice.data.resize(slice.width * slice.height);
             
+            // x index를 고정하고 y-z grid를 row-major 2D 배열로 복사한다.
             for (int iz = 0; iz < m_gridShape[2]; ++iz) {
                 for (int iy = 0; iy < m_gridShape[1]; ++iy) {
                     slice.data[iz * slice.width + iy] = getValue(ix, iy, iz);
@@ -217,7 +233,7 @@ ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const 
             return slice;
     }
     
-    // 슬라이스의 min/max 계산
+    // 3. 추출된 slice만의 scalar range를 계산한다.
     auto [minIt, maxIt] = std::minmax_element(slice.data.begin(), slice.data.end());
     slice.minVal = *minIt;
     slice.maxVal = *maxIt;
@@ -228,6 +244,7 @@ ChargeDensity::Slice2D ChargeDensity::getSlice(int plane, float position) const 
 void ChargeDensity::normalize() {
     if (m_maxValue <= m_minValue) return;
     
+    // 현재 통계의 min/max를 기준으로 모든 scalar 값을 [0, 1] 범위로 이동한다.
     float range = m_maxValue - m_minValue;
     for (auto& v : m_data) {
         v = (v - m_minValue) / range;

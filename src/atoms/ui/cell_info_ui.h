@@ -1,4 +1,15 @@
-// webassembly/src/atoms/ui/cell_info_ui.h
+/**
+ * @file cell_info_ui.h
+ * @brief Cell Information 섹션에서 unit cell matrix를 표시/편집하는 CellInfoUI를 선언한다.
+ *
+ * @details CellInfoUI는 전역 cellInfo.matrix를 ImGui table로 노출하고, edit mode 동안 입력된 값을
+ * cellInfo.modified로 표시한다. 실제 inverse matrix 재계산, unit cell renderer 갱신, atom fractional
+ * 좌표 재계산, surrounding atom 재생성은 edit mode 종료 시 AtomsTemplate::applyCellChanges()로
+ * 위임한다.
+ *
+ * @warning cell matrix는 atom 좌표계와 surrounding/bond 상태의 기준이므로, UI에서 값을 직접 적용하지
+ * 말고 edit mode 종료 경로를 통해 batch 처리해야 한다.
+ */
 #pragma once
 
 #include <imgui.h>
@@ -9,33 +20,47 @@ namespace atoms {
 namespace ui {
 
 /**
- * @brief "Cell Information" 섹션 전용 UI 클래스
+ * @brief "Cell Information" 섹션 전용 UI class.
  *
- * - cellInfo.matrix / invmatrix 테이블 표시 및 편집
- * - Edit mode 토글 및 상태 표시
- * - Edit mode 종료 시 AtomsTemplate를 통해
- *   Unit Cell, 주변 원자, 분수 좌표 재계산을 트리거
+ * @details render()는 edit mode toggle과 3x3 cell matrix table을 그린다. edit mode가 true에서
+ * false로 바뀌는 frame에서 parent에 변경 적용을 위임한다. 이 class는 UI mode 상태만 보관하며,
+ * cellInfo 자체의 수명과 renderer resource는 소유하지 않는다.
  */
 class CellInfoUI {
 public:
+    /**
+     * @brief parent AtomsTemplate에 연결된 cell information UI를 생성한다.
+     *
+     * @param[in] parent cell 변경 적용과 renderer/batch update API를 제공하는 상위 객체.
+     */
     explicit CellInfoUI(AtomsTemplate* parent);
 
-    /// "Cell Information" 섹션 전체 렌더링
+    /**
+     * @brief "Cell Information" 섹션 전체를 렌더링한다.
+     *
+     * @details parent가 없으면 오류 안내만 표시한다. 정상 연결 시 cellInfo.matrix를 표시하고,
+     * edit mode에서 InputFloat로 값을 수정할 수 있다.
+     */
     void render();
 
 private:
-    AtomsTemplate* m_parent;   ///< 도메인/상태 계층 접근용
+    /// @name Parent bridge
+    /// @{
+    AtomsTemplate* m_parent;  ///< cell 변경 적용을 위임할 parent AtomsTemplate.
+    /// @}
 
-    // 기존 static 지역 변수들을 멤버로 이전
-    bool m_editMode     = false;
-    bool m_prevEditMode = false;
-
-    // 필요하다면 내부를 더 나누기 위한 헬퍼들
-    // void renderEditModeToggle();
-    // void renderCellMatrixTable();
-    // void renderEditModeHint();
+    /// @name Edit mode state
+    /// @{
+    bool m_editMode     = false;  ///< 현재 frame의 cell matrix edit mode.
+    bool m_prevEditMode = false;  ///< 이전 frame의 edit mode. true->false 전환 감지에 사용한다.
+    /// @}
     
-    /// Edit mode가 true→false 로 바뀔 때 호출되는 핵심 처리
+    /**
+     * @brief edit mode가 종료될 때 cell matrix 변경사항을 parent에 적용한다.
+     *
+     * @details AtomsTemplate::applyCellChanges()는 BatchGuard를 사용해 inverse matrix, unit cell,
+     * atom fractional 좌표, surrounding atom 상태를 한 번에 갱신한다.
+     */
     void applyCellChangesOnEditEnd();
 };
 

@@ -1,7 +1,14 @@
+/**
+ * @file lcrs_tree.cpp
+ * @brief LCRS tree node 생성, link 갱신, subtree 순회와 삭제를 구현한다.
+ *
+ * @details 이 구현 파일은 TreeNode의 parent/child/sibling 포인터를 LcrsTree 내부에서만
+ * 재배치하도록 유지한다. MeshManager와 ModelTree는 반환된 TreeNode*를 통해 계층과
+ * IconState를 읽거나 갱신하지만, node 소유권과 subtree 삭제는 LcrsTree가 담당한다.
+ */
+
 #include "lcrs_tree.h"
 
-
-// Implementation of TreeNode
 
 TreeNode::TreeNode(int32_t id, const char* label)
     : m_Id(id)
@@ -18,12 +25,10 @@ TreeNode::TreeNode(int32_t id, const char* label)
 }
 
 TreeNode::~TreeNode() {
-    // NOTE:
-    // The node links are managed by the LcrsTree class,
-    // so it is not need to rearrange the links here.
+    // LcrsTree가 이미 parent/sibling link를 정리한 뒤 node를 삭제한다.
+    // 소멸자에서는 외부 재연결을 시도하지 않고 보유 값만 무효화한다.
     SPDLOG_DEBUG("Destroying TreeNode - [Id]: {}, [Label]: {}", m_Id, m_Label);
 
-    // Clear the node data
     m_Parent = nullptr;
     m_LeftChild = nullptr;
     m_RightSibling = nullptr;
@@ -36,7 +41,7 @@ int32_t TreeNode::GetChildCount() const {
     int32_t count = 0;
     TreeNode* child = m_LeftChild;
 
-    // Traverse the right siblings to count the children
+    // LCRS 표현에서는 첫 child에서 오른쪽 sibling chain을 따라가면 직접 child 목록이 된다.
     while (child != nullptr) {
         ++count;
         child = child->m_RightSibling;
@@ -49,7 +54,7 @@ int32_t TreeNode::GetDepth() const {
     int32_t depth = 0;
     TreeNode* parent = m_Parent;
 
-    // Traverse up the tree to count the depth
+    // Root의 parent는 nullptr이므로 root depth는 0이다.
     while (parent != nullptr) {
         ++depth;
         parent = parent->m_Parent;
@@ -59,14 +64,11 @@ int32_t TreeNode::GetDepth() const {
 }
 
 
-// Implementation of LcrsTree
-
 LcrsTreeUPtr LcrsTree::New(int32_t id, const char* label) {
     if (label == nullptr) {
         return nullptr;
     }
 
-    // Create a new LcrsTree instance
     LcrsTreeUPtr tree = LcrsTreeUPtr(new LcrsTree());
     if (!tree->createRoot(id, label)) {
         return nullptr;
@@ -82,7 +84,7 @@ LcrsTree::LcrsTree()
 
 LcrsTree::~LcrsTree() {
     if (m_Root) {
-        // Delete all nodes starting from the root
+        // Root는 DeleteItem()으로 삭제할 수 없으므로 destructor가 전체 tree를 정리한다.
         deleteItemRecursive(m_Root);
         m_Root = nullptr;
     }
@@ -106,7 +108,7 @@ TreeNode* LcrsTree::InsertItem(int32_t id, const char* label,
         return nullptr;
     }
 
-    // If the parent is nullptr, insert item under the root.
+    // parent 생략은 Mesh tree root 아래에 일반 mesh를 붙이는 기본 경로다.
     if (parent == nullptr) {
         parent = m_Root;
     }
@@ -114,12 +116,11 @@ TreeNode* LcrsTree::InsertItem(int32_t id, const char* label,
     TreeNode* newNode = new TreeNode(id, label);
 
     if (parent->m_LeftChild == nullptr) {
-        // If the parent has no children, set the new node as the left child
         parent->m_LeftChild = newNode;
         newNode->m_Parent = parent;
     }
     else {
-        // Otherwise, find the rightmost sibling and set the new node as the right sibling
+        // 새 node는 현재 child 순서를 보존하기 위해 가장 오른쪽 sibling 뒤에 붙인다.
         TreeNode* sibling = parent->m_LeftChild;
         while (sibling->m_RightSibling != nullptr) {
             sibling = sibling->m_RightSibling;
@@ -139,27 +140,24 @@ bool LcrsTree::DeleteItem(int32_t id) {
     }
 
     if (node == m_Root) {
-        // Cannot delete the root node
+        // root 삭제는 전체 tree 생명주기와 연결되므로 destructor에서만 수행한다.
         return false;
     }
 
-    // Update links
     TreeNode* parent = node->m_Parent;
     TreeNode* rightSibling = node->m_RightSibling;
     TreeNode* leftSibling = node->m_LeftSibling;
 
+    // 삭제 대상만 sibling chain에서 떼어낸 뒤 subtree 전체를 재귀 삭제한다.
     if (parent->m_LeftChild == node) {
-        // If the node is the left child of its parent
         parent->m_LeftChild = rightSibling;
     }
 
     if (leftSibling) {
-        // If the node has a left sibling
         leftSibling->m_RightSibling = rightSibling;
     }
 
     if (rightSibling) {
-        // If the node has a right sibling
         rightSibling->m_LeftSibling = leftSibling;
     }
 
@@ -174,12 +172,11 @@ void LcrsTree::TraverseTree(std::function<void(const TreeNode*, void*)> callback
         return;
     }
 
-    // If startNode is nullptr, start from the root.
+    // startNode가 없으면 전체 tree를 대상으로 순회한다.
     if (startNode == nullptr) {
         startNode = m_Root;
     }
 
-    // Traverse the tree recursively
     traverseTreeRecursive(callback, startNode, userData);
 }
 
@@ -189,12 +186,11 @@ void LcrsTree::TraverseTreeMutable(std::function<void(TreeNode*, void*)> callbac
         return;
     }
 
-    // If startNode is nullptr, start from the root.
+    // mutable traversal도 기본 순회 범위는 root subtree다.
     if (startNode == nullptr) {
         startNode = m_Root;
     }
 
-    // Traverse the tree recursively
     traverseTreeRecursiveMutable(callback, startNode, userData);
 }
 
@@ -205,10 +201,9 @@ void LcrsTree::traverseTreeRecursive(
         return;
     }
 
-    // Call the callback function for the current node
     callback(node, userData);
 
-    // Traverse all children
+    // pre-order로 현재 node를 먼저 방문한 뒤 child subtree를 왼쪽에서 오른쪽으로 순회한다.
     const TreeNode* child = node->m_LeftChild;
     while (child != nullptr) {
         traverseTreeRecursive(callback, child, userData);
@@ -223,10 +218,9 @@ void LcrsTree::traverseTreeRecursiveMutable(
         return;
     }
 
-    // Call the callback function for the current node
     callback(node, userData);
 
-    // Traverse all children
+    // callback이 link 구조를 바꾸면 아래 sibling 진행이 무효화될 수 있다.
     TreeNode* child = node->m_LeftChild;
     while (child != nullptr) {
         traverseTreeRecursiveMutable(callback, child, userData);
@@ -239,7 +233,7 @@ void LcrsTree::deleteItemRecursive(TreeNode* node) {
         return;
     }
 
-    // Recursively delete all children
+    // child를 삭제하면 해당 node의 right sibling 포인터도 무효화되므로 다음 child를 먼저 보관한다.
     TreeNode* child = node->m_LeftChild;
     while (child != nullptr) {
         TreeNode* nextChild = child->m_RightSibling;
@@ -247,7 +241,6 @@ void LcrsTree::deleteItemRecursive(TreeNode* node) {
         child = nextChild;
     }
 
-    // Delete the current node
     delete node;
 }
 
@@ -258,7 +251,7 @@ const TreeNode* LcrsTree::GetTreeNodeById(int32_t id) const {
 
     const TreeNode* foundNode = nullptr;
 
-    // Traverse the tree to find the node with the specified id
+    // id는 유일하다고 가정하므로 발견 후에도 traversal contract는 그대로 유지한다.
     traverseTreeRecursive([&foundNode, id](const TreeNode* node, void*) {
         if (node->GetId() == id) {
             foundNode = node;
@@ -276,7 +269,7 @@ TreeNode* LcrsTree::GetTreeNodeByIdMutable(int32_t id) {
 
     TreeNode* foundNode = nullptr;
 
-    // Traverse the tree to find the node with the specified id
+    // mutable lookup은 MeshManager가 IconState를 갱신하거나 subtree를 시작점으로 잡을 때 사용한다.
     traverseTreeRecursiveMutable([&foundNode, id](TreeNode* node, void*) {
         if (node->GetId() == id) {
             foundNode = node;

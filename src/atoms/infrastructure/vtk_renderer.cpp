@@ -1,4 +1,14 @@
-// atoms/infrastructure/vtk_renderer.cpp
+/**
+ * @file atoms/infrastructure/vtk_renderer.cpp
+ * @brief 원자, 결합, 유닛 셀, BZ Plot domain data를 VTK actor로 변환해 VtkViewer에 등록한다.
+ *
+ * @details 이 파일은 AtomsTemplate에서 분리된 VTK rendering infrastructure 구현부다. 원자/결합 group은
+ * vtkAppendPolyData 기반 pipeline으로 갱신하고, 유닛 셀과 BZ Plot은 actor 목록을 보관하면서 clear와
+ * visibility 제어를 수행한다. 실제 scene 등록/제거는 VtkViewer::Instance() 호출을 통해 이루어진다.
+ *
+ * @warning renderer 상태를 변경하는 함수는 VtkViewer actor collection에도 side effect를 만든다.
+ * clear 함수, visibility 함수, label sync 함수 수정 시 actor 제거 누락과 stale vtkSmartPointer를 함께 확인한다.
+ */
 #include "vtk_renderer.h"
 #include "../domain/special_points.h"
 #include "../../config/log_config.h"
@@ -33,6 +43,11 @@ namespace atoms {
 namespace infrastructure {
 
 namespace {
+/**
+ * @brief label spec 값을 기존 2D actor에 반영한다.
+ *
+ * @details vtkTextActor이면 text와 world coordinate를 함께 갱신하고, 그 외 vtkActor2D는 visibility만 갱신한다.
+ */
 void updateLabelActor2D(vtkSmartPointer<vtkActor2D> actor, const VTKRenderer::LabelActorSpec& label) {
     if (!actor) {
         return;

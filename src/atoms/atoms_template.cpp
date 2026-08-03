@@ -1,10 +1,20 @@
+/**
+ * @file atoms_template.cpp
+ * @brief AtomsTemplate singleton의 UI orchestration, domain 적용, renderer 동기화를 구현한다.
+ *
+ * @details App frame loop와 FileLoader, VtkViewer picking 경로에서 들어온 요청을 받아
+ * atoms::domain 전역 atom/bond/cell 상태, VTKRenderer/BondRenderer actor, MeshManager grid Mesh,
+ * ChargeDensityUI, measurement overlay actor를 함께 맞춘다. 헤더에는 API 계약을 두고,
+ * 이 파일에는 CHGCAR dataset 변환, measurement geometry, structure 삭제/정리처럼 구현 순서가
+ * 중요한 흐름을 블록 단위 주석으로 보강한다.
+ */
 #include "atoms_template.h"
 #include "../app.h"
 #include "../vtk_viewer.h"
 #include "../model_tree.h"
 #include "../mesh_detail.h"
 #include "../mesh_manager.h"
-#include "../config/log_config.h" // spdlog ?ㅻ뜑 寃쎈줈 ?섏젙 - 濡쒓퉭 ?ㅼ젙 ?뚯씪 ?ъ슜
+#include "../config/log_config.h"
 
 #include "infrastructure/bond_renderer.h"
 #include "ui/atom_editor_ui.h"
@@ -52,16 +62,19 @@
 
 
 // ============================================================================
-// (251212) Global variables
+// File-scope legacy state
 // ============================================================================
 
-static int resolution = 20;
-static bool surroundingsVisible = false; // 二쇰? ?먯옄 ?쒖떆 ?곹깭 (TODO: manager濡??댁쟾)
+static int resolution = 20; ///< Legacy sphere resolution setting candidate. Currently kept for compatibility.
+static bool surroundingsVisible = false; ///< Boundary/surrounding atom visibility flag shared with legacy UI paths.
 
 // ============================================================================
-// (251212) Performance
+// Rendering performance statistics
 // ============================================================================
 
+/**
+ * @brief BatchUpdateSystem이 UI에 전달할 renderer update 성능 통계.
+ */
 struct RenderingPerformanceStats {
     int totalAtoms = 0;
     int totalGroups = 0;
@@ -76,6 +89,8 @@ static std::chrono::high_resolution_clock::time_point g_lastMeasureTime;
 
 
 namespace {
+/// @name Measurement style bounds
+/// @{
 constexpr float kMinMeasurementLineWidth = 2.0f;
 constexpr float kMaxMeasurementLineWidth = 18.0f;
 constexpr float kMinMeasurementLabelScale = 1.0f;
@@ -85,6 +100,7 @@ constexpr float kMaxAngleArcRadiusScale = 2.0f;
 constexpr float kMinDihedralPlaneOpacity = 0.05f;
 constexpr float kMaxDihedralPlaneOpacity = 0.60f;
 constexpr int kMeasurementValueBaseFontSize = static_cast<int>(14 * 1.5f);
+/// @}
 
 float clampFloatRange(float value, float minValue, float maxValue) {
     return std::clamp(value, minValue, maxValue);
@@ -165,10 +181,18 @@ bool isSameGridShape(const atoms::infrastructure::ChgcarParser::ParseResult& lhs
            lhs.gridShape[2] == rhs.gridShape[2];
 }
 
+/**
+ * @brief CHGCAR density grid를 일정 stride로 downsample한 ParseResult를 만든다.
+ *
+ * @details source의 lattice와 atom 정보는 유지하고 density/spinDensity grid만 줄인다.
+ * Mesh high/medium/low quality dataset을 같은 parser result 구조로 만들기 위한 helper이다.
+ */
 atoms::infrastructure::ChgcarParser::ParseResult createDownsampledChgcarResult(
     const atoms::infrastructure::ChgcarParser::ParseResult& source,
     int factor) {
     atoms::infrastructure::ChgcarParser::ParseResult downsampled = source;
+
+    // 1) Downsample이 불필요하거나 grid shape이 유효하지 않으면 원본 result를 그대로 쓴다.
     if (factor <= 1 || source.density.empty()) {
         return downsampled;
     }
@@ -192,6 +216,7 @@ atoms::infrastructure::ChgcarParser::ParseResult createDownsampledChgcarResult(
         return downsampled;
     }
 
+    // 2) density grid를 VASP/CHGCAR 내부 index 순서에 맞춰 stride sampling한다.
     downsampled.gridShape = { dstNx, dstNy, dstNz };
     downsampled.density.clear();
     downsampled.density.reserve(static_cast<size_t>(dstNx) * static_cast<size_t>(dstNy) * static_cast<size_t>(dstNz));
@@ -224,6 +249,7 @@ atoms::infrastructure::ChgcarParser::ParseResult createDownsampledChgcarResult(
     downsampled.minValue = minValue;
     downsampled.maxValue = maxValue;
 
+    // 3) spin density도 같은 grid 위치만 선택한다. 불완전한 spin buffer는 버린다.
     downsampled.hasSpinPolarization = false;
     downsampled.spinDensity.clear();
     if (source.hasSpinPolarization && source.spinDensity.size() >= srcTotal) {
@@ -245,6 +271,12 @@ atoms::infrastructure::ChgcarParser::ParseResult createDownsampledChgcarResult(
     return downsampled;
 }
 
+/**
+ * @brief 축 정렬 lattice CHGCAR density를 vtkImageData로 변환한다.
+ *
+ * @details 내부 density index는 z-fastest 순서이고 vtkImageData scalar는 x-fastest 순서로
+ * 채워야 하므로 index 변환을 명시적으로 수행한다.
+ */
 vtkSmartPointer<vtkImageData> createChgcarImageData(
     const atoms::infrastructure::ChgcarParser::ParseResult& result) {
     const int nx = result.gridShape[0];
@@ -284,6 +316,9 @@ vtkSmartPointer<vtkImageData> createChgcarImageData(
     return image;
 }
 
+/**
+ * @brief 비직교 lattice CHGCAR density를 실제 lattice 좌표를 가진 vtkStructuredGrid로 변환한다.
+ */
 vtkSmartPointer<vtkStructuredGrid> createChgcarStructuredGrid(
     const atoms::infrastructure::ChgcarParser::ParseResult& result) {
     const int nx = result.gridShape[0];
@@ -337,6 +372,9 @@ vtkSmartPointer<vtkStructuredGrid> createChgcarStructuredGrid(
     return grid;
 }
 
+/**
+ * @brief volume renderer가 사용할 수 있도록 structured grid를 image data로 resampling한다.
+ */
 vtkSmartPointer<vtkImageData> resampleStructuredGridToImage(
     vtkSmartPointer<vtkStructuredGrid> grid, const int dims[3]) {
     if (!grid) {
@@ -352,6 +390,12 @@ vtkSmartPointer<vtkImageData> resampleStructuredGridToImage(
     return resample->GetOutput();
 }
 
+/**
+ * @brief CHGCAR grid에서 surface dataset과 volume dataset을 함께 만든다.
+ *
+ * @details 축 정렬 lattice는 하나의 vtkImageData를 surface/volume에 같이 쓰고,
+ * 비직교 lattice는 surface용 vtkStructuredGrid와 volume용 resampled image를 분리한다.
+ */
 bool createChgcarDataSets(const atoms::infrastructure::ChgcarParser::ParseResult& result,
                           vtkSmartPointer<vtkDataSet>& surfaceDataSet,
                           vtkSmartPointer<vtkDataSet>& volumeDataSet) {
@@ -376,6 +420,9 @@ bool createChgcarDataSets(const atoms::infrastructure::ChgcarParser::ParseResult
     return surfaceDataSet != nullptr;
 }
 
+/**
+ * @brief ChargeDensityUI가 직접 읽는 GridDataEntry로 CHGCAR density를 복사한다.
+ */
 atoms::ui::ChargeDensityUI::GridDataEntry createChgcarGridDataEntry(
     const atoms::infrastructure::ChgcarParser::ParseResult& result,
     const std::string& name) {
@@ -421,6 +468,9 @@ atoms::ui::ChargeDensityUI::GridDataEntry createChgcarGridDataEntry(
     return entry;
 }
 
+/**
+ * @brief 여러 volumetric block 중 하나를 독립 ParseResult처럼 다룰 수 있게 복사한다.
+ */
 atoms::infrastructure::ChgcarParser::ParseResult createChgcarBlockResult(
     const atoms::infrastructure::ChgcarParser::ParseResult& source,
     const atoms::infrastructure::ChgcarParser::VolumetricBlock& block) {
@@ -434,6 +484,12 @@ atoms::infrastructure::ChgcarParser::ParseResult createChgcarBlockResult(
     return result;
 }
 
+/**
+ * @brief BondInfo의 endpoint index/id에서 현재 domain AtomInfo pointer를 찾는다.
+ *
+ * @details 과거 index 기반 bond와 현재 id 기반 bond가 섞일 수 있어 id를 우선하고,
+ * 없으면 original/surrounding index 규칙으로 fallback한다.
+ */
 const atoms::domain::AtomInfo* resolveBondAtom(
     const atoms::domain::BondInfo& bond, bool firstEndpoint) {
     const auto& created = atoms::domain::createdAtoms;
@@ -480,6 +536,9 @@ const atoms::domain::AtomInfo* resolveBondAtom(
     return nullptr;
 }
 
+/**
+ * @brief 두 Cartesian 위치 사이의 Euclidean distance를 계산한다.
+ */
 double calcDistance(const float lhs[3], const float rhs[3]) {
     const double dx = static_cast<double>(lhs[0]) - static_cast<double>(rhs[0]);
     const double dy = static_cast<double>(lhs[1]) - static_cast<double>(rhs[1]);
@@ -487,6 +546,9 @@ double calcDistance(const float lhs[3], const float rhs[3]) {
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+/**
+ * @brief measurement overlay에 사용할 pick 불가 VTK line actor를 만든다.
+ */
 vtkSmartPointer<vtkActor> createMeasurementLineActor(
     const float lhs[3], const float rhs[3]) {
     vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
@@ -546,6 +608,13 @@ std::array<double, 3> pickPerpendicularAxis(const std::array<double, 3>& vec) {
     return { 0.0, 1.0, 0.0 };
 }
 
+/**
+ * @brief 세 atom 위치에서 angle 값, arc geometry, label 위치를 계산한다.
+ *
+ * @details point2를 꼭짓점으로 하는 두 vector를 정규화하고, 짧은 변 길이를 기준으로
+ * arc radius를 잡는다. 두 vector가 반대 방향에 가까워 bisector가 불안정하면 법선과
+ * 수직축을 이용해 label 방향을 보정한다.
+ */
 bool computeAngleMeasurementGeometry(
     const float point1[3],
     const float point2[3],
@@ -564,6 +633,8 @@ bool computeAngleMeasurementGeometry(
         static_cast<double>(point2[1]),
         static_cast<double>(point2[2])
     };
+
+    // 1) 꼭짓점 기준 두 방향 벡터를 만들고 degenerate 입력을 먼저 거른다.
     const std::array<double, 3> vec1 = {
         static_cast<double>(point1[0]) - center[0],
         static_cast<double>(point1[1]) - center[1],
@@ -587,6 +658,7 @@ bool computeAngleMeasurementGeometry(
     const double cosine = std::clamp(dotVector(dir1, dir2), -1.0, 1.0);
     angleDeg = std::acos(cosine) * kRadToDeg;
 
+    // 2) 짧은 edge 길이에 비례하는 arc와 arc endpoint를 만든다.
     const double radius = std::max(
         0.05,
         std::min(len1, len2) * 0.35 * std::max(0.05, arcRadiusScale));
@@ -602,6 +674,7 @@ bool computeAngleMeasurementGeometry(
         center[2] + dir2[2] * radius
     };
 
+    // 3) label은 angle bisector 방향에 둔다. 180도 부근은 수직축 fallback을 사용한다.
     std::array<double, 3> bisector = {
         dir1[0] + dir2[0],
         dir1[1] + dir2[1],
@@ -629,6 +702,9 @@ bool computeAngleMeasurementGeometry(
     return true;
 }
 
+/**
+ * @brief distance measurement를 끊어진 선분 스타일의 VTK actor로 만든다.
+ */
 vtkSmartPointer<vtkActor> createSegmentedDistanceLineActor(
     const float lhs[3], const float rhs[3]) {
     constexpr int kSegmentCount = 20;
@@ -685,6 +761,9 @@ vtkSmartPointer<vtkActor> createSegmentedDistanceLineActor(
     return actor;
 }
 
+/**
+ * @brief angle measurement arc actor를 만든다.
+ */
 vtkSmartPointer<vtkActor> createAngleArcActor(
     const std::array<double, 3>& start,
     const std::array<double, 3>& end,
@@ -707,6 +786,9 @@ vtkSmartPointer<vtkActor> createAngleArcActor(
     return actor;
 }
 
+/**
+ * @brief measurement 값 label을 world 좌표 기준 vtkTextActor로 만든다.
+ */
 vtkSmartPointer<vtkActor2D> createMeasurementValueTextActor(
     const std::string& text,
     const std::array<double, 3>& worldPosition) {
@@ -733,6 +815,9 @@ vtkSmartPointer<vtkActor2D> createMeasurementValueTextActor(
     return actor;
 }
 
+/**
+ * @brief distance measurement label을 두 atom의 midpoint에 배치한다.
+ */
 vtkSmartPointer<vtkActor2D> createDistanceTextActor(const std::string& text, const float lhs[3], const float rhs[3]) {
     const std::array<double, 3> midpoint = {
         (static_cast<double>(lhs[0]) + static_cast<double>(rhs[0])) * 0.5,
@@ -742,24 +827,36 @@ vtkSmartPointer<vtkActor2D> createDistanceTextActor(const std::string& text, con
     return createMeasurementValueTextActor(text, midpoint);
 }
 
+/**
+ * @brief Angstrom 단위 distance 표시 문자열을 만든다.
+ */
 std::string formatDistanceText(double distance) {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(4) << distance;
     return oss.str();
 }
 
+/**
+ * @brief degree 단위 angle 표시 문자열을 만든다.
+ */
 std::string formatAngleText(double angleDeg) {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(4) << angleDeg << "°";
     return oss.str();
 }
 
+/**
+ * @brief degree 단위 dihedral angle 표시 문자열을 만든다.
+ */
 std::string formatDihedralText(double angleDeg) {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(4) << angleDeg << "°";
     return oss.str();
 }
 
+/**
+ * @brief center 계열 measurement의 좌표 표시 문자열을 만든다.
+ */
 std::string formatCenterCoordinateText(
     AtomsTemplate::MeasurementType type,
     const std::array<double, 3>& centerPos) {
@@ -774,6 +871,9 @@ std::string formatCenterCoordinateText(
     return oss.str();
 }
 
+/**
+ * @brief float[3] 위치를 geometry helper용 double vector로 변환한다.
+ */
 std::array<double, 3> toVec3(const float pos[3]) {
     return {
         static_cast<double>(pos[0]),
@@ -782,28 +882,37 @@ std::array<double, 3> toVec3(const float pos[3]) {
     };
 }
 
+/// 3D vector subtraction helper.
 std::array<double, 3> subtractVector(
     const std::array<double, 3>& lhs,
     const std::array<double, 3>& rhs) {
     return { lhs[0] - rhs[0], lhs[1] - rhs[1], lhs[2] - rhs[2] };
 }
 
+/// 3D vector addition helper.
 std::array<double, 3> addVector(
     const std::array<double, 3>& lhs,
     const std::array<double, 3>& rhs) {
     return { lhs[0] + rhs[0], lhs[1] + rhs[1], lhs[2] + rhs[2] };
 }
 
+/// 3D vector scalar multiplication helper.
 std::array<double, 3> scaleVector(const std::array<double, 3>& vec, double scale) {
     return { vec[0] * scale, vec[1] * scale, vec[2] * scale };
 }
 
+/**
+ * @brief vector에서 plane normal 방향 성분을 제거한다.
+ */
 std::array<double, 3> projectVectorToPlane(
     const std::array<double, 3>& vec,
     const std::array<double, 3>& planeNormalUnit) {
     return subtractVector(vec, scaleVector(planeNormalUnit, dotVector(vec, planeNormalUnit)));
 }
 
+/**
+ * @brief Rodrigues formula로 vector를 axis 기준 회전한다.
+ */
 std::array<double, 3> rotateVectorAroundAxis(
     const std::array<double, 3>& vec,
     const std::array<double, 3>& axisUnit,
@@ -816,14 +925,23 @@ std::array<double, 3> rotateVectorAroundAxis(
     return addVector(addVector(term1, term2), term3);
 }
 
+/**
+ * @brief dihedral measurement actor 생성에 필요한 계산 결과 묶음.
+ */
 struct DihedralGeometry {
-    double dihedralDeg = 0.0;
-    std::array<double, 3> textPos {};
-    std::array<std::array<double, 3>, 4> helperPlaneQuadA {};
-    std::array<std::array<double, 3>, 4> helperPlaneQuadB {};
-    std::vector<std::array<double, 3>> helperArcPoints;
+    double dihedralDeg = 0.0; ///< Oriented dihedral angle in degrees.
+    std::array<double, 3> textPos {}; ///< Value label world position.
+    std::array<std::array<double, 3>, 4> helperPlaneQuadA {}; ///< First helper plane quad.
+    std::array<std::array<double, 3>, 4> helperPlaneQuadB {}; ///< Second helper plane quad.
+    std::vector<std::array<double, 3>> helperArcPoints; ///< Polyline points for the helper arc.
 };
 
+/**
+ * @brief 네 atom 위치에서 oriented dihedral angle과 보조 plane/arc geometry를 계산한다.
+ *
+ * @details p2-p3 bond를 회전축으로 사용한다. bond vector나 plane normal이 degenerate이면
+ * actor를 만들 수 없으므로 false를 반환한다.
+ */
 bool computeDihedralMeasurementGeometry(
     const float point1[3],
     const float point2[3],
@@ -834,6 +952,7 @@ bool computeDihedralMeasurementGeometry(
     constexpr double kPi = 3.14159265358979323846;
     constexpr double kRadToDeg = 180.0 / kPi;
 
+    // 1) 입력 point를 vector helper 형식으로 변환하고 세 bond vector를 만든다.
     const auto p1 = toVec3(point1);
     const auto p2 = toVec3(point2);
     const auto p3 = toVec3(point3);
@@ -843,6 +962,7 @@ bool computeDihedralMeasurementGeometry(
     const auto b2 = subtractVector(p3, p2);
     const auto b3 = subtractVector(p4, p3);
 
+    // 2) 중앙 bond와 양쪽 plane normal이 유효한지 먼저 검증한다.
     const double b2Len = vectorNorm(b2);
     if (b2Len <= kEps) {
         return false;
@@ -856,6 +976,7 @@ bool computeDihedralMeasurementGeometry(
         return false;
     }
 
+    // 3) oriented dihedral angle을 계산한다. 부호는 p2-p3 축 회전 방향을 따른다.
     const auto axis23 = normalizeVector(b2);
     // Wikipedia (polymer physics) oriented dihedral definition:
     // phi = atan2(|b2| * dot(b1, cross(b2,b3)), dot(cross(b1,b2), cross(b2,b3)))
@@ -864,6 +985,7 @@ bool computeDihedralMeasurementGeometry(
     const double angleRad = std::atan2(y, x);
     geometry.dihedralDeg = angleRad * kRadToDeg;
 
+    // 4) p2-p3 축에 수직인 투영 vector로 arc 시작/끝 방향을 만든다.
     const auto proj1 = projectVectorToPlane(b1, axis23);
     const auto proj3 = projectVectorToPlane(b3, axis23);
     const double proj1Len = vectorNorm(proj1);
@@ -880,6 +1002,7 @@ bool computeDihedralMeasurementGeometry(
     }
     const auto mid23 = scaleVector(addVector(p2, p3), 0.5);
 
+    // 5) 두 helper plane은 중앙 bond 주변의 얇은 quad로 표시한다.
     const double arcRadius = std::max(0.05, std::min(proj1Len, proj3Len) * 0.6);
     const double planeRadius = std::max(0.05, arcRadius * 1.0);
     const double halfLen = std::max(0.08, b2Len * 0.55);
@@ -901,6 +1024,7 @@ bool computeDihedralMeasurementGeometry(
         subtractVector(subtractVector(mid23, axisOffset), planeOffset3)
     };
 
+    // 6) angle 크기에 맞춰 helper arc polyline을 sampling한다.
     int arcResolution = 48;
     if (std::fabs(angleRad) < (kPi / 12.0)) {
         arcResolution = 24;
@@ -916,6 +1040,7 @@ bool computeDihedralMeasurementGeometry(
         geometry.helperArcPoints.push_back(addVector(mid23, scaleVector(dir, arcRadius)));
     }
 
+    // 7) label은 arc 중간 방향에서 중앙 bond 축으로 조금 띄워 배치한다.
     const auto textDir = normalizeVector(rotateVectorAroundAxis(startDir, axis23, angleRad * 0.5));
     const double textRadius = arcRadius * 1.18;
     const double textAxisOffset = std::max(0.02, arcRadius * 0.12);
@@ -926,6 +1051,9 @@ bool computeDihedralMeasurementGeometry(
     return true;
 }
 
+/**
+ * @brief dihedral helper plane quad를 반투명 surface actor로 만든다.
+ */
 vtkSmartPointer<vtkActor> createDihedralHelperPlaneActor(
     const std::array<std::array<double, 3>, 4>& quad) {
     vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
@@ -958,6 +1086,9 @@ vtkSmartPointer<vtkActor> createDihedralHelperPlaneActor(
     return actor;
 }
 
+/**
+ * @brief dihedral helper arc polyline actor를 만든다.
+ */
 vtkSmartPointer<vtkActor> createDihedralHelperArcActor(
     const std::vector<std::array<double, 3>>& arcPoints) {
     if (arcPoints.size() < 2) {
@@ -997,6 +1128,9 @@ vtkSmartPointer<vtkActor> createDihedralHelperArcActor(
     return actor;
 }
 
+/**
+ * @brief measurement pick 순서에 사용할 overlay 색상을 반환한다.
+ */
 std::array<double, 3> measurementOrderColor(size_t order) {
     switch (order) {
     case 1:
@@ -1010,20 +1144,32 @@ std::array<double, 3> measurementOrderColor(size_t order) {
     }
 }
 
+/**
+ * @brief style index를 반복 palette 색상으로 변환한다.
+ */
 std::array<double, 3> measurementStyleColor(size_t styleIndex) {
     constexpr size_t kPaletteSize = 4;
     return measurementOrderColor((styleIndex % kPaletteSize) + 1);
 }
 
+/**
+ * @brief 화면 selection shell이 atom sphere보다 살짝 크게 보이도록 radius를 계산한다.
+ */
 double renderedSelectionSphereRadius(const atoms::domain::AtomInfo& atom) {
     return std::max(0.01, static_cast<double>(atom.radius) * 0.5 + 0.01);
 }
 
+/**
+ * @brief world radius를 selection marker text size 범위로 변환한다.
+ */
 int plusTextFontSizeFromRadius(double radiusWorld) {
     const int raw = static_cast<int>(std::lround(radiusWorld * 36.0));
     return std::clamp(raw, 18, 72);
 }
 
+/**
+ * @brief center measurement 위치에 표시할 '+' text actor를 만든다.
+ */
 vtkSmartPointer<vtkActor2D> createPlusTextActor(
     const std::array<double, 3>& worldPosition,
     double radiusWorld,
@@ -1050,6 +1196,9 @@ vtkSmartPointer<vtkActor2D> createPlusTextActor(
     return actor;
 }
 
+/**
+ * @brief center measurement 위치에 표시할 원형 text actor를 만든다.
+ */
 vtkSmartPointer<vtkActor2D> createCircleTextActor(
     const std::array<double, 3>& worldPosition,
     double radiusWorld,
@@ -1079,6 +1228,9 @@ vtkSmartPointer<vtkActor2D> createCircleTextActor(
     return actor;
 }
 
+/**
+ * @brief measurement pick 후보 atom을 감싸는 wireframe shell actor를 만든다.
+ */
 vtkSmartPointer<vtkActor> createMeasurementPickShellActor(
     const atoms::domain::AtomInfo& atom,
     size_t order) {
@@ -1110,6 +1262,9 @@ vtkSmartPointer<vtkActor> createMeasurementPickShellActor(
     return actor;
 }
 
+/**
+ * @brief 일반 created atom selection 표시용 wireframe shell actor를 만든다.
+ */
 vtkSmartPointer<vtkActor> createCreatedAtomSelectionShellActor(const atoms::domain::AtomInfo& atom) {
     vtkSmartPointer<vtkSphereSource> source = vtkSmartPointer<vtkSphereSource>::New();
     const double renderedRadius = renderedSelectionSphereRadius(atom);
@@ -1137,6 +1292,9 @@ vtkSmartPointer<vtkActor> createCreatedAtomSelectionShellActor(const atoms::doma
     return actor;
 }
 
+/**
+ * @brief measurement pick 순서를 표시하는 world-anchored text actor를 만든다.
+ */
 vtkSmartPointer<vtkActor2D> createMeasurementOrderTextActor(
     const atoms::domain::AtomInfo& atom,
     size_t order) {
@@ -1170,48 +1328,45 @@ vtkSmartPointer<vtkActor2D> createMeasurementOrderTextActor(
 } // namespace
 
 // ============================================================================
-// (251212) ATOM RENDERING SYSTEM
+// Atom rendering bridge
 // ============================================================================
 
-// struct AtomInfo --> atom_manager.h 濡??대룞
+// AtomInfo storage is owned by atoms::domain::atom_manager.
 using atoms::domain::createdAtoms;
 using atoms::domain::surroundingAtoms;
 
-// struct AtomGroupInfo --> atom_manager.h 濡??대룞
+// AtomGroupInfo storage is owned by atoms::domain::atom_manager.
 using atoms::domain::atomGroups;
 
-// (251211) 濡쒖쭅 ?뚰듃??domain layer濡?遺꾨━??
-// addAtomToGroup, initializeAtomGroup, removeAtomFromGroup
-
-/*
- * Called by applyAtomChanges, createAtomSphere
- * m_vtkRenderer ?묎렐???꾪븳 wrapper
-*/
+/**
+ * @brief domain atom group을 보장하고 AtomsTemplate renderer pipeline을 초기화한다.
+ *
+ * @details domain 생성 로직은 atom_manager에 두고, singleton facade가 보유한
+ * VTKRenderer 접근만 이 wrapper에서 연결한다.
+ */
 void initializeAtomGroup(const std::string& symbol, float radius) {
-    // ?꾨찓?? 洹몃９ ?곗씠???앹꽦/?낅뜲?댄듃
+    // 1) CPU/domain group 데이터를 생성하거나 갱신한다.
     atoms::domain::initializeAtomGroup(symbol, radius);
 
-    // ?ㅼ??ㅽ듃?덉씠?? ?뚮뜑留??뚯씠?꾨씪??珥덇린?붾뒗 AtomsTemplate媛 ?대떦
+    // 2) renderer pipeline 초기화는 facade가 소유한 VTKRenderer로 위임한다.
     AtomsTemplate::Instance().initializeUnifiedAtomGroupVTK(symbol, radius);
 }
 
 /**
- * 諛곗튂?낅뜲?댄듃 ?쒖뒪?쒖뿉???ъ슜?? * m_vtkRenderer ?묎렐???꾪븳 wrapper
+ * @brief BatchUpdateSystem이 symbol별 atom group renderer 갱신을 요청하는 wrapper.
  */
 void updateUnifiedAtomGroupVTK(const std::string& symbol) {
     AtomsTemplate::Instance().updateUnifiedAtomGroupVTK(symbol);
 }
 
-/*
- * Called by applyAtomChanges, LoadXSFFile, 
- *           createSurroundingAtoms, hideSurroundingAtoms
- * ?쒓굅 濡쒖쭅? domain??遺꾨━
-*/
+/**
+ * @brief domain atom group에서 atom을 제거하고 필요한 renderer update를 batch queue에 등록한다.
+ */
 void removeAtomFromGroup(const std::string& symbol, uint32_t atomId) {
-    // ?꾨찓?? 洹몃９ ?곗씠????젣
+    // 1) 실제 제거는 domain layer에서 처리한다.
     bool removed = atoms::domain::removeAtomFromGroup(symbol, atomId);
 
-    // ?ㅼ??ㅽ듃?덉씠?? VTK ?낅뜲?댄듃??AtomsTemplate媛 ?ㅼ?以꾨쭅
+    // 2) 제거가 발생한 group만 renderer 갱신 대상으로 예약한다.
     if (removed) {
         if (auto* batch = AtomsTemplate::Instance().batchSystem()) {
             batch->scheduleAtomGroupUpdate(symbol);
@@ -1223,46 +1378,46 @@ void removeAtomFromGroup(const std::string& symbol, uint32_t atomId) {
 // Bonds
 // ============================================================================
 
-// struct BondInfo --> bond_manager.h 濡??대룞
+// BondInfo storage is owned by atoms::domain::bond_manager.
 using atoms::domain::createdBonds;
 using atoms::domain::surroundingBonds;
 
-static float bondScalingFactor = 1.0f; // Default scaling factor
-static float bondToleranceFactor = 0.10f;
-static float bondThickness = 1.0f;      // 寃고빀 ?먭퍡 (湲곕낯媛?1.0)
-static float bondOpacity = 1.0f;        // 寃고빀 ?щ챸??(湲곕낯媛?1.0)
+static float bondScalingFactor = 1.0f; ///< Bond length/radius scaling factor used by domain bond creation.
+static float bondToleranceFactor = 0.10f; ///< Bond detection tolerance factor.
+static float bondThickness = 1.0f; ///< Default bond line/cylinder thickness.
+static float bondOpacity = 1.0f; ///< Default bond actor opacity.
 
-static uint32_t nextBondId = 1;
+static uint32_t nextBondId = 1; ///< Monotonic id source for created bonds.
 
-// struct BondGroupInfo --> bond_manager.h 濡??대룞
+// BondGroupInfo storage is owned by atoms::domain::bond_manager.
 using atoms::domain::bondGroups;
 
 // ============================================================================
-//  (251215) BOND RENDERING SYSTEM
+// Bond rendering bridge
 // ============================================================================
 
 /**
- * @brief 寃고빀 洹몃９ 珥덇린??(?꾩뿭 ?⑥닔 ?섑띁)
+ * @brief domain bond group과 renderer pipeline을 함께 초기화한다.
  */
 void initializeBondGroup(const std::string& key, float radius) {
-    // ?꾨찓?? 洹몃９ ?곗씠???앹꽦/?낅뜲?댄듃
+    // 1) CPU/domain bond group 데이터를 생성하거나 갱신한다.
     atoms::domain::initializeBondGroup(key, radius);
 
-    // ?ㅼ??ㅽ듃?덉씠?? ?뚮뜑留??뚯씠?꾨씪??珥덇린?붾뒗 AtomsTemplate媛 ?대떦
+    // 2) renderer pipeline 초기화는 facade가 소유한 renderer로 위임한다.
     AtomsTemplate::Instance().initializeBondGroupVTK(key, radius);
 }
 
 /**
- * @brief 紐⑤뱺 寃고빀 洹몃９ ?뺣━ (?꾩뿭 ?⑥닔 ?섑띁)
+ * @brief 모든 bond group의 renderer actor와 domain group 데이터를 정리한다.
  */
 void clearAllBondGroups() {
     SPDLOG_INFO("Clearing all 2-color bond groups...");
     
     try {
-        // VTKRenderer瑜??듯븳 VTK ?뚯씠?꾨씪???뺣━
+        // 1) renderer pipeline을 먼저 비워 화면 actor 참조를 제거한다.
         AtomsTemplate::Instance().clearAllBondGroupsVTK();
         
-        // bondGroups ?곗씠??援ъ“ ?뺣━
+        // 2) CPU/domain group container를 비운다.
         atoms::domain::clearAllBondGroups();
         
         SPDLOG_INFO("All 2-color bond groups cleared successfully");
@@ -1273,13 +1428,13 @@ void clearAllBondGroups() {
 }
 
 // ============================================================================
-// ?앹꽦?? ?뚮㈇?? 硫붿씤 ?뚮뜑留??⑥닔 
+// Construction and teardown
 // ============================================================================
 
 AtomsTemplate::AtomsTemplate() {
     surroundingsVisible = false;
 
-    // *** 異붽?: ElementDatabase 珥덇린??***
+    // 1) Domain singleton/cache와 기본 cell matrix를 초기화한다.
     m_elementDB = &atoms::domain::ElementDatabase::getInstance();
     
     float identity[3][3] = {
@@ -1290,43 +1445,25 @@ AtomsTemplate::AtomsTemplate() {
     atoms::domain::setCellMatrix(identity);
     atoms::domain::setCellModified(false);
     
-    // BatchUpdateSystem 초기화
+    // 2) Rendering infrastructure는 AtomsTemplate이 소유하고 하위 UI/도메인에 전달한다.
     m_batchSystem = std::make_unique<atoms::infrastructure::BatchUpdateSystem>(this);
-
-    // VTKRenderer 珥덇린??(Phase 2 異붽?)
     m_vtkRenderer = std::make_unique<atoms::infrastructure::VTKRenderer>();
-
-    // BondRenderer 珥덇린??(CP2 異붽?)
     m_bondRenderer = std::make_unique<atoms::infrastructure::BondRenderer>(m_vtkRenderer.get());
-
-    // [異붽?] FileIOManager 珥덇린??(Phase 3)
     m_fileIOManager = std::make_unique<atoms::infrastructure::FileIOManager>(this);
 
-    // AtomEditorUI 초기화
+    // 3) ImGui window/controller objects를 생성한다.
     m_atomEditorUI = std::make_unique<atoms::ui::AtomEditorUI>(this);
-
-    // BondUI 초기화
     m_bondUI = std::make_unique<atoms::ui::BondUI>(this);
-
-    // CellInfoUI 초기화
     m_cellInfoUI = std::make_unique<atoms::ui::CellInfoUI>(this);
-
-    // BZPlotUI 초기화
     m_bzPlotUI = std::make_unique<atoms::ui::BZPlotUI>(this);
     m_bzPlotController = std::make_unique<atoms::domain::BZPlotController>();
-
-    // SurroundingAtomManager 珥덇린??(CP8 異붽?)
     m_surroundingAtomManager = std::make_unique<atoms::domain::SurroundingAtomManager>(this);
-
-    // PeriodicTableUI 초기화
     m_periodicTableUI = std::make_unique<atoms::ui::PeriodicTableUI>(this);
-
-    // BravaisLatticeUI 초기화
     m_bravaisLatticeUI = std::make_unique<atoms::ui::BravaisLatticeUI>(this);
 
     SPDLOG_DEBUG("AtomsTemplate initialized with clean state");
 
-    // ChargeDensityUI 초기화
+    // 4) Charge density UI는 structure/grid state를 참조하므로 마지막에 준비한다.
     m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
     SPDLOG_DEBUG("AtomsTemplate initialized with ChargeDensityUI");    
 }
@@ -1335,20 +1472,21 @@ AtomsTemplate::~AtomsTemplate() {
     SPDLOG_INFO("AtomsTemplate destructor called - starting cleanup");
     
     try {
+        // 1) Viewer에 등록된 selection/measurement overlay actor를 먼저 제거한다.
         clearCreatedAtomSelectionVisuals();
         clearAllCenterMeasurements();
         clearAllDihedralMeasurements();
         clearAllAngleMeasurements();
         clearAllDistanceMeasurements();
 
-        // VTKRenderer瑜??듯븳 ?뺣━
+        // 2) renderer가 소유한 atom/bond/cell pipeline을 정리한다.
         if (m_vtkRenderer) {
             m_vtkRenderer->clearAllAtomGroupsVTK();
             m_vtkRenderer->clearAllBondGroups();
             m_vtkRenderer->clearUnitCell();
         }
         
-        // ?곗씠??援ъ“ ?뺣━
+        // 3) domain 전역 container와 legacy visibility flag를 초기화한다.
         createdAtoms.clear();
         createdBonds.clear();
         surroundingAtoms.clear();
@@ -1360,8 +1498,8 @@ AtomsTemplate::~AtomsTemplate() {
         
         SPDLOG_INFO("AtomsTemplate destructor completed successfully");
     
-    // ChargeDensityUI 초기화
-    m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
+        // Existing teardown path keeps this reset for compatibility with previous lifecycle behavior.
+        m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Critical exception in AtomsTemplate destructor: {}", e.what());
     }
@@ -1432,7 +1570,7 @@ bool AtomsTemplate::IsAtomGroupVisible(const std::string& symbol) const {
     if (it != m_AtomGroupVisibility.end()) {
         return it->second;
     }
-    // 湲곕낯媛? ?꾩껜 援ъ“ visibility ?곕쫫
+    // 명시 override가 없으면 전체 structure visibility를 따른다.
     return m_StructureVisible;
 }
 
@@ -2096,10 +2234,12 @@ void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
 }
 
 void AtomsTemplate::renderChargeDensityViewerContent() {
+    // 1) menu/request 경로에서 열린 section 요청을 소비한다.
     if (m_PendingAdvancedSection == PendingAdvancedSection::ChargeDensity) {
         m_PendingAdvancedSection = PendingAdvancedSection::None;
     }
 
+    // 2) Simple view는 ChargeDensityUI가 자체 grid/isosurface control을 모두 렌더링한다.
     applyChargeDensityViewType();
     ImGui::Spacing();
 
@@ -2117,6 +2257,7 @@ void AtomsTemplate::renderChargeDensityViewerContent() {
     std::vector<int32_t> volumeMeshIds;
     std::vector<std::string> volumeMeshNames;
 
+    // 3) Advanced view는 XSF structure 아래의 volume mesh child만 선택 대상으로 수집한다.
     meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
         if (!node) {
             return;
@@ -2151,6 +2292,7 @@ void AtomsTemplate::renderChargeDensityViewerContent() {
         return;
     }
 
+    // 4) ModelTree selection과 panel combo selection을 동기화한다.
     static int selectedIndex = 0;
     static int32_t lastTreeSelection = -1;
 
@@ -2184,6 +2326,8 @@ void AtomsTemplate::renderChargeDensityViewerContent() {
 
     int32_t activeMeshId = volumeMeshIds[selectedIndex];
     m_ActiveChargeDensityGridMeshId = activeMeshId;
+
+    // 5) active mesh의 volume 설정을 ChargeDensityUI data panel과 MeshDetail control에 반영한다.
     syncChargeDensityUiToAdvancedMesh(activeMeshId);
     if (m_chargeDensityUI) {
         m_chargeDensityUI->renderDataInformation();
@@ -2287,6 +2431,7 @@ void AtomsTemplate::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
 
 
 void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
+    // 1) App에서 전달한 강제 layout 요청은 제한된 frame 동안만 ImGui next-window state로 적용한다.
     auto applyForcedWindowLayout = [](WindowLayoutRequest& request) {
         if (!request.enabled || request.framesRemaining <= 0) {
             return;
@@ -2302,6 +2447,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
         }
     };
 
+    // 2) menu 요청이 있으면 해당 collapsing header를 이번 frame에 강제로 연다.
     auto requestBuilderSectionOpen = [&](PendingBuilderSection section) {
         if (m_PendingBuilderSection == section) {
             ImGui::SetNextItemOpen(true, ImGuiCond_Always);
@@ -2315,6 +2461,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
         }
     };
 
+    // 3) Builder window는 template/periodic table/BZ plot controller를 한 창에 묶는다.
     auto renderBuilderContents = [&]() {
         requestBuilderSectionOpen(PendingBuilderSection::BravaisLatticeTemplates);
         if (ImGui::CollapsingHeader("Crystal Templates")) {
@@ -2338,6 +2485,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
         }
     };
 
+    // 4) Editor window는 atom/bond/cell 편집 UI를 한 창에 묶는다.
     auto renderEditorContents = [&]() {
         requestEditorSectionOpen(PendingEditorSection::Atoms);
         if (ImGui::CollapsingHeader("Created Atoms")) {
@@ -2365,7 +2513,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
     // Crystal Builder 창
     if (openBuilder != nullptr) {
         if (*openBuilder) {
-            // ??李??ш린 ?ㅼ젙 (泥섏쓬 ?대┫ ?뚮쭔 ?곸슜)
+            // 5) 외부 open flag가 있으면 창 닫힘 상태를 호출자와 공유한다.
             ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
             applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
             
@@ -2388,7 +2536,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
     // Crystal Editor 창
     if (openEditor != nullptr) {
         if (*openEditor) {
-            // ??李??ш린 ?ㅼ젙 (泥섏쓬 ?대┫ ?뚮쭔 ?곸슜)
+            // 6) editor도 동일하게 open flag와 forced layout을 적용한다.
             ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
             applyForcedWindowLayout(m_EditorWindowLayoutRequest);
             
@@ -2410,6 +2558,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
 }
 
 void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
+    // 1) Advanced window layout 요청은 별도 state로 관리한다.
     auto applyForcedWindowLayout = [&](WindowLayoutRequest& request) {
         if (!request.enabled || request.framesRemaining <= 0) {
             return;
@@ -2425,6 +2574,7 @@ void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
         }
     };
 
+    // 2) Charge density와 slice viewer section을 하나의 Advanced panel에 렌더링한다.
     auto renderChargeDensityViewer = [&]() {
         if (m_PendingAdvancedSection == PendingAdvancedSection::ChargeDensity) {
             ImGui::SetNextItemOpen(true, ImGuiCond_Always);
@@ -2447,6 +2597,7 @@ void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
                 std::vector<int32_t> volumeMeshIds;
                 std::vector<std::string> volumeMeshNames;
 
+                // 3) Advanced mode에서는 structure child volume mesh를 직접 선택해 MeshDetail control을 연다.
                 meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
                     if (!node) {
                         return;
@@ -2523,6 +2674,7 @@ void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
         }
     };
 
+    // 4) openAdvanced pointer가 있으면 caller가 창 close state를 소유한다.
     if (openAdvanced != nullptr) {
         if (*openAdvanced) {
             ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
@@ -2596,6 +2748,7 @@ void AtomsTemplate::setGridChargeDensitySuppressed(bool suppressed) {
 }
 
 bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structureId) {
+    // 1) Simple/Slice view는 ChargeDensityUI 내부 grid visibility를 먼저 확인한다.
     if (m_chargeDensityUI &&
         (structureId < 0 || m_ChargeDensityStructureId == structureId)) {
         if (m_chargeDensityUI->isAnySimpleGridVisible() ||
@@ -2605,6 +2758,7 @@ bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structure
     }
 
     MeshManager& meshManager = MeshManager::Instance();
+    // 2) Advanced view는 MeshManager tree의 volume mesh 표시 상태를 검사한다.
     auto hasVisibleAdvancedGrid = [&](const TreeNode* node) {
         if (!node) {
             return false;
@@ -2617,6 +2771,7 @@ bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structure
                IsChargeDensityAdvancedGridVisible(node->GetId(), true);
     };
 
+    // 3) 특정 structure가 주어지면 해당 structure node의 child grid만 검사한다.
     if (structureId >= 0) {
         const TreeNode* structureNode = meshManager.GetMeshTree()->GetTreeNodeById(structureId);
         if (!structureNode) {
@@ -2632,6 +2787,7 @@ bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structure
         return false;
     }
 
+    // 4) structure id가 없으면 전체 tree에서 visible advanced grid가 하나라도 있는지 찾는다.
     bool anyVisible = false;
     meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
         if (anyVisible || !node || node->GetId() <= 0) {
@@ -2722,6 +2878,7 @@ void AtomsTemplate::ParseXSFFileWithManager(const std::string& filePath) {
 }
 
 bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
+    // 1) BZ plot mode는 cell/renderer state를 점유하므로 import 적용 전에 종료한다.
     if (m_bzPlotUI && m_bzPlotUI->IsShowingBZ()) {
         exitBZPlotMode();
         m_bzPlotUI->SetShowingBZ(false);
@@ -2731,6 +2888,7 @@ bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager
 
     std::vector<uint32_t> newAtomIds;
     try {
+        // 2) parser가 제공한 lattice vector를 domain cell과 unit cell actor에 반영한다.
         if (renderCell) {
             for (int i = 0; i < 3; ++i) {
                 for (int j = 0; j < 3; ++j) {
@@ -2745,6 +2903,7 @@ bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager
             atoms::domain::setCellVisible(false);
         }
 
+        // 3) atom은 element database의 기본 색상/반지름으로 생성하고 id를 수집한다.
         const auto& elementDB = atoms::domain::ElementDatabase::getInstance();
         for (const auto& atom : result.atoms) {
             const std::string& symbol = atom.symbol;
@@ -2757,6 +2916,7 @@ bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager
             }
         }
 
+        // 4) 새로 들어온 atom subset만 대상으로 bond를 생성해 기존 structure와 섞이지 않게 한다.
         if (!newAtomIds.empty()) {
             createBondsForAtoms(newAtomIds, true, false, false);
         }
@@ -2784,17 +2944,16 @@ bool AtomsTemplate::LoadMOLParsedData(
     return LoadPOSCARParsedData(result);
 }
 
-// setBravaisLattice, LoadXSFFile에서 호출
 void AtomsTemplate::clearAllUnifiedAtomGroups() {
     SPDLOG_INFO("Clearing all unified atom groups...");
     try {
-        // 1) ?뚮뜑留??뚯씠?꾨씪???뺣━ (?명봽??
+        // 1) renderer pipeline과 label actor를 먼저 제거한다.
         if (m_vtkRenderer) {
             m_vtkRenderer->clearAllAtomGroupsVTK();
             m_vtkRenderer->clearAllAtomLabelActors();
         }
 
-        // 2) ?꾨찓???곗씠???뺣━
+        // 2) domain atom group container를 비운다.
         atoms::domain::clearAllAtomGroups();
 
         SPDLOG_INFO("Successfully cleared all unified atom groups");
@@ -2804,15 +2963,19 @@ void AtomsTemplate::clearAllUnifiedAtomGroups() {
 }
 
 void AtomsTemplate::resetStructure() {
+    // 1) measurement/selection actor는 atom container를 비우기 전에 먼저 제거한다.
     clearAllCenterMeasurements();
     clearAllDihedralMeasurements();
     clearAllAngleMeasurements();
     clearAllDistanceMeasurements();
+
+    // 2) atom domain state와 id 기반 visibility override를 초기화한다.
     createdAtoms.clear();
     surroundingAtoms.clear();
     m_AtomVisibilityById.clear();
     m_AtomLabelVisibilityById.clear();
 
+    // 3) atom/bond renderer group과 unit cell actor를 정리한다.
     clearAllUnifiedAtomGroups();
     clearAllBonds();
     m_BondVisibilityById.clear();
@@ -2825,22 +2988,21 @@ void AtomsTemplate::resetStructure() {
     atoms::domain::setCellVisible(false);
     cellInfo.hasCell = false;
 
+    // 4) charge density mesh/actor state도 현재 structure reset 범위에 포함한다.
     ClearChargeDensity();
 
 }
 
-// struct CellInfo --> cell_manager.h 濡??대룞
+// CellInfo storage is owned by atoms::domain::cell_manager.
 
 bool AtomsTemplate::isCellVisible() const {
     return atoms::domain::isCellVisible();
 }
 
-// cellInfo가 수정되었거나, 단위행렬이 아니면 Cell이 정의된 것으로 판단
 bool AtomsTemplate::hasUnitCell() const {
     return atoms::domain::hasUnitCell();
 }
 
-// Surroundings visible getter/setter 援ы쁽 異붽?
 bool AtomsTemplate::isSurroundingsVisible() const {
     return surroundingsVisible;
 }
@@ -2888,12 +3050,9 @@ void AtomsTemplate::setBravaisLattice(
     }
 
     try {
-        // 기존 구조 초기화
         BatchGuard guard = createBatchGuard();
 
-        // ========================================================================
-        // 1. Domain Layer?먯꽌 寃⑹옄 踰≫꽣 怨꾩궛
-        // ========================================================================
+        // 1) Bravais parameter를 domain generator에 넘겨 cell matrix를 계산한다.
         float cellMatrix[3][3];
         atoms::domain::CrystalStructureGenerator::generateLatticeVectors(
             type, params, cellMatrix
@@ -2908,16 +3067,13 @@ void AtomsTemplate::setBravaisLattice(
                      cellMatrix[0][2], cellMatrix[1][2], cellMatrix[2][2]);
         
         if (preserveExistingAtoms) {
-            // ========================================================================
-            // 2. Unit Cell 媛깆떊 (?먯옄 ?좎?)
-            // ========================================================================
+            // 2-A) 기존 atom을 유지하는 경로: unit cell만 교체하고 fractional 좌표로 위치를 재계산한다.
             SPDLOG_INFO("Updating unit cell while preserving existing atoms...");
             clearUnitCell();
             createUnitCell(cellMatrix);
 
             for (auto& atom : createdAtoms) {
                 float cartPos[3];
-                // Direct(분수) 좌표 -> Cartesian 변환
                 atoms::domain::fractionalToCartesian(atom.fracPosition, cartPos, cellMatrix);
 
                 atom.position[0] = cartPos[0];
@@ -2963,6 +3119,7 @@ void AtomsTemplate::setBravaisLattice(
                 scheduleAtomGroupUpdate(atom.symbol);
             }
 
+            // 2-B) cell 변경 뒤 bond/surrounding atom은 새 geometry 기준으로 재생성한다.
             clearAllBonds();
             if (wasSurroundingsVisible) {
                 createSurroundingAtoms();
@@ -2970,17 +3127,14 @@ void AtomsTemplate::setBravaisLattice(
                 createAllBonds();
             }
         } else {
-            // ========================================================================
-            // 2. Unit Cell 媛깆떊 (援ъ“ 珥덇린??
-            // ========================================================================
+            // 2-C) 새 lattice로 시작하는 경로: structure state를 비우고 unit cell만 생성한다.
             SPDLOG_INFO("Resetting structure for new lattice...");
             resetStructure();
             createUnitCell(cellMatrix);
             clearAllBonds();
         }
         
-        // ========================================================================
-        // 3. Unit Cell ?쒓컖???쒖꽦??        // ========================================================================
+        // 3) domain과 renderer 양쪽에서 unit cell visibility를 켠다.
         if (m_vtkRenderer) {
             m_vtkRenderer->setUnitCellVisible(true);
         }
@@ -2991,7 +3145,7 @@ void AtomsTemplate::setBravaisLattice(
                     createdAtoms.size());
         
     } catch (const std::exception& e) {
-        // ?ㅻ쪟 諛쒖깮 ?쒖뿉???꾨줈洹몃옩??怨꾩냽 ?ㅽ뻾?섎룄濡??덉쇅瑜??ㅼ떆 ?섏?吏 ?딆쓬
+        // UI 호출 경로에서 예외가 전파되어 render loop가 중단되지 않도록 로그만 남긴다.
         SPDLOG_ERROR("Failed to set Bravais lattice: {}", e.what());
     }
 }
@@ -3048,7 +3202,8 @@ void AtomsTemplate::exitBZPlotMode() {
 }
 
 // ============================================================================
-// (251212) ATOM RENDERING SYSTEM - VTK ?명꽣?섏씠??// ============================================================================
+// Atom/Bond renderer interface
+// ============================================================================
 
 void AtomsTemplate::initializeUnifiedAtomGroupVTK(const std::string& symbol, float radius) {
     if (m_vtkRenderer) {
@@ -3069,6 +3224,7 @@ void AtomsTemplate::updateUnifiedAtomGroupVTK(const std::string& symbol) {
     filteredTransforms.reserve(group.transforms.size());
     filteredColors.reserve(group.colors.size());
 
+    // 1) domain group 전체에서 structure/atom visibility를 통과한 instance만 추린다.
     for (size_t i = 0; i < group.atomIds.size(); ++i) {
         int32_t structureId = -1;
         if (!getAtomStructureId(group.atomIds[i], structureId)) {
@@ -3080,14 +3236,11 @@ void AtomsTemplate::updateUnifiedAtomGroupVTK(const std::string& symbol) {
         }
     }
     
+    // 2) 필터링된 transform/color 배열만 renderer instancing buffer에 전달한다.
     if (m_vtkRenderer) {
         m_vtkRenderer->updateAtomGroupVTK(symbol, filteredTransforms, filteredColors);
     }
 }
-
-// ============================================================================
-// 寃고빀 洹몃９ VTK ?⑥닔??[異붽? - 硫ㅻ쾭 ?⑥닔]
-// ============================================================================
 
 void AtomsTemplate::initializeBondGroupVTK(const std::string& bondTypeKey, float radius) {
     if (m_bondRenderer) {
@@ -3116,6 +3269,7 @@ void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
     c1.reserve(group.colors1.size());
     c2.reserve(group.colors2.size());
 
+    // 1) bond id 기준으로 structure, bond group, 개별 bond visibility를 모두 적용한다.
     for (size_t i = 0; i < group.bondIds.size(); ++i) {
         int32_t structureId = -1;
         if (!getBondStructureId(group.bondIds[i], structureId)) {
@@ -3131,6 +3285,7 @@ void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
         }
     }
     
+    // 2) BondRenderer가 있으면 2-color group 구조를 유지한 채 필터링 결과를 전달한다.
     if (m_bondRenderer) {
         atoms::domain::BondGroupInfo filteredGroup = group;
         filteredGroup.transforms1 = std::move(t1);
@@ -3140,6 +3295,7 @@ void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
         m_bondRenderer->updateBondGroup(bondTypeKey, filteredGroup);
         return;
     }
+    // 3) legacy VTKRenderer 경로도 같은 필터링 결과를 사용한다.
     if (m_vtkRenderer) {
         m_vtkRenderer->updateBondGroup(bondTypeKey,
                                        t1,
@@ -3160,15 +3316,15 @@ void AtomsTemplate::clearAllBondGroupsVTK() {
 }
 
 /**
- * @brief 吏?뺣맂 ?먯옄??媛꾩쓽 寃고빀???앹꽦?섎뒗 怨좎꽦???⑥닔 (ID 湲곕컲?쇰줈 ?섏젙??
- * @param atomIds 寃고빀???앹꽦???먯옄?ㅼ쓽 ID 諛곗뿴 (鍮꾩뼱?덉쑝硫?紐⑤뱺 ?먯옄)
- * @param includeOriginal ?먮낯 ?먯옄 ?ы븿 ?щ?
- * @param includeSurrounding 二쇰? ?먯옄 ?ы븿 ?щ?
- * @param clearExisting 湲곗〈 寃고빀 ?쒓굅 ?щ?
+ * @brief 지정한 atom id 범위에 대해 bond domain/renderer group을 생성한다.
+ *
+ * @param[in] atomIds 대상 atom id 목록. 비어 있으면 include flag에 맞는 전체 atom을 대상으로 한다.
+ * @param[in] includeOriginal original atom 포함 여부.
+ * @param[in] includeSurrounding surrounding atom 포함 여부.
+ * @param[in] clearExisting 기존 bond를 먼저 제거할지 여부.
  */
-// createAllBonds, createSurroundingAtoms, hideSurroundingAtoms
 void AtomsTemplate::createBondsForAtoms(
-    const std::vector<uint32_t>& atomIds,  // ?뵩 ???蹂寃? size_t ??uint32_t
+    const std::vector<uint32_t>& atomIds,
     bool includeOriginal, bool includeSurrounding, bool clearExisting
 ) {
     atoms::domain::createBondsForAtoms(
@@ -3183,7 +3339,7 @@ void AtomsTemplate::createBondsForAtoms(
 }
 
 /**
- * @brief createBondsForAtoms({}, true, true, true) ?ㅽ뻾
+ * @brief original/surrounding 전체 bond를 full rebuild한다.
  */
 void AtomsTemplate::createAllBonds() {
     // Full rebuild path: restart bond serial numbering.
@@ -3192,12 +3348,8 @@ void AtomsTemplate::createAllBonds() {
 }
 
 /**
- * @brief 紐⑤뱺 寃고빀 ?쒓굅 - CPU ?몄뒪?댁떛 紐⑤뱶留?泥섎━
- * 
- * ?뵩 蹂寃쎌궗??
- * - VTK 媛쒕퀎 ?≫꽣 ?쒓굅 猷⑦봽 ?꾩쟾 ?쒓굅
- * - 洹몃９ 湲곕컲 ?뺣━留??섑뻾
- * - BondInfo??VTK 媛앹껜媛 ?놁쑝誘濡?愿??肄붾뱶 遺덊븘?? */
+ * @brief 모든 bond domain group, id visibility override, label actor를 정리한다.
+ */
 void AtomsTemplate::clearAllBonds() {
     atoms::domain::clearAllBonds(this);
     resetBondIdCounter();
@@ -3208,14 +3360,8 @@ void AtomsTemplate::clearAllBonds() {
     }
 }
 
-// shouldCreateBond --> createBond
 /**
- * @brief 寃고빀 ?앹꽦 ?⑥닔 - ?듯빀 CPU ?몄뒪?댁떛 紐⑤뱶留??ъ슜
- * 
- * ?뵩 蹂寃쎌궗??
- * - VTK 媛쒕퀎 ?≫꽣 ?앹꽦 ?꾩쟾 ?쒓굅
- * - BondInfo??VTK 媛앹껜 ?좊떦 肄붾뱶 ?쒓굅
- * - ??긽 isInstanced = true濡??ㅼ젙
+ * @brief 두 AtomInfo 사이의 bond 생성을 domain layer에 위임한다.
  */
 void AtomsTemplate::createBond(
     const atoms::domain::AtomInfo& atom1, 
@@ -3225,7 +3371,6 @@ void AtomsTemplate::createBond(
     atoms::domain::createBond(this, atom1, atom2, bondType, bondScalingFactor, *m_elementDB);
 }
 
-// createBond
 uint32_t AtomsTemplate::generateUniqueBondId() {
     return nextBondId++;
 }
@@ -3234,7 +3379,6 @@ void AtomsTemplate::resetBondIdCounter(uint32_t startId) {
     nextBondId = startId;
 }
 
-// updatePerformanceStatsInternal
 int AtomsTemplate::getTotalBondCount() {
     int totalCount = 0;
     
@@ -3253,19 +3397,15 @@ int AtomsTemplate::getTotalBondCount() {
     return totalCount;
 }
 
-// 諛곗튂 ?낅뜲?댄듃 愿??
-// 5. addBondsToGroups() ?⑥닔 ?듯빀 - ?몃뜳??愿由?媛쒖꽑 (atoms_template.cpp)
 void AtomsTemplate::addBondsToGroups(int atomIndex) {
     atoms::domain::addBondsToGroups(this, atomIndex, bondScalingFactor, *m_elementDB);
 }
 
-// [?섏젙] VTKRenderer ?ъ슜
 void AtomsTemplate::updateAllBondGroupThickness() {
     SPDLOG_DEBUG("Updating bond thickness for all groups to {:.1f}", bondThickness);
     atoms::domain::updateAllBondGroupThickness(this, bondThickness);
 }
 
-// [?섏젙] VTKRenderer ?ъ슜
 void AtomsTemplate::updateAllBondGroupOpacity() {
     SPDLOG_DEBUG("Updating bond opacity for all groups to {:.1f}", bondOpacity);
     atoms::domain::updateAllBondGroupOpacity(this, bondOpacity);
@@ -3311,14 +3451,11 @@ AtomsTemplate::BondPerfStats AtomsTemplate::getBondPerformanceStats() const {
     return stats;
 }
 
-// InitializeAtomicStructure, createSurroundingAtoms
 /**
- * @brief ?먯옄 ?앹꽦 ?⑥닔 - ?듯빀 ?쒖뒪?쒕쭔 ?ъ슜 (?덇굅???숆린???쒓굅)
- * 
- * ?뵩 ?④퀎 2 蹂寃쎌궗??
- * - elementTransforms, elementColors, elementAtomIndices ?숆린???꾩쟾 ?쒓굅
- * - ?듯빀 atomGroups ?쒖뒪?쒕쭔 ?ъ슜
- * - ?댁쨷 ?쒖뒪???숆린??濡쒖쭅 ?쒓굅
+ * @brief atom domain entry와 symbol별 instancing transform을 함께 생성한다.
+ *
+ * @details renderer 개별 actor를 만들지 않고, atomGroups instancing 데이터에 transform/color를
+ * 추가한 뒤 BatchUpdateSystem에 symbol별 update를 예약한다.
  */
 void AtomsTemplate::createAtomSphere(
     const char* symbol, 
@@ -3330,14 +3467,14 @@ void AtomsTemplate::createAtomSphere(
 
     std::string symbolStr(symbol);
     
-    // 통합 원자 그룹 초기화
+    // 1) symbol group과 기본 visibility state를 보장한다.
     initializeAtomGroup(symbolStr, radius);
 
-    // 그룹이 없으면 visibility 상태 초기화
     if (m_AtomGroupVisibility.find(symbolStr) == m_AtomGroupVisibility.end()) {
         m_AtomGroupVisibility[symbolStr] = true;
     }
 
+    // 2) instancing transform은 renderer sphere의 기본 반지름 0.5 기준으로 scale한다.
     float adjustedRadius = radius * 0.5f;
     
     vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
@@ -3347,7 +3484,7 @@ void AtomsTemplate::createAtomSphere(
     float scaleFactor = adjustedRadius / 0.5f;
     transform->Scale(scaleFactor, scaleFactor, scaleFactor);
     
-    // AtomType???곕Ⅸ ?됱긽 議곗젙
+    // 3) surrounding atom은 원본 atom보다 살짝 어둡게 표시한다.
     atoms::domain::Color4f adjustedColor = color;
     if (atomType == atoms::domain::AtomType::SURROUNDING) {
         float colorMultiplier = 200.0f / 255.0f;
@@ -3356,33 +3493,30 @@ void AtomsTemplate::createAtomSphere(
         adjustedColor.b *= colorMultiplier;
     }
     
-    // 怨좎쑀 ID ?앹꽦
+    // 4) atom id와 original/surrounding container index를 확정한 뒤 group에 추가한다.
     uint32_t atomId = atoms::domain::generateUniqueAtomId();
     
-    // ???듯빀 洹몃９ ?쒖뒪?쒖뿉留?異붽?
     size_t originalIndex = (atomType == atoms::domain::AtomType::ORIGINAL) ? 
                           createdAtoms.size() : surroundingAtoms.size();
     
-    // (domain) atom_manager.cpp                      
     atoms::domain::addAtomToGroup(symbolStr, transform, adjustedColor, atomId, atomType, originalIndex);
     
-    // AtomInfo ?앹꽦 (CPU ?몄뒪?댁떛留?
+    // 5) domain AtomInfo를 생성하고 editor 임시값을 현재값과 맞춘다.
     atoms::domain::AtomInfo atomInfo(symbolStr, adjustedColor, radius, position, atomType);
     atomInfo.id = atomId;
     atomInfo.structureId = m_CurrentStructureId;
-    atomInfo.isInstanced = true;  // ??긽 true
+    atomInfo.isInstanced = true;
     atomInfo.bondRadius = std::max(
         atoms::domain::ElementDatabase::getInstance().getDefaultRadius(symbolStr),
         0.001f);
     
-    // 洹몃９ ???몄뒪?댁뒪 ?몃뜳???ㅼ젙
+    // 6) 이후 visibility/selection sync가 group transform을 찾을 수 있게 instance index를 저장한다.
     if (atomGroups.find(symbolStr) != atomGroups.end()) {
         atomInfo.instanceIndex = atomGroups[symbolStr].transforms.size() - 1;
     }
     
     atoms::domain::cartesianToFractional(position, atomInfo.fracPosition, cellInfo.invmatrix);
     
-    // 임시 값들 초기화
     atomInfo.tempSymbol = symbolStr;
     atomInfo.tempPosition[0] = position[0];
     atomInfo.tempPosition[1] = position[1];
@@ -3394,14 +3528,13 @@ void AtomsTemplate::createAtomSphere(
     atomInfo.modified = false;
     atomInfo.selected = false;
     
-    // 원래/주변 원자 벡터에 추가
+    // 7) atom type에 맞는 domain container에 넣고 renderer update를 예약한다.
     if (atomType == atoms::domain::AtomType::ORIGINAL) {
         createdAtoms.push_back(atomInfo);
     } else {
         surroundingAtoms.push_back(atomInfo);
     }
     
-    // 諛곗튂 ?ㅼ?以꾨쭅
     scheduleAtomGroupUpdate(symbolStr);
     
     SPDLOG_DEBUG("Created atom {} with radius {:.3f}, ID {}, type {} (unified system only)", 
@@ -3457,21 +3590,14 @@ void AtomsTemplate::createUnitCell(const float matrix[3][3]) {
     cellInfo.hasCell = true;
 }
 
-// *** ?섏젙: createSurroundingAtoms ?⑥닔???먯옄 諛섏?由?寃??媛쒖꽑 ***
 void AtomsTemplate::createSurroundingAtoms() {
     if (m_surroundingAtomManager) {
         m_surroundingAtomManager->createSurroundingAtoms();
     }
 }
 
-// renderCreatedAtomsSection, applyAtomChanges
 /**
- * @brief 二쇰? ?먯옄 ?④린湲?- ?듯빀 洹몃９?먯꽌留??쒓굅
- * 
- * ?뵩 蹂寃쎌궗??
- * - isInstanced 泥댄겕 濡쒖쭅 ?꾩쟾 ?쒓굅 (紐⑤뱺 ?먯옄媛 ??긽 ?몄뒪?댁뒪??
- * - VTK 媛쒕퀎 ?≫꽣 ?쒓굅 遺꾧린 ?꾩쟾 ?쒓굅  
- * - 洹몃９ 湲곕컲 ?쒓굅留??섑뻾
+ * @brief surrounding atom과 관련 bond를 manager에 위임해 숨긴다.
  */
 void AtomsTemplate::hideSurroundingAtoms() {
     if (m_surroundingAtomManager) {
@@ -3480,15 +3606,12 @@ void AtomsTemplate::hideSurroundingAtoms() {
 }
 
 /**
- * @brief ?먯옄 蹂寃쎌궗???곸슜 - ?꾩튂 蹂寃???紐⑤뱺 寃고빀 ?ъ깮?? * 
- * ?뵩 二쇱슂 蹂寃쎌궗??
- * - ?꾩튂 蹂寃??? clearAllBonds() ??createAllBonds() ?꾩껜 ?ъ깮?? * - Symbol 蹂寃??? 湲곗〈 濡쒖쭅 ?좎? (洹몃９ 媛??대룞)
- * - 紐⑤뱺 蹂寃????꾩쟾??寃고빀 ?ш뎄?깆쑝濡??쇨???蹂댁옣
+ * @brief AtomEditorUI의 atom 변경분을 domain에 적용하고 renderer/bond를 batch로 갱신한다.
  */
 void AtomsTemplate::applyAtomChanges() {
     SPDLOG_INFO("Applying atom changes (bond rebuild only for symbol/position changes)...");
     
-    // 기존 구조 초기화
+    // 전체 atom/bond 재구성 가능성이 있으므로 batch scope 안에서 처리한다.
     BatchGuard guard = createBatchGuard();
     
     try {
@@ -3496,11 +3619,11 @@ void AtomsTemplate::applyAtomChanges() {
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error during applyAtomChanges: {}", e.what());
         
-        // ?ㅻ쪟 諛쒖깮 ???곗씠???뺣━
+        // domain 적용이 중간에 실패하면 반쯤 적용된 atom/bond container를 비운다.
         createdAtoms.clear();
         createdBonds.clear();
         
-        throw; // ?덉쇅 ?ъ쟾?? ?곸쐞 BatchGuard媛 ?덉쟾?섍쾶 ?뺣━
+        throw;
     }
     
     SPDLOG_INFO("Successfully applied atom changes");
@@ -3509,50 +3632,49 @@ void AtomsTemplate::applyAtomChanges() {
 void AtomsTemplate::applyCellChanges() {
     SPDLOG_INFO("Cell matrix edit mode ended - applying changes with batch system");
     
-    // 寃⑹옄 蹂寃????꾩껜 援ъ“ ?ш퀎?곗씠 ?꾩슂?섎?濡?諛곗튂 泥섎━ ?곸슜
-    // 기존 구조 초기화
+    // cell 변경은 atom 위치와 bond geometry에 영향을 주므로 batch scope 안에서 적용한다.
     BatchGuard guard = createBatchGuard();
     
     try {
         atoms::domain::applyCellChanges(this);
     } catch (const std::exception& e) {
-        // BatchGuard媛 ?덉쇅 ?곹솴?먯꽌???덉쟾?섍쾶 ?뺣━
         SPDLOG_ERROR("Error applying cell matrix changes: {}", e.what());
     }
 }
 
 /**
- * @brief ?깅뒫 ?듦퀎 ?낅뜲?댄듃 (BatchUpdateSystem ?듯빀 踰꾩쟾)
- * 
- * BatchUpdateSystem?먯꽌 ?몄텧?섎뒗 ?대? 硫붿꽌?쒕줈 蹂寃? * 
- * @param duration 諛곗튂 ?ㅽ뻾 ?쒓컙 (諛由ъ큹)
- * @param atomGroupCount 泥섎━???먯옄 洹몃９ ?? * @param bondGroupCount 泥섎━??寃고빀 洹몃９ ?? */
+ * @brief BatchUpdateSystem이 전달한 renderer update 성능 통계를 기록한다.
+ *
+ * @param[in] duration batch 실행 시간(ms).
+ * @param[in] atomGroupCount 처리된 atom group 수.
+ * @param[in] bondGroupCount 처리된 bond group 수.
+ */
 void AtomsTemplate::updatePerformanceStatsInternal(float duration, 
                                                    size_t atomGroupCount, 
                                                    size_t bondGroupCount) {
     g_performanceStats.lastUpdateTime = duration;
     g_performanceStats.updateCount++;
     
-    // ?대룞 ?됯퇏 怨꾩궛
+    // 1) 최근 값에 더 무게를 둔 이동 평균을 유지한다.
     if (g_performanceStats.updateCount == 1) {
         g_performanceStats.averageUpdateTime = duration;
     } else {
-        float alpha = 0.1f; // 吏???대룞 ?됯퇏 媛以묒튂
+        float alpha = 0.1f;
         g_performanceStats.averageUpdateTime = 
             alpha * duration + (1.0f - alpha) * g_performanceStats.averageUpdateTime;
     }
     
-    // ?깅뒫 寃쎄퀬
-    if (duration > 100.0f) { // 100ms ?댁긽 ?뚯슂 ??寃쎄퀬
+    // 2) renderer update가 UI frame budget을 크게 넘으면 warning을 남긴다.
+    if (duration > 100.0f) {
         SPDLOG_WARN("Batch update took {:.2f} ms - consider optimization", duration);
     }
     
-    // ?듦퀎 ?낅뜲?댄듃 (?섏젙: pendingAtomGroups/pendingBondGroups ???留ㅺ컻蹂???ъ슜)
+    // 3) UI/debug 표시용 aggregate count를 갱신한다.
     g_performanceStats.totalAtoms = static_cast<int>(createdAtoms.size() + surroundingAtoms.size());
     g_performanceStats.totalGroups = static_cast<int>(atomGroupCount + bondGroupCount);
     g_performanceStats.totalBonds = getTotalBondCount();
     
-    // ?곸꽭 ?깅뒫 濡쒓렇 (?붾쾭洹?紐⑤뱶?먯꽌留?
+    // 4) 중간 지연도 debug log에 남겨 batch 대상 규모를 확인할 수 있게 한다.
     if (duration > 50.0f) {
         SPDLOG_DEBUG("Performance details - Duration: {:.2f}ms, Atoms: {}, Groups: {}, Bonds: {}", 
                     duration, g_performanceStats.totalAtoms, 
@@ -3561,14 +3683,12 @@ void AtomsTemplate::updatePerformanceStatsInternal(float duration,
 }
 
 /**
- * @brief ?깅뒫 ?듦퀎 ?낅뜲?댄듃 (?명솚???섑띁)
- * 
- * 湲곗〈 肄붾뱶????명솚?깆쓣 ?꾪븳 ?섑띁 硫붿꽌?? * BatchUpdateSystem???듯빐 ?꾩옱 ?湲?以묒씤 洹몃９ ?섎? 媛?몄샂
- * 
- * @param duration 諛곗튂 ?ㅽ뻾 ?쒓컙 (諛由ъ큹)
+ * @brief legacy 호출 경로에서 pending group 수를 조회해 성능 통계를 갱신한다.
+ *
+ * @param[in] duration batch 실행 시간(ms).
  */
 void AtomsTemplate::updatePerformanceStats(float duration) {
-    // BatchUpdateSystem에서 현재 대기 중인 그룹 수 가져오기
+    // 1) BatchUpdateSystem에서 현재 대기 중인 group 수를 조회한다.
     size_t atomGroupCount = 0;
     size_t bondGroupCount = 0;
     
@@ -3577,7 +3697,7 @@ void AtomsTemplate::updatePerformanceStats(float duration) {
         bondGroupCount = m_batchSystem->getPendingBondGroupCount();
     }
     
-    // ?대? 硫붿꽌???몄텧
+    // 2) 실제 통계 계산은 공통 helper에 위임한다.
     updatePerformanceStatsInternal(duration, atomGroupCount, bondGroupCount);
 }
 
@@ -3612,6 +3732,7 @@ bool AtomsTemplate::resolvePickedAtom(
         return false;
     }
 
+    // 1) picked actor가 어떤 symbol의 instancing group인지 찾는다.
     const std::string symbol = GetSymbolByActor(actor);
     if (symbol.empty()) {
         return false;
@@ -3625,6 +3746,8 @@ bool AtomsTemplate::resolvePickedAtom(
     const auto& groupInfo = it->second;
     float minDist = std::numeric_limits<float>::max();
     size_t nearestIndex = SIZE_MAX;
+
+    // 2) picker가 준 world position에 가장 가까운 group transform을 atom 후보로 선택한다.
     for (size_t i = 0; i < groupInfo.transforms.size(); ++i) {
         if (!groupInfo.transforms[i]) {
             continue;
@@ -3645,6 +3768,7 @@ bool AtomsTemplate::resolvePickedAtom(
         return false;
     }
 
+    // 3) transform index를 atom id로 되돌리고 domain AtomInfo에서 structure id를 확정한다.
     atomId = groupInfo.atomIds[nearestIndex];
     if (atomId == 0) {
         return false;
@@ -3680,16 +3804,16 @@ void AtomsTemplate::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]
     
     if (!actor) return;
     
+    // 1) actor에서 symbol group을 찾고 해당 group의 transform 배열을 읽는다.
     std::string symbol = GetSymbolByActor(actor);
     if (symbol.empty()) return;
     
-    // atoms::domain::atomGroups에서 transforms 가져오기
     auto it = atomGroups.find(symbol);
     if (it == atomGroups.end()) return;
     
     const auto& groupInfo = it->second;
     
-    // pickPos?먯꽌 媛??媛源뚯슫 ?먯옄 李얘린
+    // 2) pick position에 가장 가까운 transform을 찾아 tooltip world 좌표로 저장한다.
     float minDist = std::numeric_limits<float>::max();
     size_t nearestIndex = SIZE_MAX;
     
@@ -3719,6 +3843,7 @@ void AtomsTemplate::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]
 
     m_HoveredAtom.displayLabel = symbol;
 
+    // 3) original atom은 serial number, surrounding atom은 원본 atom serial number를 표시한다.
     if (nearestIndex >= groupInfo.atomTypes.size() ||
         nearestIndex >= groupInfo.originalIndices.size()) {
         return;
@@ -3789,46 +3914,9 @@ void AtomsTemplate::ClearHover() {
     m_HoveredAtom.displayLabel.clear();
 }
 
-//void AtomsTemplate::RenderAtomTooltip(float mouseX, float mouseY) {
-//    // ???붾쾭源? ??긽 ?몄텧?섎뒗吏 ?뺤씤
-//    SPDLOG_DEBUG("RenderAtomTooltip called: mouseX={}, mouseY={}, isHovered={}", 
-//                 mouseX, mouseY, m_HoveredAtom.isHovered);
-//    if (!m_HoveredAtom.isHovered) return;
-//    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 6.0f);
-//    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 6.0f));
-//    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 0.9f));
-//    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-//    ImGui::SetNextWindowPos(ImVec2(mouseX + 15.0f, mouseY + 15.0f));
-//    ImGui::Begin("##AtomTooltip", nullptr, 
-//        ImGuiWindowFlags_NoTitleBar |
-//        ImGuiWindowFlags_NoResize |
-//        ImGuiWindowFlags_NoMove |
-//        ImGuiWindowFlags_NoScrollbar |
-//        ImGuiWindowFlags_AlwaysAutoResize |
-//        ImGuiWindowFlags_NoSavedSettings |
-//        ImGuiWindowFlags_NoFocusOnAppearing |
-//        ImGuiWindowFlags_NoBringToFrontOnFocus |
-//        ImGuiWindowFlags_NoInputs
-//    );
-//    float originalScale = ImGui::GetFont()->Scale;
-//    ImGui::GetFont()->Scale = 1.4f;
-//    ImGui::PushFont(ImGui::GetFont());
-//    // Si (0.0123, 1.2345, 2.3456)
-//    ImGui::Text("%s (%.4f, %.4f, %.4f)", 
-//        m_HoveredAtom.symbol.c_str(),
-//        m_HoveredAtom.x, 
-//        m_HoveredAtom.y, 
-//        m_HoveredAtom.z);
-//    ImGui::GetFont()->Scale = originalScale;
-//    ImGui::PopFont();
-//    ImGui::End();
-//    ImGui::PopStyleColor(2);
-//    ImGui::PopStyleVar(2);
-//}
-
 void AtomsTemplate::RenderAtomTooltip(float mouseX, float mouseY)
 {
-    // ??Settings?먯꽌 爰쇱졇 ?덉쑝硫??꾨Т 寃껊룄 ??洹몃┝
+    // Node Info 설정이 꺼져 있거나 hover 대상이 없으면 tooltip을 그리지 않는다.
     if (!m_NodeInfoEnabled)
         return;
 
@@ -3866,6 +3954,7 @@ void AtomsTemplate::RenderAtomTooltip(float mouseX, float mouseY)
 }
 
 void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
+    // 1) picked actor/position을 실제 atom id로 변환한다.
     uint32_t atomId = 0;
     int32_t structureId = -1;
     std::array<double, 3> atomPosition {};
@@ -3878,6 +3967,7 @@ void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
         return;
     }
 
+    // 2) surrounding atom을 클릭한 경우에도 원본 created atom을 selection 대상으로 삼는다.
     const uint32_t targetOriginalAtomId =
         (pickedAtom->atomType == atoms::domain::AtomType::SURROUNDING)
             ? pickedAtom->originalAtomId
@@ -3888,6 +3978,7 @@ void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
 
     ClearSelection();
 
+    // 3) 단일 선택 방식이므로 기존 selection을 비우고 대상 atom만 toggle한다.
     atoms::domain::AtomInfo* toggledAtom = nullptr;
     for (auto& atom : createdAtoms) {
         if (atom.id != targetOriginalAtomId) {
@@ -3914,11 +4005,13 @@ void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
     }
     m_SelectedActor = nullptr;
 
+    // 4) domain selected flag와 wireframe shell actor를 동기화한다.
     syncCreatedAtomSelectionVisuals();
     VtkViewer::Instance().RequestRender();
 }
 
 void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickPos[3]) {
+    // 1) 기준 atom을 해석하고 같은 symbol의 visible created atom만 selection 대상으로 삼는다.
     uint32_t atomId = 0;
     int32_t structureId = -1;
     std::array<double, 3> atomPosition {};
@@ -3935,6 +4028,7 @@ void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickP
 
     ClearSelection();
 
+    // 2) structure/atom visibility filter를 통과한 같은 원소 atom을 모두 선택한다.
     bool anySelected = false;
     for (auto& atom : createdAtoms) {
         if (atom.id == 0 || atom.structureId < 0) {
@@ -3950,6 +4044,7 @@ void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickP
         anySelected = true;
     }
 
+    // 3) selection summary는 클릭한 atom의 original atom 위치로 표시한다.
     const uint32_t selectedOriginalAtomId =
         (pickedAtom->atomType == atoms::domain::AtomType::SURROUNDING)
             ? pickedAtom->originalAtomId
@@ -3967,6 +4062,7 @@ void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickP
     }
     m_SelectedActor = nullptr;
 
+    // 4) domain selected flag와 selection shell actor를 동기화한다.
     syncCreatedAtomSelectionVisuals();
     VtkViewer::Instance().RequestRender();
 }
@@ -4075,11 +4171,13 @@ void AtomsTemplate::HandleDragSelectionInScreenRect(
         return;
     }
 
+    // 1) fixed pick count mode(distance/angle/dihedral)는 drag selection을 허용하지 않는다.
     const bool measurementModeActive = IsMeasurementModeActive();
     if (measurementModeActive && !IsMeasurementDragSelectionEnabled()) {
         return;
     }
 
+    // 2) screen rectangle 안의 visible atom id를 수집한다.
     const std::vector<uint32_t> atomIds = collectAtomIdsInScreenRect(
         x0,
         y0,
@@ -4089,6 +4187,7 @@ void AtomsTemplate::HandleDragSelectionInScreenRect(
         viewportHeight,
         measurementModeActive);
 
+    // 3) measurement mode와 일반 selection mode의 적용 규칙을 분리한다.
     if (measurementModeActive) {
         applyDragSelectionToMeasurement(atomIds, additive);
     } else {
@@ -4117,6 +4216,7 @@ std::vector<uint32_t> AtomsTemplate::collectAtomIdsInScreenRect(
         return atomIds;
     }
 
+    // 1) 같은 atom이 여러 경로로 들어오지 않도록 id set으로 중복을 제거한다.
     std::unordered_set<uint32_t> uniqueAtomIds;
     uniqueAtomIds.reserve(createdAtoms.size() + surroundingAtoms.size());
 
@@ -4131,6 +4231,7 @@ std::vector<uint32_t> AtomsTemplate::collectAtomIdsInScreenRect(
             return;
         }
 
+        // 2) world 좌표를 display 좌표로 투영한 뒤 viewport 좌표계로 변환한다.
         renderer->SetWorldPoint(
             static_cast<double>(atom.position[0]),
             static_cast<double>(atom.position[1]),
@@ -4162,6 +4263,7 @@ std::vector<uint32_t> AtomsTemplate::collectAtomIdsInScreenRect(
         }
     };
 
+    // 3) 일반 selection은 original atom만, center measurement drag는 surrounding atom까지 포함할 수 있다.
     for (const auto& atom : createdAtoms) {
         appendIfInsideRect(atom);
     }
@@ -4185,6 +4287,7 @@ void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>&
         return;
     }
 
+    // 1) additive가 아니면 기존 pick set을 대체한다. fixed count mode는 새 drag 시작 시 목록을 비운다.
     if (!additive) {
         m_MeasurementPickedAtomIds.clear();
     }
@@ -4192,6 +4295,7 @@ void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>&
         m_MeasurementPickedAtomIds.clear();
     }
 
+    // 2) 같은 structure의 atom만 pick 목록에 누적한다.
     for (uint32_t atomId : atomIds) {
         if (atomId == 0) {
             continue;
@@ -4225,6 +4329,7 @@ void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>&
         }
     }
 
+    // 3) pick visual을 갱신하고 fixed count가 채워지면 measurement를 즉시 생성한다.
     syncMeasurementPickVisuals();
     if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
         createMeasurementFromPickedAtoms();
@@ -4273,11 +4378,13 @@ void AtomsTemplate::clearCreatedAtomSelectionVisuals() {
 }
 
 void AtomsTemplate::syncCreatedAtomSelectionVisuals() {
+    // 1) 기존 shell actor를 모두 제거하고 domain selected flag에서 다시 만든다.
     clearCreatedAtomSelectionVisuals();
     if (IsMeasurementModeActive()) {
         return;
     }
 
+    // 2) visible created atom selection만 Viewer에 표시한다.
     for (const auto& atom : createdAtoms) {
         if (!atom.selected || atom.id == 0 || atom.structureId < 0) {
             continue;
@@ -4311,6 +4418,7 @@ void AtomsTemplate::clearMeasurementPickVisuals() {
 }
 
 void AtomsTemplate::syncMeasurementPickVisuals() {
+    // 1) pending pick visual actor를 모두 제거하고 현재 pick 목록 기준으로 재생성한다.
     clearMeasurementPickVisuals();
     if (!IsMeasurementModeActive()) {
         return;
@@ -4319,6 +4427,8 @@ void AtomsTemplate::syncMeasurementPickVisuals() {
     const bool centerMode = isCenterMeasurementMode();
     std::vector<uint32_t> validPickedAtomIds;
     validPickedAtomIds.reserve(m_MeasurementPickedAtomIds.size());
+
+    // 2) 삭제된 atom id는 버리고, visible pick만 shell/order actor로 표시한다.
     for (size_t index = 0; index < m_MeasurementPickedAtomIds.size(); ++index) {
         const uint32_t atomId = m_MeasurementPickedAtomIds[index];
         const atoms::domain::AtomInfo* atom = findAtomById(atomId);
@@ -4411,6 +4521,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         return;
     }
 
+    // 1) click 위치에서 atom id와 structure id를 해석한다. 빈 공간 클릭은 pending pick을 취소한다.
     uint32_t atomId = 0;
     int32_t structureId = -1;
     std::array<double, 3> atomPosition {};
@@ -4423,10 +4534,12 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         return;
     }
 
+    // 2) fixed count mode에서 이미 완료된 pick 목록이 있으면 새 measurement 입력으로 다시 시작한다.
     if (!centerMode && m_MeasurementPickedAtomIds.size() >= targetPickCount) {
         m_MeasurementPickedAtomIds.clear();
     }
 
+    // 3) 첫 pick은 기준 structure를 정한다.
     if (m_MeasurementPickedAtomIds.empty()) {
         m_MeasurementPickedAtomIds.push_back(atomId);
         syncMeasurementPickVisuals();
@@ -4434,6 +4547,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         return;
     }
 
+    // 4) 같은 atom 중복 click은 목록을 유지하고 visual만 재동기화한다.
     if (std::find(
             m_MeasurementPickedAtomIds.begin(),
             m_MeasurementPickedAtomIds.end(),
@@ -4443,6 +4557,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         return;
     }
 
+    // 5) structure가 바뀌면 새 structure의 첫 pick으로 재시작한다.
     const atoms::domain::AtomInfo* firstAtom = findAtomById(m_MeasurementPickedAtomIds.front());
     if (!firstAtom || firstAtom->structureId != structureId) {
         m_MeasurementPickedAtomIds.clear();
@@ -4460,6 +4575,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         return;
     }
 
+    // 6) pick이 완성되면 mode별 measurement 생성 함수로 넘긴다.
     m_MeasurementPickedAtomIds.push_back(atomId);
     syncMeasurementPickVisuals();
     if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
@@ -4473,6 +4589,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
         return;
     }
 
+    // 1) 현재 measurement mode에 맞는 overlay title을 정한다.
     const char* modeLabel = "Measurement Mode";
     const bool centerMode = isCenterMeasurementMode();
     if (m_MeasurementMode == MeasurementMode::Distance) {
@@ -4487,6 +4604,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
         modeLabel = "Center of Mass Mode";
     }
 
+    // 2) Viewer toolbar 아래에 auto-size child panel을 배치한다.
     const ImVec2 contentMin = ImGui::GetWindowContentRegionMin();
     const float overlayX = contentMin.x + 12.0f * App::UiScale();
     const float toolbarTopPadding = 5.0f * static_cast<float>(App::DevicePixelRatio());
@@ -4518,6 +4636,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
             const size_t pickedCount = m_MeasurementPickedAtomIds.size();
             const bool canApply = pickedCount >= 2;
 
+            // 3) center 계열 mode는 2개 이상 pick 후 Apply/Enter로 확정한다.
             ImGui::Spacing();
             ImGui::Text("Selected: %zu", pickedCount);
 
@@ -4547,6 +4666,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
             }
         }
 
+        // 4) mode별 style panel 상태를 선택하고 펼쳐져 있으면 control을 렌더링한다.
         bool* stylePanelExpanded = nullptr;
         switch (m_MeasurementMode) {
         case MeasurementMode::Distance:
@@ -4583,6 +4703,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
 }
 
 void AtomsTemplate::clampMeasurementStyles() {
+    // 1) ImGui slider/color edit에서 들어온 값을 renderer가 허용하는 범위로 제한한다.
     auto clampColor = [](std::array<float, 3>& color) {
         for (float& channel : color) {
             channel = clampFloatRange(channel, 0.0f, 1.0f);
@@ -4633,6 +4754,7 @@ void AtomsTemplate::clampMeasurementStyles() {
         kMinMeasurementLabelScale,
         kMaxMeasurementLabelScale));
 
+    // 2) center 계열 style은 같은 구조를 쓰므로 local helper로 공통 clamp한다.
     auto clampCenterStyle = [&](CenterStyle& style) {
         clampColor(style.centerPlusColor);
         style.centerPlusScale = snapToOneDecimal(clampFloatRange(
@@ -4684,6 +4806,7 @@ void AtomsTemplate::applyAngleStyleToMeasurement(AngleMeasurement& measurement) 
 }
 
 void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measurement) {
+    // 1) 세 base segment는 동일한 line style을 공유한다.
     applyLineStyleToActor(
         measurement.lineActor12,
         m_DihedralStyle.baseLineColor,
@@ -4697,6 +4820,7 @@ void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measure
         m_DihedralStyle.baseLineColor,
         m_DihedralStyle.baseLineWidth);
 
+    // 2) helper plane은 별도 색상/투명도 설정을 유지한다.
     if (measurement.helperPlaneActor1) {
         vtkProperty* property = measurement.helperPlaneActor1->GetProperty();
         if (property) {
@@ -4722,6 +4846,7 @@ void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measure
         }
     }
 
+    // 3) value label scale은 text actor property에 직접 적용한다.
     applyTextScaleToActor(
         measurement.textActor,
         m_DihedralStyle.labelScale,
@@ -4734,6 +4859,7 @@ void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement
         ? m_CenterOfMassStyle
         : m_GeometricCenterStyle;
 
+    // 1) center marker '+'는 생성 당시 font size를 기준으로 scale한다.
     if (measurement.centerPlusTextActor) {
         vtkTextProperty* property = textPropertyFromActor2D(measurement.centerPlusTextActor);
         if (property) {
@@ -4748,6 +4874,7 @@ void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement
         }
     }
 
+    // 2) selected atom marker들은 각 actor의 base font size를 따로 보존한다.
     for (size_t i = 0; i < measurement.selectedAtomPlusTextActors.size(); ++i) {
         vtkSmartPointer<vtkActor2D>& actor = measurement.selectedAtomPlusTextActors[i];
         vtkTextProperty* property = textPropertyFromActor2D(actor);
@@ -4766,6 +4893,7 @@ void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement
         property->SetFontSize(scaledFontSize(baseFontSize, activeStyle.selectedPlusScale));
     }
 
+    // 3) coordinate label은 center marker와 별도 scale을 사용한다.
     if (measurement.centerCoordinateTextActor) {
         vtkTextProperty* property = textPropertyFromActor2D(measurement.centerCoordinateTextActor);
         if (property) {
@@ -4778,6 +4906,7 @@ void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement
 }
 
 bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measurement) {
+    // 1) 저장된 atom id가 아직 같은 structure를 가리키는지 확인한다.
     const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
     const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
     const atoms::domain::AtomInfo* atom3 = findAtomById(measurement.atomId3);
@@ -4791,6 +4920,7 @@ bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measuremen
         return false;
     }
 
+    // 2) 현재 style의 arc radius scale로 angle geometry를 다시 계산한다.
     double angleDeg = 0.0;
     std::array<double, 3> arcStart {};
     std::array<double, 3> arcEnd {};
@@ -4809,6 +4939,7 @@ bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measuremen
         return false;
     }
 
+    // 3) 기존 arc/text actor를 제거하고 새 actor로 교체한다.
     vtkSmartPointer<vtkActor> newArcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
     vtkSmartPointer<vtkActor2D> newTextActor =
         createMeasurementValueTextActor(formatAngleText(angleDeg), textPos);
@@ -4824,6 +4955,7 @@ bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measuremen
     measurement.arcActor = std::move(newArcActor);
     measurement.textActor = std::move(newTextActor);
 
+    // 4) 새 actor를 Viewer overlay layer에 다시 등록한다.
     if (measurement.arcActor) {
         VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
     }
@@ -4875,6 +5007,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
 
     constexpr ImGuiColorEditFlags colorFlags = ImGuiColorEditFlags_NoInputs;
 
+    // 1) 현재 measurement mode에 맞는 style control만 표시한다.
     switch (m_MeasurementMode) {
     case MeasurementMode::Distance:
         styleChanged |= ImGui::ColorEdit3(
@@ -5048,6 +5181,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
         return;
     }
 
+    // 2) 변경값을 clamp한 뒤 해당 measurement type의 기존 actor에 즉시 반영한다.
     clampMeasurementStyles();
     switch (m_MeasurementMode) {
     case MeasurementMode::Distance:
@@ -5139,6 +5273,7 @@ bool AtomsTemplate::createCenterMeasurement(
         return false;
     }
 
+    // 1) 중복 atom을 제거하고 모든 atom이 같은 structure에 속하는지 검증한다.
     std::unordered_set<uint32_t> uniqueAtomIds;
     uniqueAtomIds.reserve(atomIds.size());
 
@@ -5165,6 +5300,7 @@ bool AtomsTemplate::createCenterMeasurement(
         return false;
     }
 
+    // 2) measurement type에 따라 geometric center 또는 mass-weighted center를 계산한다.
     std::array<double, 3> centerPos { 0.0, 0.0, 0.0 };
     if (type == MeasurementType::GeometricCenter) {
         for (const auto* atom : atoms) {
@@ -5204,6 +5340,7 @@ bool AtomsTemplate::createCenterMeasurement(
         return false;
     }
 
+    // 3) marker 크기는 선택된 atom들의 화면 표시 radius 평균을 기준으로 잡는다.
     std::vector<uint32_t> measurementAtomIds;
     measurementAtomIds.reserve(atoms.size());
     double markerRadiusSum = 0.0;
@@ -5230,6 +5367,7 @@ bool AtomsTemplate::createCenterMeasurement(
         centerPos[2] - std::max(0.04, markerRadius * 1.35)
     };
 
+    // 4) center marker, coordinate label, 선택 atom marker actor를 생성한다.
     CenterMeasurement measurement;
     measurement.id = m_NextMeasurementId++;
     measurement.structureId = structureId;
@@ -5304,6 +5442,8 @@ bool AtomsTemplate::createCenterMeasurement(
     if (measurement.centerCoordinateTextActor) {
         VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
     }
+
+    // 5) 현재 style과 visibility를 적용한 뒤 state container에 보관한다.
     applyCenterStyleToMeasurement(measurement);
     applyCenterMeasurementVisibility(measurement);
     m_CenterMeasurements.push_back(std::move(measurement));
@@ -5315,6 +5455,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
         return false;
     }
 
+    // 1) pending pick 목록에서 중복/무효 atom을 제거하고 첫 structure id를 기준으로 맞춘다.
     std::vector<uint32_t> atomIds;
     atomIds.reserve(m_MeasurementPickedAtomIds.size());
     std::unordered_set<uint32_t> uniqueAtomIds;
@@ -5338,6 +5479,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
         atomIds.push_back(atomId);
     }
     if (atomIds.size() < 2) {
+        // 2) center measurement는 최소 2개 atom이 필요하다. 부족하면 valid pick만 유지한다.
         m_MeasurementPickedAtomIds = std::move(atomIds);
         syncMeasurementPickVisuals();
         VtkViewer::Instance().RequestRender();
@@ -5354,6 +5496,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
         return false;
     }
 
+    // 3) 생성 성공 후 pending pick visual을 지우고 viewer를 갱신한다.
     m_MeasurementPickedAtomIds.clear();
     clearMeasurementPickVisuals();
     VtkViewer::Instance().RequestRender();
@@ -5361,6 +5504,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
 }
 
 void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2) {
+    // 1) 두 endpoint id가 서로 다르고 같은 structure에 속하는지 검증한다.
     if (atomId1 == 0 || atomId2 == 0 || atomId1 == atomId2) {
         return;
     }
@@ -5374,6 +5518,7 @@ void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2
         return;
     }
 
+    // 2) distance 값과 표시 이름을 만들고 line/text actor를 생성한다.
     DistanceMeasurement measurement;
     measurement.id = m_NextMeasurementId++;
     measurement.structureId = atom1->structureId;
@@ -5389,6 +5534,7 @@ void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2
         formatDistanceText(measurement.distance), atom1->position, atom2->position);
     applyDistanceStyleToMeasurement(measurement);
 
+    // 3) actor를 viewer에 등록하고 effective visibility를 적용한다.
     if (measurement.lineActor) {
         VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
     }
@@ -5400,6 +5546,7 @@ void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2
 }
 
 void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3) {
+    // 1) 세 endpoint id가 모두 유효하고 같은 structure에 속하는지 검증한다.
     if (atomId1 == 0 || atomId2 == 0 || atomId3 == 0) {
         return;
     }
@@ -5419,6 +5566,7 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
         return;
     }
 
+    // 2) geometry helper가 angle 값, arc endpoint, label 위치를 계산한다.
     double angleDeg = 0.0;
     std::array<double, 3> arcStart {};
     std::array<double, 3> arcEnd {};
@@ -5437,6 +5585,7 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
         return;
     }
 
+    // 3) 두 segment line, arc, value label actor를 생성한다.
     AngleMeasurement measurement;
     measurement.id = m_NextMeasurementId++;
     measurement.structureId = atom1->structureId;
@@ -5455,6 +5604,7 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
     measurement.textActor = createMeasurementValueTextActor(formatAngleText(measurement.angleDeg), textPos);
     applyAngleStyleToMeasurement(measurement);
 
+    // 4) actor 등록 후 visibility를 적용하고 state container에 저장한다.
     if (measurement.lineActor12) {
         VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
     }
@@ -5476,6 +5626,7 @@ void AtomsTemplate::createDihedralMeasurement(
     uint32_t atomId2,
     uint32_t atomId3,
     uint32_t atomId4) {
+    // 1) 네 endpoint id가 모두 유효하고 같은 structure에 속하는지 검증한다.
     if (atomId1 == 0 || atomId2 == 0 || atomId3 == 0 || atomId4 == 0) {
         return;
     }
@@ -5498,6 +5649,7 @@ void AtomsTemplate::createDihedralMeasurement(
         return;
     }
 
+    // 2) oriented dihedral angle과 helper plane/arc geometry를 계산한다.
     DihedralGeometry geometry;
     if (!computeDihedralMeasurementGeometry(
             atom1->position,
@@ -5508,6 +5660,7 @@ void AtomsTemplate::createDihedralMeasurement(
         return;
     }
 
+    // 3) base line 3개, helper plane 2개, helper arc, value label actor를 생성한다.
     DihedralMeasurement measurement;
     measurement.id = m_NextMeasurementId++;
     measurement.structureId = atom1->structureId;
@@ -5533,6 +5686,7 @@ void AtomsTemplate::createDihedralMeasurement(
         geometry.textPos);
     applyDihedralStyleToMeasurement(measurement);
 
+    // 4) actor type에 맞는 Viewer layer에 등록한다.
     if (measurement.lineActor12) {
         VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
     }
@@ -5555,6 +5709,7 @@ void AtomsTemplate::createDihedralMeasurement(
         VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
     }
 
+    // 5) visibility를 반영하고 state container에 저장한다.
     applyDihedralMeasurementVisibility(measurement);
     m_DihedralMeasurements.push_back(std::move(measurement));
 }
@@ -5888,6 +6043,7 @@ void AtomsTemplate::removeCenterMeasurementsByStructure(int32_t structureId) {
 }
 
 void AtomsTemplate::pruneInvalidDistanceMeasurements() {
+    // 1) pending pick이 삭제된 atom을 참조하면 pick 목록을 비운다.
     if (!m_MeasurementPickedAtomIds.empty()) {
         bool allPickedValid = true;
         for (uint32_t pickedAtomId : m_MeasurementPickedAtomIds) {
@@ -5902,6 +6058,7 @@ void AtomsTemplate::pruneInvalidDistanceMeasurements() {
         }
     }
 
+    // 2) 저장된 endpoint가 없거나 structure가 달라진 measurement actor를 제거한다.
     m_DistanceMeasurements.erase(
         std::remove_if(
             m_DistanceMeasurements.begin(),
@@ -5968,6 +6125,7 @@ void AtomsTemplate::pruneInvalidDihedralMeasurements() {
 }
 
 void AtomsTemplate::pruneInvalidCenterMeasurements() {
+    // center measurement는 2개 이상의 atom과 동일 structure 조건을 유지해야 한다.
     m_CenterMeasurements.erase(
         std::remove_if(
             m_CenterMeasurements.begin(),
@@ -5992,6 +6150,7 @@ void AtomsTemplate::pruneInvalidCenterMeasurements() {
 
 std::vector<AtomsTemplate::MeasurementListItem>
 AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
+    // 1) list를 만들기 전에 삭제된 atom을 참조하는 measurement를 제거한다.
     pruneInvalidDistanceMeasurements();
     pruneInvalidAngleMeasurements();
     pruneInvalidDihedralMeasurements();
@@ -6003,6 +6162,8 @@ AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
         m_AngleMeasurements.size() +
         m_DihedralMeasurements.size() +
         m_CenterMeasurements.size());
+
+    // 2) 각 measurement container를 공통 list item 형식으로 합친다.
     for (const auto& measurement : m_DistanceMeasurements) {
         if (measurement.structureId != structureId) {
             continue;
@@ -6047,6 +6208,8 @@ AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
         item.visible = measurement.visible;
         items.push_back(std::move(item));
     }
+
+    // 3) UI 표시 순서가 안정적이도록 id 기준으로 정렬한다.
     std::sort(items.begin(), items.end(), [](const MeasurementListItem& lhs, const MeasurementListItem& rhs) {
         return lhs.id < rhs.id;
     });
@@ -6093,6 +6256,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
 }
 
 void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
+    // 1) distance measurement는 가장 먼저 검색하고 actor 제거 후 container에서 삭제한다.
     auto distanceIt = std::find_if(
         m_DistanceMeasurements.begin(),
         m_DistanceMeasurements.end(),
@@ -6106,6 +6270,7 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
         return;
     }
 
+    // 2) angle이 아니면 dihedral, center 순으로 같은 id를 찾는다.
     auto angleIt = std::find_if(
         m_AngleMeasurements.begin(),
         m_AngleMeasurements.end(),
@@ -6140,6 +6305,8 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
         VtkViewer::Instance().RequestRender();
         return;
     }
+
+    // 3) angle measurement 삭제 경로.
     removeAngleMeasurementActors(*angleIt);
     m_AngleMeasurements.erase(angleIt);
     VtkViewer::Instance().RequestRender();
@@ -6150,10 +6317,13 @@ void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
         return;
     }
 
+    // 1) structure 제거/숨김 경로에서 타입별 actor와 state를 모두 삭제한다.
     removeDihedralMeasurementsByStructure(structureId);
     removeAngleMeasurementsByStructure(structureId);
     removeDistanceMeasurementsByStructure(structureId);
     removeCenterMeasurementsByStructure(structureId);
+
+    // 2) measurement가 완전히 비면 id/style 순번을 초기 상태로 되돌린다.
     if (m_DistanceMeasurements.empty() &&
         m_AngleMeasurements.empty() &&
         m_DihedralMeasurements.empty() &&
@@ -6204,11 +6374,11 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
         return false;
     }
 
-    // 기존 구조 초기화
+    // 1) atom/cell/mesh 적용 중 renderer update를 batch로 묶는다.
     BatchGuard guard = createBatchGuard();
 
 
-    // ??2.5. cellInfo ?ㅼ젙 異붽?
+    // 2) CHGCAR lattice를 domain cellInfo와 cell manager에 동기화한다.
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             cellInfo.matrix[i][j] = result.lattice[i][j];
@@ -6217,13 +6387,13 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
     cellInfo.modified = true;
     cellInfo.hasCell = true;
     atoms::domain::calculateInverseMatrix(cellInfo.matrix, cellInfo.invmatrix);
-    atoms::domain::setCellMatrix(result.lattice);  // ??domain?먮룄 ?ㅼ젙
+    atoms::domain::setCellMatrix(result.lattice);
  
     
-    // 3. Unit Cell ?앹꽦
+    // 3) unit cell actor를 만든다.
     createUnitCell(result.lattice);
     
-    // 4. ?먯옄 ?앹꽦
+    // 4) element/count/position 배열을 atom domain state와 renderer group으로 변환한다.
     int atomIndex = 0;
     std::vector<uint32_t> newAtomIds;
     for (size_t elemIdx = 0; elemIdx < result.elements.size(); ++elemIdx) {
@@ -6240,7 +6410,7 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
                 radius = elemInfo->covalentRadius;
                 color = elemInfo->defaultColor;
             } else {
-                // ElementDatabase?먯꽌 紐?李얠쑝硫?湲곕낯媛?硫붿꽌???ъ슜
+                // ElementDatabase에 상세 정보가 없으면 기본 fallback API를 사용한다.
                 radius = m_elementDB->getDefaultRadius(symbol);
                 color = m_elementDB->getDefaultColor(symbol);
             }
@@ -6269,16 +6439,15 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
         }
     }
     
-    // 5. 寃고빀 ?앹꽦 (?좉퇋 ?먯옄留?
+    // 5) 이번 CHGCAR import로 추가된 atom만 대상으로 bond를 생성한다.
     if (!newAtomIds.empty()) {
         createBondsForAtoms(newAtomIds, true, false, false);
     }
     
-    // 6. Unit Cell ?쒖떆
+    // 6) cell actor는 CHGCAR structure와 함께 기본 표시한다.
     setCellVisible(true);
     
-    // Register CHGCAR density through the same GridDataEntry path as XSF.
-
+    // 7) volumetric block이 없고 density만 있으면 단일 charge block으로 정규화한다.
     std::vector<atoms::infrastructure::ChgcarParser::VolumetricBlock> blocks = result.volumetricBlocks;
     if (blocks.empty() && !result.density.empty()) {
         atoms::infrastructure::ChgcarParser::VolumetricBlock block;
@@ -6291,6 +6460,7 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
     }
 
     if (!blocks.empty()) {
+        // 8) 기존 charge density mesh/UI state를 지우고 CHGCAR block별 grid mesh를 등록한다.
         ClearChargeDensity();
 
         MeshManager& meshManager = MeshManager::Instance();
@@ -6300,6 +6470,7 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
         std::string firstGridName;
 
         for (size_t blockIndex = 0; blockIndex < blocks.size(); ++blockIndex) {
+            // 9) 각 volumetric block은 surface/volume용 VTK dataset과 UI grid entry를 함께 만든다.
             const auto& block = blocks[blockIndex];
             if (block.density.empty()) {
                 continue;
@@ -6365,11 +6536,13 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
             gridEntries.push_back(std::move(gridEntry));
         }
 
+        // 10) UI가 선택할 grid entry와 ModelTree child mesh가 모두 생성되었는지 확인한다.
         if (!createdAnyGridMesh || gridEntries.empty()) {
             SPDLOG_ERROR("Failed to create CHGCAR grid mesh");
             return false;
         }
 
+        // 11) ChargeDensityUI를 첫 grid로 초기화하고 structure visibility와 연결한다.
         if (m_chargeDensityUI) {
             m_chargeDensityUI->setGridDataEntries(std::move(gridEntries));
             if (!firstGridName.empty() &&
@@ -6396,11 +6569,13 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
 }
 
 void AtomsTemplate::ClearChargeDensity() {
+    // 1) UI 내부 simple/slice grid state를 먼저 비운다.
     if (m_chargeDensityUI) {
         m_chargeDensityUI->clear();
     }
     m_ActiveChargeDensityGridMeshId = -1;
 
+    // 2) 현재 charge density structure 아래에 등록된 volume mesh child를 수집한다.
     MeshManager& meshManager = MeshManager::Instance();
     std::vector<int32_t> gridMeshIds;
     if (m_ChargeDensityStructureId >= 0 && meshManager.GetMeshTree()) {
@@ -6423,6 +6598,7 @@ void AtomsTemplate::ClearChargeDensity() {
         gridMeshIds.push_back(m_ChargeDensityVolumeMeshId);
     }
 
+    // 3) MeshManager에서 grid mesh를 제거하고 facade의 id cache를 초기화한다.
     for (int32_t meshId : gridMeshIds) {
         meshManager.DeleteMesh(meshId);
     }
@@ -6492,10 +6668,14 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
     if (it == m_Structures.end()) {
         return;
     }
+
+    // 1) structure id를 참조하는 overlay/measurement actor를 먼저 제거한다.
     removeDihedralMeasurementsByStructure(id);
     removeAngleMeasurementsByStructure(id);
     removeDistanceMeasurementsByStructure(id);
     removeCenterMeasurementsByStructure(id);
+
+    // 2) registry, per-structure bond visibility, unit cell actor/state를 정리한다.
     m_Structures.erase(it);
     m_StructureBondsVisible.erase(id);
     auto cellIt = m_UnitCells.find(id);
@@ -6515,9 +6695,11 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         ClearChargeDensity();
     }
 
+    // 3) 제거 전 atom 배열을 보존해 legacy index 기반 bond를 id로 해석할 수 있게 한다.
     std::vector<atoms::domain::AtomInfo> oldCreated = createdAtoms;
     std::vector<atoms::domain::AtomInfo> oldSurrounding = surroundingAtoms;
 
+    // 4) 제거 대상 atom id를 모으고 id 기반 visibility override를 삭제한다.
     std::unordered_set<uint32_t> removedAtomIds;
     for (const auto& atom : oldCreated) {
         if (atom.structureId == id) {
@@ -6541,6 +6723,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         return atom.structureId == id;
     }), surroundingAtoms.end());
 
+    // 5) 남은 atom의 새 container index를 만들고 atomGroups의 transform/color/id 배열을 압축한다.
     std::unordered_map<uint32_t, int> newCreatedIndex;
     std::unordered_map<uint32_t, int> newSurroundingIndex;
     for (size_t i = 0; i < createdAtoms.size(); ++i) {
@@ -6596,6 +6779,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         }
     }
 
+    // 6) legacy index-only bond가 남아 있을 수 있으므로 old container 기준으로 atom id를 복원한다.
     auto resolveAtomId = [&](int index, atoms::domain::BondType type) -> uint32_t {
         if (index >= 0) {
             if (type == atoms::domain::BondType::SURROUNDING) {
@@ -6612,6 +6796,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         return 0;
     };
 
+    // 7) 제거 대상 bond id와 per-bond visibility override를 정리한다.
     std::unordered_set<uint32_t> removedBondIds;
     for (const auto& bond : createdBonds) {
         if (bond.structureId == id) {
@@ -6635,6 +6820,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         return bond.structureId == id;
     }), surroundingBonds.end());
 
+    // 8) 남은 bond의 endpoint index를 새 atom container index 기준으로 재계산한다.
     auto updateBondIndex = [&](atoms::domain::BondInfo& bond) {
         uint32_t atom1Id = bond.atom1Id != 0 ? bond.atom1Id : resolveAtomId(bond.atom1Index, bond.bondType);
         uint32_t atom2Id = bond.atom2Id != 0 ? bond.atom2Id : resolveAtomId(bond.atom2Index, bond.bondType);
@@ -6680,6 +6866,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         updateBondIndex(bond);
     }
 
+    // 9) bondGroups의 instancing 배열에서 제거된 bond id를 제외한다.
     for (auto& [key, group] : bondGroups) {
         std::vector<vtkSmartPointer<vtkTransform>> transforms1;
         std::vector<vtkSmartPointer<vtkTransform>> transforms2;
@@ -6704,10 +6891,12 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
         group.bondIds = std::move(bondIds);
     }
 
+    // 10) renderer buffers, labels, measurement/selection visibility를 현재 domain state에 맞춘다.
     refreshRenderedGroups();
 }
 
 void AtomsTemplate::RemoveUnassignedData() {
+    // 1) structure id가 아직 붙지 않은 import residue를 제거 대상으로 수집한다.
     std::vector<atoms::domain::AtomInfo> oldCreated = createdAtoms;
     std::vector<atoms::domain::AtomInfo> oldSurrounding = surroundingAtoms;
 
@@ -6728,6 +6917,7 @@ void AtomsTemplate::RemoveUnassignedData() {
     }
 
     if (removedAtomIds.empty()) {
+        // 2) atom residue가 없어도 legacy unassigned unit cell state는 정리한다.
         if (m_vtkRenderer) {
             m_vtkRenderer->clearUnitCell(-1);
         }
@@ -6738,6 +6928,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         return;
     }
 
+    // 3) unassigned atom을 domain container에서 제거한다.
     createdAtoms.erase(std::remove_if(createdAtoms.begin(), createdAtoms.end(), [](const atoms::domain::AtomInfo& atom) {
         return atom.structureId < 0;
     }), createdAtoms.end());
@@ -6754,6 +6945,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         newSurroundingIndex[surroundingAtoms[i].id] = static_cast<int>(i);
     }
 
+    // 4) atomGroups instancing 배열을 남은 atom id 기준으로 압축한다.
     for (auto itGroup = atomGroups.begin(); itGroup != atomGroups.end(); ) {
         auto& group = itGroup->second;
         std::vector<vtkSmartPointer<vtkTransform>> transforms;
@@ -6800,6 +6992,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         }
     }
 
+    // 5) legacy index-only bond가 남아 있을 수 있으므로 old container에서 endpoint id를 복원한다.
     auto resolveAtomId = [&](int index, atoms::domain::BondType type) -> uint32_t {
         if (index >= 0) {
             if (type == atoms::domain::BondType::SURROUNDING) {
@@ -6816,6 +7009,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         return 0;
     };
 
+    // 6) unassigned bond와 per-bond override를 제거한다.
     std::unordered_set<uint32_t> removedBondIds;
     for (const auto& bond : createdBonds) {
         if (bond.structureId < 0) {
@@ -6839,6 +7033,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         return bond.structureId < 0;
     }), surroundingBonds.end());
 
+    // 7) 남은 bond endpoint index를 새 atom container index에 맞춘다.
     auto updateBondIndex = [&](atoms::domain::BondInfo& bond) {
         uint32_t atom1Id = bond.atom1Id != 0 ? bond.atom1Id : resolveAtomId(bond.atom1Index, bond.bondType);
         uint32_t atom2Id = bond.atom2Id != 0 ? bond.atom2Id : resolveAtomId(bond.atom2Index, bond.bondType);
@@ -6884,6 +7079,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         updateBondIndex(bond);
     }
 
+    // 8) bondGroups instancing 배열을 남은 bond id 기준으로 압축한다.
     for (auto& [key, group] : bondGroups) {
         std::vector<vtkSmartPointer<vtkTransform>> transforms1;
         std::vector<vtkSmartPointer<vtkTransform>> transforms2;
@@ -6919,6 +7115,7 @@ void AtomsTemplate::RemoveUnassignedData() {
         ClearChargeDensity();
     }
 
+    // 9) renderer buffers와 labels를 압축된 domain state에 맞춘다.
     refreshRenderedGroups();
 }
 
@@ -7024,10 +7221,13 @@ void AtomsTemplate::SetUnitCellVisible(int32_t id, bool visible) {
 }
 
 void AtomsTemplate::refreshRenderedGroups() {
+    // 1) atom reference가 사라진 measurement를 제거해 dangling actor 갱신을 막는다.
     pruneInvalidCenterMeasurements();
     pruneInvalidDihedralMeasurements();
     pruneInvalidAngleMeasurements();
     pruneInvalidDistanceMeasurements();
+
+    // 2) atom/bond group instancing buffers를 visibility filter 기준으로 다시 보낸다.
     for (const auto& [symbol, group] : atomGroups) {
         (void)group;
         updateUnifiedAtomGroupVTK(symbol);
@@ -7036,6 +7236,8 @@ void AtomsTemplate::refreshRenderedGroups() {
         (void)group;
         updateBondGroupVTK(key);
     }
+
+    // 3) labels, measurement visibility, pick/selection overlay를 모두 현재 상태에 동기화한다.
     refreshLabelActors();
     for (auto& measurement : m_DistanceMeasurements) {
         applyDistanceMeasurementVisibility(measurement);
@@ -7061,6 +7263,7 @@ void AtomsTemplate::refreshLabelActors() {
         return;
     }
 
+    // 1) created atom label은 현재 vector 순서를 serial number로 사용한다.
     std::unordered_map<uint32_t, size_t> originalSerialByAtomId;
     originalSerialByAtomId.reserve(createdAtoms.size());
     for (size_t atomIndex = 0; atomIndex < createdAtoms.size(); ++atomIndex) {
@@ -7096,6 +7299,7 @@ void AtomsTemplate::refreshLabelActors() {
         atomLabels.push_back(std::move(spec));
     }
 
+    // 2) surrounding atom label은 연결된 original atom serial number를 표시한다.
     for (const auto& atom : surroundingAtoms) {
         if (atom.id == 0 || atom.structureId < 0) {
             continue;
@@ -7126,6 +7330,7 @@ void AtomsTemplate::refreshLabelActors() {
 
     std::vector<atoms::infrastructure::VTKRenderer::LabelActorSpec> bondLabels;
     bondLabels.reserve(createdBonds.size() + surroundingBonds.size());
+    // 3) bond label은 endpoint visibility와 bond label override를 모두 통과한 bond만 만든다.
     auto appendBondLabel = [&](const atoms::domain::BondInfo& bond) {
         if (bond.id == 0 || bond.structureId < 0) {
             return;
@@ -7166,6 +7371,7 @@ void AtomsTemplate::refreshLabelActors() {
         appendBondLabel(bond);
     }
 
+    // 4) renderer가 기존 label actor set과 새 spec set을 비교해 생성/삭제/갱신한다.
     m_vtkRenderer->syncAtomLabelActors(atomLabels);
     m_vtkRenderer->syncBondLabelActors(bondLabels);
 }

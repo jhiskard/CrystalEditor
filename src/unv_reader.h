@@ -1,3 +1,11 @@
+/**
+ * @file unv_reader.h
+ * @brief UNV mesh 파일을 VTK unstructured grid와 MeshGroup으로 변환하는 reader 선언.
+ *
+ * 2026-07-30 기준 활성 `src` 트리에서 사용 중인 파일이다. `file_loader.cpp`가
+ * 이 헤더를 포함하고 `.unv` 입력 처리 중 `UnvReader::New()`, `ReadUnvFile()`,
+ * mesh getter, `MoveMeshGroups()`를 호출한다.
+ */
 #pragma once
 
 #include "macro/ptr_macro.h"

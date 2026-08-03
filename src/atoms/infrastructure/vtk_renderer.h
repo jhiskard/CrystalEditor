@@ -1,4 +1,14 @@
-// atoms/infrastructure/vtk_renderer.h
+/**
+ * @file atoms/infrastructure/vtk_renderer.h
+ * @brief atoms domain data를 VTK actor/mapper/polydata pipeline으로 변환하는 renderer facade를 선언한다.
+ *
+ * @details VTKRenderer는 AtomsTemplate과 domain layer에서 계산된 원자, 결합, 유닛 셀, BZ Plot 데이터를
+ * VtkViewer에 등록 가능한 VTK actor 집합으로 변환한다. 원자/결합 group은 symbol 또는 bond key 단위로
+ * 재사용 가능한 geometry pipeline을 유지하고, 유닛 셀과 BZ Plot은 별도 actor 목록으로 수명과 가시성을 관리한다.
+ *
+ * @warning 이 클래스는 VtkViewer::Instance()를 통해 actor를 직접 추가/제거한다. VTK object 수명,
+ * WebGL render context, label actor의 2D overlay renderer 등록 여부를 함께 확인해야 한다.
+ */
 #pragma once
 
 #include "../../vtk_viewer.h"
@@ -45,10 +55,14 @@ enum class AtomType;
 enum class BondType;
 
 /**
- * @brief VTK 렌더링 시스템 - 모든 VTK 관련 렌더링 로직을 관리
- * 
- * AtomsTemplate에서 VTK 렌더링 관련 코드를 분리하여 관리합니다.
- * 원자 그룹, 결합 그룹, 유닛 셀 렌더링을 담당합니다.
+ * @brief 원자 구조 시각화를 위한 VTK resource manager.
+ *
+ * @details VTKRenderer는 원자 그룹, 결합 그룹, 유닛 셀, BZ Plot, 원자/결합 label actor를 생성하고
+ * VtkViewer에 등록한다. domain 객체의 의미 계산은 담당하지 않고, 전달받은 transform/color/matrix/k-point
+ * 데이터를 VTK pipeline으로 변환하는 infrastructure layer 역할을 한다.
+ *
+ * @note 원자와 결합은 append polydata 기반으로 group 단위 갱신하고, BZ Plot과 유닛 셀은 actor vector를
+ * 보관해 clear/visibility 변경 시 VtkViewer에서 제거하거나 표시 상태를 갱신한다.
  */
 class VTKRenderer {
 public:
@@ -57,7 +71,10 @@ public:
     // 원자 그룹 렌더링
     // ========================================================================
     /**
-     * @brief 원자 그룹 VTK 파이프라인 구조체 // pick 때문에 public으로 옮기기
+     * @brief 단일 원소 symbol에 대응하는 원자 group VTK pipeline.
+     *
+     * @details baseGeometry는 sphere 원형 geometry이고, update 시 transform별로 복제된 polydata를
+     * appender에 넣어 하나의 mapper/actor로 표시한다. actor는 VtkViewer의 3D renderer에 등록된다.
      */
     struct AtomGroupVTK {
         vtkSmartPointer<vtkPolyData> baseGeometry;           // 기본 구 기하학적 데이터
@@ -68,20 +85,40 @@ public:
         
         AtomGroupVTK() : baseRadius(0.5f) {}
         
+        /**
+         * @brief group pipeline을 구성하는 주요 VTK 객체가 모두 준비되었는지 확인한다.
+         */
         bool isInitialized() const {
             return baseGeometry && appender && mapper && actor;
         }
     };
+
+    /**
+     * @brief renderer 상태와 기본 렌더링 옵션을 초기화한다.
+     */
     VTKRenderer();
+
+    /**
+     * @brief VtkViewer에 등록된 VTK resource를 정리한다.
+     */
     ~VTKRenderer();
             
     /**
-     * @brief 통합 원자 그룹 VTK 파이프라인 초기화
+     * @brief 원소 symbol별 원자 group VTK pipeline을 초기화한다.
+     *
+     * @param[in] symbol 원자 group key로 사용하는 원소 기호.
+     * @param[in] radius domain에서 관리하는 원자 반지름.
      */
     void initializeAtomGroupVTK(const std::string& symbol, float radius);
     
     /**
-     * @brief 통합 원자 그룹 VTK 업데이트
+     * @brief 원자 group의 transform/color 목록을 VTK polydata로 반영한다.
+     *
+     * @param[in] symbol 갱신할 원자 group key.
+     * @param[in] transforms 원자 instance별 위치/스케일 transform.
+     * @param[in] colors 원자 instance별 RGB color.
+     *
+     * @warning transforms와 colors 크기가 다르면 갱신하지 않고 return한다.
      */
     void updateAtomGroupVTK(
         const std::string& symbol,
@@ -91,25 +128,42 @@ public:
     );
     
     /**
-     * @brief 특정 원자 그룹 VTK 파이프라인 정리
+     * @brief 특정 원자 group actor와 pipeline 객체를 제거한다.
      */
     void clearAtomGroupVTK(const std::string& symbol);
     
     /**
-     * @brief 모든 원자 그룹 VTK 파이프라인 정리
+     * @brief 모든 원자 group pipeline과 원자 label actor를 제거한다.
      */
     void clearAllAtomGroupsVTK();
     
     /**
-     * @brief 원자 그룹 VTK 파이프라인 초기화 상태 확인
+     * @brief 특정 원자 group pipeline이 준비되어 있는지 반환한다.
      */
     bool isAtomGroupInitialized(const std::string& symbol) const;
     
     // ⭐ 원자 그룹 가시성 제어 (추가)
+    /**
+     * @brief 특정 원자 symbol group actor의 가시성을 변경한다.
+     */
     void setAtomGroupVisible(const std::string& symbol, bool visible);
+
+    /**
+     * @brief 모든 원자 group actor의 가시성을 한 번에 변경한다.
+     */
     void setAllAtomGroupsVisible(bool visible);
+
+    /**
+     * @brief 모든 결합 group actor의 가시성을 한 번에 변경한다.
+     */
     void setAllBondGroupsVisible(bool visible);
 
+    /**
+     * @brief world position에 배치할 2D label actor의 동기화 입력.
+     *
+     * @details id는 label actor map의 key로 사용된다. 같은 id가 다시 들어오면 text, position, visibility를
+     * 갱신하고, 입력에서 사라진 id는 actor를 제거한다.
+     */
     struct LabelActorSpec {
         uint32_t id = 0;
         std::string text;
@@ -117,10 +171,29 @@ public:
         bool visible = true;
     };
 
+    /**
+     * @brief 원자 label actor 집합을 labels 입력과 동기화한다.
+     */
     void syncAtomLabelActors(const std::vector<LabelActorSpec>& labels);
+
+    /**
+     * @brief 결합 label actor 집합을 labels 입력과 동기화한다.
+     */
     void syncBondLabelActors(const std::vector<LabelActorSpec>& labels);
+
+    /**
+     * @brief 모든 원자 label actor를 제거한다.
+     */
     void clearAllAtomLabelActors();
+
+    /**
+     * @brief 모든 결합 label actor를 제거한다.
+     */
     void clearAllBondLabelActors();
+
+    /**
+     * @brief 원자/결합 label actor를 모두 제거한다.
+     */
     void clearAllStructureLabelActors();
 
     // ========================================================================
@@ -128,12 +201,17 @@ public:
     // ========================================================================
     
     /**
-     * @brief 결합 그룹 초기화
+     * @brief 결합 type key별 2-color bond group pipeline을 초기화한다.
+     *
+     * @param[in] bondTypeKey 결합 group key.
+     * @param[in] radius 기본 cylinder radius.
      */
     void initializeBondGroup(const std::string& bondTypeKey, float radius);
     
     /**
-     * @brief 결합 그룹 업데이트 (2-color 시스템)
+     * @brief 결합 group의 양쪽 segment transform/color 목록을 VTK actor 두 벌에 반영한다.
+     *
+     * @warning transforms1, transforms2, colors1, colors2 크기가 모두 같아야 한다.
      */
     void updateBondGroup(
         const std::string& bondTypeKey,
@@ -145,22 +223,22 @@ public:
     );
     
     /**
-     * @brief 특정 결합 그룹 제거
+     * @brief 특정 결합 group actor와 pipeline 객체를 제거한다.
      */
     void clearBondGroup(const std::string& bondTypeKey);
     
     /**
-     * @brief 모든 결합 그룹 제거
+     * @brief 모든 결합 group pipeline과 결합 label actor를 제거한다.
      */
     void clearAllBondGroups();
     
     /**
-     * @brief 결합 두께 전체 업데이트
+     * @brief 모든 결합 group의 두께 계수를 갱신하고 geometry 재생성을 예약한다.
      */
     void updateAllBondGroupThickness(float thickness);
     
     /**
-     * @brief 결합 투명도 전체 업데이트
+     * @brief 모든 결합 group actor의 opacity를 갱신한다.
      */
     void updateAllBondGroupOpacity(float opacity);
     
@@ -169,42 +247,45 @@ public:
     // ========================================================================
     
     /**
-     * @brief 유닛 셀 생성
+     * @brief 기본 structure id(-1)에 대한 유닛 셀 edge actor를 생성한다.
      */
     void createUnitCell(const float matrix[3][3]);
 
     /**
-     * @brief 구조별 유닛 셀 생성
+     * @brief 지정한 structure id에 대한 유닛 셀 edge actor를 생성한다.
+     *
+     * @param[in] structureId 유닛 셀 actor group key.
+     * @param[in] matrix cell vector 3x3 matrix.
      */
     void createUnitCell(int32_t structureId, const float matrix[3][3]);
     
     /**
-     * @brief 유닛 셀 제거
+     * @brief 모든 structure의 유닛 셀 actor를 제거한다.
      */
     void clearUnitCell();
 
     /**
-     * @brief 구조별 유닛 셀 제거
+     * @brief 특정 structure id의 유닛 셀 actor를 제거한다.
      */
     void clearUnitCell(int32_t structureId);
     
     /**
-     * @brief 유닛 셀 가시성 설정
+     * @brief 모든 유닛 셀 actor의 가시성을 변경한다.
      */
     void setUnitCellVisible(bool visible);
 
     /**
-     * @brief 구조별 유닛 셀 가시성 설정
+     * @brief 특정 structure id의 유닛 셀 actor 가시성을 변경한다.
      */
     void setUnitCellVisible(int32_t structureId, bool visible);
 
     /**
-     * @brief 구조별 유닛 셀 존재 여부 확인
+     * @brief 특정 structure id에 유닛 셀 actor가 존재하는지 확인한다.
      */
     bool hasUnitCell(int32_t structureId) const;
 
     /**
-     * @brief 구조별 유닛 셀 가시성 조회
+     * @brief 특정 structure id의 유닛 셀 가시성 상태를 반환한다.
      */
     bool isUnitCellVisible(int32_t structureId) const;
 
@@ -213,35 +294,27 @@ public:
     // ========================================================================
     
     /**
-     * @brief BZ Plot 생성
-     * @param bzData BZ 계산 결과 데이터
+     * @brief BZ facet edge만 사용해 기본 BZ Plot actor를 생성한다.
      */
     void createBZPlot(const domain::BZVerticesResult& bzData);
     
     /**
-     * @brief BZ Plot 제거
+     * @brief BZ Plot의 3D/2D actor를 모두 제거한다.
      */
     void clearBZPlot();
     
     /**
-     * @brief BZ Plot 가시성 설정
+     * @brief BZ Plot actor들의 가시성을 변경한다.
      */
     void setBZPlotVisible(bool visible);
     
     /**
-     * @brief BZ Plot 가시성 조회
+     * @brief 현재 BZ Plot 표시 상태를 반환한다.
      */
     bool isBZPlotVisible() const;
 
     /**
-     * @brief 완전한 BZ Plot 생성 (모든 요소 포함)
-     * @param bzData BZ 계산 결과
-     * @param cell 
-     * @param icell 역격자 벡터 3x3 행렬
-     * @param showVectors 역격자 벡터 표시 여부
-     * @param showLabels 특수점 라벨 표시 여부
-     * @param pathInput 밴드 경로 문자열 (예: "GXMGRX")
-     * @param npoints 보간 점 개수
+     * @brief BZ edge, reciprocal vector, band path, k-point, special point label을 함께 생성한다.
      */
     void createCompleteBZPlot(
         const domain::BZVerticesResult& bzData,
@@ -254,21 +327,17 @@ public:
     );
     
     /**
-     * @brief 역격자 벡터 렌더링 (b1, b2, b3)
-     * @param icell 역격자 벡터 3x3 행렬
+     * @brief reciprocal basis vector b1, b2, b3를 arrow와 label로 렌더링한다.
      */
     void renderReciprocalVectors(const double icell[3][3]);
     
     /**
-     * @brief 밴드 경로 렌더링
-     * @param kpoints k-점 좌표 배열
+     * @brief k-point sequence를 polyline actor로 렌더링한다.
      */
     void renderBandpath(const std::vector<std::array<double, 3>>& kpoints);
     
     /**
-     * @brief K-points 렌더링 (빨간색 점)
-     * @param kpoints k-점 좌표 배열
-     * @param radius 점 반지름
+     * @brief k-point 위치를 glyph sphere actor로 렌더링한다.
      */
     void renderKpoints(
         const std::vector<std::array<double, 3>>& kpoints,
@@ -276,8 +345,7 @@ public:
     );
     
     /**
-     * @brief 특수점 라벨 렌더링
-     * @param specialPoints 특수점 이름과 좌표 맵
+     * @brief special point 이름을 2D text actor로 렌더링한다.
      */
     void renderSpecialPointLabels(
         const std::map<std::string, std::array<double, 3>>& specialPoints
@@ -288,16 +356,19 @@ public:
     // ========================================================================
     
     /**
-     * @brief 구 해상도 설정
+     * @brief 원자 sphere source 해상도를 설정한다.
      */
     void setSphereResolution(int resolution) { m_sphereResolution = resolution; }
     
     /**
-     * @brief 구 해상도 조회
+     * @brief 현재 원자 sphere source 해상도를 반환한다.
      */
     int getSphereResolution() const { return m_sphereResolution; }
 
     // ========== Getter 추가 ==========
+    /**
+     * @brief 원자 group VTK pipeline map을 읽기 전용으로 반환한다.
+     */
     const std::map<std::string, AtomGroupVTK>& getAtomGroups() const { 
         return m_atomGroups; 
     }
@@ -310,7 +381,10 @@ private:
     
 
     /**
-     * @brief 결합 그룹 VTK 파이프라인 구조체 (2-color 시스템)
+     * @brief 결합 하나를 두 색상 segment로 표현하기 위한 VTK pipeline.
+     *
+     * @details 결합의 양 끝 색상을 다르게 표시하기 위해 appender/mapper/actor를 두 벌 유지한다.
+     * updateBondGroup()은 transforms1/colors1과 transforms2/colors2를 각각 actor1, actor2에 반영한다.
      */
     struct BondGroupVTK {
         vtkSmartPointer<vtkPolyData> baseGeometry;           // 기본 실린더 기하학
@@ -324,6 +398,9 @@ private:
         
         BondGroupVTK() : baseRadius(0.1f) {}
         
+        /**
+         * @brief 두 색상 segment pipeline이 모두 준비되었는지 확인한다.
+         */
         bool isInitialized() const {
             return baseGeometry && appender1 && appender2 && 
                    mapper1 && mapper2 && actor1 && actor2;
@@ -335,17 +412,17 @@ private:
     // ========================================================================
     
     /**
-     * @brief 기본 구 geometry 생성
+     * @brief 원자 group에서 재사용할 sphere base geometry를 생성한다.
      */
     vtkSmartPointer<vtkPolyData> createSphereGeometry(float radius);
     
     /**
-     * @brief 기본 실린더 geometry 생성
+     * @brief 결합 group에서 재사용할 cylinder base geometry를 생성한다.
      */
     vtkSmartPointer<vtkPolyData> createCylinderGeometry(float radius, float height);
     
     /**
-     * @brief 액터 속성 설정
+     * @brief 원자/결합 actor의 기본 material, pickable, opacity 속성을 설정한다.
      */
     void setupActorProperties(vtkSmartPointer<vtkActor> actor, bool isBond = false);
     
@@ -380,12 +457,7 @@ private:
     double m_bzScaleFactor = 0.1;  // BZ Plot 스케일 팩터
 
     /**
-     * @brief 화살표 Actor 생성 (역격자 벡터용)
-     * @param start 시작점
-     * @param end 끝점
-     * @param color 색상 (기본: 검은색)
-     * @param tipLength 화살표 머리 길이 (world 단위)
-     * @param shaftRadius 샤프트 반지름
+     * @brief start-end 구간을 향하는 arrow actor를 생성한다.
      */
     vtkSmartPointer<vtkActor> createArrowActor(
         const double start[3],
@@ -396,11 +468,7 @@ private:
     );
 
     /**
-     * @brief 텍스트 Actor 생성 (라벨용)
-     * @param text 표시할 텍스트
-     * @param position 위치
-     * @param fontSize 폰트 크기
-     * @param color 색상 (기본: 검은색)
+     * @brief 3D vector text actor를 생성한다.
      */
     vtkSmartPointer<vtkActor> createTextActor(
         const std::string& text,
@@ -410,11 +478,7 @@ private:
     );
 
     /**
-     * @brief 2D 텍스트 Actor 생성 (카메라 회전에 영향 받지 않음)
-     * @param text 표시할 텍스트
-     * @param position 월드 좌표 위치
-     * @param fontSize 폰트 크기 (픽셀)
-     * @param color 색상 (기본: 검은색)
+     * @brief world coordinate를 따르는 2D text actor를 생성한다.
      */
     vtkSmartPointer<vtkActor2D> createTextActor2D(
         const std::string& text,
@@ -424,9 +488,7 @@ private:
     );
 
     /**
-     * @brief 역격자 벡터의 최대 길이 계산
-     * @param icell 역격자 벡터 3x3 행렬
-     * @return 최대 벡터 길이
+     * @brief reciprocal vector 3개 중 가장 긴 길이를 계산한다.
      */
     double calculateMaxReciprocalVectorLength(const double icell[3][3]);
 };

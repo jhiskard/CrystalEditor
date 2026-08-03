@@ -1,4 +1,7 @@
-// atoms/infrastructure/vasp_structure_parser.cpp
+/**
+ * @file vasp_structure_parser.cpp
+ * @brief POSCAR/CONTCAR 구조 파서 구현.
+ */
 #include "vasp_structure_parser.h"
 
 #include <algorithm>
@@ -14,6 +17,11 @@ namespace infrastructure {
 
 namespace {
 
+/**
+ * @brief 문자열 앞뒤의 공백과 줄 끝 문자를 제거한다.
+ * @param str 정리할 문자열.
+ * @return 앞뒤 공백이 제거된 문자열.
+ */
 std::string trim(const std::string& str) {
     const size_t first = str.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) {
@@ -23,6 +31,11 @@ std::string trim(const std::string& str) {
     return str.substr(first, last - first + 1);
 }
 
+/**
+ * @brief 공백으로 구분된 한 줄을 토큰 목록으로 분리한다.
+ * @param str 분리할 문자열.
+ * @return 공백 토큰 목록.
+ */
 std::vector<std::string> split(const std::string& str) {
     std::vector<std::string> tokens;
     std::istringstream iss(str);
@@ -33,6 +46,14 @@ std::vector<std::string> split(const std::string& str) {
     return tokens;
 }
 
+/**
+ * @brief 필수 입력 줄을 읽고 실패 시 결과 객체에 오류를 기록한다.
+ * @param stream 입력 스트림.
+ * @param line 읽은 줄을 저장할 문자열.
+ * @param what 오류 메시지에 표시할 줄의 의미.
+ * @param result 오류 메시지를 기록할 파싱 결과.
+ * @return 줄을 읽었으면 true, EOF 또는 입력 실패이면 false.
+ */
 bool readRequiredLine(std::istream& stream, std::string& line, const char* what, VaspStructure& result) {
     if (!std::getline(stream, line)) {
         result.errorMessage = std::string("Failed to read ") + what;
@@ -41,6 +62,11 @@ bool readRequiredLine(std::istream& stream, std::string& line, const char* what,
     return true;
 }
 
+/**
+ * @brief 문자열 토큰이 부호가 허용된 정수 형식인지 확인한다.
+ * @param token 검사할 토큰.
+ * @return 정수 토큰이면 true.
+ */
 bool isIntegerToken(const std::string& token) {
     if (token.empty()) {
         return false;
@@ -60,6 +86,11 @@ bool isIntegerToken(const std::string& token) {
     return true;
 }
 
+/**
+ * @brief VASP 실수 표기를 C++ 표준 실수 표기로 정규화해 변환한다.
+ * @param token 변환할 실수 토큰.
+ * @return 변환된 float 값.
+ */
 float parseVaspFloat(const std::string& token) {
     std::string value = token;
     for (char& c : value) {
@@ -70,6 +101,12 @@ float parseVaspFloat(const std::string& token) {
     return std::stof(value);
 }
 
+/**
+ * @brief 실수 토큰 목록을 float 목록으로 변환한다.
+ * @param tokens 변환할 토큰 목록.
+ * @param values 변환 결과를 저장할 목록.
+ * @return 모든 토큰을 변환했으면 true.
+ */
 bool parseFloatTokens(const std::vector<std::string>& tokens, std::vector<float>& values) {
     values.clear();
     values.reserve(tokens.size());
@@ -83,12 +120,21 @@ bool parseFloatTokens(const std::vector<std::string>& tokens, std::vector<float>
     return true;
 }
 
+/**
+ * @brief 3x3 행렬의 행렬식을 계산한다.
+ * @param matrix 행렬식 계산 대상.
+ * @return 행렬식 값.
+ */
 float determinant(const float matrix[3][3]) {
     return matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
            matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
            matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
 }
 
+/**
+ * @brief 원소 기호 정규화에 사용하는 유효 원소 기호 집합을 반환한다.
+ * @return 표준 원소 기호 집합.
+ */
 const std::unordered_set<std::string>& elementSymbols() {
     static const std::unordered_set<std::string> symbols = {
         "H",  "He", "Li", "Be", "B",  "C",  "N",  "O",  "F",  "Ne",
@@ -107,6 +153,11 @@ const std::unordered_set<std::string>& elementSymbols() {
     return symbols;
 }
 
+/**
+ * @brief 종(species) 토큰에서 표준 원소 기호를 추출한다.
+ * @param token 원소명, POTCAR 이름, 제목 토큰 등으로 사용된 문자열.
+ * @return 인식 가능한 원소 기호, 실패 시 빈 문자열.
+ */
 std::string canonicalElementSymbol(const std::string& token) {
     std::string letters;
     for (char c : token) {
@@ -127,6 +178,12 @@ std::string canonicalElementSymbol(const std::string& token) {
     return elementSymbols().count(letters) ? letters : "";
 }
 
+/**
+ * @brief VASP 4 형식처럼 원소 줄이 없는 경우 제목에서 원소명을 추론한다.
+ * @param title POSCAR 첫 줄의 시스템 이름.
+ * @param count 필요한 종 개수.
+ * @return 추론된 원소 기호 목록. 부족한 항목은 "X"로 채운다.
+ */
 std::vector<std::string> inferElementsFromTitle(const std::string& title, size_t count) {
     std::vector<std::string> elements;
     std::istringstream iss(title);
@@ -143,11 +200,21 @@ std::vector<std::string> inferElementsFromTitle(const std::string& title, size_t
     return elements;
 }
 
+/**
+ * @brief 원소 줄의 종 토큰을 표준 원소 기호로 정규화한다.
+ * @param token 원소 또는 종 토큰.
+ * @return 표준 원소 기호로 인식되면 정규화 값, 아니면 원본 토큰.
+ */
 std::string normalizeSpeciesToken(const std::string& token) {
     const std::string canonical = canonicalElementSymbol(token);
     return canonical.empty() ? token : canonical;
 }
 
+/**
+ * @brief 모든 토큰이 정수 토큰인지 확인한다.
+ * @param tokens 검사할 토큰 목록.
+ * @return 비어 있지 않고 모든 토큰이 정수이면 true.
+ */
 bool allIntegerTokens(const std::vector<std::string>& tokens) {
     return !tokens.empty() &&
            std::all_of(tokens.begin(), tokens.end(), [](const std::string& token) {
@@ -155,6 +222,13 @@ bool allIntegerTokens(const std::vector<std::string>& tokens) {
            });
 }
 
+/**
+ * @brief 원자 개수 줄을 정수 목록으로 변환하고 음수 개수를 거부한다.
+ * @param tokens 원자 개수 토큰 목록.
+ * @param counts 변환된 원자 개수 목록.
+ * @param errorMessage 실패 시 설정할 오류 메시지.
+ * @return 유효한 개수 목록을 얻었으면 true.
+ */
 bool parseCounts(const std::vector<std::string>& tokens, std::vector<int>& counts, std::string& errorMessage) {
     counts.clear();
     try {
@@ -179,6 +253,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
     VaspStructure result;
     std::string line;
 
+    // 시스템 이름과 배율 줄은 POSCAR 구조 블럭의 필수 헤더이므로 먼저 검증한다.
     if (!readRequiredLine(stream, line, "system name", result)) {
         return result;
     }
@@ -197,6 +272,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
 
     result.scale = scaleValues.front();
 
+    // 배율 적용 전 원시 격자 벡터를 세 줄 모두 읽어 후속 배율 처리의 기준으로 사용한다.
     float rawLattice[3][3] = {};
     for (int i = 0; i < 3; ++i) {
         if (!readRequiredLine(stream, line, "lattice vector", result)) {
@@ -217,6 +293,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         }
     }
 
+    // 한 개의 배율은 모든 격자 축에 동일하게 적용하며, 음수는 VASP의 목표 부피 규칙으로 해석한다.
     if (scaleValues.size() == 1) {
         float factor = scaleValues[0];
         if (factor == 0.0f) {
@@ -238,6 +315,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
             }
         }
     } else {
+        // 세 개의 배율은 축별 Cartesian 스케일로 사용하므로 모두 양수인지 확인한 뒤 열 방향으로 적용한다.
         for (float value : scaleValues) {
             if (value <= 0.0f) {
                 result.errorMessage = "POSCAR three scale factors must be positive";
@@ -252,6 +330,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         }
     }
 
+    // 원소 줄이 생략된 VASP 4 형식은 첫 번째 토큰 줄이 곧 원자 개수 목록이다.
     if (!readRequiredLine(stream, line, "element or count line", result)) {
         return result;
     }
@@ -267,6 +346,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         }
         result.elements = inferElementsFromTitle(result.systemName, result.atomCounts.size());
     } else {
+        // VASP 5 이상 형식에서는 원소/종 이름 줄 다음에 같은 길이의 원자 개수 줄이 온다.
         result.elements.clear();
         result.elements.reserve(tokens.size());
         for (const auto& token : tokens) {
@@ -286,6 +366,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         }
     }
 
+    // Selective dynamics 줄은 선택 사항이며, 존재하면 다음 줄에서 실제 좌표계를 다시 읽는다.
     if (!readRequiredLine(stream, line, "coordinate type", result)) {
         return result;
     }
@@ -302,6 +383,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         return result;
     }
 
+    // 좌표계 첫 글자로 Direct와 Cartesian/Kartesian을 구분한다.
     const char coord = static_cast<char>(std::toupper(static_cast<unsigned char>(coordLine[0])));
     if (coord == 'D') {
         result.isDirect = true;
@@ -312,6 +394,7 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         return result;
     }
 
+    // 원자 개수 합계만큼 좌표 줄을 읽고, Cartesian 좌표는 POSCAR 배율 규칙에 맞춰 축별 배율을 반영한다.
     int totalAtoms = 0;
     for (int count : result.atomCounts) {
         totalAtoms += count;
@@ -345,16 +428,19 @@ VaspStructure VaspStructureParser::parse(std::istream& stream) {
         }
     }
 
+    // 모든 필수 구조 레코드를 읽었을 때만 성공 상태로 반환한다.
     result.success = true;
     return result;
 }
 
 VaspStructure VaspStructureParser::parseFromString(const std::string& content) {
+    // 문자열 입력도 스트림 파서 하나로 처리해 파일 입력과 동일한 규칙을 공유한다.
     std::istringstream stream(content);
     return parse(stream);
 }
 
 bool VaspStructureParser::looksLikePoscar(std::istream& stream) {
+    // 판별 과정에서 스트림을 소비하므로 가능한 경우 호출 전 위치로 되돌린다.
     const std::streampos originalPos = stream.tellg();
     VaspStructure parsed = parse(stream);
     if (originalPos != std::streampos(-1)) {
@@ -365,6 +451,7 @@ bool VaspStructureParser::looksLikePoscar(std::istream& stream) {
 }
 
 bool VaspStructureParser::looksLikePoscarFile(const std::string& filePath) {
+    // 파일 열기에 성공한 경우에만 스트림 기반 판별 로직에 위임한다.
     std::ifstream file(filePath);
     if (!file.is_open()) {
         return false;

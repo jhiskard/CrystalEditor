@@ -1,4 +1,14 @@
-// webassembly/src/atoms/ui/periodic_table_ui.cpp
+/**
+ * @file periodic_table_ui.cpp
+ * @brief PeriodicTableUI의 classification filter, periodic table button grid, atom 생성 form을 구현한다.
+ *
+ * @details ElementDatabase singleton에서 원소 metadata와 periodic table 위치를 읽어 button grid를
+ * 구성한다. 원소 선택 후 Cartesian 좌표 또는 unit cell 기반 fractional 좌표를 입력받고,
+ * AtomsTemplate::createAtomSphere()로 atom 생성과 renderer/domain 갱신을 위임한다.
+ *
+ * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cellInfo.matrix가 바뀌는
+ * 경로와 atom 생성 좌표 변환 경로를 함께 확인해야 한다.
+ */
 #include "periodic_table_ui.h"
 #include "ui_color_utils.h"
 #include "../atoms_template.h"
@@ -31,6 +41,7 @@ PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
 
 void PeriodicTableUI::render() {
     // 카테고리 필터
+    // filter는 table에서 표시할 원소만 바꾸며, 선택된 원소와 입력 좌표는 유지한다.
     renderCategoryFilter();
     
     // 선택된 원소 표시
@@ -39,9 +50,11 @@ void PeriodicTableUI::render() {
     ImGui::Separator();
     
     // 메인 주기율표
+    // period 1~7, group 1~18 영역을 먼저 그리고, f-block은 별도 row로 처리한다.
     renderMainPeriodicTable();
     
     // 란타넘족/악티늄족
+    // All 또는 해당 category가 선택된 경우에만 f-block row를 표시한다.
     if (m_category == 0 || m_category == 9) {
         ImGui::Dummy(ImVec2(1.0f, 10.0f));
         renderLanthanides();
@@ -53,6 +66,7 @@ void PeriodicTableUI::render() {
     }
     
     // 선택된 원소 상세 정보
+    // 원소가 선택된 뒤에만 atom position 입력과 Add button을 노출한다.
     if (!m_selectedElementSymbol.empty()) {
         renderSelectedElementDetails();
     }
@@ -63,6 +77,7 @@ void PeriodicTableUI::render() {
 // ============================================================================
 
 void PeriodicTableUI::renderCategoryFilter() {
+    // category index는 shouldShowElement()의 switch와 같은 순서를 사용한다.
     const char* categoryNames[] = {
         "All Elements",
         "Non-metals",
@@ -77,6 +92,7 @@ void PeriodicTableUI::renderCategoryFilter() {
         "Actinide"
     };
     
+    // 선택 즉시 category만 갱신한다. table은 같은 frame의 다음 render step에서 새 filter로 그려진다.
     if (ImGui::BeginCombo("Classification", categoryNames[m_category])) {
         for (int i = 0; i < 11; i++) {
             if (ImGui::Selectable(categoryNames[i], m_category == i)) {
@@ -94,6 +110,7 @@ void PeriodicTableUI::renderCategoryFilter() {
 
 void PeriodicTableUI::renderMainPeriodicTable() {
     // 창 너비에 맞게 스케일 조정
+    // TOTAL_WIDTH는 18족 전체 폭 기준이며, 창 폭에 맞춰 button과 spacing을 같이 scale한다.
     const float availWidth = ImGui::GetContentRegionAvail().x;
     const float scale = availWidth / TOTAL_WIDTH;
     const float scaledButtonSize = BUTTON_SIZE * scale;
@@ -106,6 +123,7 @@ void PeriodicTableUI::renderMainPeriodicTable() {
     for (int period = 1; period <= 7; period++) {
         for (int group = 1; group <= 18; group++) {
             // 해당 위치에 원소 찾기
+            // ElementDatabase의 position metadata를 조회해 현재 grid cell에 놓일 원소를 찾는다.
             const atoms::domain::ElementInfo* element = nullptr;
             
             auto allSymbols = m_elementDB->getAllSymbols();
@@ -124,6 +142,7 @@ void PeriodicTableUI::renderMainPeriodicTable() {
             
             if (element && shouldShowElement(*element)) {
                 // 원소 버튼 렌더링
+                // filter를 통과한 원소만 button을 그리고, 나머지는 grid 정렬을 위해 빈 cell을 둔다.
                 renderElementButton(*element, scaledButtonSize);
             } else {
                 // 빈 공간 또는 필터링된 원소
@@ -143,6 +162,7 @@ void PeriodicTableUI::renderLanthanides() {
     ImGui::Text("Lanthanides:");
     
     // 창 너비에 맞게 스케일 조정
+    // main table과 같은 TOTAL_WIDTH 기준을 사용해 f-block row도 같은 scale로 맞춘다.
     const float availWidth = ImGui::GetContentRegionAvail().x;
     const float scale = availWidth / TOTAL_WIDTH;
     const float scaledButtonSize = BUTTON_SIZE * scale;
@@ -151,6 +171,7 @@ void PeriodicTableUI::renderLanthanides() {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(scaledSpacing, scaledSpacing));
     
     // Period 8, Group 3-17
+    // ElementDatabase에서는 f-block을 별도 period 값으로 배치해 main table과 분리한다.
     for (int group = 3; group <= 17; group++) {
         const atoms::domain::ElementInfo* element = nullptr;
         
@@ -185,6 +206,7 @@ void PeriodicTableUI::renderActinides() {
     ImGui::Text("Actinides:");
     
     // 창 너비에 맞게 스케일 조정
+    // lanthanide row와 동일한 scale/spacing 계산을 사용한다.
     const float availWidth = ImGui::GetContentRegionAvail().x;
     const float scale = availWidth / TOTAL_WIDTH;
     const float scaledButtonSize = BUTTON_SIZE * scale;
@@ -193,6 +215,7 @@ void PeriodicTableUI::renderActinides() {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(scaledSpacing, scaledSpacing));
     
     // Period 9, Group 3-17
+    // actinide row도 ElementDatabase의 위치 metadata를 기준으로 button을 채운다.
     for (int group = 3; group <= 17; group++) {
         const atoms::domain::ElementInfo* element = nullptr;
         
@@ -226,20 +249,18 @@ void PeriodicTableUI::renderActinides() {
 void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& element, 
                                           float buttonSize) {
     // 색상 정보를 스택에 푸시할 개수 추적
+    // 선택 border까지 조건부로 push하므로 count 기반 pop으로 style stack 균형을 유지한다.
     int pushedColors = 0;
     int pushedVars = 0;
     
     // 호버 및 액티브 색상 계산
-    // ImVec4 hoveredColor = calculateHoveredColor(element.defaultColor);
-    // ImVec4 activeColor = calculateActiveColor(element.defaultColor);
-    // ImVec4 textColor = GetContrastTextColor(element.defaultColor);
+    // domain Color4f를 ImGui 색상으로 변환한 뒤 hover/active/contrast 색상을 계산한다.
     ImVec4 baseColor = atoms::ui::ToImVec4(element.defaultColor);
     ImVec4 hoveredColor = calculateHoveredColor(baseColor);
     ImVec4 activeColor = calculateActiveColor(baseColor);
     ImVec4 textColor = GetContrastTextColor(baseColor);
 
     // 원소 버튼 스타일 설정
-    // ImGui::PushStyleColor(ImGuiCol_Button, element.defaultColor);
     ImGui::PushStyleColor(ImGuiCol_Button, baseColor);
     pushedColors++;
     
@@ -253,6 +274,7 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
     pushedColors++;
     
     // 선택된 원소는 테두리로 표시
+    // 선택 상태는 symbol 문자열 비교로 판단한다.
     if (element.symbol == m_selectedElementSymbol) {
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
         pushedColors++;
@@ -262,6 +284,7 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
     }
     
     // 버튼 생성
+    // label은 symbol과 atomic number를 함께 보여 작은 button에서도 원소를 구분하게 한다.
     char buttonLabel[16];
     snprintf(buttonLabel, sizeof(buttonLabel), "%s\n%d", 
              element.symbol.c_str(), element.atomicNumber);
@@ -272,6 +295,7 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
     }
     
     // 마우스 호버 시 툴팁 표시
+    // 상세 metadata는 table cell을 크게 만들지 않고 tooltip에 모은다.
     if (ImGui::IsItemHovered()) {
         renderElementTooltip(element);
     }
@@ -291,6 +315,7 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
 
 void PeriodicTableUI::renderElementTooltip(const atoms::domain::ElementInfo& element) {
     // 툴팁용 별도 스타일 관리
+    // button에서 push한 text color와 독립적으로 tooltip 가독성을 보장한다.
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
     
     ImGui::BeginTooltip();
@@ -310,6 +335,7 @@ void PeriodicTableUI::renderElementTooltip(const atoms::domain::ElementInfo& ele
 // ============================================================================
 
 void PeriodicTableUI::renderSelectedElementDetails() {
+    // 선택 symbol이 ElementDatabase에 없으면 stale selection으로 보고 상세 UI를 건너뛴다.
     const atoms::domain::ElementInfo* element = m_elementDB->getElementInfo(m_selectedElementSymbol);
     if (!element) {
         return;
@@ -319,9 +345,8 @@ void PeriodicTableUI::renderSelectedElementDetails() {
     ImGui::Text("Atom Position");
     
     // Cell이 없는 경우 체크박스 비활성화
-    // bool hasCellInfo = !cellEdgeActors.empty();
+    // fractional 좌표는 unit cell matrix가 있어야 Cartesian 좌표로 변환할 수 있다.
     bool hasCellInfo = m_parent->hasUnitCell();
-    // bool hasCellInfo = true;
     
     if (!hasCellInfo) {
         ImGui::BeginDisabled();
@@ -348,6 +373,7 @@ void PeriodicTableUI::renderSelectedElementDetails() {
     }
     
     // 좌표 입력 및 추가 버튼
+    // fractional 입력은 static buffer를 사용해 mode 전환이나 frame 갱신 중에도 마지막 값을 보존한다.
     if (m_useFractionalCoords && hasCellInfo) {
         static float fracPosition[3] = {0.0f, 0.0f, 0.0f};
         
@@ -355,12 +381,12 @@ void PeriodicTableUI::renderSelectedElementDetails() {
         
         if (ImGui::Button("Add to Structure")) {
             // Fractional 좌표를 Cartesian 좌표로 변환
+            // createAtomSphere()는 Cartesian 좌표를 받으므로 cellInfo.matrix로 먼저 변환한다.
             float cartPosition[3];
             atoms::domain::fractionalToCartesian(fracPosition, cartPosition, cellInfo.matrix);
             
             // 원자 추가
-            // (const char* symbol, const ImVec4& color, float radius, 
-            // const float position[3], atoms::domain::AtomType atomType)
+            // parent는 AtomInfo 생성, atom group 등록, renderer actor/transform 갱신을 맡는다.
             m_parent->createAtomSphere(
                 element->symbol.c_str(),
                 element->defaultColor,
@@ -373,10 +399,12 @@ void PeriodicTableUI::renderSelectedElementDetails() {
         }
     } else {
         // 직교 좌표 입력
+        // Cartesian mode는 unit cell이 없어도 바로 atom 생성에 사용할 수 있다.
         ImGui::DragFloat3("Position (X,Y,Z)", m_atomPosition, 0.1f);
         
         if (ImGui::Button("Add to Structure")) {
             // 원자 추가
+            // 입력값은 이미 Cartesian 좌표이므로 변환 없이 parent에 전달한다.
             m_parent->createAtomSphere(
                 element->symbol.c_str(),
                 element->defaultColor,
@@ -399,6 +427,7 @@ bool PeriodicTableUI::shouldShowElement(const atoms::domain::ElementInfo& elemen
         return true; // All Elements
     }
     
+    // category index를 ElementDatabase의 classification 문자열과 매핑한다.
     const char* targetClassification = nullptr;
     
     switch (m_category) {
@@ -419,6 +448,7 @@ bool PeriodicTableUI::shouldShowElement(const atoms::domain::ElementInfo& elemen
 }
 
 ImVec4 PeriodicTableUI::calculateHoveredColor(const ImVec4& baseColor) const {
+    // base color를 약간 밝게 만들어 hover feedback을 준다.
     return ImVec4(
         baseColor.x * 1.2f,
         baseColor.y * 1.2f,
@@ -428,6 +458,7 @@ ImVec4 PeriodicTableUI::calculateHoveredColor(const ImVec4& baseColor) const {
 }
 
 ImVec4 PeriodicTableUI::calculateActiveColor(const ImVec4& baseColor) const {
+    // active/click 상태에서는 base color를 어둡게 만들어 눌림감을 준다.
     return ImVec4(
         baseColor.x * 0.8f,
         baseColor.y * 0.8f,

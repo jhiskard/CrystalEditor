@@ -1,3 +1,10 @@
+/**
+ * @file atoms/infrastructure/magnetization_arrow_renderer.cpp
+ * @brief MagnetizationArrowRenderer의 VTK geometry 생성 세부를 구현한다.
+ *
+ * @details public API의 의미와 호출 계약은 header에 기록하고, 이 파일에는 local Y축 기준 arrow geometry를
+ * magnetization direction으로 회전시키는 구현 세부만 남긴다.
+ */
 #include "magnetization_arrow_renderer.h"
 
 #include "../../config/log_config.h"
@@ -24,6 +31,9 @@ namespace {
 constexpr double kEpsilon = 1.0e-9;
 constexpr double kPi = 3.14159265358979323846;
 
+/**
+ * @brief local +Y 방향 geometry를 target direction으로 돌리는 회전을 transform에 누적한다.
+ */
 void rotateLocalYAxisToDirection(vtkTransform* transform, const double direction[3]) {
     const double yAxis[3] = {0.0, 1.0, 0.0};
     const double dot = std::clamp(
@@ -56,6 +66,9 @@ void rotateLocalYAxisToDirection(vtkTransform* transform, const double direction
     }
 }
 
+/**
+ * @brief source output에 transform filter를 적용하고 update된 filter를 반환한다.
+ */
 vtkSmartPointer<vtkTransformPolyDataFilter> transformPolyData(
     vtkAlgorithmOutput* input,
     vtkTransform* transform) {
@@ -146,6 +159,7 @@ void MagnetizationArrowRenderer::rebuild() {
     size_t appendedCount = 0;
 
     for (const auto& sample : m_samples) {
+        // 표시 대상이 아니거나 vector 길이가 없는 sample은 geometry를 만들지 않는다.
         if (!sample.visible) {
             continue;
         }
@@ -165,6 +179,7 @@ void MagnetizationArrowRenderer::rebuild() {
             sample.vector[2] / sample.magnitude
         };
 
+        // Shaft와 head는 local +Y 방향으로 만든 뒤 sample 방향으로 회전한다.
         auto shaft = vtkSmartPointer<vtkCylinderSource>::New();
         shaft->SetRadius(shaftRadius);
         shaft->SetHeight(shaftHeight);
@@ -184,6 +199,7 @@ void MagnetizationArrowRenderer::rebuild() {
         transform->Translate(sample.start[0], sample.start[1], sample.start[2]);
         rotateLocalYAxisToDirection(transform, direction);
 
+        // 모든 arrow primitive를 하나의 actor로 묶어 VTK actor 수를 줄인다.
         auto shaftFilter = transformPolyData(shaft->GetOutputPort(), transform);
         auto coneFilter = transformPolyData(cone->GetOutputPort(), transform);
         append->AddInputData(shaftFilter->GetOutput());

@@ -1,3 +1,10 @@
+/**
+ * @file unv_reader.cpp
+ * @brief UNV dataset을 읽어 edge/face/volume VTK mesh와 group 정보를 구성하는 reader 구현.
+ *
+ * 2026-07-30 기준 활성 `src` 트리에서 사용 중인 파일이다. `file_loader.cpp`의
+ * `.unv` 로딩 경로가 `UnvReader`를 생성해 파일 파싱 결과를 `MeshManager`로 전달한다.
+ */
 #include "unv_reader.h"
 #include "config/log_config.h"
 #include "app.h"
@@ -11,6 +18,7 @@
 
 // Standard library
 #include <fstream>
+#include <sstream>
 #include <array>
 
 // Emscripten

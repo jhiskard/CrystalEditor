@@ -1,273 +1,294 @@
+/**
+ * @file element_database.h
+ * @brief 원소 기본 물성, Jmol 색상, 주기율표 metadata lookup API를 선언한다.
+ *
+ * @details ElementDatabase는 atoms 기능에서 atom radius/color/name/mass/period/group 값을
+ * 조회하는 기준 singleton이다. AtomsTemplate의 atom 생성, bond 거리 판정, surrounding atom 생성,
+ * periodic table UI가 이 API를 통해 원소 기본값을 얻는다.
+ *
+ * @note 이 파일은 domain 계층에 있으므로 ImGui 타입을 직접 노출하지 않는다. 색상은 Color4f로
+ * 저장하고 UI 변환은 atoms::ui::ui_color_utils.h에서 처리한다.
+ * @warning 원소 기본 radius나 색상 값을 바꾸면 atom 표시 크기, bond 생성 거리, periodic table UI,
+ * structure import 결과의 기본 시각화가 함께 바뀐다.
+ */
 #pragma once
+
 #include <string>
 #include <unordered_map>
 #include <vector>
-// #include <imgui.h>
+
 #include "color.h"
 
 namespace atoms {
 namespace domain {
 
-// ============================================================================
-// 원소 분류 열거형 (추가)
-// ============================================================================
-
 /**
- * @brief 원소 분류 카테고리
- * 
- * 주기율표 필터링을 위한 원소 분류
+ * @brief Periodic table UI와 filter에서 사용하는 원소 분류 category.
  */
 enum class ElementClassification {
-    ALL_ELEMENTS = 0,
-    NON_METALS,
-    ALKALI_METALS,
-    ALKALINE_EARTH_METALS,
-    TRANSITION_METALS,
-    POST_TRANSITION_METALS,
-    METALLOID,
-    HALOGENS,
-    NOBLE_GASES,
-    LANTHANIDE,
-    ACTINIDE
+    ALL_ELEMENTS = 0,          ///< 모든 원소.
+    NON_METALS,                ///< 비금속.
+    ALKALI_METALS,             ///< 알칼리 금속.
+    ALKALINE_EARTH_METALS,     ///< 알칼리 토금속.
+    TRANSITION_METALS,         ///< 전이 금속.
+    POST_TRANSITION_METALS,    ///< 전이후 금속.
+    METALLOID,                 ///< 준금속.
+    HALOGENS,                  ///< 할로젠.
+    NOBLE_GASES,               ///< 비활성 기체.
+    LANTHANIDE,                ///< 란타넘족.
+    ACTINIDE                   ///< 악티늄족.
 };
 
 /**
- * @brief 원소 분류명 반환
- * @param classification 분류 열거형
- * @return 분류명 문자열
+ * @brief 원소 분류 enum을 UI 표시용 문자열로 변환한다.
+ *
+ * @param[in] classification 변환할 원소 분류 enum 값.
+ * @return classification에 대응하는 영문 label. 알 수 없는 값이면 "Unknown".
  */
 const char* getClassificationName(ElementClassification classification);
 
-// ============================================================================
-// 주기율표 위치 정보 (추가)
-// ============================================================================
-
 /**
- * @brief 주기율표 위치 정보
+ * @brief Periodic table상의 행/열 위치를 표현한다.
+ *
+ * @details period는 일반 주기 1~7과 f-block 표시용 8/9를 포함한다. group은 1~18 범위를
+ * 기대하며, 알 수 없는 원소는 period/group 모두 0으로 반환된다.
  */
 struct PeriodicTablePosition {
-    int period;      // 주기 (1-7, 란타넘족=8, 악티늄족=9)
-    int group;       // 족 (1-18)
-    
+    int period; ///< 주기 번호. 0이면 unknown.
+    int group;  ///< 족 번호. 0이면 unknown.
+
+    /**
+     * @brief unknown 위치로 초기화한다.
+     */
     PeriodicTablePosition() : period(0), group(0) {}
+
+    /**
+     * @brief 지정한 period/group 위치를 생성한다.
+     *
+     * @param[in] p 주기 번호.
+     * @param[in] g 족 번호.
+     */
     PeriodicTablePosition(int p, int g) : period(p), group(g) {}
 };
 
-// ============================================================================
-// 원소 정보 구조체 (확장)
-// ============================================================================
-
 /**
- * @brief 화학 원소 정보 구조체
- * 
- * 기존 atoms_template.cpp의 분산된 원소 데이터를 통합 관리
+ * @brief 하나의 화학 원소에 대한 domain 기본 metadata.
+ *
+ * @details atomicRadius와 covalentRadius는 현재 동일 값으로 초기화되며, covalentRadius는
+ * atom 기본 반지름과 bond 생성 거리 판정에 사용된다. defaultColor는 Jmol 색상 표를 Color4f로
+ * 저장한 값이다.
  */
 struct ElementInfo {
-    std::string symbol;           // 원소 기호 (예: "H", "C", "O")
-    std::string name;             // 원소 이름
-    float atomicRadius;           // 원자 반지름 (Å)
-    float covalentRadius;         // 공유결합 반지름 (Å)
-    // ImVec4 defaultColor;          // Jmol 기본 색상
-    Color4f defaultColor;
-    int atomicNumber;             // 원자 번호 (Z)
-    float atomicMass;             // 원자량 (amu)
-    std::string group;            // 원소족 정보 (예: "1", "18")
-    int period;                   // 주기 (1-7, 란타넘족=8, 악티늄족=9)
-    int groupNumber;              // ⭐ 추가: 족 번호 (1-18)
-    std::string classification;   // ⭐ 추가: 원소 분류 ("Non-metals", "Alkali Metals" 등)
-    
+    std::string symbol; ///< 원소 기호. 예: "H", "C", "O".
+    std::string name; ///< 영문 원소명.
+    float atomicRadius; ///< 표시용 원자 반지름 기준값.
+    float covalentRadius; ///< 공유결합 반지름. atom 기본 반지름과 bond 판정에 사용된다.
+    Color4f defaultColor; ///< Jmol 기본 색상.
+    int atomicNumber; ///< 원자 번호 Z.
+    float atomicMass; ///< 원자량 amu.
+    std::string group; ///< 주기율표 족 문자열. 예: "1", "18", "Unknown".
+    int period; ///< 주기 번호.
+    int groupNumber; ///< 주기율표 족 번호. unknown이면 0.
+    std::string classification; ///< 원소 분류 문자열. 예: "Non-metals".
+
     /**
-     * @brief ElementInfo 생성자 (확장)
+     * @brief 모든 원소 metadata 필드를 지정해 생성한다.
      */
-    ElementInfo(const std::string& sym, const std::string& nm, 
-        float aRadius, float cRadius, 
-        // const ImVec4& color,
-        const Color4f& color, 
-        int atomicNum, float mass, 
+    ElementInfo(const std::string& sym, const std::string& nm,
+        float aRadius, float cRadius,
+        const Color4f& color,
+        int atomicNum, float mass,
         const std::string& grp, int per,
         int groupNum, const std::string& classif);
-    
+
     /**
-     * @brief 기본 생성자
+     * @brief container 삽입과 기본 생성에 사용하는 default constructor.
      */
     ElementInfo() = default;
 };
 
-// ============================================================================
-// ElementDatabase 클래스 (확장)
-// ============================================================================
-
 /**
- * @brief 원소 데이터베이스 클래스 (싱글턴)
- * 
- * 기존 atoms_template.cpp의 다음 데이터들을 통합:
- * - chemical_symbols 배열
- * - atomic_names 배열  
- * - atomic_masses 배열
- * - covalent_radii 배열
- * - jmol_colors 배열
- * - findElementColor 함수 로직
+ * @brief 원소 기호를 기준으로 기본 물성값과 주기율표 metadata를 제공하는 singleton.
+ *
+ * @details 첫 getInstance() 호출 시 initializeDatabase()가 정적 배열 데이터를 m_elements에 적재한다.
+ * 호출자는 반환된 const ElementInfo 포인터를 소유하지 않으며, ElementDatabase lifetime 동안만
+ * 유효하다고 보면 된다.
+ *
+ * @warning m_elements의 key와 ElementInfo::symbol은 atom 생성, bond radius 계산, periodic table UI의
+ * 공통 기준이다. symbol normalization 정책을 바꾸면 이 호출부들을 함께 확인해야 한다.
  */
 class ElementDatabase {
 public:
     /**
-     * @brief 싱글턴 인스턴스 접근
+     * @brief 전역 ElementDatabase singleton을 반환한다.
+     *
+     * @return 초기화가 완료된 ElementDatabase instance.
      */
     static ElementDatabase& getInstance();
-    
-    // ========================================================================
-    // 원소 정보 조회
-    // ========================================================================
-    
+
     /**
-     * @brief 원소 정보 조회
-     * @param symbol 원소 기호 (예: "H", "C")
-     * @return 원소 정보 포인터 (없으면 nullptr)
+     * @brief 원소 기호에 해당하는 metadata를 조회한다.
+     *
+     * @param[in] symbol 원소 기호. 예: "H", "C".
+     * @return 등록된 ElementInfo 포인터. 없으면 nullptr.
      */
     const ElementInfo* getElementInfo(const std::string& symbol) const;
-    
+
     /**
-     * @brief 원소 존재 여부 확인
+     * @brief 원소 기호가 database에 등록되어 있는지 확인한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록되어 있으면 true.
      */
     bool hasElement(const std::string& symbol) const;
-    
-    // ========================================================================
-    // 기본값 제공 (기존 atoms_template.cpp 함수 대체)
-    // ========================================================================
-    
+
     /**
-     * @brief 원소의 기본 반지름 조회 (기존 getAtomRadius 대체)
-     * @param symbol 원소 기호
-     * @return 공유결합 반지름 (기본값: 1.0f)
+     * @brief atom 생성과 bond 판정에 사용할 기본 반지름을 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 원소의 covalent radius. 없으면 1.0f.
      */
     float getDefaultRadius(const std::string& symbol) const;
-    
+
     /**
-     * @brief 원소의 기본 색상 조회 (기존 findElementColor 대체)
-     * @param symbol 원소 기호
-     * @return Jmol 표준 색상 (기본값: 회색)
+     * @brief 원소의 Jmol 기본 색상을 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 원소의 defaultColor. 없으면 중립 회색 Color4f(0.7, 0.7, 0.7, 1.0).
      */
-    // ImVec4 getDefaultColor(const std::string& symbol) const;
     Color4f getDefaultColor(const std::string& symbol) const;
 
     /**
-     * @brief 원소 이름 조회
+     * @brief 원소의 영문 이름을 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 원소 이름. 없으면 "Unknown".
      */
     std::string getElementName(const std::string& symbol) const;
-    
+
     /**
-     * @brief 원자량 조회
+     * @brief 원소의 원자량을 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 원자량. 없으면 0.0f.
      */
     float getAtomicMass(const std::string& symbol) const;
-    
+
     /**
-     * @brief 원자 번호 조회
+     * @brief 원소의 원자 번호를 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 원자 번호. 없으면 0.
      */
     int getAtomicNumber(const std::string& symbol) const;
-    
-    // ========================================================================
-    // ⭐ 주기율표 렌더링을 위한 새 메서드들 (추가)
-    // ========================================================================
-    
+
     /**
-     * @brief 주기율표 위치 조회
-     * @param symbol 원소 기호
-     * @return 주기율표 위치 정보 (period, group)
+     * @brief 원소의 periodic table 위치를 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return period/group 위치. 없으면 (0, 0).
      */
     PeriodicTablePosition getElementPosition(const std::string& symbol) const;
-    
+
     /**
-     * @brief 원소 분류 조회
-     * @param symbol 원소 기호
-     * @return 원소 분류 문자열 (예: "Non-metals", "Alkali Metals")
+     * @brief 원소 분류 문자열을 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 분류 문자열. 없으면 "Unknown".
      */
     std::string getElementClassification(const std::string& symbol) const;
-    
+
     /**
-     * @brief 분류별 원소 목록 조회
-     * @param classification 원소 분류 문자열
-     * @return 해당 분류에 속하는 원소 기호 목록
+     * @brief 지정한 분류에 속한 원소 기호 목록을 반환한다.
+     *
+     * @param[in] classification 조회할 분류 문자열.
+     * @return atomic number 오름차순으로 정렬된 원소 기호 목록.
      */
     std::vector<std::string> getElementsByClassification(const std::string& classification) const;
-    
+
     /**
-     * @brief 원자번호로 분류 조회 (기존 element_classifications 배열 대체)
-     * @param Z 원자 번호
-     * @return 원소 분류 문자열
+     * @brief 원자 번호로 원소 분류 문자열을 조회한다.
+     *
+     * @param[in] Z 원자 번호.
+     * @return 등록된 분류 문자열. 없으면 "Unknown".
      */
     std::string getClassificationByAtomicNumber(int Z) const;
-    
+
     /**
-     * @brief 족 번호 조회
-     * @param symbol 원소 기호
-     * @return 족 번호 (1-18)
+     * @brief 원소의 족 번호를 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 group number. 없으면 0.
      */
     int getGroupNumber(const std::string& symbol) const;
-    
+
     /**
-     * @brief 주기 번호 조회
-     * @param symbol 원소 기호
-     * @return 주기 번호 (1-7, 란타넘족=8, 악티늄족=9)
+     * @brief 원소의 주기 번호를 조회한다.
+     *
+     * @param[in] symbol 원소 기호.
+     * @return 등록된 period number. 없으면 0.
      */
     int getPeriodNumber(const std::string& symbol) const;
-    
-    // ========================================================================
-    // 전체 원소 목록
-    // ========================================================================
-    
+
     /**
-     * @brief 지원하는 모든 원소 기호 목록
+     * @brief 등록된 모든 원소 기호를 반환한다.
+     *
+     * @return atomic number 오름차순으로 정렬된 원소 기호 목록.
      */
     std::vector<std::string> getAllSymbols() const;
-    
+
     /**
-     * @brief 등록된 원소 개수
+     * @brief 등록된 원소 항목 수를 반환한다.
+     *
+     * @return m_elements size.
      */
     size_t getElementCount() const;
-    
+
     /**
-     * @brief 주기별 원소 목록
+     * @brief 지정한 period에 속한 원소 기호 목록을 반환한다.
+     *
+     * @param[in] period 주기 번호.
+     * @return 해당 period의 원소 기호 목록.
      */
     std::vector<std::string> getElementsByPeriod(int period) const;
-    
+
     /**
-     * @brief 족별 원소 목록  
+     * @brief 지정한 group 문자열에 속한 원소 기호 목록을 반환한다.
+     *
+     * @param[in] group group 문자열. 예: "1", "18".
+     * @return 해당 group의 원소 기호 목록.
      */
     std::vector<std::string> getElementsByGroup(const std::string& group) const;
-    
+
 private:
+    /**
+     * @brief singleton 내부 생성자. getInstance()에서만 사용한다.
+     */
     ElementDatabase();
     ~ElementDatabase() = default;
-    
-    // 복사 생성자/할당 연산자 삭제 (싱글턴)
+
     ElementDatabase(const ElementDatabase&) = delete;
     ElementDatabase& operator=(const ElementDatabase&) = delete;
-    
+
     /**
-     * @brief 원소 데이터베이스 초기화
-     * 
-     * 기존 atoms_template.cpp의 정적 배열들을 로드:
-     * - chemical_symbols, atomic_names, atomic_masses
-     * - covalent_radii, jmol_colors
+     * @brief 정적 원소 배열 데이터를 m_elements lookup table로 적재한다.
+     *
+     * @post m_elements에 원소 기호별 ElementInfo가 채워진다.
      */
     void initializeDatabase();
-    
+
     /**
-     * @brief 특정 원소 추가 (내부 사용)
+     * @brief m_elements에 하나의 원소 metadata를 추가한다.
      */
-    void addElement(const std::string& symbol, const std::string& name, 
-        float atomicRadius, float covalentRadius, 
-        // const ImVec4& color, 
-        const Color4f& color, 
+    void addElement(const std::string& symbol, const std::string& name,
+        float atomicRadius, float covalentRadius,
+        const Color4f& color,
         int atomicNumber, float mass,
         const std::string& group, int period,
         int groupNumber, const std::string& classification);
-    
-    // ========================================================================
-    // 내부 데이터
-    // ========================================================================
-    std::unordered_map<std::string, ElementInfo> m_elements;
-    bool m_initialized = false;
+
+    std::unordered_map<std::string, ElementInfo> m_elements; ///< symbol -> ElementInfo lookup table.
+    bool m_initialized = false; ///< initializeDatabase() 완료 여부.
 };
 
 } // namespace domain

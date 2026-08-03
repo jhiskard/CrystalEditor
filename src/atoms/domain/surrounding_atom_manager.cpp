@@ -1,3 +1,7 @@
+/**
+ * @file surrounding_atom_manager.cpp
+ * @brief Boundary 주변 original atom에서 periodic image atom/bond를 생성하고 제거하는 흐름을 구현한다.
+ */
 #include "surrounding_atom_manager.h"
 
 #include "../atoms_template.h"
@@ -22,6 +26,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 
     SPDLOG_INFO("Creating surrounding atoms with unified rendering system...");
 
+    // 1. 이미 boundary 표시가 켜져 있으면 기존 surrounding atom/bond 상태를 먼저 제거한다.
     if (m_parent->isSurroundingsVisible()) {
         for (auto& [symbol, group] : atomGroups) {
             auto& transforms = group.transforms;
@@ -46,15 +51,18 @@ void SurroundingAtomManager::createSurroundingAtoms() {
         SPDLOG_DEBUG("Cleared existing surrounding atoms");
     }
 
+    // 2. Original atom과 unit cell이 없으면 periodic image를 계산할 기준이 없다.
     if (createdAtoms.empty() || !atoms::domain::isCellVisible()) {
         SPDLOG_WARN("Cannot create surrounding atoms: no atoms or no cell defined");
         return;
     }
 
+    // 3. 대량 atom/bond group 변경이 한 번에 renderer로 반영되도록 batch scope를 연다.
     atoms::infrastructure::BatchUpdateSystem::BatchGuard guard(
         m_parent ? m_parent->batchSystem() : nullptr);
 
     try {
+        // 4. Fractional 좌표가 cell boundary에서 threshold 이내인 original atom만 처리한다.
         const float threshold = 0.1f;
         int surroundingAtomsCreated = 0;
         int originalAtomsProcessed = 0;
@@ -72,6 +80,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
                 continue;
             }
 
+            // 5. 편집 중인 atom은 임시 위치를 기준으로 주변 atom을 생성한다.
             originalAtomsProcessed++;
 
             float fracCoords[3];
@@ -89,6 +98,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 
             atoms::domain::cartesianToFractional(currentPosition, fracCoords, cellInfo.invmatrix);
 
+            // 6. Fractional 좌표가 낮은/높은 cell face 근처인지 판정한다.
             bool nearLowBoundary = (fracCoords[0] <= threshold) ||
                                   (fracCoords[1] <= threshold) ||
                                   (fracCoords[2] <= threshold);
@@ -107,6 +117,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 
             std::vector<std::array<float, 3>> translationVectors;
 
+            // 7. 각 축에서 어느 방향의 periodic image가 필요한지 결정한다.
             bool needsA_positive = (fracCoords[0] <= threshold);
             bool needsA_negative = (fracCoords[0] >= (1.0f - threshold));
             bool needsB_positive = (fracCoords[1] <= threshold);
@@ -114,6 +125,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
             bool needsC_positive = (fracCoords[2] <= threshold);
             bool needsC_negative = (fracCoords[2] >= (1.0f - threshold));
 
+            // 8. Face 방향 periodic image translation을 추가한다.
             if (needsA_positive) {
                 translationVectors.push_back({cellInfo.matrix[0][0], cellInfo.matrix[0][1], cellInfo.matrix[0][2]});
             }
@@ -133,6 +145,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
                 translationVectors.push_back({-cellInfo.matrix[2][0], -cellInfo.matrix[2][1], -cellInfo.matrix[2][2]});
             }
 
+            // 9. 두 face가 만나는 edge 방향 periodic image translation을 추가한다.
             if (needsA_positive && needsB_positive) {
                 translationVectors.push_back({cellInfo.matrix[0][0] + cellInfo.matrix[1][0],
                                             cellInfo.matrix[0][1] + cellInfo.matrix[1][1],
@@ -196,6 +209,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
                                             -cellInfo.matrix[0][2] - cellInfo.matrix[2][2]});
             }
 
+            // 10. 세 face가 만나는 corner 방향 periodic image translation을 추가한다.
             if (needsA_positive && needsB_positive && needsC_positive) {
                 translationVectors.push_back({cellInfo.matrix[0][0] + cellInfo.matrix[1][0] + cellInfo.matrix[2][0],
                                             cellInfo.matrix[0][1] + cellInfo.matrix[1][1] + cellInfo.matrix[2][1],
@@ -238,6 +252,8 @@ void SurroundingAtomManager::createSurroundingAtoms() {
             }
 
             const auto& elementDB = atoms::domain::ElementDatabase::getInstance();
+
+            // 11. 각 translation마다 원본 atom의 표시 속성을 복사한 surrounding atom을 생성한다.
             for (const auto& translation : translationVectors) {
                 float surroundingPosition[3];
                 surroundingPosition[0] = currentPosition[0] + translation[0];
@@ -251,6 +267,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 
                 m_parent->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
 
+                // createAtomSphere가 surroundingAtoms에 추가한 마지막 atom에 원본 추적 정보를 기록한다.
                 if (!surroundingAtoms.empty()) {
                     surroundingAtoms.back().originalAtomId = originalAtom.id;
                     surroundingAtoms.back().bondRadius = std::max(originalAtom.bondRadius, 0.001f);
@@ -267,6 +284,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
             }
         }
 
+        // 12. Atom 생성이 끝난 뒤 표시 flag를 켜고 기존 surrounding bond를 정리한다.
         m_parent->setSurroundingsVisible(true);
 
         SPDLOG_INFO("Created {} surrounding atoms from {} boundary atoms (processed {}/{} original atoms)",
@@ -276,6 +294,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 
         SPDLOG_DEBUG("Creating bonds for surrounding atoms...");
 
+        // 기존 surrounding bond instance가 남아 있으면 group에서 제거하고 batch update를 예약한다.
         if (!surroundingBonds.empty()) {
             SPDLOG_DEBUG("Clearing {} existing surrounding bonds", surroundingBonds.size());
             for (const auto& bond : surroundingBonds) {
@@ -291,6 +310,8 @@ void SurroundingAtomManager::createSurroundingAtoms() {
         }
 
         SPDLOG_DEBUG("Creating bonds between original and surrounding atoms...");
+
+        // 13. Original-surrounding 조합을 포함해 bond graph를 다시 생성한다.
         m_parent->createBondsForAtoms({}, true, true, false);
 
         SPDLOG_INFO("Created surrounding bonds (all instanced)");
@@ -298,6 +319,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error during createSurroundingAtoms: {}", e.what());
 
+        // 실패 중 생성된 surrounding atom/bond는 제거해 다음 생성 시 중복 상태를 방지한다.
         for (const auto& atom : surroundingAtoms) {
             if (atom.id != 0) {
                 removeAtomFromGroup(atom.symbol, atom.id);
@@ -320,10 +342,12 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
 
     SPDLOG_INFO("Hiding surrounding atoms with unified rendering system...");
 
+    // Surrounding atom/bond 제거도 대량 group 변경이므로 batch scope에서 수행한다.
     atoms::infrastructure::BatchUpdateSystem::BatchGuard guard(
         m_parent ? m_parent->batchSystem() : nullptr);
 
     try {
+        // 1. Original/surrounding bond가 섞인 group을 모두 비우고 bond ID를 초기화한다.
         SPDLOG_DEBUG("Clearing all bonds (original + surrounding) within batch...");
 
         int originalBondsCount = createdBonds.size();
@@ -339,6 +363,7 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
 
         SPDLOG_DEBUG("Removing surrounding atoms with unified rendering...");
 
+        // 2. Surrounding atom instance를 atom group에서 제거하고 관련 group update를 예약한다.
         int atomsRemoved = 0;
         for (const auto& atom : surroundingAtoms) {
             if (atom.id != 0) {
@@ -358,6 +383,7 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
 
         SPDLOG_DEBUG("Recreating original bonds within batch...");
 
+        // 3. Boundary 표시가 꺼진 상태의 original atom bond graph만 다시 만든다.
         m_parent->createBondsForAtoms({}, true, false, false);
 
         SPDLOG_INFO("Recreated bonds for original atoms only (all instanced)");
@@ -365,6 +391,7 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error during hideSurroundingAtoms: {}", e.what());
 
+        // Cleanup 실패 후에도 표시 flag와 container는 비워 재진입 시 stale 상태를 줄인다.
         surroundingAtoms.clear();
         surroundingBonds.clear();
         m_parent->setSurroundingsVisible(false);

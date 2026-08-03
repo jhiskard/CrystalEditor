@@ -1,27 +1,62 @@
+/**
+ * @file font_manager.cpp
+ * @brief FontManager singleton의 ImGui font atlas 등록과 icon font preview window를 구현한다.
+ *
+ * @details init()에서 공통 ImFontConfig를 만들고, NotoSansKR text font에 icon glyph range를
+ * MergeMode로 붙인다. 현재 런타임에서는 FontAwesome6 Solid만 기본 등록한다. 나머지 loader와
+ * SHOW_FONT_ICONS preview 함수는 icon family별 표시 품질을 검토하기 위한 후보 코드이며,
+ * 대부분 호출부가 //로 비활성화되어 있다.
+ *
+ * @warning ImGui font atlas는 ImGui context 생성 이후에만 접근할 수 있다. font family를 다시
+ * 활성화할 때는 init() 호출 목록, m_FontIcons 등록, SetFontIcon() switch, preview Render() 호출
+ * 목록을 같은 FontIcon 기준으로 동시에 맞춰야 한다.
+ */
 #include "font_manager.h"
 #include "config/log_config.h"
 #include "app.h"
 
 
+/**
+ * @brief singleton 생성 시 font atlas 등록을 시작한다.
+ *
+ * @pre ImGui context와 font atlas가 준비된 뒤 Instance()가 처음 호출되어야 한다.
+ */
 FontManager::FontManager() {
     init();
 }
 
+/**
+ * @brief FontIcon lookup table만 비운다.
+ *
+ * @details ImFont 객체는 ImGuiIO::Fonts가 소유하므로 FontManager가 delete하지 않는다.
+ */
 FontManager::~FontManager() {
     // ImFont* variables are managed by ImFontAtlas.
     // Do not need to delete them in the destructor.
     m_FontIcons.clear();
 }
 
+/**
+ * @brief icon font 병합 공통 설정을 만들고 현재 활성 font family를 로드한다.
+ *
+ * @details MergeMode=true로 설정해 icon glyph가 직전에 추가된 NotoSansKR text font에 붙도록 한다.
+ * 현재는 기본 UI에서 사용하는 FontAwesome6 Solid만 atlas에 등록한다. 아래 // 처리된 loader들은
+ * 후보 font family이며, 활성화하려면 SetFontIcon() switch와 SHOW_FONT_ICONS preview 호출도 함께
+ * 복구해야 한다.
+ *
+ * @post m_FontIcons에 FontIcon::FontAwesome6S entry가 등록된다.
+ */
 void FontManager::init() {
-    // Set default font config
-    m_DefaultFontConfig.MergeMode = true;  // Merge to previous font
+    // icon glyph를 직전 NotoSansKR text font에 병합한다.
+    m_DefaultFontConfig.MergeMode = true;
     m_DefaultFontConfig.PixelSnapH = true;
     m_DefaultFontConfig.GlyphMinAdvanceX = 18.0f;
-    m_DefaultFontConfig.OversampleH = 1;  // Increase horizontal oversampling
-    m_DefaultFontConfig.OversampleV = 1;  // Increase vertical oversampling
+    m_DefaultFontConfig.OversampleH = 1;
+    m_DefaultFontConfig.OversampleV = 1;
 
     loadFontAwesome6S();
+    // 아래 font family들은 atlas 크기, glyph offset, 표시 품질 검토가 끝나지 않아 기본 빌드에서 제외한다.
+    // 다시 켤 때는 m_FontIcons 등록 후 SetFontIcon()과 debug preview Render() 호출 목록을 같이 맞춘다.
     // loadFontAwesome6R();
     // loadFontAwesome6B();
     // loadFontAwesome5S();
@@ -42,6 +77,12 @@ void FontManager::init() {
     SPDLOG_DEBUG("All fonts loaded successfully");
 }
 
+/**
+ * @brief 기본 UI font와 FontAwesome6 Solid glyph range를 atlas에 등록한다.
+ *
+ * @details 이 함수가 현재 기본 runtime font path이다. NotoSansKR-Light를 먼저 추가한 뒤
+ * FontAwesome6 Solid icon range를 m_DefaultFontConfig.MergeMode로 같은 font에 병합한다.
+ */
 void FontManager::loadFontAwesome6S() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -54,6 +95,9 @@ void FontManager::loadFontAwesome6S() {
     SPDLOG_DEBUG("FontManager::loadFontAwesome6S() - Default font is loaded.");
 }
 
+/**
+ * @brief FontAwesome6 Regular 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome6R() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -66,6 +110,9 @@ void FontManager::loadFontAwesome6R() {
     SPDLOG_DEBUG("FontAwesome6-Regular is loaded.");
 }
 
+/**
+ * @brief FontAwesome6 Brands 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome6B() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -78,6 +125,9 @@ void FontManager::loadFontAwesome6B() {
     SPDLOG_DEBUG("FontAwesome6-Brands is loaded.");
 }
 
+/**
+ * @brief FontAwesome5 Solid 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome5S() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -90,6 +140,9 @@ void FontManager::loadFontAwesome5S() {
     SPDLOG_DEBUG("FontAwesome5-Solid is loaded.");
 }
 
+/**
+ * @brief FontAwesome5 Regular 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome5R() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -102,6 +155,9 @@ void FontManager::loadFontAwesome5R() {
     SPDLOG_DEBUG("FontAwesome5-Regular is loaded.");
 }
 
+/**
+ * @brief FontAwesome5 Brands 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome5B() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -114,6 +170,9 @@ void FontManager::loadFontAwesome5B() {
     SPDLOG_DEBUG("FontAwesome5-Brands is loaded.");
 }
 
+/**
+ * @brief FontAwesome4 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadFontAwesome4() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -126,6 +185,11 @@ void FontManager::loadFontAwesome4() {
     SPDLOG_DEBUG("FontAwesome4 is loaded.");
 }
 
+/**
+ * @brief CodIcons 후보 font를 atlas에 등록한다.
+ *
+ * @details CodIcons glyph는 baseline이 기본 icon font와 달라 GlyphOffset.y를 별도 보정한다.
+ */
 void FontManager::loadCodIcons() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -140,6 +204,11 @@ void FontManager::loadCodIcons() {
     SPDLOG_DEBUG("CodIcons is loaded.");
 }
 
+/**
+ * @brief FontAudio 후보 font를 atlas에 등록한다.
+ *
+ * @details FontAudio glyph는 14px 크기와 y offset 보정을 사용한다.
+ */
 void FontManager::loadFontAudio() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -154,6 +223,9 @@ void FontManager::loadFontAudio() {
     SPDLOG_DEBUG("FontAudio is loaded.");
 }
 
+/**
+ * @brief ForkAwesome 후보 font를 atlas에 등록한다.
+ */
 void FontManager::loadForkAwesome() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -166,6 +238,11 @@ void FontManager::loadForkAwesome() {
     SPDLOG_DEBUG("ForkAwesome is loaded.");
 }
 
+/**
+ * @brief Kenney icon 후보 font를 atlas에 등록한다.
+ *
+ * @details Kenney glyph는 다른 icon family보다 작게 보이므로 11px로 병합한다.
+ */
 void FontManager::loadKenney() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -178,6 +255,11 @@ void FontManager::loadKenney() {
     SPDLOG_DEBUG("Kenney is loaded.");
 }
 
+/**
+ * @brief Lucide 후보 font를 atlas에 등록한다.
+ *
+ * @details Lucide glyph는 baseline 보정을 위해 GlyphOffset.y를 적용한다.
+ */
 void FontManager::loadLucide() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -192,6 +274,11 @@ void FontManager::loadLucide() {
     SPDLOG_DEBUG("Lucide is loaded.");
 }
 
+/**
+ * @brief MaterialDesign 후보 font를 atlas에 등록한다.
+ *
+ * @details MaterialDesign glyph는 13px 크기와 y offset 보정을 사용한다.
+ */
 void FontManager::loadMaterialDesign() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -206,6 +293,9 @@ void FontManager::loadMaterialDesign() {
     SPDLOG_DEBUG("MaterialDesign is loaded.");
 }
 
+// MaterialDesignIcons loader는 glyph가 정상 표시되지 않는 상태로 확인되어 비활성화했다.
+// 재활성화 전에는 ICON_MIN_MDI/ICON_MAX_16_MDI range, ttf resource 포함 여부, device pixel ratio
+// 적용, preview table 표시 결과를 먼저 확인해야 한다.
 // void FontManager::loadMaterialDesignIcons() {
 //     ImGuiIO& io = ImGui::GetIO();
 //
@@ -220,6 +310,12 @@ void FontManager::loadMaterialDesign() {
 //     SPDLOG_DEBUG("MaterialDesignIcons is loaded.");
 // }
 
+/**
+ * @brief MaterialSymbols Outlined 후보 font를 atlas에 등록한다.
+ *
+ * @warning 현재 구현은 App::DevicePixelRatio()를 곱하지 않은 15px 값을 사용한다. 기본 font로
+ * 활성화하려면 다른 loader와 scale 정책을 맞춰야 한다.
+ */
 void FontManager::loadMaterialSymbolsO() {
     ImGuiIO& io = ImGui::GetIO();
 
@@ -234,6 +330,10 @@ void FontManager::loadMaterialSymbolsO() {
     SPDLOG_DEBUG("MaterialSymbolsOutlined is loaded.");
 }
 
+// MaterialSymbols Rounded loader는 Outlined와 표시 차이가 작아 제외했다.
+// 또한 현재 주석 block은 materialsymbols_config/icons_materialsymbols_ranges가 함수 밖에 없으므로
+// 그대로 주석 해제하면 compile error가 발생한다. loadMaterialSymbolsO()처럼 local config와 range를
+// 다시 선언한 뒤 활성화해야 한다.
 // void FontManager::loadMaterialSymbolsR() {
 //     ImGuiIO& io = ImGui::GetIO();
 //
@@ -245,6 +345,8 @@ void FontManager::loadMaterialSymbolsO() {
 //     SPDLOG_DEBUG("MaterialSymbolsRounded is loaded.");
 // }
 
+// MaterialSymbols Sharp loader도 Rounded와 같은 이유로 제외했다.
+// 재활성화 시 local config/range, FontIcon enum, SetFontIcon() switch, preview renderer를 함께 복구한다.
 // void FontManager::loadMaterialSymbolsS() {
 //     ImGuiIO& io = ImGui::GetIO();
 //
@@ -256,6 +358,12 @@ void FontManager::loadMaterialSymbolsO() {
 //     SPDLOG_DEBUG("MaterialSymbolsSharp is loaded.");
 // }
 
+/**
+ * @brief FontIcon에 대응하는 ImFont를 ImGui font stack에 push한다.
+ *
+ * @details m_FontIcons.at()을 사용하므로 init()에서 로드하지 않은 FontIcon은 사용할 수 없다.
+ * 호출자는 icon text 출력 뒤 반드시 SetDefaultFontIcon()으로 PopFont를 맞춰야 한다.
+ */
 void FontManager::SetFontIcon(FontIcon fontIcon) {
     switch (fontIcon) {
     case FontIcon::FontAwesome6S:
@@ -297,12 +405,14 @@ void FontManager::SetFontIcon(FontIcon fontIcon) {
     case FontIcon::MaterialDesign:
         ImGui::PushFont(m_FontIcons.at(FontIcon::MaterialDesign));
         break;
+    // MaterialDesignIcons는 loader가 비활성이고 glyph 표시 문제가 남아 있어 switch에서도 제외한다.
     // case FontIcon::MaterialDesignIcons:
     //     ImGui::PushFont(m_FontIcons.at(FontIcon::MaterialDesignIcons));
     //     break;
     case FontIcon::MaterialSymbolsO:
         ImGui::PushFont(m_FontIcons.at(FontIcon::MaterialSymbolsO));
         break;
+    // MaterialSymbols Rounded/Sharp는 loader block이 독립 compile 단위가 아니므로 같이 제외한다.
     // case FontIcon::MaterialSymbolsR:
     //     ImGui::PushFont(m_FontIcons.at(FontIcon::MaterialSymbolsR));
     //     break;
@@ -315,13 +425,24 @@ void FontManager::SetFontIcon(FontIcon fontIcon) {
     }
 }
 
+/**
+ * @brief 마지막 SetFontIcon() 호출로 push한 font를 pop한다.
+ */
 void FontManager::SetDefaultFontIcon() {
     ImGui::PopFont();
 }
 
 #ifdef SHOW_FONT_ICONS
+/**
+ * @brief icon font preview window들을 렌더링한다.
+ *
+ * @details SHOW_FONT_ICONS가 정의된 debug build 전용 진입점이다. 현재는 atlas에 기본 로드되는
+ * FontAwesome6 Solid preview만 호출한다. 아래 // 처리된 draw* 호출은 해당 loader를 init()에서
+ * 활성화한 뒤에만 복구해야 한다.
+ */
 void FontManager::Render(bool* openWindow) {
     drawFontAwesome6S(openWindow);  // FontAwesome6-Solid
+    // 아래 preview window는 대응 loader가 기본 init()에서 비활성인 동안 같이 제외한다.
     // drawFontAwesome6R(openWindow);  // FontAwesome6-Regular
     // drawFontAwesome6B(openWindow);  // FontAwesome6-Brands
     // drawFontAwesome5S(openWindow);  // FontAwesome5-Solid
@@ -337,11 +458,15 @@ void FontManager::Render(bool* openWindow) {
     // drawMaterialDesignIcons(openWindow);  // MaterialDesignIcons
     // drawMaterialSymbolsO(openWindow);     // MaterialSymbolsOutlined
     // drawMaterialSymbolsR(openWindow);     // MaterialSymbolsRounded
+    // 주석 해제 시 함수명 대소문자를 drawMaterialSymbolsS()로 맞춰야 한다.
     // drawmaterialSymbolsS(openWindow);     // MaterialSymbolsSharp
 }
 #endif
 
-#ifdef SHOW_FONT_ICONS  
+#ifdef SHOW_FONT_ICONS
+// 이 아래 draw* 함수들은 icon macro 목록을 사람이 확인하기 위한 debug preview table이다.
+// 런타임 UI 계약은 SetFontIcon()/SetDefaultFontIcon()에 있고, preview table은 SHOW_FONT_ICONS가
+// 정의된 build에서만 컴파일된다.
 void FontManager::drawFontAwesome6S(bool* openWindow) {
     static ImGuiTableFlags flags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg;
 
@@ -14908,6 +15033,9 @@ void FontManager::drawMaterialDesign(bool* openWindow) {
     ImGui::End();
 }
 
+// MaterialDesignIcons preview는 loader와 SetFontIcon() case가 비활성인 동안 함께 제외한다.
+// glyph 표시 실패 이력이 있으므로 복구 시에는 먼저 loadMaterialDesignIcons()의 atlas 등록 결과를
+// 확인하고, 이 preview table을 SHOW_FONT_ICONS build에서 수동 검증해야 한다.
 // void FontManager::drawMaterialDesignIcons(bool* openWindow) {
 //     static ImGuiTableFlags flags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg;
 //
@@ -28498,6 +28626,8 @@ void FontManager::drawMaterialSymbolsO(bool* openWindow) {
     ImGui::End();
 }
 
+// MaterialSymbols Rounded preview는 대응 loader가 비활성이고 Outlined와 시각 차이가 작아 제외한다.
+// 복구하려면 loadMaterialSymbolsR(), SetFontIcon() case, Render() 호출을 같은 변경에 포함해야 한다.
 // void FontManager::drawMaterialSymbolsR(bool* openWindow) {
 //     static ImGuiTableFlags flags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg;
 //
@@ -31191,6 +31321,8 @@ void FontManager::drawMaterialSymbolsO(bool* openWindow) {
 //     ImGui::End();
 // }
 
+// MaterialSymbols Sharp preview는 Rounded와 같은 기준으로 제외한다.
+// 복구 시 loadMaterialSymbolsS()의 local config/range와 Render() 호출명을 먼저 정리해야 한다.
 // void FontManager::drawMaterialSymbolsS(bool* openWindow) {
 //     static ImGuiTableFlags flags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg;
 //

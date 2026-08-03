@@ -1,4 +1,14 @@
-// atoms/infrastructure/charge_density_renderer.cpp
+/**
+ * @file atoms/infrastructure/charge_density_renderer.cpp
+ * @brief CHGCAR charge density grid를 VTK ImageData, isosurface, slice actor로 변환한다.
+ *
+ * @details parser 결과 또는 domain::ChargeDensity에서 얻은 scalar grid를 분수 좌표계 vtkImageData에 복사하고,
+ * lattice transform을 적용해 world 좌표계 actor로 렌더링한다. 단일/다중 등치면은 vtkContourFilter를,
+ * slice는 vtkCutter와 vtkColorTransferFunction을 사용한다.
+ *
+ * @warning 이 구현은 VtkViewer::Instance()에 actor를 직접 등록/제거한다. update 함수에서 기존 actor를
+ * 제거하지 않으면 scene에 stale actor가 남고, capture 함수는 visibility를 임시 변경하므로 복원 경로를 유지해야 한다.
+ */
 #include "charge_density_renderer.h"
 #include "chgcar_parser.h"
 #include "../../config/log_config.h"
@@ -29,16 +39,25 @@
 namespace {
 constexpr double kSliceEpsilon = 1e-8;
 
+/**
+ * @brief slice plane 계산에 사용하는 단순 3D vector.
+ */
 struct Vec3 {
     double x = 0.0;
     double y = 0.0;
     double z = 0.0;
 };
 
+/**
+ * @brief 두 vector의 dot product를 계산한다.
+ */
 double dot(const Vec3& a, const Vec3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
+/**
+ * @brief 두 vector의 cross product를 계산한다.
+ */
 Vec3 cross(const Vec3& a, const Vec3& b) {
     return {
         a.y * b.z - a.z * b.y,
@@ -47,10 +66,16 @@ Vec3 cross(const Vec3& a, const Vec3& b) {
     };
 }
 
+/**
+ * @brief vector 길이를 계산한다.
+ */
 double norm(const Vec3& v) {
     return std::sqrt(dot(v, v));
 }
 
+/**
+ * @brief vector를 정규화한다. 길이가 너무 작으면 zero vector를 반환한다.
+ */
 Vec3 normalize(const Vec3& v) {
     const double length = norm(v);
     if (length <= kSliceEpsilon) {
@@ -59,6 +84,9 @@ Vec3 normalize(const Vec3& v) {
     return { v.x / length, v.y / length, v.z / length };
 }
 
+/**
+ * @brief 두 점이 epsilon 거리 이내인지 확인한다.
+ */
 bool isNearPoint(const Vec3& a, const Vec3& b, double epsilon = 1e-6) {
     const double dx = a.x - b.x;
     const double dy = a.y - b.y;
@@ -66,12 +94,20 @@ bool isNearPoint(const Vec3& a, const Vec3& b, double epsilon = 1e-6) {
     return (dx * dx + dy * dy + dz * dz) <= epsilon * epsilon;
 }
 
+/**
+ * @brief 점이 VTK bounds 안에 있는지 확인한다.
+ */
 bool isInsideBounds(const Vec3& p, const double bounds[6], double epsilon = 1e-6) {
     return p.x >= bounds[0] - epsilon && p.x <= bounds[1] + epsilon &&
            p.y >= bounds[2] - epsilon && p.y <= bounds[3] + epsilon &&
            p.z >= bounds[4] - epsilon && p.z <= bounds[5] + epsilon;
 }
 
+/**
+ * @brief vtkImageData scalar pointer에서 data-coordinate point의 값을 trilinear interpolation으로 샘플링한다.
+ *
+ * @details Miller slice의 2D preview 값을 만들 때 사용하며, bounds 밖 point는 outsideValue를 반환한다.
+ */
 float sampleTrilinearValue(const float* ptr,
                            int nx, int ny, int nz,
                            const Vec3& point,
@@ -137,6 +173,9 @@ float sampleTrilinearValue(const float* ptr,
     return static_cast<float>(c0 * (1.0 - dz) + c1 * dz);
 }
 
+/**
+ * @brief double[3] vector를 in-place 정규화한다.
+ */
 bool normalizeArray3(double v[3], double epsilon = 1e-8) {
     const double n = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     if (n <= epsilon) {
@@ -148,6 +187,9 @@ bool normalizeArray3(double v[3], double epsilon = 1e-8) {
     return true;
 }
 
+/**
+ * @brief fractional direction vector를 lattice 기준 world direction으로 변환한다.
+ */
 void transformFractionalDirectionToWorld(const float lattice[3][3],
                                          const double fractionalDir[3],
                                          double worldDir[3]) {
@@ -162,6 +204,11 @@ void transformFractionalDirectionToWorld(const float lattice[3][3],
                   static_cast<double>(lattice[2][2]) * fractionalDir[2];
 }
 
+/**
+ * @brief slice actor geometry에서 첫 유효 cell의 normal을 추출한다.
+ *
+ * @details captureRenderedSliceImage()가 slice plane을 정면에서 캡처할 view direction을 계산할 때 사용한다.
+ */
 bool extractSliceActorNormal(vtkActor* actor, double normal[3]) {
     if (!actor || !normal) {
         return false;
@@ -200,6 +247,9 @@ bool extractSliceActorNormal(vtkActor* actor, double normal[3]) {
     return false;
 }
 
+/**
+ * @brief grid convention에 따른 normalized origin을 계산한다.
+ */
 double normalizedGridOrigin(int dim, atoms::infrastructure::GridCoordinateConvention convention) {
     if (convention == atoms::infrastructure::GridCoordinateConvention::CellCentered) {
         return 0.5 / static_cast<double>(std::max(dim, 1));
@@ -207,6 +257,9 @@ double normalizedGridOrigin(int dim, atoms::infrastructure::GridCoordinateConven
     return 0.0;
 }
 
+/**
+ * @brief grid convention에 따른 normalized spacing을 계산한다.
+ */
 double normalizedGridSpacing(int dim, atoms::infrastructure::GridCoordinateConvention convention) {
     const int safeDim = std::max(dim, 1);
     if (convention == atoms::infrastructure::GridCoordinateConvention::EndpointPoint && safeDim > 1) {

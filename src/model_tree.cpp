@@ -1,3 +1,18 @@
+/**
+ * @file model_tree.cpp
+ * @brief ModelTree singleton의 ImGui table 렌더링과 mesh/structure 선택 UI를 구현한다.
+ *
+ * @details App frame loop에서 호출되는 Model Tree 창의 구현부이다. 일반 Mesh 영역은
+ * MeshManager의 LCRS tree를 표시하고, Crystal Structure 영역은 AtomsTemplate과
+ * ChargeDensityUI가 가진 structure, atom, bond, measurement, grid 상태를 table row로
+ * 재구성한다. 이 파일은 Mesh/Atoms/VTK 리소스를 소유하지 않고, 사용자 입력을 해당
+ * manager 또는 viewer focus API로 위임한다.
+ *
+ * @warning renderXsfStructureTable()은 여러 domain 전역 컨테이너와 charge density UI 상태를
+ * 같은 frame에서 읽고 쓴다. row 종류나 visibility 흐름을 바꿀 때는 AtomsTemplate,
+ * ChargeDensityUI, MeshManager, App focus 호출이 같은 structure id를 기준으로 동기화되는지
+ * 함께 확인해야 한다.
+ */
 #include "model_tree.h"
 #include "app.h"
 #include "font_manager.h"
@@ -30,7 +45,12 @@ ModelTree::ModelTree() {
 ModelTree::~ModelTree() {
 }
 
-// 헬퍼 함수
+/**
+ * @brief 현재 table column 안에서 colored text를 가운데 정렬해 그린다.
+ *
+ * @details eye/trash icon처럼 같은 열 폭 안에서 반복 표시되는 짧은 glyph용 helper이다.
+ * 클릭 판정은 caller가 이 함수 호출 직후의 ImGui item 상태를 읽어 처리한다.
+ */
 void TextColoredCentered(const ImVec4& color, const char* text) {
     float columnWidth = ImGui::GetColumnWidth();
     float textWidth = ImGui::CalcTextSize(text).x;
@@ -38,6 +58,9 @@ void TextColoredCentered(const ImVec4& color, const char* text) {
     ImGui::TextColored(color, "%s", text);
 }
 
+/**
+ * @brief 현재 table column 안에서 text를 가운데 정렬해 그린다.
+ */
 void TextCentered(const char* text) {
     float columnWidth = ImGui::GetColumnWidth();
     float textWidth = ImGui::CalcTextSize(text).x;
@@ -45,6 +68,9 @@ void TextCentered(const char* text) {
     ImGui::Text("%s", text);
 }
 
+/**
+ * @brief integer 값을 table column 중앙에 표시한다.
+ */
 void TextCenteredInt(int value) {
     char buf[16];
     snprintf(buf, sizeof(buf), "%d", value);
@@ -54,6 +80,9 @@ void TextCenteredInt(int value) {
     ImGui::Text("%s", buf);
 }
 
+/**
+ * @brief size_t 값을 table column 중앙에 표시한다.
+ */
 void TextCenteredSizeT(size_t value) {
     char buf[16];
     snprintf(buf, sizeof(buf), "%zu", value);
@@ -208,6 +237,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
     };
     const ImGuiTableFlags xsfTableFlags = tableFlags | ImGuiTableFlags_SizingFixedFit;
     bool hasChargeDensityVisibilityChange = false;
+
+    // Charge density 관련 row는 viewer window를 열고 현재 structure context를 먼저 맞춘 뒤
+    // 세부 grid 상태를 변경한다. frame 끝에서 한 번만 view type state를 동기화한다.
     auto setChargeDensityContext = [&](int32_t structureId) {
         atomsTemplate.SetCurrentStructureId(structureId);
         atomsTemplate.SetChargeDensityStructureId(structureId);
@@ -266,6 +298,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
             }
         }
     };
+
     bool isOpen = ImGui::CollapsingHeader("Crystal Structure", ImGuiTreeNodeFlags_DefaultOpen);
     if (isOpen && ImGui::BeginTable("XsfStructure_Table", TABLE_COLUMN_COUNT, xsfTableFlags)) {
         for (int iCol = 0; iCol < TABLE_COLUMN_COUNT; iCol++) {
@@ -331,6 +364,13 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
             if (isTreeOpen) {
                 ImGui::BeginDisabled(!structureVisible);
+
+                /**
+                 * @brief original atom row와 그 아래에 붙일 surrounding atom row를 묶어 둔다.
+                 *
+                 * @details createdAtoms의 원래 serial을 보존하면서 surroundingAtoms를 originalAtomId로
+                 * 연결해 tree label, count, group visibility 계산이 같은 자료를 보게 한다.
+                 */
                 struct AtomRowEntry {
                     const atoms::domain::AtomInfo* atom = nullptr;
                     size_t serial = 0;
@@ -652,6 +692,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     }
                 }
 
+                // Bond 정보에는 과거 index 기반 참조와 현재 id 기반 참조가 함께 남아 있으므로
+                // id를 우선 사용하고, 없을 때만 bond type에 맞는 vector index fallback을 사용한다.
                 auto resolveBondAtomByIndex = [&](const atoms::domain::BondInfo& bond, int atomIndex, uint32_t atomId)
                     -> const atoms::domain::AtomInfo* {
                     if (atomId != 0) {
@@ -692,6 +734,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     return nullptr;
                 };
 
+                // original atom은 "Symbol#serial", surrounding atom은 "Symbol(#originSerial)"로 표시한다.
+                // 원본 serial을 찾지 못한 경우에는 ? label을 유지해 domain data 누락을 UI에서 숨기지 않는다.
                 auto buildAtomDisplayLabel = [&](const atoms::domain::AtomInfo* atom) {
                     if (!atom) {
                         return std::string("?(#?)");
@@ -712,6 +756,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     return atom->symbol + "(#?)";
                 };
 
+                // Structure row 아래의 bond section은 original/surrounding bond를 같은 group key로 합쳐
+                // 사용자가 element별 atom tree와 같은 방식으로 visibility를 조작할 수 있게 한다.
                 std::map<std::string, std::vector<const atoms::domain::BondInfo*>> bondsByType;
                 std::vector<uint32_t> structureBondIds;
                 for (const auto& bond : createdBonds) {
@@ -994,6 +1040,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
                 auto measurementEntries = atomsTemplate.GetMeasurementsForStructure(entry.id);
                 if (!measurementEntries.empty()) {
+                    // Measurement는 enum 표시 순서를 고정해 frame마다 row 위치가 흔들리지 않게 한다.
                     auto measurementTypeLabel = [](AtomsTemplate::MeasurementType type) -> const char* {
                         switch (type) {
                         case AtomsTemplate::MeasurementType::Distance:
@@ -1229,6 +1276,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
                 MeshManager& meshManager = MeshManager::Instance();
                 std::vector<const TreeNode*> gridNodes;
+
+                // XSF structure의 하위 Mesh node는 charge density advanced grid(surface/volume)로 취급한다.
+                // 일반 Mesh Tree에서는 중복 표시를 피하고, 이 section에서 grid data로 다시 노출한다.
                 const TreeNode* structureNode = meshManager.GetMeshTree()->GetTreeNodeById(entry.id);
                 if (structureNode) {
                     const TreeNode* child = structureNode->GetLeftChild();
@@ -1529,6 +1579,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                         }
 
                         if (!gridNodes.empty()) {
+                            // Surface와 Volume은 같은 grid mesh 목록을 공유하지만 renderer mode가 다르다.
+                            // volumeMode가 AtomsTemplate visibility key와 DataMenuRequest를 함께 결정한다.
                             auto renderAdvancedGridGroup = [&](const char* groupLabel,
                                                                const char* groupSuffix,
                                                                bool volumeMode,
@@ -2116,7 +2168,8 @@ void ModelTree::renderMeshTable(ImGuiTableFlags tableFlags) {
         ImGui::EndTable();
     }
 
-    // Delete mesh 처리 (일반 VTK 메시)
+    // s_DeleteMeshId는 popup 도입 전 직접 삭제 경로의 잔여 상태이다.
+    // 현재 trash icon은 s_PendingDeleteMeshId와 확인 popup을 우선 사용한다.
     MeshDetail& meshDetail = MeshDetail::Instance();
     if (s_DeleteMeshId != -1) {
         if (s_DeleteMeshId != 0) {
@@ -2158,6 +2211,9 @@ void ModelTree::renderMeshTree(TreeNode* node) {
     if (mesh == nullptr) {
         return;
     }
+
+    // XSF structure 아래에 붙은 non-structure mesh는 Crystal Structure의 Grid data section에서
+    // surface/volume row로 다시 표시하므로 일반 Mesh Tree에서는 건너뛴다.
     if (node->GetParent() && node->GetParent()->GetId() != 0) {
         Mesh* parentMesh = meshManager.GetMeshByIdMutable(node->GetParent()->GetId());
         if (parentMesh && parentMesh->IsXsfStructure() && !mesh->IsXsfStructure()) {

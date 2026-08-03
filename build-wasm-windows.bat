@@ -2,7 +2,7 @@
 setlocal
 
 if "%SRC_DIR%"=="" set SRC_DIR=src
-if "%BUILD_TARGET%"=="" set BUILD_TARGET=vscode
+if "%BUILD_TARGET%"=="" set BUILD_TARGET=web
 
 set IMAGE=crystalviewer-wasm-builder:emsdk-4.0.3
 set PROJECT_DIR=%cd%

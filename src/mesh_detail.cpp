@@ -1,3 +1,13 @@
+/**
+ * @file mesh_detail.cpp
+ * @brief MeshDetail singleton의 선택 Mesh 속성 table과 volume rendering control UI를 구현한다.
+ *
+ * @details App frame loop에서 선택 Mesh id를 받아 edge/face/volume 표시 속성을 ImGui table로
+ * 렌더링한다. 일반 Mesh Detail 창은 MeshManager shared volume setting과 동기화하고,
+ * RenderVolumeControls() 경로는 ChargeDensity/Slice UI에서 특정 grid Mesh 하나를 조작한다.
+ * 헤더에는 API와 상태 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상 순서가
+ * 중요한 UI apply 흐름만 별도로 설명한다.
+ */
 #include "mesh_detail.h"
 #include "app.h"
 #include "font_manager.h"
@@ -9,15 +19,14 @@
 // Standard library
 #include <algorithm>
 #include <cmath>
-#include <functional>  // ✅ 추가
+#include <functional>
 
 // VTK
 #include <vtkActor.h>
 
 
-// ============================================================================
-// Static Member Initialization
-// ============================================================================
+// Deferred apply flags are static because MeshDetail is a singleton UI surface and the row helpers
+// share one pending-edit state across the selected Mesh detail table.
 bool MeshDetail::s_HasEdgeMeshColorChanged = false;
 bool MeshDetail::s_HasEdgeMeshOpacityChanged = false;
 bool MeshDetail::s_HasFaceMeshColorChanged = false;
@@ -27,17 +36,16 @@ bool MeshDetail::s_HasVolumeMeshColorChanged = false;
 bool MeshDetail::s_HasVolumeMeshOpacityChanged = false;
 bool MeshDetail::s_HasVolumeMeshEdgeColorChanged = false;
 
-// ✅ 추가: Volume Rendering Static Flags
 bool MeshDetail::s_HasVolumeRenderOpacityMinChanged = false;
 bool MeshDetail::s_HasVolumeRenderOpacityMaxChanged = false;
 bool MeshDetail::s_HasVolumeWindowLevelChanged = false;
 bool MeshDetail::s_HasVolumeColorCurveChanged = false;
 bool MeshDetail::s_HasVolumeSampleDistanceChanged = false;
 
-// ============================================================================
-// ✅ 추가: Helper Function for Volume Mesh Iteration
-// ============================================================================
 namespace {
+/**
+ * @brief Mesh tree에서 VTK volume surface actor를 가진 Mesh만 순회한다.
+ */
 void forEachVolumeMesh(const std::function<void(Mesh*)>& func) {
     MeshManager& meshManager = MeshManager::Instance();
     meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
@@ -49,6 +57,9 @@ void forEachVolumeMesh(const std::function<void(Mesh*)>& func) {
     });
 }
 
+/**
+ * @brief Apply/Reset 계열 volume action button 크기를 현재 UI scale에 맞추어 계산한다.
+ */
 ImVec2 calcVolumeActionButtonSize(const char* label) {
     const ImGuiStyle& style = ImGui::GetStyle();
     const float extraPadding = 8.0f * App::UiScale();
@@ -57,19 +68,31 @@ ImVec2 calcVolumeActionButtonSize(const char* label) {
     return ImVec2(width, height);
 }
 
+/**
+ * @brief volume action row에서 Apply/Reset 중 더 넓은 button 폭을 반환한다.
+ */
 float calcVolumeActionButtonWidth() {
     return std::max(calcVolumeActionButtonSize("Apply").x, calcVolumeActionButtonSize("Reset").x);
 }
 
+/**
+ * @brief volume action row button 높이를 현재 font scale 기준으로 반환한다.
+ */
 float calcVolumeActionButtonHeight() {
     return std::max(ImGui::GetFrameHeight(), App::TextBaseHeight() * 1.05f);
 }
 
+/**
+ * @brief compact table row 안에서 action button이 지나치게 눌려 보이지 않도록 padding을 계산한다.
+ */
 ImVec2 calcVolumeActionButtonPadding() {
     const ImGuiStyle& style = ImGui::GetStyle();
     return ImVec2(style.FramePadding.x, std::max(style.FramePadding.y, style.FramePadding.y * App::UiScale()));
 }
 
+/**
+ * @brief scalar 값을 현재 volume range 기준 percent 값으로 변환한다.
+ */
 float volumeValueToPercent(double value, double rangeMin, double rangeMax) {
     const double span = rangeMax - rangeMin;
     if (span <= 0.0) {
@@ -78,6 +101,9 @@ float volumeValueToPercent(double value, double rangeMin, double rangeMax) {
     return static_cast<float>((value - rangeMin) / span * 100.0);
 }
 
+/**
+ * @brief window 폭을 현재 volume range 기준 percent 값으로 변환한다.
+ */
 float volumeWindowToPercent(double window, double rangeMin, double rangeMax) {
     const double span = rangeMax - rangeMin;
     if (span <= 0.0) {
@@ -86,29 +112,29 @@ float volumeWindowToPercent(double window, double rangeMin, double rangeMax) {
     return static_cast<float>(window / span * 100.0);
 }
 
+/**
+ * @brief percent slider 값을 scalar 값으로 되돌린다.
+ */
 float volumePercentToValue(float percent, double rangeMin, double rangeMax) {
     const double span = rangeMax - rangeMin;
     return static_cast<float>(rangeMin + span * static_cast<double>(percent) / 100.0);
 }
 
+/**
+ * @brief percent slider 값을 window 폭으로 되돌린다.
+ */
 float volumePercentToWindow(float percent, double rangeMin, double rangeMax) {
     const double span = rangeMax - rangeMin;
     return static_cast<float>(span * static_cast<double>(percent) / 100.0);
 }
 }  // namespace
 
-// ============================================================================
-// Constructor / Destructor
-// ============================================================================
 MeshDetail::MeshDetail() {
 }
 
 MeshDetail::~MeshDetail() {
 }
 
-// ============================================================================
-// Main Render Function
-// ============================================================================
 void MeshDetail::Render(int32_t meshId, bool* openWindow) {
     if (meshId == -1) {
         return;
@@ -124,7 +150,7 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
     }
     m_VolumeUseSharedSettings = true;
 
-    // ✅ 추가: Volume Mesh가 있으면 공유 설정 동기화
+    // 일반 Mesh Detail 창은 선택 Mesh 하나가 아니라 모든 volume Mesh에 적용되는 shared setting을 기본값으로 쓴다.
     if (mesh->GetVolumeMeshActor()) {
         if (!meshManager.HasSharedVolumeDisplaySettings()) {
             meshManager.EnsureSharedVolumeDisplaySettingsFromMesh(*mesh);
@@ -140,9 +166,7 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
         ImGuiTableFlags_Borders | 
         ImGuiTableFlags_RowBg;
 
-    // ========================================================================
-    // Basic Information Section
-    // ========================================================================
+    // Basic information is read-only and anchors the selected Mesh identity for the edit sections below.
     bool openBasic = ImGui::CollapsingHeader("Basic Infomation", ImGuiTreeNodeFlags_DefaultOpen);
     if (openBasic && ImGui::BeginTable("Basic Infomation", tableColumeCount, tableFlags)) {
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
@@ -154,9 +178,7 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
         ImGui::EndTable();
     }
 
-    // ========================================================================
-    // Edge Mesh Display Section
-    // ========================================================================
+    // Edge controls are shown only when Mesh::New() created an edge actor.
     if (mesh->GetEdgeMeshActor()) {
         bool openDisplay = ImGui::CollapsingHeader("Edge Mesh Display", ImGuiTreeNodeFlags_None);
         if (openDisplay && ImGui::BeginTable("EdgeMeshDisplay", tableColumeCount, tableFlags)) {
@@ -171,9 +193,7 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
         }
     }
 
-    // ========================================================================
-    // Face Mesh Display Section
-    // ========================================================================
+    // Face controls are independent from edge controls because face actor color/opacity/edge color are separate VTK properties.
     if (mesh->GetFaceMeshActor()) {
         bool openDisplay = ImGui::CollapsingHeader("Face Mesh Display", ImGuiTreeNodeFlags_None);
         if (openDisplay && ImGui::BeginTable("FaceMeshDisplay", tableColumeCount, tableFlags)) {
@@ -189,16 +209,13 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
         }
     }
 
-    // ========================================================================
-    // Volume Mesh Display Section (✅ 수정: Volume Rendering 옵션 추가)
-    // ========================================================================
+    // Volume controls bridge surface actor settings and true VTK volume rendering settings.
     if (mesh->GetVolumeMeshActor()) {
         bool openDisplay = ImGui::CollapsingHeader("Volume Mesh Display", ImGuiTreeNodeFlags_DefaultOpen);
         if (openDisplay && ImGui::BeginTable("VolumeMeshDisplay", tableColumeCount, tableFlags)) {
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
-            // ✅ 추가: Volume Rendering 관련 UI
             renderTableRowVolumeRenderMode(mesh->GetId(), mesh->IsVolumeRenderingAvailable());
             renderTableRowVolumeMeshVisibility(mesh->GetId(), mesh->GetVolumeMeshVisibility(), false);
             renderTableRowVolumeDirectApply();
@@ -207,7 +224,7 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
             renderTableRowVolumeWindowLevel(mesh->GetId());
             renderTableRowVolumeQuality(mesh->GetId());
             
-            // ✅ 추가: Render Mode에 따라 다른 옵션 표시
+            // Surface mode edits actor color/opacity; volume mode edits sampling and transfer-function opacity.
             if (m_UiVolumeRenderMode == static_cast<int>(Mesh::VolumeRenderMode::Volume)) {
                 renderTableRowVolumeSampleDistance(mesh->GetId());
                 renderTableRowVolumeRenderOpacityMin(mesh->GetId(), mesh->GetVolumeRenderOpacityMin());
@@ -239,6 +256,8 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
     }
 
     m_VolumeUseSharedSettings = false;
+    // ChargeDensity/Slice viewer에서 대상 grid Mesh가 바뀌면 이전 Mesh의 미적용 edit flag가 새 Mesh에
+    // 새어 들어가지 않도록 volume 관련 deferred state를 초기화한다.
     if (m_LastVolumeControlMeshId != meshId) {
         m_LastVolumeControlMeshId = meshId;
         s_HasVolumeMeshColorChanged = false;
@@ -293,6 +312,7 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
 }
 
 void MeshDetail::forEachTargetVolumeMesh(int32_t meshId, const std::function<void(Mesh*)>& func) {
+    // Mesh Detail 창은 shared mode로 모든 volume Mesh를 편집하고, embedded control은 단일 Mesh만 편집한다.
     if (m_VolumeUseSharedSettings) {
         forEachVolumeMesh(func);
         return;
@@ -309,6 +329,7 @@ void MeshDetail::syncVolumeUiFromMesh(const Mesh& mesh) {
     m_UiVolumeMeshVisibility = mesh.GetVolumeMeshVisibility();
     m_UiVolumeColorPreset = static_cast<int>(mesh.GetVolumeColorPreset());
 
+    // Deferred apply 모드에서 사용자가 편집 중인 값은 Mesh 상태 동기화로 덮어쓰지 않는다.
     if (!s_HasVolumeColorCurveChanged) {
         m_UiVolumeColorMidpoint = static_cast<float>(mesh.GetVolumeColorMidpoint());
         m_UiVolumeColorSharpness = static_cast<float>(mesh.GetVolumeColorSharpness());
@@ -371,9 +392,7 @@ void MeshDetail::syncVolumeUiFromMesh(const Mesh& mesh) {
     }
 }
 
-// ============================================================================
-// Basic Table Row Rendering
-// ============================================================================
+// Basic table rows share the same two-column layout used by all editable sections.
 void MeshDetail::renderTableRow(const char* item, int32_t value) {
     ImGui::TableNextColumn();
     ImGui::Text("%s", item);
@@ -399,9 +418,7 @@ void MeshDetail::renderTableRow(const char* item, double value) {
     ImGui::Text("%.3lf", value);
 }
 
-// ============================================================================
-// Edge Mesh Table Row Rendering
-// ============================================================================
+// Edge actor controls write directly to Mesh edge actor properties.
 void MeshDetail::renderTableRowEdgeMeshVisibility(int32_t meshId, bool visibility) {
     ImGui::TableNextColumn();
     ImGui::Text("Visibility");
@@ -455,9 +472,7 @@ void MeshDetail::renderTableRowEdgeMeshOpacity(int32_t meshId, double opacity) {
     ImGui::PopStyleVar();
 }
 
-// ============================================================================
-// Face Mesh Table Row Rendering
-// ============================================================================
+// Face actor controls are kept separate because shaded/wire-shaded display mode can still expose edge color.
 void MeshDetail::renderTableRowFaceMeshVisibility(int32_t meshId, bool visibility) {
     ImGui::TableNextColumn();
     ImGui::Text("Visibility");
@@ -531,9 +546,7 @@ void MeshDetail::renderTableRowFaceMeshEdgeColor(int32_t meshId, const double* c
     ImGui::PopStyleVar();
 }
 
-// ============================================================================
-// Volume Mesh Table Row Rendering (기존)
-// ============================================================================
+// Volume controls may target either the MeshManager shared settings or a single charge-density grid Mesh.
 void MeshDetail::renderTableRowVolumeMeshVisibility(int32_t meshId, bool visibility, bool linkToTree) {
     (void)visibility;
     ImGui::TableNextColumn();
@@ -572,6 +585,7 @@ void MeshDetail::renderTableRowVolumeDirectApply() {
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
     bool isClicked = ImGui::Checkbox("##VolumeDirectApply", &m_UiVolumeDirectApply);
     if (isClicked && m_UiVolumeDirectApply) {
+        // Direct apply로 돌아오면 더 이상 Apply button을 기다리는 stale edit state가 없어야 한다.
         s_HasVolumeMeshColorChanged = false;
         s_HasVolumeMeshOpacityChanged = false;
         s_HasVolumeMeshEdgeColorChanged = false;
@@ -711,9 +725,7 @@ void MeshDetail::renderTableRowVolumeMeshEdgeColor(int32_t meshId, const double*
     ImGui::PopStyleVar();
 }
 
-// ============================================================================
-// ✅ 추가: Volume Rendering Table Row Functions
-// ============================================================================
+// Volume rendering rows update Mesh volume transfer functions, quality datasets, and sampling state.
 void MeshDetail::renderTableRowVolumeRenderMode(int32_t meshId, bool volumeAvailable) {
     ImGui::TableNextColumn();
     ImGui::Text("Render Mode");
@@ -879,6 +891,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     
     double rangeMin = 0.0;
     double rangeMax = 1.0;
+    // Shared mode uses the global range so one window/level value has the same meaning across all volume Meshes.
     if (m_VolumeUseSharedSettings) {
         meshManager.GetGlobalVolumeDataRange(rangeMin, rangeMax);
     } else if (mesh) {
@@ -900,6 +913,8 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     const float minWindowValue = static_cast<float>(rangeSpan * 0.001);
     const float maxWindowValue = static_cast<float>(rangeSpan);
 
+    // The actual Mesh write path is centralized so percent/value mode, Reset, and Mid-to-0 keep shared setting
+    // and target Mesh state in sync.
     auto applyWindowLevelImmediately = [&](double window, double level) {
         if (m_VolumeUseSharedSettings) {
             MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
@@ -913,6 +928,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
         s_HasVolumeWindowLevelChanged = false;
     };
 
+    // Direct apply writes on every edit; deferred mode only marks the row so the Apply button appears.
     auto handleWindowLevelEdited = [&]() {
         if (m_UiVolumeDirectApply) {
             applyWindowLevelImmediately(m_UiVolumeWindow, m_UiVolumeLevel);
@@ -956,6 +972,8 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
         return nearest;
     };
 
+    // Direct level input means "center the useful window around the nearest existing scalar value" instead of
+    // simply moving level and leaving the previous window width unchanged.
     auto setMaximumWindowAroundLevel = [&](double requestedLevel) {
         const double center = findNearestVolumeDataValue(requestedLevel);
         const double distanceToEdge = std::max(
@@ -984,6 +1002,8 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
         bool directCommitted { false };
     };
 
+    // Pressing Enter while hovering a slider swaps it for a focused InputFloat for precise scientific values.
+    // Escape cancels the temporary input without changing the cached UI value.
     auto renderDirectableSlider = [&](const char* sliderLabel,
                                       const char* inputLabel,
                                       float& value,
@@ -1039,6 +1059,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     };
 
     if (m_UiVolumeWindowLevelUsePercent) {
+        // Percent mode keeps the UI scale stable even when CHGCAR/XSF grids have very different scalar ranges.
         float levelPercent = volumeValueToPercent(m_UiVolumeLevel, rangeMin, rangeMax);
         float windowPercent = volumeWindowToPercent(m_UiVolumeWindow, rangeMin, rangeMax);
         levelPercent = std::clamp(levelPercent, 0.0f, 100.0f);
@@ -1073,6 +1094,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
             handleWindowLevelEdited();
         }
     } else {
+        // Value mode exposes the actual scalar units and is useful for precise threshold inspection.
         float levelValue = std::clamp(static_cast<float>(m_UiVolumeLevel),
                                       static_cast<float>(rangeMin),
                                       static_cast<float>(rangeMax));
@@ -1120,6 +1142,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     const float actionRowWidth = ImGui::GetContentRegionAvail().x;
     float currentActionLineWidth = 0.0f;
 
+    // Action buttons wrap within the current table cell instead of assuming a fixed desktop-width inspector panel.
     auto prepareActionButton = [&](const ImVec2& buttonSize) {
         if (currentActionLineWidth <= 0.0f) {
             currentActionLineWidth = buttonSize.x;
@@ -1178,6 +1201,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
         ImGui::EndDisabled();
     }
     if (centerToZeroClicked) {
+        // Mid-to-0 is only meaningful for signed scalar fields; keep the window symmetric around zero.
         const double centeredLimit = std::min(std::abs(rangeMin), std::abs(rangeMax)) * 2.0;
         const double minCenteredWindow = std::min(static_cast<double>(minWindowValue), centeredLimit);
         const double nextWindow = std::clamp(
@@ -1389,9 +1413,7 @@ void MeshDetail::renderTableRowVolumeRenderOpacity(int32_t meshId, double opacit
     ImGui::PopStyleVar();
 }
 
-// ============================================================================
-// ✅ 추가: Shared Volume Settings Sync
-// ============================================================================
+// Shared setting sync mirrors MeshManager's snapshot into UI cache while preserving pending deferred edits.
 void MeshDetail::syncSharedVolumeUiFromSettings(const MeshManager::VolumeDisplaySettings& settings) {
     m_UiVolumeRenderMode = static_cast<int>(settings.renderMode);
     m_UiVolumeMeshVisibility = settings.volumeVisibility;
@@ -1449,9 +1471,7 @@ void MeshDetail::syncSharedVolumeUiFromSettings(const MeshManager::VolumeDisplay
     }
 }
 
-// ============================================================================
-// Setters
-// ============================================================================
+// Setters are used by ModelTree selection sync and external visibility/grid controls to seed MeshDetail UI cache.
 void MeshDetail::SetUiEdgeMeshColor(const double* color) {
     if (color == nullptr) return;
     m_UiEdgeMeshColor[0] = static_cast<float>(color[0]);

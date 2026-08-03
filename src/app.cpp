@@ -1,3 +1,11 @@
+/**
+ * @file app.cpp
+ * @brief App singleton의 UI orchestration, 설정 저장/복원, DockSpace/Menu 렌더링을 구현한다.
+ *
+ * @details 이 파일은 CrystalViewer의 중심 UI 허브 구현부이다. App은 window visibility flag,
+ * DockBuilder layout preset, focus request, progress popup 상태를 직접 관리하고,
+ * 실제 Viewer, Model Tree, Mesh Detail, Atoms, FileLoader 렌더링은 각 모듈의 Render 계열 함수로 위임한다.
+ */
 #include "app.h"
 #include "font_manager.h"
 #include "file_loader.h"
@@ -27,18 +35,30 @@
 #include <spdlog/sinks/basic_file_sink.h>
 
 namespace {
-const char* kViewerWindowName = ICON_FA6_DISPLAY"  Viewer";
-const char* kModelTreeWindowName = ICON_FA6_FOLDER_TREE"  Model Tree";
-const char* kPeriodicTableWindowName = "Periodic Table";
-const char* kCrystalTemplatesWindowName = "Crystal Templates";
-const char* kBrillouinZonePlotWindowName = "Brillouin Zone Plot";
-const char* kCreatedAtomsWindowName = "Created Atoms";
-const char* kBondsManagementWindowName = "Bonds Management";
-const char* kCellInformationWindowName = "Cell Information";
-const char* kChargeDensityViewerWindowName = "Charge Density Viewer";
-const char* kSliceViewerWindowName = "2D Slice Viewer";
-const char* kMagnetizationArrowViewerWindowName = "Magnetization Arrow Viewer";
+/// @name ImGui window display names
+/// @{
+const char* kViewerWindowName = ICON_FA6_DISPLAY"  Viewer"; ///< VtkViewer window title.
+const char* kModelTreeWindowName = ICON_FA6_FOLDER_TREE"  Model Tree"; ///< ModelTree window title.
+const char* kPeriodicTableWindowName = "Periodic Table"; ///< Periodic Table window title.
+const char* kCrystalTemplatesWindowName = "Crystal Templates"; ///< Crystal Templates window title.
+const char* kBrillouinZonePlotWindowName = "Brillouin Zone Plot"; ///< Brillouin Zone Plot window title.
+const char* kCreatedAtomsWindowName = "Created Atoms"; ///< Created Atoms window title.
+const char* kBondsManagementWindowName = "Bonds Management"; ///< Bonds Management window title.
+const char* kCellInformationWindowName = "Cell Information"; ///< Cell Information window title.
+const char* kChargeDensityViewerWindowName = "Charge Density Viewer"; ///< Charge Density Viewer window title.
+const char* kSliceViewerWindowName = "2D Slice Viewer"; ///< 2D Slice Viewer window title.
+const char* kMagnetizationArrowViewerWindowName = "Magnetization Arrow Viewer"; ///< Magnetization Arrow Viewer window title.
+/// @}
 
+/**
+ * @brief window visibility 설정 문자열을 bool 값으로 변환한다.
+ *
+ * @param[in] value 설정 파일에서 읽은 문자열 값.
+ * @param[out] outValue 변환된 bool 값.
+ * @return 변환에 성공하면 true, 알 수 없는 값이면 false.
+ *
+ * @note SaveImGuiIniFile()/LoadImGuiIniFile()의 window visibility 저장/복원 경로에서 사용한다.
+ */
 bool parseVisibilityValue(const std::string& value, bool& outValue) {
     if (value == "1" || value == "true" || value == "TRUE") {
         outValue = true;
@@ -51,6 +71,12 @@ bool parseVisibilityValue(const std::string& value, bool& outValue) {
     return false;
 }
 
+/**
+ * @brief font size preset을 ImGui UI scale 값으로 변환한다.
+ *
+ * @param[in] preset 변환할 font size preset.
+ * @return ImGui FontGlobalScale에 적용할 scale 값.
+ */
 float toUiScale(App::FontSizePreset preset) {
     switch (preset) {
     case App::FontSizePreset::Small:
@@ -63,10 +89,16 @@ float toUiScale(App::FontSizePreset preset) {
     return 1.5f;
 }
 
+/**
+ * @brief localStorage에 저장된 정수 값을 FontSizePreset으로 변환한다.
+ *
+ * @param[in] value localStorage에서 읽은 정수 값.
+ * @return 유효한 FontSizePreset. 알 수 없는 값은 Large로 fallback한다.
+ */
 App::FontSizePreset fontSizePresetFromInt(int value) {
     switch (value) {
     case 0:
-        return App::FontSizePreset::Small;        
+        return App::FontSizePreset::Small;
     case 1:
         return App::FontSizePreset::Medium;
     case 2:
@@ -76,16 +108,31 @@ App::FontSizePreset fontSizePresetFromInt(int value) {
     }
 }
 
+/**
+ * @brief reset layout 적용 시 강제로 배치할 주요 window geometry.
+ *
+ * @details Docking node reset 직후 floating window 위치/크기를 안정적으로 재배치하기 위한
+ * 계산 결과를 보관한다.
+ */
 struct ResetWindowLayout {
-    ImVec2 viewerPos;
-    ImVec2 viewerSize;
-    ImVec2 modelTreePos;
-    ImVec2 advancedViewPos;
-    ImVec2 crystalBuilderPos;
-    ImVec2 crystalEditorPos;
-    ImVec2 panelSize;
+    ImVec2 viewerPos;          ///< Viewer window 위치.
+    ImVec2 viewerSize;         ///< Viewer window 크기.
+    ImVec2 modelTreePos;       ///< Model Tree window 위치.
+    ImVec2 advancedViewPos;    ///< Advanced/Data 계열 window 위치.
+    ImVec2 crystalBuilderPos;  ///< Crystal Builder 계열 window 위치.
+    ImVec2 crystalEditorPos;   ///< Crystal Editor 계열 window 위치.
+    ImVec2 panelSize;          ///< 보조 panel window 공통 크기.
 };
 
+/**
+ * @brief viewport 작업 영역을 기준으로 reset layout geometry를 계산한다.
+ *
+ * @param[in] viewport ImGui main viewport.
+ * @return Viewer와 보조 panel window의 위치/크기 묶음.
+ *
+ * @pre viewport는 nullptr가 아니어야 한다.
+ * @see App::renderImGuiWindows()
+ */
 ResetWindowLayout buildResetWindowLayout(const ImGuiViewport* viewport) {
     const ImVec2 workPos = viewport->WorkPos;
     const ImVec2 workSize = viewport->WorkSize;
@@ -121,10 +168,20 @@ ResetWindowLayout buildResetWindowLayout(const ImGuiViewport* viewport) {
 }
 
 
+/**
+ * @brief App singleton 생성자.
+ *
+ * @details App 생명주기 시작 시 logger를 초기화한다.
+ */
 App::App() {
     initLogger();
 }
 
+/**
+ * @brief App singleton 소멸자.
+ *
+ * @details App 생명주기 종료 시 logger를 shutdown한다.
+ */
 App::~App() {
     shutdownLogger();
 }
@@ -157,7 +214,7 @@ void App::InitIdbfs() {
     EM_ASM({
         const path = UTF8ToString($0);
         VtkModule.FS.mkdir(path);
-        VtkModule.FS.mount(IDBFS, {}, path); 
+        VtkModule.FS.mount(IDBFS, {}, path);
         console.log(`IDBFS mounted on "${path}"`);
     }, Instance().IDBFS_MOUNT_PATH);
 }
@@ -407,6 +464,9 @@ void App::SetInitColorStyle() {
 
 void App::SetInitFontSize() {
 
+    // VSCode/WebView는 일반 브라우저 workbench보다 canvas 영역이 좁게 쓰이는 경우가 많다.
+    // 따라서 extension 빌드에서는 기본 UI scale을 Small로 시작하고,
+    // 일반 web 빌드에서는 기존 workbench 가독성을 위해 Large를 기본값으로 둔다.
 #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
     constexpr int kDefaultFontSize = 0;   // Small
 #else
@@ -428,6 +488,19 @@ void App::SetInitFontSize() {
     }, IMGUI_FONT_SIZE_KEY, kDefaultFontSize);
 
     setFontSizePreset(fontSizePresetFromInt(fontSizePreset));
+}
+
+void App::InitImGuiWindows() {
+    // ImGui::LoadIniSettingsFromMemory("", 0); // 저장된 레이아웃 무시
+    VtkViewer& viewer = VtkViewer::Instance();
+    // VtkViewer& viewer2 = VtkViewer::Instance();
+    TestWindow& testWindow = TestWindow::Instance();
+    ModelTree& modelTree = ModelTree::Instance();
+    MeshDetail& meshDetail = MeshDetail::Instance();
+    MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
+
+    // Add AtomsTemplate
+    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
 }
 
 void App::Render() {
@@ -475,7 +548,6 @@ void App::renderDockSpaceAndMenu() {
     // Submit the DockSpace
     ImGuiIO& io = ImGui::GetIO();
     ImGuiID dockspace_id = ImGui::GetID("DockSpace");
-
 
     auto dockLeftPanelWindows = [&](ImGuiID dockNodeId) {
         ImGui::DockBuilderDockWindow(kModelTreeWindowName, dockNodeId);
@@ -637,6 +709,8 @@ void App::renderDockSpaceAndMenu() {
         };
 
         if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT  "  File")) {
+        // VSCode/WebView 빌드에서는 파일 선택과 전달을 extension host가 담당한다.
+        // 일반 web 빌드에서만 브라우저 파일 import 메뉴를 노출한다.
         #if !defined(WB_VSCODE_EXTENSION) || !WB_VSCODE_EXTENSION
 
             if (ImGui::MenuItem("Open Structure File")) {
@@ -669,7 +743,10 @@ void App::renderDockSpaceAndMenu() {
 
                 ImGui::EndMenu();
             }
-        
+
+        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
+        // VSCode/WebView 빌드에서는 extension host와의 export 전달 경로가 다르므로
+        // 일반 web 빌드 조건으로만 되살리는 것이 안전하다.
         //#if !defined(WB_VSCODE_EXTENSION) || !WB_VSCODE_EXTENSION
         //    if (ImGui::MenuItem(
         //            ICON_FA6_CLOUD_ARROW_UP "  Integrate XSF")) {
@@ -680,7 +757,7 @@ void App::renderDockSpaceAndMenu() {
         //        "Integrate XSF",
         //        "Serialize current structure in XSF and POST to /api/integrate-xsf.");
         //#endif
-            ImGui::EndMenu();        
+            ImGui::EndMenu();
 
         }
 
@@ -901,88 +978,6 @@ void App::renderDockSpaceAndMenu() {
     ImGui::End();
 }
 
-void App::InitImGuiWindows() {
-    // ImGui::LoadIniSettingsFromMemory("", 0); // 저장된 레이아웃 무시
-    VtkViewer& viewer = VtkViewer::Instance();
-    // VtkViewer& viewer2 = VtkViewer::Instance();
-    TestWindow& testWindow = TestWindow::Instance();
-    ModelTree& modelTree = ModelTree::Instance();
-    MeshDetail& meshDetail = MeshDetail::Instance();
-    MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
-
-    // Add AtomsTemplate
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-}
-
-void App::renderAboutPopup() {
-    ImGui::OpenPopup("About Crystal Viewer");
-    
-    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(420, 280), ImGuiCond_Appearing);
-    
-    if (ImGui::BeginPopupModal("About Crystal Viewer", &m_bShowAboutPopup, 
-                               ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
-        
-        ImGui::Dummy(ImVec2(0, 25));
-        
-        float windowWidth = ImGui::GetWindowSize().x;
-        
-        // 타이틀 (큰 글씨 - 스케일 사용)
-        const char* title = ICON_FA6_ATOM "  Crystal Viewer";
-        
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.4f, 0.8f, 1.0f, 1.0f));
-        float originalScale = ImGui::GetFont()->Scale;
-        ImGui::GetFont()->Scale = 1.8f;
-        ImGui::PushFont(ImGui::GetFont());
-        
-        float titleWidth = ImGui::CalcTextSize(title).x;
-        ImGui::SetCursorPosX((windowWidth - titleWidth) * 0.5f);
-        ImGui::Text("%s", title);
-        
-        ImGui::GetFont()->Scale = originalScale;
-        ImGui::PopFont();
-        ImGui::PopStyleColor();
-        
-        // 버전 정보
-        ImGui::Dummy(ImVec2(0, 8));
-        const char* version = "Version 1.1";
-        float versionWidth = ImGui::CalcTextSize(version).x;
-        ImGui::SetCursorPosX((windowWidth - versionWidth) * 0.5f);
-        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "%s", version);
-        
-        // 구분선
-        ImGui::Dummy(ImVec2(0, 20));
-        ImGui::Separator();
-        ImGui::Dummy(ImVec2(0, 20));
-        
-        // 저작권 정보
-        const char* copyright = "Copyright (c) 2026 by KISTI";
-        float copyrightWidth = ImGui::CalcTextSize(copyright).x;
-        ImGui::SetCursorPosX((windowWidth - copyrightWidth) * 0.5f);
-        ImGui::Text("%s", copyright);
-        
-        // 기관명
-        ImGui::Dummy(ImVec2(0, 5));
-        const char* subtitle = "Korea Institute of Science and Technology Information";
-        float subtitleWidth = ImGui::CalcTextSize(subtitle).x;
-        ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
-        ImGui::TextDisabled("%s", subtitle);
-        
-        // 닫기 버튼
-        ImGui::Dummy(ImVec2(0, 25));
-        
-        float buttonWidth = 120.0f;
-        ImGui::SetCursorPosX((windowWidth - buttonWidth) * 0.5f);
-        if (ImGui::Button("Close", ImVec2(buttonWidth, 32))) {
-            m_bShowAboutPopup = false;
-            ImGui::CloseCurrentPopup();
-        }
-        
-        ImGui::EndPopup();
-    }
-}
-
 void App::renderImGuiWindows() {
     // About 팝업 렌더링
     if (m_bShowAboutPopup) {
@@ -1010,6 +1005,8 @@ void App::renderImGuiWindows() {
     if (m_bShowVtkViewer) {
         VtkViewer::Instance().Render();
     }
+
+    // 2개의 viewer 사용 불가
     // if (m_bShowVtkViewer2) {
     //     VtkViewer::Instance().Render();
     // }
@@ -1169,6 +1166,75 @@ void App::renderImGuiWindows() {
     }
 }
 
+void App::renderAboutPopup() {
+    ImGui::OpenPopup("About Crystal Viewer");
+
+    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(420, 280), ImGuiCond_Appearing);
+
+    if (ImGui::BeginPopupModal("About Crystal Viewer", &m_bShowAboutPopup,
+                               ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
+
+        ImGui::Dummy(ImVec2(0, 25));
+
+        float windowWidth = ImGui::GetWindowSize().x;
+
+        // 타이틀 (큰 글씨 - 스케일 사용)
+        const char* title = ICON_FA6_ATOM "  Crystal Viewer";
+
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.4f, 0.8f, 1.0f, 1.0f));
+        float originalScale = ImGui::GetFont()->Scale;
+        ImGui::GetFont()->Scale = 1.8f;
+        ImGui::PushFont(ImGui::GetFont());
+
+        float titleWidth = ImGui::CalcTextSize(title).x;
+        ImGui::SetCursorPosX((windowWidth - titleWidth) * 0.5f);
+        ImGui::Text("%s", title);
+
+        ImGui::GetFont()->Scale = originalScale;
+        ImGui::PopFont();
+        ImGui::PopStyleColor();
+
+        // 버전 정보
+        ImGui::Dummy(ImVec2(0, 8));
+        const char* version = "Version 1.1";
+        float versionWidth = ImGui::CalcTextSize(version).x;
+        ImGui::SetCursorPosX((windowWidth - versionWidth) * 0.5f);
+        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "%s", version);
+
+        // 구분선
+        ImGui::Dummy(ImVec2(0, 20));
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0, 20));
+
+        // 저작권 정보
+        const char* copyright = "Copyright (c) 2026 by KISTI";
+        float copyrightWidth = ImGui::CalcTextSize(copyright).x;
+        ImGui::SetCursorPosX((windowWidth - copyrightWidth) * 0.5f);
+        ImGui::Text("%s", copyright);
+
+        // 기관명
+        ImGui::Dummy(ImVec2(0, 5));
+        const char* subtitle = "Korea Institute of Science and Technology Information";
+        float subtitleWidth = ImGui::CalcTextSize(subtitle).x;
+        ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
+        ImGui::TextDisabled("%s", subtitle);
+
+        // 닫기 버튼
+        ImGui::Dummy(ImVec2(0, 25));
+
+        float buttonWidth = 120.0f;
+        ImGui::SetCursorPosX((windowWidth - buttonWidth) * 0.5f);
+        if (ImGui::Button("Close", ImVec2(buttonWidth, 32))) {
+            m_bShowAboutPopup = false;
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup();
+    }
+}
+
 double App::DevicePixelRatio() {
     return emscripten_get_device_pixel_ratio();
 }
@@ -1196,7 +1262,7 @@ void App::AddTooltip(const char* label, const char* desc) {
         ImGui::TextUnformatted(label);
         if (desc) {
             ImGui::Separator();
-            ImGui::TextDisabled("%s", desc);            
+            ImGui::TextDisabled("%s", desc);
         }
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
@@ -1206,21 +1272,21 @@ void App::AddTooltip(const char* label, const char* desc) {
 void App::renderProgressPopup() {
     // Force the popup to be open
     ImGui::OpenPopup(m_PopupTitle.c_str());
-    
+
     // Center the popup
     ImVec2 center = ImGui::GetMainViewport()->GetCenter();
     ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    
+
     // Create a modal popup that blocks inputs to other windows
     if (ImGui::BeginPopupModal(m_PopupTitle.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
         ImGui::Text("%s", m_PopupText.c_str());
-        
+
         char progressText[32];
         snprintf(progressText, sizeof(progressText), "%.1f%%", m_Progress * 100.0f);
-        
+
         // Progress bar with percentage text
         ImGui::ProgressBar(m_Progress, ImVec2(-1, 0), progressText);
-        
+
         // Only end the popup if it's showing - don't close it here
         ImGui::EndPopup();
     }
