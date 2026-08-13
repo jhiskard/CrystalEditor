@@ -70,6 +70,21 @@ set(VOROPP_LIBRARY "${VOROPP_LIB_DIR}/libvoro++.a")
 add_executable(${PROJECT_NAME}
   webassembly/src/main.cpp
   webassembly/src/app.cpp                     webassembly/src/app.h
+
+  # Phase 0 refactoring helpers keep build/host policy explicit while App UI is split.
+  webassembly/src/platform/build_profile.h
+  webassembly/src/platform/host_capabilities.h
+
+  # Phase 1 refactoring: platform and file infrastructure adapters own host bridge code.
+  webassembly/src/platform/vscode_webview_bridge.cpp
+  webassembly/src/platform/vscode_webview_bridge.h
+  webassembly/src/ui/menu/menu_visibility_policy.cpp
+  webassembly/src/ui/menu/menu_visibility_policy.h
+  webassembly/src/file/infrastructure/host_export_bridge.cpp
+  webassembly/src/file/infrastructure/host_export_bridge.h
+  webassembly/src/file/infrastructure/host_import_bridge.cpp
+  webassembly/src/file/infrastructure/host_import_bridge.h
+
   webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
   webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
@@ -134,8 +149,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/ui/cell_info_ui.h 
   webassembly/src/atoms/ui/bz_plot_ui.cpp 
   webassembly/src/atoms/ui/bz_plot_ui.h 
-  # webassembly/src/atoms/ui/atoms_template_main_window_ui.cpp 
-  # webassembly/src/atoms/ui/atoms_template_main_window_ui.h 
   webassembly/src/atoms/ui/ui_color_utils.h
   # Charge Density 관련 파일 추가
   webassembly/src/atoms/ui/charge_density_ui.cpp

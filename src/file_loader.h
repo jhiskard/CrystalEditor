@@ -234,7 +234,7 @@ public:
      *
      * @param[in] format 생성할 export format.
      *
-     * @post 유효한 structure가 하나이면 WebAssembly build에서 download_text_file()로 전달하고,
+     * @post 유효한 structure가 하나이면 file infrastructure host export adapter로 전달하고,
      * 그렇지 않으면 export warning popup 상태를 설정한다.
      */
     void ExportStructure(ExportFormat format);
@@ -242,7 +242,7 @@ public:
     /**
      * @brief 현재 선택된 단일 structure를 XSF text로 만들어 integrate API bridge에 전송한다.
      *
-     * @post WebAssembly build에서는 post_xsf_to_api()를 호출하고, 단일 structure 조건을 만족하지
+     * @post WebAssembly build에서는 file infrastructure host export adapter를 호출하고, 단일 structure 조건을 만족하지
      * 않으면 export warning popup 상태를 설정한다.
      * @warning 이 API를 React/Next.js에서 직접 쓰려면 bind_function.cpp와 TypeScript VtkModule
      * 타입에 같은 이름이 노출되어 있는지 확인해야 한다.

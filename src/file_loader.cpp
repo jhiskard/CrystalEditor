@@ -25,6 +25,8 @@
 #include "atoms/infrastructure/poscar_parser.h"
 #include "atoms/infrastructure/vasp_structure_parser.h"
 #include "atoms/infrastructure/fdf_structure_parser.h"
+#include "file/infrastructure/host_export_bridge.h"
+#include "file/infrastructure/host_import_bridge.h"
 
 // Emscripten
 #include <emscripten/emscripten.h>
@@ -62,195 +64,10 @@
 
 #include "atoms/infrastructure/chgcar_parser.h"
 
-#ifdef __EMSCRIPTEN__
-/**
- * @brief WebAssembly heap의 text buffer를 host 환경에 맞게 파일 download 요청으로 전달한다.
- *
- * @details VS Code WebView에서는 extension host가 저장 dialog를 처리할 수 있도록 window.vscodeApi에
- * postMessage를 우선 보내고, 일반 browser/Next.js host에서는 Blob URL과 download link fallback을
- * 사용한다.
- */
-EM_JS(void, download_text_file,
-      (const char* filename, int nameLength, const char* content, int contentLength), {
-    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
-                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
-                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
-
-    if (!heap) {
-        console.error("HEAPU8 is not available for file download.");
-        return;
-    }
-
-    const namePtr = (typeof filename === 'bigint') ? Number(filename) : filename;
-    const nameLen = Number(nameLength);
-    const dataPtr = (typeof content === 'bigint') ? Number(content) : content;
-    const dataLen = Number(contentLength);
-
-    if (!namePtr || !Number.isFinite(namePtr)) {
-        console.error("Invalid filename for file download.");
-        return;
-    }
-
-    if (!dataPtr || !Number.isFinite(dataPtr) || !Number.isFinite(dataLen) || dataLen <= 0) {
-        console.error("Invalid content for file download.");
-        return;
-    }
-
-    let nameEnd = namePtr;
-    if (Number.isFinite(nameLen) && nameLen > 0) {
-        nameEnd = Math.min(namePtr + nameLen, heap.length);
-    } else {
-        const maxScan = Math.min(namePtr + 1024, heap.length);
-        while (nameEnd < maxScan && heap[nameEnd] !== 0) {
-            nameEnd++;
-        }
-    }
-
-    const dataEnd = Math.min(dataPtr + dataLen, heap.length);
-    const nameBytes = heap.subarray(namePtr, nameEnd);
-    const dataBytes = heap.subarray(dataPtr, dataEnd);
-
-    let name = 'structure.txt';
-    let decoded = "";
-
-    try {
-        decoded = new TextDecoder('utf-8').decode(nameBytes);
-    } catch (e) {}
-
-    if (!decoded && typeof UTF8ToString === 'function') {
-        try {
-            decoded = UTF8ToString(namePtr);
-        } catch (e) {}
-    }
-
-    if (decoded) {
-        name = decoded;
-    }
-
-    const dataCopy = new Uint8Array(dataBytes);
-    console.log("[export] nameLength:", nameLength, "decodedName:", name, "bytes:", dataCopy.length);
-
-    // VS Code Webview / code-server extension 환경
-    // acquireVsCodeApi()를 여기서 다시 호출하지 말고,
-    // extension.js에서 window.vscodeApi로 노출한 객체를 사용한다.
-    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
-        try {
-            const text = new TextDecoder('utf-8').decode(dataCopy);
-
-            window.vscodeApi.postMessage({
-                type: 'exportFile',
-                fileName: name,
-                content: text
-            });
-
-            console.log("[export] sent to VS Code extension host:", name);
-            return;
-        } catch (e) {
-            console.error("[export] failed to postMessage to VS Code extension host.", e);
-        }
-    }
-
-    // 일반 브라우저 / Node.js web 배포 fallback
-    try {
-        const blob = new Blob([dataCopy], { type: 'text/plain;charset=utf-8' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-
-        link.href = url;
-        link.download = name;
-        link.style.display = 'none';
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        console.log("[export] browser download triggered:", name);
-    } catch (e) {
-        console.error("[export] browser download failed.", e);
-    }
-});
-
-/**
- * @brief 생성된 XSF text를 Next.js integrate bridge route로 POST한다.
- *
- * @details C++ export 상태를 browser fetch로 넘겨 /api/integrate-xsf가 parent/opener window에
- * postMessage할 수 있게 한다. 실제 route와 message origin 정책은 Next.js 쪽 구현과 함께 맞춰야 한다.
- */
-EM_JS(void, post_xsf_to_api,
-      (const char* filename, int nameLength, const char* content, int contentLength), {
-    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
-                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
-                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
-    if (!heap) {
-        console.error("HEAPU8 is not available for integrate request.");
-        return;
-    }
-    const namePtr = (typeof filename === 'bigint') ? Number(filename) : filename;
-    const nameLen = Number(nameLength);
-    const dataPtr = (typeof content === 'bigint') ? Number(content) : content;
-    const dataLen = Number(contentLength);
-    if (!dataPtr || !Number.isFinite(dataPtr) || !Number.isFinite(dataLen) || dataLen <= 0) {
-        console.error("Invalid XSF content for integrate request.");
-        return;
-    }
-    let nameEnd = namePtr;
-    if (Number.isFinite(nameLen) && nameLen > 0 && namePtr) {
-        nameEnd = Math.min(namePtr + nameLen, heap.length);
-    } else if (namePtr) {
-        const maxScan = Math.min(namePtr + 1024, heap.length);
-        while (nameEnd < maxScan && heap[nameEnd] !== 0) {
-            nameEnd++;
-        }
-    }
-    const dataEnd = Math.min(dataPtr + dataLen, heap.length);
-    const nameBytes = (namePtr && nameEnd > namePtr) ? heap.subarray(namePtr, nameEnd) : null;
-    const dataBytes = heap.subarray(dataPtr, dataEnd);
-    let name = "structure.xsf";
-    let decodedName = "";
-    if (nameBytes) {
-        try {
-            decodedName = new TextDecoder('utf-8').decode(nameBytes);
-        } catch (e) {}
-    }
-    if (!decodedName && typeof UTF8ToString === 'function' && namePtr) {
-        try {
-            decodedName = UTF8ToString(namePtr);
-        } catch (e) {}
-    }
-    if (decodedName) {
-        name = decodedName;
-    }
-    let text = "";
-    try {
-        const dataCopy = new Uint8Array(dataBytes);
-        text = new TextDecoder('utf-8').decode(dataCopy);
-    } catch (e) {
-        console.error("Failed to decode XSF text for integrate request.", e);
-        return;
-    }
-    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
-    fetch("/api/integrate-xsf", {
-        method: "POST",
-        headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "X-File-Name": name
-        },
-        body: text
-    }).then((res) => {
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-        }
-        return res.text();
-    }).then((body) => {
-        console.log("[integrate] success", body);
-    }).catch((err) => {
-        console.error("[integrate] failed", err);
-    });
-});
-#endif
-
-
+// Phase 1 리팩터링: 이 위치에 있던 WebAssembly export/integrate EM_JS bridge
+// (`download_text_file`, `post_xsf_to_api`)는 host API 접근 책임을 분리하기 위해
+// `src/file/infrastructure/host_export_bridge.cpp`로 이동했다. FileLoader는 아래
+// ExportStructure()/IntegrateXSF()에서 file::infrastructure adapter API만 호출한다.
 std::unordered_map<std::string, FILE*> FileLoader::s_FileMap;
 
 namespace {
@@ -1285,50 +1102,9 @@ void FileLoader::OpenFileBrowser(bool useMainThread) {
 void FileLoader::OpenStructureFileBrowser() {
     // 구조 파일은 확장자가 없거나 파일명 관례(POSCAR, CHGCAR)만 있는 경우가 많아 JS accept filter를
     // 비워 두고 C++ content detector에서 최종 format을 판별한다.
-    EM_ASM({
-        let fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.multiple = false;
-        // accept attribute는 CHGCAR 같은 filename substring을 필터링할 수 없다.
-        // 확장자가 없는 CHGCAR/POSCAR variants가 picker에 보이도록 비워 둔다.
-        fileInput.accept = "";
-        fileInput.onchange = () => {
-            if (fileInput.files.length == 0) {
-                return;
-            }
-            const file = fileInput.files[0];
-
-            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
-            VtkModule.showProgressPopup(true);
-
-            // 같은 이름의 MemFS 파일이 이미 있으면 unlink 후 새 bytes를 올려 stale data를 피한다.
-            const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
-            reader.onload = () => {
-                try {
-                    const data = new Uint8Array(reader.result);
-                    const memfsPath = '/' + file.name;
-                    try {
-                        if (VtkModule.FS.analyzePath(memfsPath).exists) {
-                            VtkModule.FS.unlink(memfsPath);
-                        }
-                    } catch (_) {
-                    }
-                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
-                    VtkModule.handleStructureFile(file.name);
-                }
-                catch (e) {
-                    console.error("Structure file loading error", e);
-                    VtkModule.showProgressPopup(false);
-                }
-            };
-            reader.onerror = (e) => {
-                console.error("File reading error", e);
-                VtkModule.showProgressPopup(false);
-            };
-        };
-        fileInput.click();
-    });
+    // Phase 1 리팩터링: host API 접근은 file infrastructure adapter가 담당하고,
+    // FileLoader는 scene 교체 확인과 structure routing facade 역할을 유지한다.
+    file::infrastructure::OpenBrowserStructureFileDialog();
 }
 
 void FileLoader::OpenXSFFileBrowser() {
@@ -3101,17 +2877,10 @@ void FileLoader::ExportStructure(ExportFormat format) {
         return;
     }
 
-    // WebAssembly build에서는 JS helper가 VS Code WebView와 일반 browser download를 분기한다.
+    // Phase 1 리팩터링: host별 저장 bridge는 file infrastructure adapter로 위임한다.
     const std::string fileName = makeExportFileName(data.name, extension.c_str());
     SPDLOG_INFO("ExportStructure: fileName='{}', contentSize={}", fileName, content.size());
-#ifdef __EMSCRIPTEN__
-    download_text_file(fileName.c_str(),
-                       static_cast<int>(fileName.size()),
-                       content.c_str(),
-                       static_cast<int>(content.size()));
-#else
-    SPDLOG_WARN("ExportStructure is only supported in WebAssembly builds");
-#endif
+    file::infrastructure::DownloadTextFileToHost(fileName, content);
 }
 
 void FileLoader::IntegrateXSF() {
@@ -3138,15 +2907,8 @@ void FileLoader::IntegrateXSF() {
         return;
     }
 
-    // WebAssembly build에서만 /api/integrate-xsf로 전달한다. non-WASM build는 host bridge가 없다.
+    // Phase 1 리팩터링: /api/integrate-xsf host bridge는 file infrastructure adapter로 위임한다.
     const std::string fileName = makeExportFileName(data.name, "xsf");
     SPDLOG_INFO("IntegrateXSF: fileName='{}', contentSize={}", fileName, content.size());
-#ifdef __EMSCRIPTEN__
-    post_xsf_to_api(fileName.c_str(),
-                    static_cast<int>(fileName.size()),
-                    content.c_str(),
-                    static_cast<int>(content.size()));
-#else
-    SPDLOG_WARN("IntegrateXSF is only supported in WebAssembly builds");
-#endif
+    file::infrastructure::PostXsfToIntegrateApi(fileName, content);
 }

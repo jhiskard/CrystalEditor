@@ -15,6 +15,8 @@
 #include "mesh_detail.h"
 #include "mesh_manager.h"
 #include "mesh_group_detail.h"
+#include "platform/build_profile.h"
+#include "ui/menu/menu_visibility_policy.h"
 
 // Add AtomsTemplate
 // #include "atoms_template.h"
@@ -467,11 +469,8 @@ void App::SetInitFontSize() {
     // VSCode/WebView는 일반 브라우저 workbench보다 canvas 영역이 좁게 쓰이는 경우가 많다.
     // 따라서 extension 빌드에서는 기본 UI scale을 Small로 시작하고,
     // 일반 web 빌드에서는 기존 workbench 가독성을 위해 Large를 기본값으로 둔다.
-#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
-    constexpr int kDefaultFontSize = 0;   // Small
-#else
-    constexpr int kDefaultFontSize = 2;   // Large
-#endif
+    // Phase 0 리팩터링: build target 분기 의미는 platform helper로 모으고 App은 결과만 사용한다.
+    constexpr int kDefaultFontSize = platform::DefaultFontSizePresetValue();
 
     int fontSizePreset = EM_ASM_INT({
         const fontSizeKey = UTF8ToString($0);
@@ -709,20 +708,20 @@ void App::renderDockSpaceAndMenu() {
         };
 
         if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT  "  File")) {
-        // VSCode/WebView 빌드에서는 파일 선택과 전달을 extension host가 담당한다.
-        // 일반 web 빌드에서만 브라우저 파일 import 메뉴를 노출한다.
-        #if !defined(WB_VSCODE_EXTENSION) || !WB_VSCODE_EXTENSION
+            // VSCode/WebView 빌드에서는 파일 선택과 전달을 extension host가 담당한다.
+            // 일반 web 빌드에서만 브라우저 파일 import 메뉴를 노출한다.
+            // Phase 0 리팩터링: menu visibility 분기는 ui::menu policy로 분리한다.
+            if (ui::menu::MenuVisibilityPolicy::ShouldShowBrowserStructureImport()) {
+                if (ImGui::MenuItem("Open Structure File")) {
+                    FileLoader::Instance().RequestOpenStructureImport();
+                }
+                AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");
 
-            if (ImGui::MenuItem("Open Structure File")) {
-                FileLoader::Instance().RequestOpenStructureImport();
+                //ImGui::BeginDisabled();
+                //ImGui::MenuItem("Open Recent");
+                //ImGui::EndDisabled();
+                ImGui::Separator();
             }
-            AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");
-
-            //ImGui::BeginDisabled();
-            //ImGui::MenuItem("Open Recent");
-            //ImGui::EndDisabled();
-            ImGui::Separator();
-        #endif
 
             if (ImGui::BeginMenu(ICON_FA6_FILE_EXPORT "  Export Structure")) {
 
@@ -746,8 +745,7 @@ void App::renderDockSpaceAndMenu() {
 
         // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
         // VSCode/WebView 빌드에서는 extension host와의 export 전달 경로가 다르므로
-        // 일반 web 빌드 조건으로만 되살리는 것이 안전하다.
-        //#if !defined(WB_VSCODE_EXTENSION) || !WB_VSCODE_EXTENSION
+        // 되살릴 경우 MenuVisibilityPolicy 같은 host-aware helper를 통해 노출 조건을 둔다.
         //    if (ImGui::MenuItem(
         //            ICON_FA6_CLOUD_ARROW_UP "  Integrate XSF")) {
         //        FileLoader::Instance().IntegrateXSF();
@@ -756,7 +754,6 @@ void App::renderDockSpaceAndMenu() {
         //    AddTooltip(
         //        "Integrate XSF",
         //        "Serialize current structure in XSF and POST to /api/integrate-xsf.");
-        //#endif
             ImGui::EndMenu();
 
         }
@@ -1171,7 +1168,7 @@ void App::renderAboutPopup() {
 
     ImVec2 center = ImGui::GetMainViewport()->GetCenter();
     ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(420, 280), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(540, 420), ImGuiCond_Appearing);
 
     if (ImGui::BeginPopupModal("About Crystal Viewer", &m_bShowAboutPopup,
                                ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
@@ -1221,8 +1218,30 @@ void App::renderAboutPopup() {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
+        // Phase 1 리팩터링: 별도 metadata 파일 없이 About popup이 현재 Phase 표시 계약을 직접 소유한다.
+        // 이후 Phase 완료 시 이 블록, 또는 리팩터링 후 동일한 역할의 About renderer를 갱신한다.
+        const char* refactoringPhase = "Phase 1";
+        const char* phaseTitle = "Platform/Host Adapter Introduction";
+        const char* phaseStatus = "completed";
+        const char* planVersion = "Integrated Plan";
+        const char* phaseUpdated = "2026-08-11";
+        const char* phaseSummary = "Phase 1 introduces platform/file host adapters for VSCode resize, import, and export while preserving web/vscode build contracts.";
+
+        ImGui::Dummy(ImVec2(0, 14));
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0, 10));
+
+        ImGui::TextDisabled("Refactoring information");
+        ImGui::Text("Phase: %s", refactoringPhase);
+        ImGui::Text("Status: %s", phaseStatus);
+        ImGui::Text("Build target: %s", platform::BuildProfileName());
+        ImGui::Text("Plan: %s", planVersion);
+        ImGui::Text("Updated: %s", phaseUpdated);
+        ImGui::TextWrapped("Title: %s", phaseTitle);
+        ImGui::TextWrapped("Summary: %s", phaseSummary);
+
         // 닫기 버튼
-        ImGui::Dummy(ImVec2(0, 25));
+        ImGui::Dummy(ImVec2(0, 18));
 
         float buttonWidth = 120.0f;
         ImGui::SetCursorPosX((windowWidth - buttonWidth) * 0.5f);

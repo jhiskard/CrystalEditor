@@ -8,6 +8,7 @@ dependencies/
 build-wasm-output/
 public/wasm/
 webassembly/build/
+examples/
 
 *.log
 .DS_Store

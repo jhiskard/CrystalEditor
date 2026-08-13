@@ -4,6 +4,7 @@
 #include "app.h"            // 앱 전체 UI, 스타일, 창 렌더링을 조율하는 오케스트레이터
 #include "font_manager.h"   // ImGui context 이후 초기화되는 폰트 관리자
 #include "mesh_manager.h"   // Mesh tree와 mesh 상태를 관리하는 싱글턴
+#include "platform/vscode_webview_bridge.h" // VSCode/WebView resize callback platform adapter
 
 // GLFW
 // WASM/WebGL 환경에서 OpenGL ES 3.0 및 확장 헤더를 사용하도록 GLFW include 방식을 지정한다.
@@ -34,40 +35,6 @@ static void MainLoopForEmscripten()     { MainLoopForEmscriptenP(); }
 // 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
 #define EMSCRIPTEN_MAINLOOP_BEGIN       MainLoopForEmscriptenP = [&]() { do
 #define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
-
-#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
-
-/////////////// for vscode resize /////////////////
-// VSCode/WebView 빌드에서 JS resize callback이 접근할 GLFW window 포인터이다.
-// window 소유권은 GLFW에 있고, 이 변수는 resize bridge용 참조만 보관한다.
-static GLFWwindow* g_window = nullptr;
-
-extern "C" {
-    // VSCode/WebView 쪽에서 호출할 수 있도록 C linkage와 Emscripten export 보존을 지정한다.
-    EMSCRIPTEN_KEEPALIVE
-    void onBrowserResize(int w, int h) {
-        // JS console에 resize 호출 정보를 남겨 WebView resize bridge 동작을 확인한다.
-        EM_ASM({
-            console.log("onBrowserResize called:", $0, $1);
-        }, w, h);
-
-        // 아직 GLFW window가 준비되지 않은 초기 상태에서는 resize 처리를 건너뛴다.
-        if (!g_window) return;
-
-        // 브라우저 canvas 크기 변화를 GLFW window 크기에 반영한다.
-        glfwSetWindowSize(g_window, w, h);
-
-        // ImGui의 display size와 framebuffer scale도 같은 크기 기준으로 갱신한다.
-        ImGuiIO& io = ImGui::GetIO();
-        io.DisplaySize = ImVec2((float)w, (float)h);
-        io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
-
-        // OpenGL viewport를 새 canvas 크기에 맞춘다.
-        glViewport(0, 0, w, h);
-    }
-}
-
-#endif
 
 // GLFW에서 전달되는 error code를 사람이 읽기 쉬운 로그로 풀어 기록한다.
 // 가이드 기준으로는 callback 등록 시점이 중요하며, 일반적으로 glfwInit() 이전 등록을 고려할 수 있다.
@@ -145,10 +112,8 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
-    // VSCode/WebView 빌드에서는 resize callback에서 사용할 window 포인터를 저장한다.
-    #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
-    g_window = window;
-    #endif
+    // Phase 1 리팩터링: VSCode/WebView resize callback 구현은 platform bridge가 소유한다.
+    platform::RegisterVscodeResizeWindow(window);
 
     // 이후 OpenGL 및 ImGui backend 초기화가 이 context를 대상으로 동작하도록 설정한다.
     glfwMakeContextCurrent(window);
