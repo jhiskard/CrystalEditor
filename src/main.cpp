@@ -112,7 +112,8 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
-    // Phase 1 리팩터링: VSCode/WebView resize callback 구현은 platform bridge가 소유한다.
+    // Phase 3 계약 보호: 이 호출은 glfwCreateWindow() 직후, context current 설정 전에 유지한다.
+    // VSCode/WebView resize callback 구현은 platform bridge가 소유한다.
     platform::RegisterVscodeResizeWindow(window);
 
     // 이후 OpenGL 및 ImGui backend 초기화가 이 context를 대상으로 동작하도록 설정한다.
@@ -163,6 +164,7 @@ int main(int argc, char* argv[]) {
     app.InitImGuiWindows();
 
     // 브라우저 이벤트 루프에 연결될 메인 프레임 루프를 등록한다.
+    // Phase 3 계약 보호: frame loop 내부 순서는 web/vscode bootstrap 회귀 검증 기준이다.
     SPDLOG_DEBUG("Start main loop");
     EMSCRIPTEN_MAINLOOP_BEGIN
     {

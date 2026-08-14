@@ -4,6 +4,8 @@
  *
  * @details `main.cpp`는 GLFW window 생성 직후 RegisterVscodeResizeWindow()만 호출하고,
  * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+ * Phase 3에서는 C linkage, `EMSCRIPTEN_KEEPALIVE`, build guard, resize 갱신 순서를
+ * 이후 bootstrap 분리 작업의 보호 계약으로 고정한다.
  */
 #include "vscode_webview_bridge.h"
 

@@ -1218,14 +1218,14 @@ void App::renderAboutPopup() {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 1 리팩터링: 별도 metadata 파일 없이 About popup이 현재 Phase 표시 계약을 직접 소유한다.
+        // Phase 3 리팩터링: 별도 metadata 파일 없이 About popup이 현재 Phase 표시 계약을 직접 소유한다.
         // 이후 Phase 완료 시 이 블록, 또는 리팩터링 후 동일한 역할의 About renderer를 갱신한다.
-        const char* refactoringPhase = "Phase 1";
-        const char* phaseTitle = "Platform/Host Adapter Introduction";
+        const char* refactoringPhase = "Phase 3";
+        const char* phaseTitle = "Main Bootstrap Protection";
         const char* phaseStatus = "completed";
         const char* planVersion = "Integrated Plan";
-        const char* phaseUpdated = "2026-08-11";
-        const char* phaseSummary = "Phase 1 introduces platform/file host adapters for VSCode resize, import, and export while preserving web/vscode build contracts.";
+        const char* phaseUpdated = "2026-08-13";
+        const char* phaseSummary = "main.cpp bootstrap and Emscripten export contracts protected";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

@@ -85,6 +85,24 @@ add_executable(${PROJECT_NAME}
   webassembly/src/file/infrastructure/host_import_bridge.cpp
   webassembly/src/file/infrastructure/host_import_bridge.h
 
+  # Phase 2 리팩터링: 아키텍처 골격 interface와 legacy adapter를 추가한다.
+  webassembly/src/file/domain/structure_export_format.h
+  webassembly/src/file/application/file_dialog.h
+  webassembly/src/file/application/structure_import_service.h
+  webassembly/src/file/application/structure_export_service.h
+  webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
+  webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
+  webassembly/src/viewer/application/render_invalidator.h
+  webassembly/src/viewer/application/scene_actor_gateway.h
+  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+  webassembly/src/windows/domain/window_id.h
+  webassembly/src/windows/application/window_controller.h
+  webassembly/src/windows/application/progress_reporter.h
+  webassembly/src/windows/infrastructure/legacy_app_window_controller.cpp
+  webassembly/src/windows/infrastructure/legacy_app_window_controller.h
+  webassembly/src/settings/application/settings_store.h
+
   webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
   webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
@@ -230,6 +248,8 @@ list(APPEND EMSCRIPTEN_LINK_OPTIONS
 )
 
 if (WB_USE_PTHREADS)
+  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
   list(APPEND EMSCRIPTEN_LINK_OPTIONS
     "SHELL:-sUSE_PTHREADS=1"
     "SHELL:-sPTHREAD_POOL_SIZE=5"
@@ -241,6 +261,8 @@ if (WB_USE_PTHREADS)
     "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
   )
 else ()
+  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
   list(APPEND EMSCRIPTEN_LINK_OPTIONS
     "SHELL:-sUSE_PTHREADS=0"
     "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
