@@ -2,8 +2,8 @@
  * @file app.cpp
  * @brief App singleton의 UI orchestration, 설정 저장/복원, DockSpace/Menu 렌더링을 구현한다.
  *
- * @details 이 파일은 CrystalViewer의 중심 UI 허브 구현부이다. App은 window visibility flag,
- * DockBuilder layout preset, focus request, progress popup 상태를 직접 관리하고,
+ * @details 이 파일은 CrystalViewer의 중심 UI 허브 구현부이다. App은 Phase 4에서 분리된
+ * WindowState, DockSpace shell, menu/dialog renderer, layout/focus service를 조합하고,
  * 실제 Viewer, Model Tree, Mesh Detail, Atoms, FileLoader 렌더링은 각 모듈의 Render 계열 함수로 위임한다.
  */
 #include "app.h"
@@ -15,8 +15,14 @@
 #include "mesh_detail.h"
 #include "mesh_manager.h"
 #include "mesh_group_detail.h"
-#include "platform/build_profile.h"
-#include "ui/menu/menu_visibility_policy.h"
+#include "settings/application/default_ui_settings_provider.h"
+#include "ui/app_shell/dockspace_shell.h"
+#include "ui/dialogs/about_dialog.h"
+#include "ui/dialogs/progress_popup.h"
+#include "ui/menu/main_menu_bar.h"
+#include "windows/application/focus_service.h"
+#include "windows/application/layout_preset_service.h"
+#include "windows/application/window_visibility_store.h"
 
 // Add AtomsTemplate
 // #include "atoms_template.h"
@@ -24,10 +30,10 @@
 
 // ImGui
 #include <imgui.h>
-#include <imgui_internal.h>
 
 // Standard library
 #include <fstream>
+#include <sstream>
 
 // Emscripten
 #include <emscripten/emscripten.h>
@@ -37,42 +43,6 @@
 #include <spdlog/sinks/basic_file_sink.h>
 
 namespace {
-/// @name ImGui window display names
-/// @{
-const char* kViewerWindowName = ICON_FA6_DISPLAY"  Viewer"; ///< VtkViewer window title.
-const char* kModelTreeWindowName = ICON_FA6_FOLDER_TREE"  Model Tree"; ///< ModelTree window title.
-const char* kPeriodicTableWindowName = "Periodic Table"; ///< Periodic Table window title.
-const char* kCrystalTemplatesWindowName = "Crystal Templates"; ///< Crystal Templates window title.
-const char* kBrillouinZonePlotWindowName = "Brillouin Zone Plot"; ///< Brillouin Zone Plot window title.
-const char* kCreatedAtomsWindowName = "Created Atoms"; ///< Created Atoms window title.
-const char* kBondsManagementWindowName = "Bonds Management"; ///< Bonds Management window title.
-const char* kCellInformationWindowName = "Cell Information"; ///< Cell Information window title.
-const char* kChargeDensityViewerWindowName = "Charge Density Viewer"; ///< Charge Density Viewer window title.
-const char* kSliceViewerWindowName = "2D Slice Viewer"; ///< 2D Slice Viewer window title.
-const char* kMagnetizationArrowViewerWindowName = "Magnetization Arrow Viewer"; ///< Magnetization Arrow Viewer window title.
-/// @}
-
-/**
- * @brief window visibility 설정 문자열을 bool 값으로 변환한다.
- *
- * @param[in] value 설정 파일에서 읽은 문자열 값.
- * @param[out] outValue 변환된 bool 값.
- * @return 변환에 성공하면 true, 알 수 없는 값이면 false.
- *
- * @note SaveImGuiIniFile()/LoadImGuiIniFile()의 window visibility 저장/복원 경로에서 사용한다.
- */
-bool parseVisibilityValue(const std::string& value, bool& outValue) {
-    if (value == "1" || value == "true" || value == "TRUE") {
-        outValue = true;
-        return true;
-    }
-    if (value == "0" || value == "false" || value == "FALSE") {
-        outValue = false;
-        return true;
-    }
-    return false;
-}
-
 /**
  * @brief font size preset을 ImGui UI scale 값으로 변환한다.
  *
@@ -111,61 +81,51 @@ App::FontSizePreset fontSizePresetFromInt(int value) {
 }
 
 /**
- * @brief reset layout 적용 시 강제로 배치할 주요 window geometry.
- *
- * @details Docking node reset 직후 floating window 위치/크기를 안정적으로 재배치하기 위한
- * 계산 결과를 보관한다.
+ * @brief MainMenuBar font size item을 App font preset으로 변환한다.
  */
-struct ResetWindowLayout {
-    ImVec2 viewerPos;          ///< Viewer window 위치.
-    ImVec2 viewerSize;         ///< Viewer window 크기.
-    ImVec2 modelTreePos;       ///< Model Tree window 위치.
-    ImVec2 advancedViewPos;    ///< Advanced/Data 계열 window 위치.
-    ImVec2 crystalBuilderPos;  ///< Crystal Builder 계열 window 위치.
-    ImVec2 crystalEditorPos;   ///< Crystal Editor 계열 window 위치.
-    ImVec2 panelSize;          ///< 보조 panel window 공통 크기.
-};
+App::FontSizePreset toAppFontSizePreset(ui::menu::FontSizeChoice item) {
+    switch (item) {
+    case ui::menu::FontSizeChoice::Small:
+        return App::FontSizePreset::Small;
+    case ui::menu::FontSizeChoice::Medium:
+        return App::FontSizePreset::Medium;
+    case ui::menu::FontSizeChoice::Large:
+        return App::FontSizePreset::Large;
+    }
+    return App::FontSizePreset::Large;
+}
 
 /**
- * @brief viewport 작업 영역을 기준으로 reset layout geometry를 계산한다.
- *
- * @param[in] viewport ImGui main viewport.
- * @return Viewer와 보조 panel window의 위치/크기 묶음.
- *
- * @pre viewport는 nullptr가 아니어야 한다.
- * @see App::renderImGuiWindows()
+ * @brief MainMenuBar measurement item을 AtomsTemplate measurement mode로 변환한다.
  */
-ResetWindowLayout buildResetWindowLayout(const ImGuiViewport* viewport) {
-    const ImVec2 workPos = viewport->WorkPos;
-    const ImVec2 workSize = viewport->WorkSize;
+AtomsTemplate::MeasurementMode toMeasurementMode(ui::menu::MeasurementCommand item) {
+    switch (item) {
+    case ui::menu::MeasurementCommand::Distance:
+        return AtomsTemplate::MeasurementMode::Distance;
+    case ui::menu::MeasurementCommand::Angle:
+        return AtomsTemplate::MeasurementMode::Angle;
+    case ui::menu::MeasurementCommand::Dihedral:
+        return AtomsTemplate::MeasurementMode::Dihedral;
+    case ui::menu::MeasurementCommand::GeometricCenter:
+        return AtomsTemplate::MeasurementMode::GeometricCenter;
+    case ui::menu::MeasurementCommand::CenterOfMass:
+        return AtomsTemplate::MeasurementMode::CenterOfMass;
+    }
+    return AtomsTemplate::MeasurementMode::Distance;
+}
 
-    const ImVec2 viewerSize(workSize.x * 0.5f, workSize.y * 0.5f);
-    const ImVec2 viewerPos(
-        workPos.x + (workSize.x - viewerSize.x) * 0.5f,
-        workPos.y + (workSize.y - viewerSize.y) * 0.5f
-    );
+/**
+ * @brief reset geometry의 위치 값을 ImGui vector로 변환한다.
+ */
+ImVec2 positionOf(const windows::application::WindowGeometry& geometry) {
+    return ImVec2(geometry.x, geometry.y);
+}
 
-    const ImVec2 panelSize(workSize.x * 0.3f, workSize.y * 0.5f);
-    const float inset5x = workSize.x * 0.05f;
-    const float inset5y = workSize.y * 0.05f;
-    const float inset10x = workSize.x * 0.10f;
-    const float inset10y = workSize.y * 0.10f;
-
-    ResetWindowLayout layout {};
-    layout.viewerPos = viewerPos;
-    layout.viewerSize = viewerSize;
-    layout.panelSize = panelSize;
-    layout.modelTreePos = ImVec2(
-        workPos.x + workSize.x - panelSize.x - inset5x,
-        workPos.y + inset5y
-    );
-    layout.advancedViewPos = ImVec2(
-        workPos.x + workSize.x - panelSize.x - inset10x,
-        workPos.y + inset10y
-    );
-    layout.crystalBuilderPos = ImVec2(workPos.x + inset5x, workPos.y + inset5y);
-    layout.crystalEditorPos = ImVec2(workPos.x + inset10x, workPos.y + inset10y);
-    return layout;
+/**
+ * @brief reset geometry의 크기 값을 ImGui vector로 변환한다.
+ */
+ImVec2 sizeOf(const windows::application::WindowGeometry& geometry) {
+    return ImVec2(geometry.width, geometry.height);
 }
 }
 
@@ -235,43 +195,14 @@ void App::SaveImGuiIniFile() {
     iniFile.write(data, dataSize);
     iniFile.close();
 
-    std::ofstream windowFile(Instance().WINDOW_SETTING_FILE_PATH, std::ios::out | std::ios::trunc);
-    if (!windowFile) {
+    // Phase 4 책임 분리: window visibility key 쓰기는 helper로 이동하되 파일 경로와 key 계약은 보존한다.
+    if (!windows::application::WindowVisibilityStore::Save(
+            Instance().WINDOW_SETTING_FILE_PATH,
+            Instance().m_WindowState)) {
         SPDLOG_ERROR("Failed to open window visibility file for writing: {}",
             Instance().WINDOW_SETTING_FILE_PATH);
         return;
     }
-
-    const bool anyBuilderWindow =
-        Instance().m_bShowPeriodicTableWindow ||
-        Instance().m_bShowCrystalTemplatesWindow ||
-        Instance().m_bShowBrillouinZonePlotWindow;
-    const bool anyEditorWindow =
-        Instance().m_bShowCreatedAtomsWindow ||
-        Instance().m_bShowBondsManagementWindow ||
-        Instance().m_bShowCellInformationWindow;
-    const bool anyDataWindow =
-        Instance().m_bShowChargeDensityViewerWindow ||
-        Instance().m_bShowSliceViewerWindow;
-
-    // Legacy group keys for backward compatibility.
-    windowFile << "viewer=" << (Instance().m_bShowVtkViewer ? 1 : 0) << "\n";
-    windowFile << "model_tree=" << (Instance().m_bShowModelTree ? 1 : 0) << "\n";
-    windowFile << "crystal_builder=" << (anyBuilderWindow ? 1 : 0) << "\n";
-    windowFile << "crystal_editor=" << (anyEditorWindow ? 1 : 0) << "\n";
-    windowFile << "advanced_view=" << (anyDataWindow ? 1 : 0) << "\n";
-
-    // Split-window keys.
-    windowFile << "periodic_table_window=" << (Instance().m_bShowPeriodicTableWindow ? 1 : 0) << "\n";
-    windowFile << "crystal_templates_window=" << (Instance().m_bShowCrystalTemplatesWindow ? 1 : 0) << "\n";
-    windowFile << "brillouin_zone_plot_window=" << (Instance().m_bShowBrillouinZonePlotWindow ? 1 : 0) << "\n";
-    windowFile << "created_atoms_window=" << (Instance().m_bShowCreatedAtomsWindow ? 1 : 0) << "\n";
-    windowFile << "bonds_management_window=" << (Instance().m_bShowBondsManagementWindow ? 1 : 0) << "\n";
-    windowFile << "cell_information_window=" << (Instance().m_bShowCellInformationWindow ? 1 : 0) << "\n";
-    windowFile << "charge_density_viewer_window=" << (Instance().m_bShowChargeDensityViewerWindow ? 1 : 0) << "\n";
-    windowFile << "slice_viewer_window=" << (Instance().m_bShowSliceViewerWindow ? 1 : 0) << "\n";
-    windowFile << "magnetization_arrow_viewer_window=" << (Instance().m_bShowMagnetizationArrowViewerWindow ? 1 : 0) << "\n";
-    windowFile.close();
 }
 
 void App::LoadImGuiIniFile() {
@@ -290,89 +221,18 @@ void App::LoadImGuiIniFile() {
         ImGui::LoadIniSettingsFromMemory(fileContents.c_str(), fileContents.size());
     }
 
-    std::ifstream windowFile(Instance().WINDOW_SETTING_FILE_PATH, std::ifstream::in);
-    if (!windowFile) {
+    // Phase 4 책임 분리: window visibility key 읽기와 legacy group key 해석은 helper가 담당한다.
+    if (!windows::application::WindowVisibilityStore::Load(
+            Instance().WINDOW_SETTING_FILE_PATH,
+            Instance().m_WindowState)) {
         SPDLOG_INFO("Window visibility file not found. Using default window visibility.");
         Instance().m_ShouldApplyInitialLayout = true;
-        Instance().m_bShowVtkViewer = true;
-        Instance().m_bShowModelTree = false;
-        Instance().m_bShowPeriodicTableWindow = false;
-        Instance().m_bShowCrystalTemplatesWindow = false;
-        Instance().m_bShowBrillouinZonePlotWindow = false;
-        Instance().m_bShowCreatedAtomsWindow = false;
-        Instance().m_bShowBondsManagementWindow = false;
-        Instance().m_bShowCellInformationWindow = false;
-        Instance().m_bShowChargeDensityViewerWindow = false;
-        Instance().m_bShowSliceViewerWindow = false;
-        Instance().m_bShowMagnetizationArrowViewerWindow = false;
+        windows::application::WindowVisibilityStore::ApplyDefaultVisibility(Instance().m_WindowState);
         return;
     }
     Instance().m_ShouldApplyInitialLayout = shouldApplyDefaultLayout;
 
-    std::string line;
-    while (std::getline(windowFile, line)) {
-        const std::size_t delimiterPos = line.find('=');
-        if (delimiterPos == std::string::npos) {
-            continue;
-        }
-
-        const std::string key = line.substr(0, delimiterPos);
-        const std::string value = line.substr(delimiterPos + 1);
-        bool parsedValue = false;
-        if (!parseVisibilityValue(value, parsedValue)) {
-            continue;
-        }
-
-        if (key == "viewer") {
-            Instance().m_bShowVtkViewer = parsedValue;
-        }
-        else if (key == "model_tree") {
-            Instance().m_bShowModelTree = parsedValue;
-        }
-        else if (key == "crystal_builder") {
-            Instance().m_bShowPeriodicTableWindow = parsedValue;
-            Instance().m_bShowCrystalTemplatesWindow = parsedValue;
-            Instance().m_bShowBrillouinZonePlotWindow = parsedValue;
-        }
-        else if (key == "crystal_editor") {
-            Instance().m_bShowCreatedAtomsWindow = parsedValue;
-            Instance().m_bShowBondsManagementWindow = parsedValue;
-            Instance().m_bShowCellInformationWindow = parsedValue;
-        }
-        else if (key == "advanced_view") {
-            Instance().m_bShowChargeDensityViewerWindow = parsedValue;
-            Instance().m_bShowSliceViewerWindow = parsedValue;
-        }
-        else if (key == "periodic_table_window") {
-            Instance().m_bShowPeriodicTableWindow = parsedValue;
-        }
-        else if (key == "crystal_templates_window") {
-            Instance().m_bShowCrystalTemplatesWindow = parsedValue;
-        }
-        else if (key == "brillouin_zone_plot_window") {
-            Instance().m_bShowBrillouinZonePlotWindow = parsedValue;
-        }
-        else if (key == "created_atoms_window") {
-            Instance().m_bShowCreatedAtomsWindow = parsedValue;
-        }
-        else if (key == "bonds_management_window") {
-            Instance().m_bShowBondsManagementWindow = parsedValue;
-        }
-        else if (key == "cell_information_window") {
-            Instance().m_bShowCellInformationWindow = parsedValue;
-        }
-        else if (key == "charge_density_viewer_window") {
-            Instance().m_bShowChargeDensityViewerWindow = parsedValue;
-        }
-        else if (key == "slice_viewer_window") {
-            Instance().m_bShowSliceViewerWindow = parsedValue;
-        }
-        else if (key == "magnetization_arrow_viewer_window") {
-            Instance().m_bShowMagnetizationArrowViewerWindow = parsedValue;
-        }
-    }
-
-    if (!Instance().m_bShowModelTree) {
+    if (!Instance().m_WindowState.modelTree) {
         Instance().m_RequestModelTreeFocus = false;
     }
 }
@@ -469,8 +329,9 @@ void App::SetInitFontSize() {
     // VSCode/WebView는 일반 브라우저 workbench보다 canvas 영역이 좁게 쓰이는 경우가 많다.
     // 따라서 extension 빌드에서는 기본 UI scale을 Small로 시작하고,
     // 일반 web 빌드에서는 기존 workbench 가독성을 위해 Large를 기본값으로 둔다.
-    // Phase 0 리팩터링: build target 분기 의미는 platform helper로 모으고 App은 결과만 사용한다.
-    constexpr int kDefaultFontSize = platform::DefaultFontSizePresetValue();
+    // Phase 4 책임 분리: build profile별 기본값은 settings application provider에서 조회한다.
+    const int kDefaultFontSize =
+        settings::application::DefaultUiSettingsProvider::DefaultFontSizePresetValue();
 
     int fontSizePreset = EM_ASM_INT({
         const fontSizeKey = UTF8ToString($0);
@@ -508,471 +369,153 @@ void App::Render() {
 }
 
 void App::renderDockSpaceAndMenu() {
-    static ImGuiDockNodeFlags dockspaceFlags = ImGuiDockNodeFlags_None;
-    FontManager& fontManager = FontManager::Instance();
+    using windows::application::FocusTarget;
+    using windows::application::LayoutPreset;
 
-    // We are using the ImGuiWindowFlags_NoDocking flag to make the parent window not dockable into,
-    // because it would be confusing to have two docking targets within each others.
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoDocking;
-    if (m_bFullDockSpace) {
-        const ImGuiViewport* viewport = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(viewport->WorkPos);
-        ImGui::SetNextWindowSize(viewport->WorkSize);
-        ImGui::SetNextWindowViewport(viewport->ID);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-        windowFlags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
-        windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
-    } else {
-        dockspaceFlags &= ~ImGuiDockNodeFlags_PassthruCentralNode;
-    }
+    // Phase 4 책임 분리: DockSpace 생성과 layout preset 적용을 각각 shell/service로 위임한다.
+    const ui::app_shell::DockspaceFrame dockspaceFrame =
+        ui::app_shell::DockspaceShell::Begin(m_bFullDockSpace);
+    windows::application::LayoutPresetService::ApplyPendingLayout(
+        dockspaceFrame.dockspaceId,
+        dockspaceFrame.dockspaceFlags,
+        m_PendingLayoutPreset,
+        m_WindowState,
+        m_ShouldApplyInitialLayout,
+        m_RequestModelTreeFocus,
+        m_FocusRequestState,
+        m_ResetWindowGeometryPassesRemaining);
+    ui::app_shell::DockspaceShell::SubmitDockspace(dockspaceFrame);
 
-    // When using ImGuiDockNodeFlags_PassthruCentralNode, DockSpace() will render our background
-    // and handle the pass-thru hole, so we ask Begin() to not render a background.
-    if (dockspaceFlags & ImGuiDockNodeFlags_PassthruCentralNode)
-        windowFlags |= ImGuiWindowFlags_NoBackground;
-
-    // Important: note that we proceed even if Begin() returns false (aka window is collapsed).
-    // This is because we want to keep our DockSpace() active. If a DockSpace() is inactive,
-    // all active windows docked into it will lose their parent and become undocked.
-    // We cannot preserve the docking relationship between an active window and an inactive docking, otherwise
-    // any change of dockspace/settings would lead to windows being stuck in limbo and never being visible.
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::Begin("DockSpace", nullptr, windowFlags);
-    ImGui::PopStyleVar();
-
-    if (m_bFullDockSpace)
-        ImGui::PopStyleVar(2);
-
-    // Submit the DockSpace
-    ImGuiIO& io = ImGui::GetIO();
-    ImGuiID dockspace_id = ImGui::GetID("DockSpace");
-
-    auto dockLeftPanelWindows = [&](ImGuiID dockNodeId) {
-        ImGui::DockBuilderDockWindow(kModelTreeWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kCreatedAtomsWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kBondsManagementWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kCellInformationWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kPeriodicTableWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kCrystalTemplatesWindowName, dockNodeId);
-        ImGui::DockBuilderDockWindow(kBrillouinZonePlotWindowName, dockNodeId);
+    ui::menu::MainMenuBarState menuState {
+        m_bShowAboutPopup,
+        m_bShowBgColorPopup,
+        m_bFullDockSpace,
+        m_WindowState
+#ifdef SHOW_FONT_ICONS
+        , m_bShowFontIcons
+#endif
     };
 
-    if (m_ShouldApplyInitialLayout && m_PendingLayoutPreset == LayoutPreset::None) {
-        m_PendingLayoutPreset = LayoutPreset::DefaultFloating;
-        m_ShouldApplyInitialLayout = false;
-    }
+    ui::menu::MainMenuBarActions actions {};
+    actions.openStructureFile = []() {
+        FileLoader::Instance().RequestOpenStructureImport();
+    };
+    actions.exportXsf = []() {
+        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::XSF);
+    };
+    actions.exportCif = []() {
+        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::CIF);
+    };
+    actions.exportMol = []() {
+        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::MOL);
+    };
 
-    if (m_PendingLayoutPreset != LayoutPreset::None) {
-        if (io.ConfigFlags & ImGuiConfigFlags_DockingEnable) {
-            // 레이아웃 전환 시 기존 메뉴 기반 포커스 요청은 초기화한다.
-            m_PendingFocusTarget = FocusTarget::None;
-            m_PendingFocusPassesRemaining = 0;
+    actions.openEditAtoms = [this]() {
+        m_WindowState.createdAtoms = true;
+        requestFocus(FocusTarget::CreatedAtoms);
+        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Atoms);
+    };
+    actions.openEditBonds = [this]() {
+        m_WindowState.bondsManagement = true;
+        requestFocus(FocusTarget::BondsManagement);
+        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Bonds);
+    };
+    actions.openEditCell = [this]() {
+        m_WindowState.cellInformation = true;
+        requestFocus(FocusTarget::CellInformation);
+        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Cell);
+    };
+    actions.openBuildAddAtoms = [this]() {
+        m_WindowState.periodicTable = true;
+        requestFocus(FocusTarget::PeriodicTable);
+        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+    };
+    actions.openBuildBravais = [this]() {
+        m_WindowState.crystalTemplates = true;
+        requestFocus(FocusTarget::CrystalTemplates);
+        AtomsTemplate::Instance().RequestBuilderSection(
+            AtomsTemplate::BuilderSectionRequest::BravaisLatticeTemplates);
+    };
 
-            ImGuiViewport* viewport = ImGui::GetMainViewport();
-            ImGui::DockBuilderRemoveNode(dockspace_id);
-            ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace | dockspaceFlags);
-            ImGui::DockBuilderSetNodePos(dockspace_id, viewport->WorkPos);
-            ImGui::DockBuilderSetNodeSize(dockspace_id, viewport->WorkSize);
+    actions.isMeasurementModeActive = [](ui::menu::MeasurementCommand item) {
+        return AtomsTemplate::Instance().GetMeasurementMode() == toMeasurementMode(item);
+    };
+    actions.enterMeasurementMode = [](ui::menu::MeasurementCommand item) {
+        AtomsTemplate::Instance().EnterMeasurementMode(toMeasurementMode(item));
+    };
 
-            if (m_PendingLayoutPreset == LayoutPreset::DefaultFloating) {
-                // Layout 1: Viewer 중심 + 좌측 30% 도킹 패널(기본은 숨김)
-                ImGuiID dock_main_id = dockspace_id;
-                ImGuiID dock_left_id = ImGui::DockBuilderSplitNode(
-                    dock_main_id, ImGuiDir_Left, 0.30f, nullptr, &dock_main_id);
-                ImGui::DockBuilderDockWindow(kViewerWindowName, dock_main_id);
-                dockLeftPanelWindows(dock_left_id);
-                if (ImGuiDockNode* node = ImGui::DockBuilderGetNode(dock_left_id)) {
-                    node->SelectedTabId = ImGui::GetID(kModelTreeWindowName);
-                }
+    actions.openDataIsosurface = [this]() {
+        m_WindowState.modelTree = true;
+        m_WindowState.chargeDensityViewer = true;
+        requestFocus(FocusTarget::ChargeDensityViewer);
+        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Isosurface);
+    };
+    actions.openDataSurface = [this]() {
+        m_WindowState.modelTree = true;
+        m_WindowState.chargeDensityViewer = true;
+        requestFocus(FocusTarget::ChargeDensityViewer);
+        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Surface);
+    };
+    actions.openDataVolumetric = [this]() {
+        m_WindowState.modelTree = true;
+        m_WindowState.chargeDensityViewer = true;
+        requestFocus(FocusTarget::ChargeDensityViewer);
+        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Volumetric);
+    };
+    actions.openDataPlane = [this]() {
+        m_WindowState.modelTree = true;
+        m_WindowState.sliceViewer = true;
+        requestFocus(FocusTarget::SliceViewer);
+        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Plane);
+    };
+    actions.openDataMagnetizationArrow = [this]() {
+        m_WindowState.modelTree = true;
+        m_WindowState.magnetizationArrowViewer = true;
+        requestFocus(FocusTarget::MagnetizationArrowViewer);
+        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::MagnetizationArrow);
+    };
+    actions.openUtilitiesBrillouinZone = [this]() {
+        m_WindowState.brillouinZonePlot = true;
+        requestFocus(FocusTarget::BrillouinZonePlot);
+        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+    };
 
-                m_bShowVtkViewer = true;
-                m_bShowModelTree = false;
-                m_bShowPeriodicTableWindow = false;
-                m_bShowCrystalTemplatesWindow = false;
-                m_bShowBrillouinZonePlotWindow = false;
-                m_bShowCreatedAtomsWindow = false;
-                m_bShowBondsManagementWindow = false;
-                m_bShowCellInformationWindow = false;
-                m_bShowChargeDensityViewerWindow = false;
-                m_bShowSliceViewerWindow = false;
-                m_bShowMagnetizationArrowViewerWindow = false;
-                m_RequestModelTreeFocus = false;
-            }
-            else if (m_PendingLayoutPreset == LayoutPreset::DockRight) {
-                // Layout 2:
-                // - Left 30%: Model Tree + Builder/Editor windows (tab stack)
-                // - Right 15% (top): Charge Density Viewer
-                // - Right 15% (bottom): 2D Slice Viewer
-                // - Center: Viewer
-                m_bShowVtkViewer = true;
-                m_bShowModelTree = true;
-                m_bShowPeriodicTableWindow = false;
-                m_bShowCrystalTemplatesWindow = false;
-                m_bShowBrillouinZonePlotWindow = false;
-                m_bShowCreatedAtomsWindow = false;
-                m_bShowBondsManagementWindow = false;
-                m_bShowCellInformationWindow = false;
-                m_bShowChargeDensityViewerWindow = true;
-                m_bShowSliceViewerWindow = true;
-                m_bShowMagnetizationArrowViewerWindow = false;
-                m_RequestModelTreeFocus = true;
+    actions.getNodeTooltipEnabled = []() {
+        return AtomsTemplate::Instance().IsNodeInfoEnabled();
+    };
+    actions.setNodeTooltipEnabled = [](bool enabled) {
+        AtomsTemplate::Instance().SetNodeInfoEnabled(enabled);
+    };
+    actions.getViewerFpsOverlayEnabled = []() {
+        return VtkViewer::Instance().IsPerformanceOverlayEnabled();
+    };
+    actions.setViewerFpsOverlayEnabled = [](bool enabled) {
+        VtkViewer::Instance().SetPerformanceOverlayEnabled(enabled);
+    };
+    actions.getColorStyle = []() {
+        return App::GetColorStyle();
+    };
+    actions.setColorStyle = [](ColorStyle style) {
+        App::SetColorStyle(style);
+    };
+    actions.isFontSizeActive = [](ui::menu::FontSizeChoice item) {
+        return App::GetFontSizePreset() == toAppFontSizePreset(item);
+    };
+    actions.setFontSize = [](ui::menu::FontSizeChoice item) {
+        App::SetFontSizePreset(toAppFontSizePreset(item));
+    };
+    actions.requestFullscreen = []() {
+        EM_ASM({
+            const canvas = document.getElementById("canvas");
+            canvas.requestFullscreen();
+        });
+    };
+    actions.requestLayout = [this](LayoutPreset preset) {
+        windows::application::LayoutPresetService::Request(m_PendingLayoutPreset, preset);
+    };
 
-                ImGuiID dock_main_id = dockspace_id;
-                ImGuiID dock_left_id = ImGui::DockBuilderSplitNode(
-                    dock_main_id, ImGuiDir_Left, 0.30f, nullptr, &dock_main_id);
-                // Remaining width is 70%. To allocate 15% of total width on the right:
-                // ratio_on_remaining = 15 / 70.
-                ImGuiID dock_right_id = ImGui::DockBuilderSplitNode(
-                    dock_main_id, ImGuiDir_Right, 20.0f / 70.0f, nullptr, &dock_main_id);
-                ImGui::DockBuilderDockWindow(kViewerWindowName, dock_main_id);
-
-                dockLeftPanelWindows(dock_left_id);
-                if (ImGuiDockNode* node = ImGui::DockBuilderGetNode(dock_left_id)) {
-                    node->SelectedTabId = ImGui::GetID(kModelTreeWindowName);
-                }
-
-                // Dock Charge Density Viewer first on the right.
-                ImGui::DockBuilderDockWindow(kChargeDensityViewerWindowName, dock_right_id);
-                // Then split right area into top/bottom and dock Plane(2D Slice Viewer) to bottom.
-                ImGuiID dock_right_bottom_id = ImGui::DockBuilderSplitNode(
-                    dock_right_id, ImGuiDir_Down, 0.50f, nullptr, &dock_right_id);
-                ImGui::DockBuilderDockWindow(kSliceViewerWindowName, dock_right_bottom_id);
-                if (ImGuiDockNode* node = ImGui::DockBuilderGetNode(dock_right_id)) {
-                    node->SelectedTabId = ImGui::GetID(kChargeDensityViewerWindowName);
-                }
-            }
-            else if (m_PendingLayoutPreset == LayoutPreset::DockBottom) {
-                // Layout 3: Viewer 60% 위, 좌측 패널 창 40% 아래
-                m_bShowVtkViewer = true;
-                m_bShowModelTree = true;
-                m_bShowPeriodicTableWindow = false;
-                m_bShowCrystalTemplatesWindow = false;
-                m_bShowBrillouinZonePlotWindow = false;
-                m_bShowCreatedAtomsWindow = false;
-                m_bShowBondsManagementWindow = false;
-                m_bShowCellInformationWindow = false;
-                m_bShowChargeDensityViewerWindow = false;
-                m_bShowSliceViewerWindow = false;
-                m_bShowMagnetizationArrowViewerWindow = false;
-                m_RequestModelTreeFocus = true;
-
-                ImGuiID dock_main_id = dockspace_id;
-                ImGuiID dock_bottom_id = ImGui::DockBuilderSplitNode(
-                    dock_main_id, ImGuiDir_Down, 0.40f, nullptr, &dock_main_id);
-                ImGui::DockBuilderDockWindow(kViewerWindowName, dock_main_id);
-                dockLeftPanelWindows(dock_bottom_id);
-                if (ImGuiDockNode* node = ImGui::DockBuilderGetNode(dock_bottom_id)) {
-                    node->SelectedTabId = ImGui::GetID(kModelTreeWindowName);
-                }
-            }
-            else if (m_PendingLayoutPreset == LayoutPreset::ResetDocking) {
-                // Reset: 모든 창 도킹 상태 초기화 + 창 기본 배치 적용.
-                // DockBuilderRemoveNode/AddNode 이후 추가 도킹을 수행하지 않으면
-                // 기존 창은 도킹 해제되어 floating 상태로 복원된다.
-                m_bShowVtkViewer = true;
-                m_bShowModelTree = true;
-                m_bShowPeriodicTableWindow = true;
-                m_bShowCrystalTemplatesWindow = true;
-                m_bShowBrillouinZonePlotWindow = true;
-                m_bShowCreatedAtomsWindow = true;
-                m_bShowBondsManagementWindow = true;
-                m_bShowCellInformationWindow = true;
-                m_bShowChargeDensityViewerWindow = true;
-                m_bShowSliceViewerWindow = false;
-                m_bShowMagnetizationArrowViewerWindow = false;
-                m_RequestModelTreeFocus = false;
-                m_ResetWindowGeometryPassesRemaining = 2;
-            }
-            ImGui::DockBuilderFinish(dockspace_id);
-            ImGui::MarkIniSettingsDirty();
-        }
-
-        m_PendingLayoutPreset = LayoutPreset::None;
-    }
-
-    if (io.ConfigFlags & ImGuiConfigFlags_DockingEnable) {
-        ImGui::DockSpace(dockspace_id, ImVec2(0.0f, 0.0f), dockspaceFlags);
-    }
-
-    if (ImGui::BeginMenuBar()) {
-        if (ImGui::BeginMenu("  Crystal Viewer")) {
-            if (ImGui::MenuItem(ICON_FA6_CIRCLE_INFO "  About")) {
-                m_bShowAboutPopup = true;
-            }
-            ImGui::EndMenu();
-        }
-        auto requestFocus = [&](FocusTarget target) {
-            m_PendingFocusTarget = target;
-            m_PendingFocusPassesRemaining = 2;
-        };
-
-        if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT  "  File")) {
-            // VSCode/WebView 빌드에서는 파일 선택과 전달을 extension host가 담당한다.
-            // 일반 web 빌드에서만 브라우저 파일 import 메뉴를 노출한다.
-            // Phase 0 리팩터링: menu visibility 분기는 ui::menu policy로 분리한다.
-            if (ui::menu::MenuVisibilityPolicy::ShouldShowBrowserStructureImport()) {
-                if (ImGui::MenuItem("Open Structure File")) {
-                    FileLoader::Instance().RequestOpenStructureImport();
-                }
-                AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");
-
-                //ImGui::BeginDisabled();
-                //ImGui::MenuItem("Open Recent");
-                //ImGui::EndDisabled();
-                ImGui::Separator();
-            }
-
-            if (ImGui::BeginMenu(ICON_FA6_FILE_EXPORT "  Export Structure")) {
-
-                if (ImGui::MenuItem("Export XSF")) {
-                    FileLoader::Instance().ExportStructure(
-                        FileLoader::ExportFormat::XSF);
-                }
-
-                if (ImGui::MenuItem("Export CIF")) {
-                    FileLoader::Instance().ExportStructure(
-                        FileLoader::ExportFormat::CIF);
-                }
-
-                if (ImGui::MenuItem("Export MOL")) {
-                    FileLoader::Instance().ExportStructure(
-                        FileLoader::ExportFormat::MOL);
-                }
-
-                ImGui::EndMenu();
-            }
-
-        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
-        // VSCode/WebView 빌드에서는 extension host와의 export 전달 경로가 다르므로
-        // 되살릴 경우 MenuVisibilityPolicy 같은 host-aware helper를 통해 노출 조건을 둔다.
-        //    if (ImGui::MenuItem(
-        //            ICON_FA6_CLOUD_ARROW_UP "  Integrate XSF")) {
-        //        FileLoader::Instance().IntegrateXSF();
-        //    }
-        //
-        //    AddTooltip(
-        //        "Integrate XSF",
-        //        "Serialize current structure in XSF and POST to /api/integrate-xsf.");
-            ImGui::EndMenu();
-
-        }
-
-        if (ImGui::BeginMenu("  Edit")) {
-            if (ImGui::MenuItem("Atoms")) {
-                m_bShowCreatedAtomsWindow = true;
-                requestFocus(FocusTarget::CreatedAtoms);
-                AtomsTemplate::Instance().RequestEditorSection(
-                    AtomsTemplate::EditorSectionRequest::Atoms);
-            }
-            if (ImGui::MenuItem("Bonds")) {
-                m_bShowBondsManagementWindow = true;
-                requestFocus(FocusTarget::BondsManagement);
-                AtomsTemplate::Instance().RequestEditorSection(
-                    AtomsTemplate::EditorSectionRequest::Bonds);
-            }
-            if (ImGui::MenuItem("Cell")) {
-                m_bShowCellInformationWindow = true;
-                requestFocus(FocusTarget::CellInformation);
-                AtomsTemplate::Instance().RequestEditorSection(
-                    AtomsTemplate::EditorSectionRequest::Cell);
-            }
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("  Build")) {
-            if (ImGui::MenuItem("Add atoms")) {
-                m_bShowPeriodicTableWindow = true;
-                requestFocus(FocusTarget::PeriodicTable);
-                AtomsTemplate::Instance().RequestBuilderSection(
-                    AtomsTemplate::BuilderSectionRequest::AddAtoms);
-            }
-            if (ImGui::MenuItem("Bravais Lattice Templates")) {
-                m_bShowCrystalTemplatesWindow = true;
-                requestFocus(FocusTarget::CrystalTemplates);
-                AtomsTemplate::Instance().RequestBuilderSection(
-                    AtomsTemplate::BuilderSectionRequest::BravaisLatticeTemplates);
-            }
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("  Measurement")) {
-            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-            const bool isDistanceMode =
-                atomsTemplate.GetMeasurementMode() == AtomsTemplate::MeasurementMode::Distance;
-            const bool isAngleMode =
-                atomsTemplate.GetMeasurementMode() == AtomsTemplate::MeasurementMode::Angle;
-            const bool isDihedralMode =
-                atomsTemplate.GetMeasurementMode() == AtomsTemplate::MeasurementMode::Dihedral;
-            const bool isGeometricCenterMode =
-                atomsTemplate.GetMeasurementMode() == AtomsTemplate::MeasurementMode::GeometricCenter;
-            const bool isCenterOfMassMode =
-                atomsTemplate.GetMeasurementMode() == AtomsTemplate::MeasurementMode::CenterOfMass;
-            if (ImGui::MenuItem("Distance", nullptr, isDistanceMode)) {
-                atomsTemplate.EnterMeasurementMode(AtomsTemplate::MeasurementMode::Distance);
-            }
-            if (ImGui::MenuItem("Angle", nullptr, isAngleMode)) {
-                atomsTemplate.EnterMeasurementMode(AtomsTemplate::MeasurementMode::Angle);
-            }
-            if (ImGui::MenuItem("Dihedral", nullptr, isDihedralMode)) {
-                atomsTemplate.EnterMeasurementMode(AtomsTemplate::MeasurementMode::Dihedral);
-            }
-            if (ImGui::MenuItem("Geometric Center", nullptr, isGeometricCenterMode)) {
-                atomsTemplate.EnterMeasurementMode(AtomsTemplate::MeasurementMode::GeometricCenter);
-            }
-            if (ImGui::MenuItem("Center of Mass", nullptr, isCenterOfMassMode)) {
-                atomsTemplate.EnterMeasurementMode(AtomsTemplate::MeasurementMode::CenterOfMass);
-            }
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("  Data")) {
-            if (ImGui::MenuItem("Isosurface")) {
-                m_bShowModelTree = true;
-                m_bShowChargeDensityViewerWindow = true;
-                requestFocus(FocusTarget::ChargeDensityViewer);
-                AtomsTemplate::Instance().RequestDataMenu(
-                    AtomsTemplate::DataMenuRequest::Isosurface);
-            }
-            if (ImGui::MenuItem("Surface")) {
-                m_bShowModelTree = true;
-                m_bShowChargeDensityViewerWindow = true;
-                requestFocus(FocusTarget::ChargeDensityViewer);
-                AtomsTemplate::Instance().RequestDataMenu(
-                    AtomsTemplate::DataMenuRequest::Surface);
-            }
-            if (ImGui::MenuItem("Volumetric")) {
-                m_bShowModelTree = true;
-                m_bShowChargeDensityViewerWindow = true;
-                requestFocus(FocusTarget::ChargeDensityViewer);
-                AtomsTemplate::Instance().RequestDataMenu(
-                    AtomsTemplate::DataMenuRequest::Volumetric);
-            }
-            if (ImGui::MenuItem("Plane")) {
-                m_bShowModelTree = true;
-                m_bShowSliceViewerWindow = true;
-                requestFocus(FocusTarget::SliceViewer);
-                AtomsTemplate::Instance().RequestDataMenu(
-                    AtomsTemplate::DataMenuRequest::Plane);
-            }
-            if (ImGui::MenuItem("Magnetization Arrow")) {
-                m_bShowModelTree = true;
-                m_bShowMagnetizationArrowViewerWindow = true;
-                requestFocus(FocusTarget::MagnetizationArrowViewer);
-                AtomsTemplate::Instance().RequestDataMenu(
-                    AtomsTemplate::DataMenuRequest::MagnetizationArrow);
-            }
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("  Utilities")) {
-            if (ImGui::MenuItem("Brillouin Zone")) {
-                m_bShowBrillouinZonePlotWindow = true;
-                requestFocus(FocusTarget::BrillouinZonePlot);
-                AtomsTemplate::Instance().RequestBuilderSection(
-                    AtomsTemplate::BuilderSectionRequest::BrillouinZone);
-            }
-            ImGui::EndMenu();
-        }
-
-        bool openSettings = ImGui::BeginMenu(ICON_FA6_GEAR"  Settings");
-        if (openSettings) {
-            bool nodeInfoEnabled = AtomsTemplate::Instance().IsNodeInfoEnabled();
-            VtkViewer& viewer = VtkViewer::Instance();
-            bool viewerFpsOverlayEnabled = viewer.IsPerformanceOverlayEnabled();
-
-            if (ImGui::MenuItem("Node Tooltip", nullptr, &nodeInfoEnabled)) {
-                AtomsTemplate::Instance().SetNodeInfoEnabled(nodeInfoEnabled);
-            }
-            if (ImGui::MenuItem("Viewer FPS Overlay", nullptr, &viewerFpsOverlayEnabled)) {
-                viewer.SetPerformanceOverlayEnabled(viewerFpsOverlayEnabled);
-            }
-            ImGui::Separator();
-            if (ImGui::BeginMenu("Style")) {
-                if (ImGui::MenuItem("Dark", nullptr, GetColorStyle() == ColorStyle::Dark)) {
-                    SetColorStyle(ColorStyle::Dark);
-                }
-                if (ImGui::MenuItem("Light", nullptr, GetColorStyle() == ColorStyle::Light)) {
-                    SetColorStyle(ColorStyle::Light);
-                }
-                if (ImGui::MenuItem("Classic", nullptr, GetColorStyle() == ColorStyle::Classic)) {
-                    SetColorStyle(ColorStyle::Classic);
-                }
-                ImGui::EndMenu();
-            }
-            ImGui::MenuItem("Background Color", nullptr, &m_bShowBgColorPopup);
-            if (ImGui::BeginMenu("Font Size")) {
-                if (ImGui::MenuItem("small", nullptr, GetFontSizePreset() == FontSizePreset::Small)) {
-                    SetFontSizePreset(FontSizePreset::Small);
-                }
-                if (ImGui::MenuItem("medium", nullptr, GetFontSizePreset() == FontSizePreset::Medium)) {
-                    SetFontSizePreset(FontSizePreset::Medium);
-                }
-                if (ImGui::MenuItem("large", nullptr, GetFontSizePreset() == FontSizePreset::Large)) {
-                    SetFontSizePreset(FontSizePreset::Large);
-                }
-                ImGui::EndMenu();
-            }
-            ImGui::Separator();
-            if (ImGui::MenuItem(ICON_FA6_EXPAND"  Full Screen")) {
-                EM_ASM({
-                    const canvas = document.getElementById("canvas");
-                    canvas.requestFullscreen();
-                });
-            }
-            ImGui::EndMenu();
-        }
-        bool openWindows = ImGui::BeginMenu(ICON_FA6_WINDOW_RESTORE"  Windows");
-        if (openWindows) {
-            ImGui::MenuItem(ICON_FA6_DISPLAY"  Viewer", nullptr, &m_bShowVtkViewer);
-            ImGui::MenuItem(ICON_FA6_FOLDER_TREE"  Model Tree", nullptr, &m_bShowModelTree);
-            ImGui::Separator();
-            ImGui::MenuItem("Created Atoms", nullptr, &m_bShowCreatedAtomsWindow);
-            ImGui::MenuItem("Bonds Management", nullptr, &m_bShowBondsManagementWindow);
-            ImGui::MenuItem("Cell Information", nullptr, &m_bShowCellInformationWindow);
-            ImGui::Separator();
-            ImGui::MenuItem("Periodic Table", nullptr, &m_bShowPeriodicTableWindow);
-            ImGui::MenuItem("Crystal Templates", nullptr, &m_bShowCrystalTemplatesWindow);
-            ImGui::MenuItem("Brillouin Zone Plot", nullptr, &m_bShowBrillouinZonePlotWindow);
-            ImGui::Separator();
-            ImGui::MenuItem("Charge Density Viewer", nullptr, &m_bShowChargeDensityViewerWindow);
-            ImGui::MenuItem("2D Slice Viewer", nullptr, &m_bShowSliceViewerWindow);
-            ImGui::MenuItem("Magnetization Arrow Viewer", nullptr, &m_bShowMagnetizationArrowViewerWindow);
-
-        #ifdef DEBUG_BUILD
-            ImGui::MenuItem("Full Dockspace", nullptr, &m_bFullDockSpace);
-        #endif
-        //#ifdef SHOW_IMGUI_DEMO
-        //    ImGui::MenuItem("Show Demo Window", nullptr, &m_bShowDemoWindow);
-        //#endif
-        #ifdef SHOW_FONT_ICONS
-            ImGui::MenuItem("Show Font Icons", nullptr, &m_bShowFontIcons);
-        #endif
-            ImGui::EndMenu();
-        }
-        ImGui::Separator();
-        if (ImGui::SmallButton("Layout 1")) {
-            m_PendingLayoutPreset = LayoutPreset::DefaultFloating;
-        }
-        AddTooltip("Layout 1", "Viewer window uses the default floating placement.");
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Layout 2")) {
-            m_PendingLayoutPreset = LayoutPreset::DockRight;
-        }
-        AddTooltip("Layout 2", "Left 30%: Model Tree/tool windows, Right 15%: Charge Density(top)+Plane(bottom), Center: Viewer.");
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Layout 3")) {
-            m_PendingLayoutPreset = LayoutPreset::DockBottom;
-        }
-        AddTooltip("Layout 3", "Dock Viewer (60%) top -- Model Tree and split tool windows (40%) bottom.");
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Reset")) {
-            m_PendingLayoutPreset = LayoutPreset::ResetDocking;
-        }
-        AddTooltip("Reset", "Reset docking and restore default window geometry.");
-        ImGui::EndMenuBar();
-    }
-    ImGui::End();
+    ui::menu::MainMenuBar::Render(menuState, actions);
+    ui::app_shell::DockspaceShell::End();
 }
 
 void App::renderImGuiWindows() {
@@ -983,23 +526,35 @@ void App::renderImGuiWindows() {
 
     const bool applyResetLayoutThisFrame = m_ResetWindowGeometryPassesRemaining > 0;
     bool hasResetLayout = false;
-    ResetWindowLayout resetLayout {};
+    windows::application::ResetWindowLayout resetLayout {};
     if (applyResetLayoutThisFrame) {
         const ImGuiViewport* viewport = ImGui::GetMainViewport();
         if (viewport != nullptr) {
-            resetLayout = buildResetWindowLayout(viewport);
+            resetLayout = windows::application::LayoutPresetService::BuildResetWindowLayout(
+                viewport->WorkPos.x,
+                viewport->WorkPos.y,
+                viewport->WorkSize.x,
+                viewport->WorkSize.y);
             hasResetLayout = true;
 
-            VtkViewer::Instance().RequestForcedWindowLayout(resetLayout.viewerPos, resetLayout.viewerSize);
+            VtkViewer::Instance().RequestForcedWindowLayout(
+                positionOf(resetLayout.viewer),
+                sizeOf(resetLayout.viewer));
 
             AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-            atomsTemplate.RequestForcedBuilderWindowLayout(resetLayout.crystalBuilderPos, resetLayout.panelSize);
-            atomsTemplate.RequestForcedEditorWindowLayout(resetLayout.crystalEditorPos, resetLayout.panelSize);
-            atomsTemplate.RequestForcedAdvancedWindowLayout(resetLayout.advancedViewPos, resetLayout.panelSize);
+            atomsTemplate.RequestForcedBuilderWindowLayout(
+                positionOf(resetLayout.crystalBuilder),
+                sizeOf(resetLayout.panel));
+            atomsTemplate.RequestForcedEditorWindowLayout(
+                positionOf(resetLayout.crystalEditor),
+                sizeOf(resetLayout.panel));
+            atomsTemplate.RequestForcedAdvancedWindowLayout(
+                positionOf(resetLayout.advancedView),
+                sizeOf(resetLayout.panel));
         }
     }
 
-    if (m_bShowVtkViewer) {
+    if (m_WindowState.viewer) {
         VtkViewer::Instance().Render();
     }
 
@@ -1010,45 +565,45 @@ void App::renderImGuiWindows() {
 
     const bool requestModelTreeFocus = m_RequestModelTreeFocus;
 
-    if (m_bShowModelTree) {
+    if (m_WindowState.modelTree) {
         if (hasResetLayout) {
             ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
-            ImGui::SetNextWindowPos(resetLayout.modelTreePos, ImGuiCond_Always);
-            ImGui::SetNextWindowSize(resetLayout.panelSize, ImGuiCond_Always);
+            ImGui::SetNextWindowPos(positionOf(resetLayout.modelTree), ImGuiCond_Always);
+            ImGui::SetNextWindowSize(sizeOf(resetLayout.panel), ImGuiCond_Always);
         }
         if (requestModelTreeFocus) {
             ImGui::SetNextWindowFocus();
         }
-        ModelTree::Instance().Render(&m_bShowModelTree);
+        ModelTree::Instance().Render(&m_WindowState.modelTree);
     }
 
     AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    if (m_bShowPeriodicTableWindow) {
-        atomsTemplate.RenderPeriodicTableWindow(&m_bShowPeriodicTableWindow);
+    if (m_WindowState.periodicTable) {
+        atomsTemplate.RenderPeriodicTableWindow(&m_WindowState.periodicTable);
     }
-    if (m_bShowCrystalTemplatesWindow) {
-        atomsTemplate.RenderCrystalTemplatesWindow(&m_bShowCrystalTemplatesWindow);
+    if (m_WindowState.crystalTemplates) {
+        atomsTemplate.RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
     }
-    if (m_bShowBrillouinZonePlotWindow) {
-        atomsTemplate.RenderBrillouinZonePlotWindow(&m_bShowBrillouinZonePlotWindow);
+    if (m_WindowState.brillouinZonePlot) {
+        atomsTemplate.RenderBrillouinZonePlotWindow(&m_WindowState.brillouinZonePlot);
     }
-    if (m_bShowCreatedAtomsWindow) {
-        atomsTemplate.RenderCreatedAtomsWindow(&m_bShowCreatedAtomsWindow);
+    if (m_WindowState.createdAtoms) {
+        atomsTemplate.RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
     }
-    if (m_bShowBondsManagementWindow) {
-        atomsTemplate.RenderBondsManagementWindow(&m_bShowBondsManagementWindow);
+    if (m_WindowState.bondsManagement) {
+        atomsTemplate.RenderBondsManagementWindow(&m_WindowState.bondsManagement);
     }
-    if (m_bShowCellInformationWindow) {
-        atomsTemplate.RenderCellInformationWindow(&m_bShowCellInformationWindow);
+    if (m_WindowState.cellInformation) {
+        atomsTemplate.RenderCellInformationWindow(&m_WindowState.cellInformation);
     }
-    if (m_bShowChargeDensityViewerWindow) {
-        atomsTemplate.RenderChargeDensityViewerWindow(&m_bShowChargeDensityViewerWindow);
+    if (m_WindowState.chargeDensityViewer) {
+        atomsTemplate.RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
     }
-    if (m_bShowSliceViewerWindow) {
-        atomsTemplate.RenderSliceViewerWindow(&m_bShowSliceViewerWindow);
+    if (m_WindowState.sliceViewer) {
+        atomsTemplate.RenderSliceViewerWindow(&m_WindowState.sliceViewer);
     }
-    if (m_bShowMagnetizationArrowViewerWindow) {
-        atomsTemplate.RenderMagnetizationArrowViewerWindow(&m_bShowMagnetizationArrowViewerWindow);
+    if (m_WindowState.magnetizationArrowViewer) {
+        atomsTemplate.RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
     }
 
     const int32_t selectedMeshId = ModelTree::Instance().GetSelectedMeshId();
@@ -1077,7 +632,7 @@ void App::renderImGuiWindows() {
     if (m_bShowBgColorPopup) {
         VtkViewer::Instance().RenderBgColorPopup(&m_bShowBgColorPopup);
     }
-    if (m_bShowProgressPopup) {
+    if (m_ProgressPopupState.show) {
         renderProgressPopup();
     }
     FileLoader::Instance().RenderXsfGridImportPopups();
@@ -1088,170 +643,17 @@ void App::renderImGuiWindows() {
         --m_ResetWindowGeometryPassesRemaining;
     }
 
-    if (requestModelTreeFocus && m_bShowModelTree) {
-        ImGui::SetWindowFocus(kModelTreeWindowName);
-        m_RequestModelTreeFocus = false;
-    }
-
-    if (m_PendingFocusTarget != FocusTarget::None && m_PendingFocusPassesRemaining > 0) {
-        const char* targetWindowName = nullptr;
-        switch (m_PendingFocusTarget) {
-        case FocusTarget::ModelTree:
-            if (m_bShowModelTree) {
-                targetWindowName = kModelTreeWindowName;
-            }
-            break;
-        case FocusTarget::PeriodicTable:
-            if (m_bShowPeriodicTableWindow) {
-                targetWindowName = kPeriodicTableWindowName;
-            }
-            break;
-        case FocusTarget::CrystalTemplates:
-            if (m_bShowCrystalTemplatesWindow) {
-                targetWindowName = kCrystalTemplatesWindowName;
-            }
-            break;
-        case FocusTarget::BrillouinZonePlot:
-            if (m_bShowBrillouinZonePlotWindow) {
-                targetWindowName = kBrillouinZonePlotWindowName;
-            }
-            break;
-        case FocusTarget::CreatedAtoms:
-            if (m_bShowCreatedAtomsWindow) {
-                targetWindowName = kCreatedAtomsWindowName;
-            }
-            break;
-        case FocusTarget::BondsManagement:
-            if (m_bShowBondsManagementWindow) {
-                targetWindowName = kBondsManagementWindowName;
-            }
-            break;
-        case FocusTarget::CellInformation:
-            if (m_bShowCellInformationWindow) {
-                targetWindowName = kCellInformationWindowName;
-            }
-            break;
-        case FocusTarget::ChargeDensityViewer:
-            if (m_bShowChargeDensityViewerWindow) {
-                targetWindowName = kChargeDensityViewerWindowName;
-            }
-            break;
-        case FocusTarget::SliceViewer:
-            if (m_bShowSliceViewerWindow) {
-                targetWindowName = kSliceViewerWindowName;
-            }
-            break;
-        case FocusTarget::MagnetizationArrowViewer:
-            if (m_bShowMagnetizationArrowViewerWindow) {
-                targetWindowName = kMagnetizationArrowViewerWindowName;
-            }
-            break;
-        case FocusTarget::None:
-            break;
-        }
-
-        if (targetWindowName != nullptr) {
-            ImGui::SetWindowFocus(targetWindowName);
-            --m_PendingFocusPassesRemaining;
-        } else {
-            m_PendingFocusPassesRemaining = 0;
-        }
-
-        if (m_PendingFocusPassesRemaining <= 0) {
-            m_PendingFocusTarget = FocusTarget::None;
-        }
-    }
+    windows::application::FocusService::ApplyModelTreeFocusRequest(
+        m_RequestModelTreeFocus,
+        m_WindowState);
+    windows::application::FocusService::ApplyPendingFocus(
+        m_FocusRequestState,
+        m_WindowState);
 }
 
 void App::renderAboutPopup() {
-    ImGui::OpenPopup("About Crystal Viewer");
-
-    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(540, 420), ImGuiCond_Appearing);
-
-    if (ImGui::BeginPopupModal("About Crystal Viewer", &m_bShowAboutPopup,
-                               ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
-
-        ImGui::Dummy(ImVec2(0, 25));
-
-        float windowWidth = ImGui::GetWindowSize().x;
-
-        // 타이틀 (큰 글씨 - 스케일 사용)
-        const char* title = ICON_FA6_ATOM "  Crystal Viewer";
-
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.4f, 0.8f, 1.0f, 1.0f));
-        float originalScale = ImGui::GetFont()->Scale;
-        ImGui::GetFont()->Scale = 1.8f;
-        ImGui::PushFont(ImGui::GetFont());
-
-        float titleWidth = ImGui::CalcTextSize(title).x;
-        ImGui::SetCursorPosX((windowWidth - titleWidth) * 0.5f);
-        ImGui::Text("%s", title);
-
-        ImGui::GetFont()->Scale = originalScale;
-        ImGui::PopFont();
-        ImGui::PopStyleColor();
-
-        // 버전 정보
-        ImGui::Dummy(ImVec2(0, 8));
-        const char* version = "Version 1.1";
-        float versionWidth = ImGui::CalcTextSize(version).x;
-        ImGui::SetCursorPosX((windowWidth - versionWidth) * 0.5f);
-        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "%s", version);
-
-        // 구분선
-        ImGui::Dummy(ImVec2(0, 20));
-        ImGui::Separator();
-        ImGui::Dummy(ImVec2(0, 20));
-
-        // 저작권 정보
-        const char* copyright = "Copyright (c) 2026 by KISTI";
-        float copyrightWidth = ImGui::CalcTextSize(copyright).x;
-        ImGui::SetCursorPosX((windowWidth - copyrightWidth) * 0.5f);
-        ImGui::Text("%s", copyright);
-
-        // 기관명
-        ImGui::Dummy(ImVec2(0, 5));
-        const char* subtitle = "Korea Institute of Science and Technology Information";
-        float subtitleWidth = ImGui::CalcTextSize(subtitle).x;
-        ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
-        ImGui::TextDisabled("%s", subtitle);
-
-        // Phase 3 리팩터링: 별도 metadata 파일 없이 About popup이 현재 Phase 표시 계약을 직접 소유한다.
-        // 이후 Phase 완료 시 이 블록, 또는 리팩터링 후 동일한 역할의 About renderer를 갱신한다.
-        const char* refactoringPhase = "Phase 3";
-        const char* phaseTitle = "Main Bootstrap Protection";
-        const char* phaseStatus = "completed";
-        const char* planVersion = "Integrated Plan";
-        const char* phaseUpdated = "2026-08-13";
-        const char* phaseSummary = "main.cpp bootstrap and Emscripten export contracts protected";
-
-        ImGui::Dummy(ImVec2(0, 14));
-        ImGui::Separator();
-        ImGui::Dummy(ImVec2(0, 10));
-
-        ImGui::TextDisabled("Refactoring information");
-        ImGui::Text("Phase: %s", refactoringPhase);
-        ImGui::Text("Status: %s", phaseStatus);
-        ImGui::Text("Build target: %s", platform::BuildProfileName());
-        ImGui::Text("Plan: %s", planVersion);
-        ImGui::Text("Updated: %s", phaseUpdated);
-        ImGui::TextWrapped("Title: %s", phaseTitle);
-        ImGui::TextWrapped("Summary: %s", phaseSummary);
-
-        // 닫기 버튼
-        ImGui::Dummy(ImVec2(0, 18));
-
-        float buttonWidth = 120.0f;
-        ImGui::SetCursorPosX((windowWidth - buttonWidth) * 0.5f);
-        if (ImGui::Button("Close", ImVec2(buttonWidth, 32))) {
-            m_bShowAboutPopup = false;
-            ImGui::CloseCurrentPopup();
-        }
-
-        ImGui::EndPopup();
-    }
+    // Phase 4 책임 분리: About popup UI는 dialogs renderer가 담당한다.
+    ui::dialogs::AboutDialog::Render(m_bShowAboutPopup);
 }
 
 double App::DevicePixelRatio() {
@@ -1289,38 +691,18 @@ void App::AddTooltip(const char* label, const char* desc) {
 }
 
 void App::renderProgressPopup() {
-    // Force the popup to be open
-    ImGui::OpenPopup(m_PopupTitle.c_str());
-
-    // Center the popup
-    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-    ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-
-    // Create a modal popup that blocks inputs to other windows
-    if (ImGui::BeginPopupModal(m_PopupTitle.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
-        ImGui::Text("%s", m_PopupText.c_str());
-
-        char progressText[32];
-        snprintf(progressText, sizeof(progressText), "%.1f%%", m_Progress * 100.0f);
-
-        // Progress bar with percentage text
-        ImGui::ProgressBar(m_Progress, ImVec2(-1, 0), progressText);
-
-        // Only end the popup if it's showing - don't close it here
-        ImGui::EndPopup();
-    }
+    // Phase 4 책임 분리: popup UI는 dialogs renderer가 담당한다.
+    ui::dialogs::ProgressPopup::Render(m_ProgressPopupState);
 }
 
 void App::showProgressPopup(bool show) {
-    m_bShowProgressPopup = show;
+    m_ProgressPopupState.show = show;
     VtkViewer::Instance().SetRenderPaused(show);
     if (show) {
-        m_Progress = 0.0f;  // Reset progress when showing the popup
+        ui::dialogs::ProgressPopup::ResetForShow(m_ProgressPopupState);
     }
     else {
-        // Set default values when hiding the popup
-        m_PopupTitle = "Loading...";
-        m_PopupText = "Loading...";
+        ui::dialogs::ProgressPopup::ResetForHide(m_ProgressPopupState);
     }
 }
 
@@ -1329,30 +711,28 @@ void App::SetProgressPopupText(const std::string& title, const std::string& text
 }
 
 void App::FocusChargeDensityViewerWindow() {
-    Instance().requestFocus(FocusTarget::ChargeDensityViewer);
+    Instance().requestFocus(windows::application::FocusTarget::ChargeDensityViewer);
 }
 
 void App::FocusSliceViewerWindow() {
-    Instance().requestFocus(FocusTarget::SliceViewer);
+    Instance().requestFocus(windows::application::FocusTarget::SliceViewer);
 }
 
 void App::FocusMagnetizationArrowViewerWindow() {
-    Instance().requestFocus(FocusTarget::MagnetizationArrowViewer);
+    Instance().requestFocus(windows::application::FocusTarget::MagnetizationArrowViewer);
 }
 
 void App::RequestLayout1() {
-    Instance().m_PendingLayoutPreset = LayoutPreset::DefaultFloating;
+    Instance().m_PendingLayoutPreset = windows::application::LayoutPreset::DefaultFloating;
     Instance().m_RequestModelTreeFocus = false;
-    Instance().m_PendingFocusTarget = FocusTarget::None;
-    Instance().m_PendingFocusPassesRemaining = 0;
+    windows::application::FocusService::Clear(Instance().m_FocusRequestState);
 }
 
 void App::setProgressPopupText(const std::string& title, const std::string& text) {
-    m_PopupTitle = title;
-    m_PopupText = text;
+    m_ProgressPopupState.title = title;
+    m_ProgressPopupState.text = text;
 }
 
-void App::requestFocus(FocusTarget target) {
-    m_PendingFocusTarget = target;
-    m_PendingFocusPassesRemaining = 2;
+void App::requestFocus(windows::application::FocusTarget target) {
+    windows::application::FocusService::Request(m_FocusRequestState, target);
 }

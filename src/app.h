@@ -3,7 +3,7 @@
  * @brief CrystalViewer의 UI 중심 오케스트레이터인 App 클래스를 선언한다.
  *
  * @details App은 main loop에서 호출되는 프레임 진입점, DockSpace/Menu,
- * window visibility flag, layout preset, focus request, progress popup 상태를 관리한다.
+ * WindowState, layout preset, focus request, progress popup 상태를 관리한다.
  * 실제 Viewer, Model Tree, Mesh Detail, Atoms, FileLoader 렌더링은 각 모듈로 위임한다.
  */
 #pragma once
@@ -11,12 +11,16 @@
 #include "macro/singleton_macro.h"
 #include "config/log_config.h"
 #include "enum/app_enums.h"
+#include "ui/dialogs/progress_popup.h"
+#include "windows/application/focus_service.h"
+#include "windows/application/layout_preset_service.h"
+#include "windows/domain/window_state.h"
 
 /**
  * @brief CrystalViewer의 ImGui UI 흐름을 총괄하는 singleton 오케스트레이터.
  *
  * @details main.cpp에서 초기화된 뒤 매 프레임 Render()를 통해 DockSpace/Menu를 구성하고,
- * m_bShow... flag에 따라 VtkViewer, ModelTree, MeshDetail, AtomsTemplate, FileLoader로
+ * WindowState flag에 따라 VtkViewer, ModelTree, MeshDetail, AtomsTemplate, FileLoader로
  * 렌더링을 위임한다.
  *
  * @note 도메인 계산, 파일 파싱, VTK actor 생성은 App의 책임이 아니다.
@@ -54,7 +58,7 @@ public:
      * @brief ImGui layout과 window visibility 상태를 저장한다.
      *
      * @details ImGui ini 설정은 IMGUI_SETTING_FILE_PATH에 저장하고,
-     * App이 소유한 m_bShow... window flag는 WINDOW_SETTING_FILE_PATH에 저장한다.
+     * App이 소유한 WindowState는 WINDOW_SETTING_FILE_PATH에 저장한다.
      *
      * @pre InitIdbfs()로 /settings 경로가 준비되어 있어야 한다.
      * @warning 새 window flag를 추가하면 저장 key도 함께 추가해야 한다.
@@ -160,7 +164,7 @@ public:
     void Render();
 
     /**
-     * @brief m_bShow... flag에 따라 실제 ImGui window 렌더링을 각 모듈로 위임한다.
+     * @brief WindowState flag에 따라 실제 ImGui window 렌더링을 각 모듈로 위임한다.
      *
      * @details VtkViewer, ModelTree, AtomsTemplate, MeshDetail, MeshGroupDetail,
      * FileLoader popup 등을 호출하고 pending focus request를 처리한다.
@@ -219,15 +223,15 @@ public:
      * @brief progress popup의 진행률을 갱신한다.
      *
      * @param[in] progress 0.0f에서 1.0f 사이의 진행률 값.
-     * @post m_Progress가 갱신된다.
+     * @post progress popup state의 진행률이 갱신된다.
      */
-    void SetProgress(float progress) { m_Progress = progress; }
+    void SetProgress(float progress) { m_ProgressPopupState.progress = progress; }
 
     /**
      * @brief loading progress popup 표시 여부를 변경한다.
      *
      * @param[in] show true이면 popup을 표시하고 viewer render를 일시 정지한다.
-     * @post m_bShowProgressPopup과 VtkViewer render pause 상태가 갱신된다.
+     * @post progress popup 표시 상태와 VtkViewer render pause 상태가 갱신된다.
      */
     static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
 
@@ -245,54 +249,54 @@ public:
      * @param[in] show 표시 여부.
      * @note split-window 구조로 바뀐 뒤에도 기존 호출 이름과 호환되도록 유지한다.
      */
-    static void ShowCrystalBuilderWindow(bool show = true) { Instance().m_bShowPeriodicTableWindow = show; }
+    static void ShowCrystalBuilderWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
 
     /**
      * @brief legacy Crystal Editor group 요청을 Created Atoms window 표시로 연결한다.
      *
      * @param[in] show 표시 여부.
      */
-    static void ShowCrystalEditorWindow(bool show = true) { Instance().m_bShowCreatedAtomsWindow = show; }
+    static void ShowCrystalEditorWindow(bool show = true) { Instance().m_WindowState.createdAtoms = show; }
 
     /**
      * @brief legacy Advanced View group 요청을 Charge Density Viewer window 표시로 연결한다.
      *
      * @param[in] show 표시 여부.
      */
-    static void ShowAdvancedViewWindow(bool show = true) { Instance().m_bShowChargeDensityViewerWindow = show; }
+    static void ShowAdvancedViewWindow(bool show = true) { Instance().m_WindowState.chargeDensityViewer = show; }
 
     /**
      * @brief 2D Slice Viewer window 표시 여부를 변경한다.
      *
      * @param[in] show 표시 여부.
      */
-    static void ShowSliceViewerWindow(bool show = true) { Instance().m_bShowSliceViewerWindow = show; }
+    static void ShowSliceViewerWindow(bool show = true) { Instance().m_WindowState.sliceViewer = show; }
 
     /**
      * @brief Magnetization Arrow Viewer window 표시 여부를 변경한다.
      *
      * @param[in] show 표시 여부.
      */
-    static void ShowMagnetizationArrowViewerWindow(bool show = true) { Instance().m_bShowMagnetizationArrowViewerWindow = show; }
+    static void ShowMagnetizationArrowViewerWindow(bool show = true) { Instance().m_WindowState.magnetizationArrowViewer = show; }
 
     /**
      * @brief Charge Density Viewer window로 focus 이동을 요청한다.
      *
-     * @post requestFocus(FocusTarget::ChargeDensityViewer)가 예약된다.
+     * @post requestFocus(windows::application::FocusTarget::ChargeDensityViewer)가 예약된다.
      */
     static void FocusChargeDensityViewerWindow();
 
     /**
      * @brief 2D Slice Viewer window로 focus 이동을 요청한다.
      *
-     * @post requestFocus(FocusTarget::SliceViewer)가 예약된다.
+     * @post requestFocus(windows::application::FocusTarget::SliceViewer)가 예약된다.
      */
     static void FocusSliceViewerWindow();
 
     /**
      * @brief Magnetization Arrow Viewer window로 focus 이동을 요청한다.
      *
-     * @post requestFocus(FocusTarget::MagnetizationArrowViewer)가 예약된다.
+     * @post requestFocus(windows::application::FocusTarget::MagnetizationArrowViewer)가 예약된다.
      */
     static void FocusMagnetizationArrowViewerWindow();
 
@@ -302,7 +306,7 @@ public:
      * @param[in] show 표시 여부.
      * @note 기존 외부 호출과의 호환성을 위한 wrapper이다.
      */
-    static void ShowAtomsTemplateWindow(bool show = true) { Instance().m_bShowPeriodicTableWindow = show; }
+    static void ShowAtomsTemplateWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
 
     /**
      * @brief 기본 floating layout preset 적용을 요청한다.
@@ -312,39 +316,6 @@ public:
     static void RequestLayout1();
 
 private:
-    /**
-     * @brief DockBuilder layout preset 요청 상태.
-     *
-     * @details renderDockSpaceAndMenu()에서 한 프레임 이상 대기 중인 layout 요청을 처리한다.
-     */
-    enum class LayoutPreset {
-        None,            ///< 적용 대기 중인 layout이 없다.
-        DefaultFloating, ///< Viewer 중심의 기본 floating layout.
-        DockRight,       ///< 좌측 도구/우측 data panel/중앙 viewer layout.
-        DockBottom,      ///< 상단 viewer/하단 도구 panel layout.
-        ResetDocking,    ///< docking node와 window geometry reset 요청.
-    };
-
-    /**
-     * @brief 지연 focus 이동 대상 window.
-     *
-     * @details DockBuilder 직후 window가 아직 생성되지 않았을 수 있어
-     * requestFocus()가 몇 프레임 동안 focus 재시도를 예약한다.
-     */
-    enum class FocusTarget {
-        None,                         ///< focus 이동 요청 없음.
-        ModelTree,                    ///< Model Tree window.
-        PeriodicTable,                ///< Periodic Table window.
-        CrystalTemplates,             ///< Crystal Templates window.
-        BrillouinZonePlot,            ///< Brillouin Zone Plot window.
-        CreatedAtoms,                 ///< Created Atoms window.
-        BondsManagement,              ///< Bonds Management window.
-        CellInformation,              ///< Cell Information window.
-        ChargeDensityViewer,          ///< Charge Density Viewer window.
-        SliceViewer,                  ///< 2D Slice Viewer window.
-        MagnetizationArrowViewer,     ///< Magnetization Arrow Viewer window.
-    };
-
     /// @name Persistent settings paths and keys
     /// @{
     const char* IDBFS_MOUNT_PATH { "/settings" };                      ///< IDBFS mount 경로.
@@ -371,39 +342,25 @@ private:
 #ifdef SHOW_FONT_ICONS
     bool m_bShowFontIcons = false;                                     ///< FontManager debug icon window 표시 여부.
 #endif
-    bool m_bShowVtkViewer = true;                                      ///< Viewer 창 표시 여부. true이면 VtkViewer::Render()를 호출한다.
+    windows::domain::WindowState m_WindowState;                        ///< Phase 4 책임 분리: 주요 window 표시 상태 aggregate.
     // bool m_bShowVtkViewer2 = true;
-    bool m_bShowModelTree = false;                                     ///< Model Tree 창 표시 여부.
     bool m_bShowTestWindow = false;                                    ///< TestWindow 표시 여부. 현재 렌더링 경로는 비활성 후보이다.
-    bool m_bShowPeriodicTableWindow = false;                           ///< Periodic Table 창 표시 여부.
-    bool m_bShowCrystalTemplatesWindow = false;                        ///< Crystal Templates 창 표시 여부.
-    bool m_bShowBrillouinZonePlotWindow = false;                       ///< Brillouin Zone Plot 창 표시 여부.
-    bool m_bShowCreatedAtomsWindow = false;                            ///< Created Atoms 창 표시 여부.
-    bool m_bShowBondsManagementWindow = false;                         ///< Bonds Management 창 표시 여부.
-    bool m_bShowCellInformationWindow = false;                         ///< Cell Information 창 표시 여부.
-    bool m_bShowChargeDensityViewerWindow = false;                     ///< Charge Density Viewer 창 표시 여부.
-    bool m_bShowSliceViewerWindow = false;                             ///< 2D Slice Viewer 창 표시 여부.
-    bool m_bShowMagnetizationArrowViewerWindow = false;                ///< Magnetization Arrow Viewer 창 표시 여부.
     bool m_bShowBgColorPopup = false;                                  ///< Viewer background color popup 표시 여부.
-    bool m_bShowProgressPopup = false;                                 ///< loading progress popup 표시 여부.
     bool m_bShowMeshDetail = false;                                    ///< 선택 mesh 상세 창 표시 여부.
     /// @}
 
     /// @name Pending layout and focus requests
     /// @{
     bool m_RequestModelTreeFocus = false;                              ///< Model Tree focus를 다음 렌더링 경로에서 요청할지 여부.
-    FocusTarget m_PendingFocusTarget { FocusTarget::None };            ///< 몇 프레임 동안 재시도할 focus 대상.
-    int m_PendingFocusPassesRemaining = 0;                             ///< focus 재시도 남은 frame 수.
+    windows::application::FocusRequestState m_FocusRequestState;       ///< Phase 4 책임 분리: focus target과 retry pass 상태.
     int m_ResetWindowGeometryPassesRemaining = 0;                      ///< reset geometry 강제 적용 남은 frame 수.
     bool m_ShouldApplyInitialLayout = true;                            ///< 저장된 layout이 없을 때 initial layout을 적용할지 여부.
-    LayoutPreset m_PendingLayoutPreset { LayoutPreset::None };         ///< 적용 대기 중인 DockBuilder layout preset.
+    windows::application::LayoutPreset m_PendingLayoutPreset { windows::application::LayoutPreset::None }; ///< 적용 대기 중인 DockBuilder layout preset.
     /// @}
 
     /// @name Progress popup state
     /// @{
-    float m_Progress { 0.0f };                                         ///< progress popup에 표시할 진행률.
-    std::string m_PopupTitle { "Loading..." };                         ///< progress popup title.
-    std::string m_PopupText { "Loading..." };                          ///< progress popup body text.
+    ui::dialogs::ProgressPopupState m_ProgressPopupState;              ///< Phase 4 책임 분리: loading progress popup 상태.
     /// @}
 
     /**
@@ -464,7 +421,7 @@ private:
     /**
      * @brief DockSpace, menu bar, layout preset 요청을 처리한다.
      *
-     * @details menu item 클릭으로 m_bShow... flag를 변경하고,
+     * @details menu item 클릭으로 WindowState flag를 변경하고,
      * m_PendingLayoutPreset이 있으면 DockBuilder layout을 재구성한다.
      * AtomsTemplate의 section request와 focus request도 여기서 연결된다.
      *
@@ -475,7 +432,7 @@ private:
     /**
      * @brief loading progress modal popup을 렌더링한다.
      *
-     * @pre m_bShowProgressPopup이 true인 frame에서 호출한다.
+     * @pre progress popup 표시 상태가 true인 frame에서 호출한다.
      */
     void renderProgressPopup();
 
@@ -503,8 +460,8 @@ private:
      * @brief 특정 window로 focus 이동을 몇 프레임 동안 예약한다.
      *
      * @param[in] target focus를 이동할 window 대상.
-     * @post m_PendingFocusTarget과 m_PendingFocusPassesRemaining이 갱신된다.
+     * @post focus request state의 target과 retry pass가 갱신된다.
      */
-    void requestFocus(FocusTarget target);
+    void requestFocus(windows::application::FocusTarget target);
 
 };

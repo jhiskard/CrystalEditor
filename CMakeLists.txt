@@ -103,6 +103,27 @@ add_executable(${PROJECT_NAME}
   webassembly/src/windows/infrastructure/legacy_app_window_controller.h
   webassembly/src/settings/application/settings_store.h
 
+  # Phase 4 리팩터링: App UI shell, menu, dialogs, window state, layout/focus, settings 책임 분리.
+  webassembly/src/ui/menu/main_menu_bar.cpp
+  webassembly/src/ui/menu/main_menu_bar.h
+  webassembly/src/ui/dialogs/about_dialog.cpp
+  webassembly/src/ui/dialogs/about_dialog.h
+  webassembly/src/ui/dialogs/progress_popup.cpp
+  webassembly/src/ui/dialogs/progress_popup.h
+  webassembly/src/ui/app_shell/dockspace_shell.cpp
+  webassembly/src/ui/app_shell/dockspace_shell.h
+  webassembly/src/ui/app_shell/layout_bar.cpp
+  webassembly/src/ui/app_shell/layout_bar.h
+  webassembly/src/windows/domain/window_state.h
+  webassembly/src/windows/application/focus_service.cpp
+  webassembly/src/windows/application/focus_service.h
+  webassembly/src/windows/application/layout_preset_service.cpp
+  webassembly/src/windows/application/layout_preset_service.h
+  webassembly/src/windows/application/window_visibility_store.cpp
+  webassembly/src/windows/application/window_visibility_store.h
+  webassembly/src/settings/application/default_ui_settings_provider.cpp
+  webassembly/src/settings/application/default_ui_settings_provider.h
+
   webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
   webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
