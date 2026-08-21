@@ -85,12 +85,70 @@ add_executable(${PROJECT_NAME}
   webassembly/src/file/infrastructure/host_import_bridge.cpp
   webassembly/src/file/infrastructure/host_import_bridge.h
 
+  # Phase 2 리팩터링: 아키텍처 골격 interface와 legacy adapter를 추가한다.
+  webassembly/src/file/domain/structure_export_format.h
+  webassembly/src/file/application/file_dialog.h
+  webassembly/src/file/application/structure_import_service.h
+  webassembly/src/file/application/structure_export_service.h
+  webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
+  webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
+  webassembly/src/viewer/application/render_invalidator.h
+  webassembly/src/viewer/application/scene_actor_gateway.h
+  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+  webassembly/src/windows/domain/window_id.h
+  webassembly/src/windows/application/window_controller.h
+  webassembly/src/windows/application/progress_reporter.h
+  webassembly/src/windows/infrastructure/legacy_app_window_controller.cpp
+  webassembly/src/windows/infrastructure/legacy_app_window_controller.h
+  webassembly/src/settings/application/settings_store.h
+
+  # Phase 5 리팩터링: File import/export/dialog/routing 책임 분리, host/export 계약 보존.
+  webassembly/src/file/domain/structure_file_kind.h
+  webassembly/src/file/domain/import_request.h
+  webassembly/src/file/domain/import_error.h
+  webassembly/src/file/domain/export_request.h
+  webassembly/src/file/application/file_actions.cpp
+  webassembly/src/file/application/file_actions.h
+  webassembly/src/file/application/file_format_registry.cpp
+  webassembly/src/file/application/file_format_registry.h
+  webassembly/src/file/application/structure_import_coordinator.cpp
+  webassembly/src/file/application/structure_import_coordinator.h
+  webassembly/src/file/application/structure_export_coordinator.cpp
+  webassembly/src/file/application/structure_export_coordinator.h
+  webassembly/src/file/application/structure_export_formatter.cpp
+  webassembly/src/file/application/structure_export_formatter.h
+  webassembly/src/ui/file/structure_import_dialogs.cpp
+  webassembly/src/ui/file/structure_import_dialogs.h
+  webassembly/src/ui/file/export_warning_dialog.cpp
+  webassembly/src/ui/file/export_warning_dialog.h
+
+  # Phase 4 리팩터링: App UI shell, menu, dialogs, window state, layout/focus, settings 책임 분리.
+  webassembly/src/ui/menu/main_menu_bar.cpp
+  webassembly/src/ui/menu/main_menu_bar.h
+  webassembly/src/ui/dialogs/about_dialog.cpp
+  webassembly/src/ui/dialogs/about_dialog.h
+  webassembly/src/ui/dialogs/progress_popup.cpp
+  webassembly/src/ui/dialogs/progress_popup.h
+  webassembly/src/ui/app_shell/dockspace_shell.cpp
+  webassembly/src/ui/app_shell/dockspace_shell.h
+  webassembly/src/ui/app_shell/layout_bar.cpp
+  webassembly/src/ui/app_shell/layout_bar.h
+  webassembly/src/windows/domain/window_state.h
+  webassembly/src/windows/application/focus_service.cpp
+  webassembly/src/windows/application/focus_service.h
+  webassembly/src/windows/application/layout_preset_service.cpp
+  webassembly/src/windows/application/layout_preset_service.h
+  webassembly/src/windows/application/window_visibility_store.cpp
+  webassembly/src/windows/application/window_visibility_store.h
+  webassembly/src/settings/application/default_ui_settings_provider.cpp
+  webassembly/src/settings/application/default_ui_settings_provider.h
+
   webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
   webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
   webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
   webassembly/src/file_loader.cpp             webassembly/src/file_loader.h
-
   webassembly/src/bind_function.cpp
   webassembly/src/lcrs_tree.cpp               webassembly/src/lcrs_tree.h
   webassembly/src/mesh.cpp                    webassembly/src/mesh.h
@@ -150,8 +208,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/ui/cell_info_ui.h 
   webassembly/src/atoms/ui/bz_plot_ui.cpp 
   webassembly/src/atoms/ui/bz_plot_ui.h 
-  # webassembly/src/atoms/ui/atoms_template_main_window_ui.cpp 
-  # webassembly/src/atoms/ui/atoms_template_main_window_ui.h 
   webassembly/src/atoms/ui/ui_color_utils.h
   # Charge Density 관련 파일 추가
   webassembly/src/atoms/ui/charge_density_ui.cpp
@@ -233,6 +289,8 @@ list(APPEND EMSCRIPTEN_LINK_OPTIONS
 )
 
 if (WB_USE_PTHREADS)
+  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
   list(APPEND EMSCRIPTEN_LINK_OPTIONS
     "SHELL:-sUSE_PTHREADS=1"
     "SHELL:-sPTHREAD_POOL_SIZE=5"
@@ -244,6 +302,8 @@ if (WB_USE_PTHREADS)
     "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
   )
 else ()
+  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
   list(APPEND EMSCRIPTEN_LINK_OPTIONS
     "SHELL:-sUSE_PTHREADS=0"
     "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    

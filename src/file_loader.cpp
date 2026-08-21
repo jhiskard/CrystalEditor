@@ -1,13 +1,11 @@
 /**
  * @file file_loader.cpp
- * @brief FileLoader singleton의 WASM 파일 입력, format routing, parser thread, scene apply, export bridge를 구현한다.
+ * @brief FileLoader singleton의 legacy facade, parser thread, scene apply callback을 구현한다.
  *
  * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
- * thread apply callback으로 연결하는 구현부이다. 일반 mesh 파일은 VTK/UNV reader를 거쳐
- * MeshManager/VtkViewer로 전달하고, 구조 파일은 XSF/XSF grid/CHGCAR/POSCAR/CIF/MOL/FDF 판별 후
- * AtomsTemplate과 ChargeDensityUI 상태에 적용한다. 헤더에는 FileLoader의 API 계약과 상태 의미를
- * 기록하고, 이 파일에는 WebAssembly bridge, namespace-local helper, 긴 import 함수의 처리 단계를
- * 별도로 설명한다.
+ * thread apply callback으로 연결하는 구현부이다. Phase 5에서 structure import 결정/routing,
+ * export formatter/coordinator, popup renderer를 file/application 및 ui/file로 분리했고,
+ * 이 파일은 embind public API 이름과 parser apply callback, replace rollback state를 보존한다.
  */
 #include "file_loader.h"
 #include "config/log_config.h"
@@ -19,32 +17,22 @@
 #include "atoms/atoms_template.h"
 #include "atoms/infrastructure/file_io_manager.h"
 #include "atoms/domain/atom_manager.h"
-#include "atoms/domain/element_database.h"
-#include "atoms/domain/cell_manager.h"
 #include "atoms/ui/charge_density_ui.h"
-#include "atoms/infrastructure/poscar_parser.h"
-#include "atoms/infrastructure/vasp_structure_parser.h"
-#include "atoms/infrastructure/fdf_structure_parser.h"
-#include "file/infrastructure/host_export_bridge.h"
+#include "file/application/structure_export_coordinator.h"
+#include "file/application/structure_import_coordinator.h"
 #include "file/infrastructure/host_import_bridge.h"
+#include "ui/file/export_warning_dialog.h"
+#include "ui/file/structure_import_dialogs.h"
 
 // Emscripten
 #include <emscripten/emscripten.h>
 #include <emscripten/threading.h>
 
-// ImGui
-#include <imgui.h>
-
 // Standard library
 #include <algorithm>
 #include <array>
-#include <cfloat>
-#include <cctype>
 #include <cmath>
-#include <fstream>
-#include <iomanip>
 #include <memory>
-#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -64,10 +52,9 @@
 
 #include "atoms/infrastructure/chgcar_parser.h"
 
-// Phase 1 리팩터링: 이 위치에 있던 WebAssembly export/integrate EM_JS bridge
-// (`download_text_file`, `post_xsf_to_api`)는 host API 접근 책임을 분리하기 위해
-// `src/file/infrastructure/host_export_bridge.cpp`로 이동했다. FileLoader는 아래
-// ExportStructure()/IntegrateXSF()에서 file::infrastructure adapter API만 호출한다.
+// Phase 5 책임 분리: 이 위치에 있던 export formatter와 format detector는
+// file/application으로 이동했다. FileLoader는 embind와 legacy callback 계약을 보존하는
+// facade로 남아 parser apply/rollback 상태만 직접 다룬다.
 std::unordered_map<std::string, FILE*> FileLoader::s_FileMap;
 
 namespace {
@@ -136,265 +123,6 @@ struct StructureImportErrorTask {
     std::string message;
     std::string filePath;
 };
-
-/**
- * @brief export text를 만들 때 필요한 atom symbol과 Cartesian position snapshot.
- */
-struct ExportAtom {
-    std::string symbol;
-    float position[3] {0.0f, 0.0f, 0.0f};
-};
-
-/**
- * @brief XSF/CIF/MOL export formatter가 공유하는 단일 structure snapshot.
- */
-struct ExportData {
-    std::string name;
-    int32_t structureId = -1;
-    float cell[3][3] {
-        {1.0f, 0.0f, 0.0f},
-        {0.0f, 1.0f, 0.0f},
-        {0.0f, 0.0f, 1.0f}
-    };
-    bool hasCell = false;
-    std::vector<ExportAtom> atoms;
-};
-
-/**
- * @brief export 대상 structure id와 기본 파일명을 함께 전달하는 선택 결과.
- */
-struct StructureSelection {
-    int32_t id = -1;
-    std::string name;
-};
-
-std::string trimExtension(const std::string& name);
-
-/**
- * @brief 현재 AtomsTemplate selection이 export 가능한 단일 structure인지 확인한다.
- */
-bool resolveSingleStructure(StructureSelection& out) {
-    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    const int32_t id = atomsTemplate.GetCurrentStructureId();
-
-    if (id < 0) {
-        SPDLOG_WARN("ExportStructure: no current structure id");
-        return false;
-    }
-
-    out.id = id;
-    out.name = atomsTemplate.GetLoadedFileName();
-
-    if (out.name.empty()) {
-        out.name = "structure";
-    }
-
-    out.name = trimExtension(out.name);
-
-    return true;
-}
-
-/**
- * @brief path separator 뒤의 확장자만 제거해 export 기본 파일명을 만든다.
- */
-std::string trimExtension(const std::string& name) {
-    if (name.empty()) {
-        return name;
-    }
-    const size_t slashPos = name.find_last_of("/\\");
-    const size_t dotPos = name.find_last_of('.');
-    if (dotPos == std::string::npos) {
-        return name;
-    }
-    if (slashPos != std::string::npos && dotPos < slashPos) {
-        return name;
-    }
-    return name.substr(0, dotPos);
-}
-
-/**
- * @brief 확장자 앞 점 유무와 빈 기본명을 보정해 최종 export 파일명을 만든다.
- */
-std::string makeExportFileName(const std::string& baseName, const char* extension) {
-    std::string trimmed = baseName;
-    if (trimmed.empty()) {
-        trimmed = "structure";
-    }
-    std::string ext = extension ? extension : "";
-    if (!ext.empty() && ext.front() != '.') {
-        ext = "." + ext;
-    }
-    return trimmed + ext;
-}
-
-/**
- * @brief domain 전역 atom/cell 상태에서 export formatter용 structure snapshot을 수집한다.
- */
-bool collectExportData(const StructureSelection& selection, ExportData& out) {
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    out.structureId = selection.id;
-    out.name = selection.name;
-
-    out.hasCell = atoms::domain::hasUnitCell();
-
-    if (out.hasCell) {
-        atoms::domain::getCellMatrix(out.cell);
-    }
-
-    for (const auto& atom : atoms::domain::createdAtoms) {
-        if (atom.atomType != atoms::domain::AtomType::ORIGINAL) {
-            continue;
-        }
-        if (out.structureId >= 0 && atom.structureId != out.structureId) {
-            continue;
-        }
-        ExportAtom exportAtom;
-        exportAtom.symbol = atom.symbol;
-        exportAtom.position[0] = atom.position[0];
-        exportAtom.position[1] = atom.position[1];
-        exportAtom.position[2] = atom.position[2];
-        out.atoms.push_back(std::move(exportAtom));
-    }
-
-    return !out.atoms.empty();
-}
-
-/**
- * @brief ExportData를 XSF CRYSTAL/PRIMVEC/PRIMCOORD text로 직렬화한다.
- */
-std::string buildXSFContent(const ExportData& data) {
-    std::ostringstream oss;
-    oss.setf(std::ios::fixed);
-    oss << "CRYSTAL\n";
-    oss << "PRIMVEC\n";
-    for (int i = 0; i < 3; ++i) {
-        oss << std::setprecision(8)
-            << data.cell[i][0] << " "
-            << data.cell[i][1] << " "
-            << data.cell[i][2] << "\n";
-    }
-    oss << "PRIMCOORD\n";
-    oss << data.atoms.size() << " 1\n";
-
-    const auto& elementDB = atoms::domain::ElementDatabase::getInstance();
-    for (const auto& atom : data.atoms) {
-        int atomicNumber = elementDB.getAtomicNumber(atom.symbol);
-        if (atomicNumber < 0) {
-            atomicNumber = 0;
-        }
-        oss << atomicNumber << " "
-            << std::setprecision(8)
-            << atom.position[0] << " "
-            << atom.position[1] << " "
-            << atom.position[2] << "\n";
-    }
-    return oss.str();
-}
-
-/**
- * @brief float[3] vector 길이를 double precision으로 계산한다.
- */
-double vectorLength(const float v[3]) {
-    return std::sqrt(static_cast<double>(v[0]) * v[0] +
-                     static_cast<double>(v[1]) * v[1] +
-                     static_cast<double>(v[2]) * v[2]);
-}
-
-/**
- * @brief 두 float[3] vector의 dot product를 double precision으로 계산한다.
- */
-double vectorDot(const float a[3], const float b[3]) {
-    return static_cast<double>(a[0]) * b[0] +
-           static_cast<double>(a[1]) * b[1] +
-           static_cast<double>(a[2]) * b[2];
-}
-
-constexpr double kPi = 3.14159265358979323846;
-
-/**
- * @brief 두 lattice vector 사이의 각도를 degree 단위로 계산한다.
- */
-double angleDeg(const float a[3], const float b[3]) {
-    const double lenA = vectorLength(a);
-    const double lenB = vectorLength(b);
-    if (lenA <= 0.0 || lenB <= 0.0) {
-        return 90.0;
-    }
-    double cosTheta = vectorDot(a, b) / (lenA * lenB);
-    cosTheta = std::clamp(cosTheta, -1.0, 1.0);
-    return std::acos(cosTheta) * 180.0 / kPi;
-}
-
-/**
- * @brief ExportData를 minimal P1 CIF text로 직렬화한다.
- */
-std::string buildCIFContent(const ExportData& data) {
-    std::ostringstream oss;
-    oss.setf(std::ios::fixed);
-    const double aLen = vectorLength(data.cell[0]);
-    const double bLen = vectorLength(data.cell[1]);
-    const double cLen = vectorLength(data.cell[2]);
-    const double alpha = angleDeg(data.cell[1], data.cell[2]);
-    const double beta = angleDeg(data.cell[0], data.cell[2]);
-    const double gamma = angleDeg(data.cell[0], data.cell[1]);
-
-    std::string name = data.name.empty() ? "structure" : data.name;
-    oss << "data_" << name << "\n";
-    oss << "_symmetry_space_group_name_H-M    'P 1'\n";
-    oss << "_cell_length_a    " << std::setprecision(6) << aLen << "\n";
-    oss << "_cell_length_b    " << std::setprecision(6) << bLen << "\n";
-    oss << "_cell_length_c    " << std::setprecision(6) << cLen << "\n";
-    oss << "_cell_angle_alpha " << std::setprecision(6) << alpha << "\n";
-    oss << "_cell_angle_beta  " << std::setprecision(6) << beta << "\n";
-    oss << "_cell_angle_gamma " << std::setprecision(6) << gamma << "\n";
-    oss << "loop_\n";
-    oss << "_atom_site_label\n";
-    oss << "_atom_site_type_symbol\n";
-    oss << "_atom_site_fract_x\n";
-    oss << "_atom_site_fract_y\n";
-    oss << "_atom_site_fract_z\n";
-
-    float inv[3][3];
-    atoms::domain::calculateInverseMatrix(data.cell, inv);
-    int index = 1;
-    for (const auto& atom : data.atoms) {
-        float frac[3] = {0.0f, 0.0f, 0.0f};
-        atoms::domain::cartesianToFractional(atom.position, frac, inv);
-        oss << atom.symbol << index << " " << atom.symbol << " "
-            << std::setprecision(6)
-            << frac[0] << " " << frac[1] << " " << frac[2] << "\n";
-        ++index;
-    }
-
-    return oss.str();
-}
-
-/**
- * @brief ExportData를 bond 정보가 없는 MDL MOL V2000 text로 직렬화한다.
- */
-std::string buildMOLContent(const ExportData& data) {
-    std::ostringstream oss;
-    oss.setf(std::ios::fixed);
-    std::string name = data.name.empty() ? "structure" : data.name;
-    oss << name << "\n";
-    oss << "Crystal-Viewer\n\n";
-
-    const int atomCount = static_cast<int>(data.atoms.size());
-    oss << std::setw(3) << atomCount
-        << std::setw(3) << 0
-        << "  0  0  0  0  0  0  0  0  0  0999 V2000\n";
-
-    for (const auto& atom : data.atoms) {
-        oss << std::setw(10) << std::setprecision(4) << atom.position[0]
-            << std::setw(10) << std::setprecision(4) << atom.position[1]
-            << std::setw(10) << std::setprecision(4) << atom.position[2]
-            << " " << std::setw(2) << atom.symbol
-            << " 0  0  0  0  0  0  0  0  0  0  0  0\n";
-    }
-    oss << "M  END\n";
-    return oss.str();
-}
-
 
 /**
  * @brief pthread build에서는 main runtime thread에 동기 실행을 요청하고, non-pthread build에서는 즉시 실행한다.
@@ -596,216 +324,6 @@ vtkSmartPointer<vtkImageData> resampleStructuredGridToImage(
 }
 
 /**
- * @brief 자동 구조 import routing에서 사용하는 내부 파일 종류.
- */
-enum class StructureFileKind {
-    XsfGrid,
-    Chgcar,
-    Xsf,
-    Poscar,
-    Cif,
-    Mol,
-    Fdf,
-    Unknown
-};
-
-/**
- * @brief format detector에서 한 줄 단위 token 검사를 위해 양끝 공백을 제거한다.
- */
-std::string trimCopy(const std::string& value) {
-    const size_t first = value.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) {
-        return "";
-    }
-    const size_t last = value.find_last_not_of(" \t\r\n");
-    return value.substr(first, last - first + 1);
-}
-
-/**
- * @brief 공백 기준 token vector를 만든다.
- */
-std::vector<std::string> splitTokens(const std::string& value) {
-    std::vector<std::string> tokens;
-    std::istringstream iss(value);
-    std::string token;
-    while (iss >> token) {
-        tokens.push_back(token);
-    }
-    return tokens;
-}
-
-/**
- * @brief 파일명 확장자를 lower-case로 추출한다.
- */
-std::string fileExtensionLower(const std::string& fileName) {
-    const size_t dot = fileName.find_last_of('.');
-    if (dot == std::string::npos || dot + 1 >= fileName.size()) {
-        return "";
-    }
-    std::string extension = fileName.substr(dot + 1);
-    StringUtils::ToLower(extension);
-    return extension;
-}
-
-/**
- * @brief POSCAR/CHGCAR grid shape 판별용 signed integer token 여부를 검사한다.
- */
-bool isIntegerToken(const std::string& token) {
-    if (token.empty()) {
-        return false;
-    }
-    size_t i = 0;
-    if (token[0] == '-' || token[0] == '+') {
-        i = 1;
-    }
-    if (i >= token.size()) {
-        return false;
-    }
-    for (; i < token.size(); ++i) {
-        if (!std::isdigit(static_cast<unsigned char>(token[i]))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/**
- * @brief VASP volumetric grid dimension line인지 확인한다.
- */
-bool isVaspGridShapeLine(const std::string& line) {
-    const auto tokens = splitTokens(line);
-    if (tokens.size() != 3) {
-        return false;
-    }
-    if (!isIntegerToken(tokens[0]) || !isIntegerToken(tokens[1]) || !isIntegerToken(tokens[2])) {
-        return false;
-    }
-    try {
-        return std::stoi(tokens[0]) > 0 &&
-               std::stoi(tokens[1]) > 0 &&
-               std::stoi(tokens[2]) > 0;
-    } catch (...) {
-        return false;
-    }
-}
-
-/**
- * @brief XSF DATAGRID_3D token 포함 여부를 빠르게 확인한다.
- */
-bool containsDatagrid3d(const std::string& filePath) {
-    std::ifstream fin(filePath);
-    if (!fin) {
-        return false;
-    }
-    std::string line;
-    while (std::getline(fin, line)) {
-        if (line.find("DATAGRID_3D") != std::string::npos) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/**
- * @brief VASP 구조 block 뒤에 volumetric grid shape가 이어지는 CHGCAR 계열 파일인지 추정한다.
- */
-bool looksLikeChgcar(const std::string& filePath) {
-    std::ifstream file(filePath);
-    if (!file.is_open()) {
-        return false;
-    }
-
-    auto structure = atoms::infrastructure::VaspStructureParser::parse(file);
-    if (!structure.success) {
-        return false;
-    }
-
-    std::string line;
-    while (std::getline(file, line)) {
-        const std::string trimmed = trimCopy(line);
-        if (trimmed.empty()) {
-            continue;
-        }
-        return isVaspGridShapeLine(trimmed);
-    }
-    return false;
-}
-
-/**
- * @brief 확장자가 없더라도 PRIMVEC와 PRIMCOORD/ATOMS token으로 XSF 구조 파일인지 추정한다.
- */
-bool looksLikeXsfStructure(const std::string& filePath) {
-    std::ifstream file(filePath);
-    if (!file.is_open()) {
-        return false;
-    }
-
-    bool hasPrimvec = false;
-    bool hasPrimcoordOrAtoms = false;
-    std::string token;
-    while (file >> token) {
-        if (token == "PRIMVEC") {
-            hasPrimvec = true;
-        } else if (token == "PRIMCOORD" || token == "ATOMS") {
-            hasPrimcoordOrAtoms = true;
-        }
-        if (hasPrimvec && hasPrimcoordOrAtoms) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/**
- * @brief 파일 내용과 파일명 관례를 함께 사용해 구조 파일 format을 결정한다.
- */
-StructureFileKind detectStructureFileKind(const std::string& filePath, const std::string& fileName) {
-    if (containsDatagrid3d(filePath)) {
-        return StructureFileKind::XsfGrid;
-    }
-
-    const std::string extension = fileExtensionLower(fileName);
-    if (extension == "xsf") {
-        return StructureFileKind::Xsf;
-    }
-
-    if (extension == "cif") {
-        return StructureFileKind::Cif;
-    }
-
-    if (extension == "mol") {
-        return StructureFileKind::Mol;
-    }
-
-    if (extension == "fdf") {
-        return StructureFileKind::Fdf;
-    }
-
-    if (looksLikeChgcar(filePath)) {
-        return StructureFileKind::Chgcar;
-    }
-
-    if (looksLikeXsfStructure(filePath)) {
-        return StructureFileKind::Xsf;
-    }
-
-    if (atoms::infrastructure::FdfStructureParser::looksLikeFdfStructureFile(filePath)) {
-        return StructureFileKind::Fdf;
-    }
-
-    std::string fileLower = fileName;
-    StringUtils::ToLower(fileLower);
-    if (fileLower == "poscar" || fileLower == "contcar" ||
-        fileLower.find("poscar") != std::string::npos ||
-        fileLower.find("contcar") != std::string::npos ||
-        atoms::infrastructure::VaspStructureParser::looksLikePoscarFile(filePath)) {
-        return StructureFileKind::Poscar;
-    }
-
-    return StructureFileKind::Unknown;
-}
-
-/**
  * @brief token 배열에서 연속된 세 float 값을 읽는다.
  */
 bool parseFloat3(const std::vector<std::string>& tokens,
@@ -880,17 +398,28 @@ FileLoader::~FileLoader() {
 }
 
 void FileLoader::RequestOpenStructureImport() {
-    // 이전에 취소된 replace import 요청의 one-shot 상태를 먼저 지운다.
-    m_ReplaceSceneOnNextStructureImport = false;
-    m_DeferredStructureFileName.clear();
-
-    // scene이 비어 있으면 확인 없이 바로 파일 선택으로 들어가고, 기존 mesh/atoms/grid가 있으면
-    // 다음 RenderXsfGridImportPopups()에서 사용자 확인을 받는다.
-    if (!hasSceneDataForStructureImport()) {
+    file::application::StructureImportRuntime runtime {
+        m_ReplaceSceneOnNextStructureImport,
+        m_ShowStructureReplacePopup,
+        m_DeferredStructureFileName
+    };
+    runtime.hasSceneData = [this]() {
+        return hasSceneDataForStructureImport();
+    };
+    runtime.openStructureDialog = [this]() {
         OpenStructureFileBrowser();
-        return;
-    }
-    m_ShowStructureReplacePopup = true;
+    };
+    runtime.beginReplaceTransaction = [this]() {
+        beginReplaceSceneImportTransaction();
+    };
+    runtime.processStructureFile = [this](const std::string& requestedFileName) {
+        processStructureFileInBackground(requestedFileName);
+    };
+    runtime.showProgressPopup = [](bool show) {
+        App::Instance().ShowProgressPopup(show);
+    };
+
+    file::application::StructureImportCoordinator::RequestOpenStructureImport(runtime);
 }
 
 bool FileLoader::hasSceneDataForStructureImport() const {
@@ -1056,47 +585,7 @@ void FileLoader::rollbackFailedStructureImport(int32_t importedStructureId) {
 void FileLoader::OpenFileBrowser(bool useMainThread) {
     // 일반 mesh loader는 확장자로 .vtk/.vtu/.unv만 제한한다. 구조 파일은
     // OpenStructureFileBrowser()의 자동 format routing 경로를 사용한다.
-    EM_ASM({
-        let fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.multiple = false;
-        fileInput.accept = '.vtk, .vtu, .unv';
-        fileInput.onchange = () => {
-            if (fileInput.files.length == 0) {
-                return;
-            }
-            const file = fileInput.files[0];
-            
-            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
-            VtkModule.showProgressPopup(true);
-
-            // 선택 파일은 먼저 MemFS root에 올린 뒤 C++ loader에 파일명만 전달한다.
-            const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
-            reader.onload = () => {
-                try {
-                    const data = new Uint8Array(reader.result);
-                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
-
-                    const useMainThread = $0;
-                    if (useMainThread === 1) {
-                        VtkModule.loadArrayBuffer(file.name, true);
-                        VtkModule.showProgressPopup(false);
-                    }
-                    else if (useMainThread === 0) {
-                        VtkModule.processFileInBackground(file.name, true);
-                    }
-                }
-                catch (e) {
-                    console.error("File loading error", e);
-                }
-            };
-            reader.onerror = (e) => {
-                console.error("File reading error", e);
-            };
-        };
-        fileInput.click();
-    }, useMainThread);
+    file::infrastructure::OpenBrowserMeshFileDialog(useMainThread);
 }
 
 void FileLoader::OpenStructureFileBrowser() {
@@ -1109,80 +598,13 @@ void FileLoader::OpenStructureFileBrowser() {
 
 void FileLoader::OpenXSFFileBrowser() {
     // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
-    EM_ASM({
-        let fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.multiple = false;
-        fileInput.accept = '.xsf';
-        fileInput.onchange = () => {
-            if (fileInput.files.length == 0) {
-                return;
-            }
-            const file = fileInput.files[0];
-            
-            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
-            VtkModule.showProgressPopup(true);
-
-            // 현재 구현은 .xsf를 LoadArrayBuffer()로 넘기고, C++에서 다시 XSF structure 경로로 분기한다.
-            const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
-            reader.onload = () => {
-                try {
-                    const data = new Uint8Array(reader.result);
-                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
-                    VtkModule.loadArrayBuffer(file.name, true);
-                }
-                catch (e) {
-                    console.error("XSF file loading error", e);
-                    VtkModule.showProgressPopup(false);
-                }
-            };
-            reader.onerror = (e) => {
-                console.error("File reading error", e);
-                VtkModule.showProgressPopup(false);
-            };
-        };
-        fileInput.click();
-    });
+    file::infrastructure::OpenBrowserXsfFileDialog();
 }
 
 void FileLoader::OpenXSFGridFileBrowser() {
     // DATAGRID_3D 전용 entry는 XSF 구조 import와 달리 grid mesh와 ChargeDensityUI entry 생성을
     // 우선하는 ApplyXSFGridParseResult() 경로로 보낸다.
-    EM_ASM({
-        let fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.multiple = false;
-        fileInput.accept = '.xsf';
-        fileInput.onchange = () => {
-            if (fileInput.files.length == 0) {
-                return;
-            }
-            const file = fileInput.files[0];
-
-            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
-            VtkModule.showProgressPopup(true);
-
-            const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
-            reader.onload = () => {
-                try {
-                    const data = new Uint8Array(reader.result);
-                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
-                    VtkModule.handleXSFGridFile(file.name);
-                }
-                catch (e) {
-                    console.error("XSF grid file loading error", e);
-                    VtkModule.showProgressPopup(false);
-                }
-            };
-            reader.onerror = (e) => {
-                console.error("File reading error", e);
-                VtkModule.showProgressPopup(false);
-            };
-        };
-        fileInput.click();
-    });
+    file::infrastructure::OpenBrowserXsfGridFileDialog();
 }
 
 void FileLoader::handleXSFFile(const std::string& fileName) {
@@ -1226,24 +648,30 @@ void FileLoader::handleXSFGridFile(const std::string& fileName) {
 }
 
 void FileLoader::handleStructureFile(const std::string& fileName) {
-    // 외부 메시지나 file input으로 이미 MemFS에 올라온 파일도 replace 확인 전에는 parsing을 시작하지
-    // 않고 deferred 상태로 보관한다.
-    if (!m_ReplaceSceneOnNextStructureImport && hasSceneDataForStructureImport()) {
-        m_DeferredStructureFileName = fileName;
-        m_ShowStructureReplacePopup = true;
-        App::Instance().ShowProgressPopup(false);
-        return;
-    }
-
-    // 사용자가 기존 scene 교체를 승인한 경우 새 import 성공/실패에 맞춰 finalize 또는 rollback할 수
-    // 있도록 transaction snapshot을 시작한다.
-    if (m_ReplaceSceneOnNextStructureImport) {
+    file::application::StructureImportRuntime runtime {
+        m_ReplaceSceneOnNextStructureImport,
+        m_ShowStructureReplacePopup,
+        m_DeferredStructureFileName
+    };
+    runtime.hasSceneData = [this]() {
+        return hasSceneDataForStructureImport();
+    };
+    runtime.openStructureDialog = [this]() {
+        OpenStructureFileBrowser();
+    };
+    runtime.beginReplaceTransaction = [this]() {
         beginReplaceSceneImportTransaction();
-        m_ReplaceSceneOnNextStructureImport = false;
-    }
+    };
+    runtime.processStructureFile = [this](const std::string& requestedFileName) {
+        processStructureFileInBackground(requestedFileName);
+    };
+    runtime.showProgressPopup = [](bool show) {
+        App::Instance().ShowProgressPopup(show);
+    };
 
-    // 실제 format 판별과 parser 선택은 thread 사용 여부에 따라 processStructureFileInBackground()가 처리한다.
-    processStructureFileInBackground(fileName);
+    file::application::StructureImportCoordinator::HandleStructureFile(
+        runtime,
+        file::domain::ImportRequest{fileName});
 }
 
 void FileLoader::LoadArrayBuffer(const std::string& fileName, bool deleteFile) {
@@ -1363,59 +791,7 @@ Mesh* FileLoader::readUnvFile(const std::string& fileName) {
 void FileLoader::OpenFileStreamingBrowser(bool useMainThread) {
     // File System Access API를 지원하는 browser에서는 파일 stream을 직접 읽어 WASM heap buffer와
     // WriteChunk()를 반복 호출한다.
-    EM_ASM({
-        (async () => {
-            try {
-                const [fileHandle] = await window.showOpenFilePicker({
-                    types: [
-                      {
-                        description: "Mesh files",
-                        accept: {
-                          "application/octet-stream": [".vtk", ".vtu", ".unv"],
-                          "text/plain": [".vtk", ".vtu", ".unv"]
-                        }
-                      }
-                    ],
-                    excludeAcceptAllOption: true,
-                    multiple: false
-                });
-                const file = await fileHandle.getFile();
-                const stream = file.stream();
-                const reader = stream.getReader();
-                
-                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
-                VtkModule.showProgressPopup(true);
-
-                // JS chunk -> WASM heap -> C FILE* 순서로 복사한 뒤 즉시 heap buffer를 해제한다.
-                let offset = 0;
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) {
-                        break;
-                    }
-                    
-                    const buffer = VtkModule._malloc(value.length);
-                    VtkModule.HEAPU8.set(value, buffer);
-                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
-                    VtkModule._free(buffer);
-
-                    offset += value.length;
-                    console.log(`Read ${offset} bytes from file: ${file.name} - ${(offset/file.size * 100).toFixed(2)}%`);
-                }
-
-                const useMainThread = $0;
-                if (useMainThread === 1) {
-                    VtkModule.loadArrayBuffer(file.name, true);
-                    VtkModule.showProgressPopup(false);
-                }
-                else if (useMainThread === 0) {
-                    VtkModule.processFileInBackground(file.name, true);
-                }
-            } catch (e) {
-                console.error("File reading error:", e);
-            }
-        })();
-    }, useMainThread);
+    file::infrastructure::OpenBrowserMeshStreamingFileDialog(useMainThread);
 }
 
 void FileLoader::WriteChunk(const std::string& fileName, int32_t offset, uintptr_t data, int32_t length) {
@@ -1522,71 +898,39 @@ void FileLoader::processStructureFileInBackground(const std::string& fileName) {
 
 void FileLoader::routeStructureFileInBackground(const std::string& fileName) {
     const std::string filePath = "/" + fileName;
-    try {
-        // 확장자보다 content marker를 우선해 XSF grid, CHGCAR, no-extension POSCAR 같은 파일을
-        // 일반 구조 import entry 하나에서 처리한다.
-        const StructureFileKind kind = detectStructureFileKind(filePath, fileName);
 
-        // parser는 format별 process...InBackground()가 담당하고, 여기서는 routing 실패만 popup payload로 변환한다.
-        switch (kind) {
-            case StructureFileKind::XsfGrid:
-                SPDLOG_INFO("Detected DATAGRID_3D in structure file: {}", fileName);
-                processXSFGridFileInBackground(fileName);
-                return;
-            case StructureFileKind::Chgcar:
-                SPDLOG_INFO("Detected CHGCAR structure file: {}", fileName);
-                processChgcarFileInBackground(fileName);
-                return;
-            case StructureFileKind::Xsf:
-                SPDLOG_INFO("Detected XSF structure file: {}", fileName);
-                processXSFFileInBackground(fileName);
-                return;
-            case StructureFileKind::Poscar:
-                SPDLOG_INFO("Detected POSCAR/CONTCAR structure file: {}", fileName);
-                processPOSCARFileInBackground(fileName);
-                return;
-            case StructureFileKind::Cif:
-                SPDLOG_INFO("Detected CIF structure file: {}", fileName);
-                processCIFFileInBackground(fileName);
-                return;
-            case StructureFileKind::Mol:
-                SPDLOG_INFO("Detected MOL structure file: {}", fileName);
-                processMOLFileInBackground(fileName);
-                return;
-            case StructureFileKind::Fdf:
-                SPDLOG_INFO("Detected FDF structure file: {}", fileName);
-                processFDFFileInBackground(fileName);
-                return;
-            case StructureFileKind::Unknown:
-                break;
-        }
+    file::application::StructureImportRoutingHandlers handlers;
+    handlers.processXsfGrid = [this, fileName]() {
+        processXSFGridFileInBackground(fileName);
+    };
+    handlers.processChgcar = [this, fileName]() {
+        processChgcarFileInBackground(fileName);
+    };
+    handlers.processXsf = [this, fileName]() {
+        processXSFFileInBackground(fileName);
+    };
+    handlers.processPoscar = [this, fileName]() {
+        processPOSCARFileInBackground(fileName);
+    };
+    handlers.processCif = [this, fileName]() {
+        processCIFFileInBackground(fileName);
+    };
+    handlers.processMol = [this, fileName]() {
+        processMOLFileInBackground(fileName);
+    };
+    handlers.processFdf = [this, fileName]() {
+        processFDFFileInBackground(fileName);
+    };
+    handlers.reportError = [](file::domain::ImportError error) {
+        auto* task = new StructureImportErrorTask{
+            std::move(error.title),
+            std::move(error.message),
+            std::move(error.filePath)
+        };
+        runInMainRuntimeThreadAsync(ApplyStructureImportError, task);
+    };
 
-        // 어느 detector에도 걸리지 않으면 main runtime thread에서 error popup과 임시 파일 삭제를 처리한다.
-        auto* task = new StructureImportErrorTask{
-            "Import Structure Failed",
-            "Unsupported structure file format. Expected XSF, XSF DATAGRID_3D, CHGCAR, POSCAR, CONTCAR, CIF, MOL, or FDF.",
-            filePath
-        };
-        runInMainRuntimeThreadAsync(ApplyStructureImportError, task);
-    } catch (const std::exception& e) {
-        // format detector가 file stream이나 parser preview에서 예외를 던진 경우도 UI thread popup으로 통일한다.
-        SPDLOG_ERROR("Error routing structure file {}: {}", fileName, e.what());
-        auto* task = new StructureImportErrorTask{
-            "Import Structure Failed",
-            e.what(),
-            filePath
-        };
-        runInMainRuntimeThreadAsync(ApplyStructureImportError, task);
-    } catch (...) {
-        // 알 수 없는 예외는 상세 정보 없이도 replace transaction rollback과 progress popup close가 보장되도록 한다.
-        SPDLOG_ERROR("Unknown error routing structure file {}", fileName);
-        auto* task = new StructureImportErrorTask{
-            "Import Structure Failed",
-            "Unexpected error while routing the selected structure file.",
-            filePath
-        };
-        runInMainRuntimeThreadAsync(ApplyStructureImportError, task);
-    }
+    file::application::StructureImportCoordinator::RouteStructureFile(fileName, filePath, handlers);
 }
 
 void FileLoader::processXSFFileInBackground(const std::string& fileName) {
@@ -2642,161 +1986,69 @@ bool FileLoader::applyXsfGridAtomsPayload(const XsfGridAtomsPayload& payload, bo
 }
 
 void FileLoader::RenderXsfGridImportPopups() {
-    // 구조 import 요청 시 기존 scene이 있으면 먼저 전체 scene 교체 여부를 확인한다.
-    if (m_ShowStructureReplacePopup) {
-        ImGui::OpenPopup("Clear Current Data and Import?");
-        m_ShowStructureReplacePopup = false;
-    }
-    ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
-    if (ImGui::BeginPopupModal("Clear Current Data and Import?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::TextWrapped("Viewer is not empty.");
-        ImGui::TextWrapped("Do you want to clear all current data and continue importing?");
+    ui::file::StructureImportDialogState state {
+        m_ShowStructureReplacePopup,
+        m_ShowStructureImportErrorPopup,
+        m_StructureImportErrorTitle,
+        m_StructureImportErrorMessage,
+        m_ShowXsfGridReplacePopup,
+        m_ShowXsfGridCellWarningPopup,
+        m_XsfGridCellWarningText
+    };
 
-        if (ImGui::Button("Yes")) {
-            // 이미 MemFS에 올라온 deferred 파일이 있으면 progress popup을 복원하고 즉시 import를 재개한다.
-            if (!m_DeferredStructureFileName.empty()) {
-                m_ReplaceSceneOnNextStructureImport = true;
-                App::Instance().SetProgressPopupText(
-                    "Loading structure file",
-                    "File(" + m_DeferredStructureFileName + ") is loading, please wait...");
-                App::Instance().ShowProgressPopup(true);
-                const std::string deferredFileName = m_DeferredStructureFileName;
-                m_DeferredStructureFileName.clear();
-                handleStructureFile(deferredFileName);
-            } else {
-                // 메뉴에서 시작한 import라면 replace flag만 세우고 파일 선택 dialog를 연다.
-                m_ReplaceSceneOnNextStructureImport = true;
-                OpenStructureFileBrowser();
-            }
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("No")) {
-            // 사용자가 교체를 취소하면 deferred MemFS 파일도 제거해 다음 import와 충돌하지 않게 한다.
-            m_ReplaceSceneOnNextStructureImport = false;
-            if (!m_DeferredStructureFileName.empty()) {
-                const std::string memfsPath = "/" + m_DeferredStructureFileName;
-                std::remove(memfsPath.c_str());
-                m_DeferredStructureFileName.clear();
-            }
-            App::Instance().ShowProgressPopup(false);
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
-
-    // parser 또는 apply callback에서 남긴 구조 import 실패 메시지를 modal로 표시한다.
-    if (m_ShowStructureImportErrorPopup) {
-        ImGui::OpenPopup("Import Structure Failed");
-        m_ShowStructureImportErrorPopup = false;
-    }
-    ImGui::SetNextWindowSizeConstraints(ImVec2(540.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
-    if (ImGui::BeginPopupModal("Import Structure Failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        if (!m_StructureImportErrorTitle.empty()) {
-            ImGui::TextUnformatted(m_StructureImportErrorTitle.c_str());
-            ImGui::Separator();
-        }
-        if (m_StructureImportErrorMessage.empty()) {
-            ImGui::TextWrapped("The selected structure file could not be imported.");
+    ui::file::StructureImportDialogCallbacks callbacks;
+    callbacks.confirmSceneReplace = [this]() {
+        if (!m_DeferredStructureFileName.empty()) {
+            m_ReplaceSceneOnNextStructureImport = true;
+            App::Instance().SetProgressPopupText(
+                "Loading structure file",
+                "File(" + m_DeferredStructureFileName + ") is loading, please wait...");
+            App::Instance().ShowProgressPopup(true);
+            const std::string deferredFileName = m_DeferredStructureFileName;
+            m_DeferredStructureFileName.clear();
+            handleStructureFile(deferredFileName);
         } else {
-            ImGui::TextWrapped("%s", m_StructureImportErrorMessage.c_str());
+            m_ReplaceSceneOnNextStructureImport = true;
+            OpenStructureFileBrowser();
         }
-        if (ImGui::Button("OK")) {
-            m_StructureImportErrorTitle.clear();
-            m_StructureImportErrorMessage.clear();
-            ImGui::CloseCurrentPopup();
+    };
+    callbacks.cancelSceneReplace = [this]() {
+        m_ReplaceSceneOnNextStructureImport = false;
+        if (!m_DeferredStructureFileName.empty()) {
+            const std::string memfsPath = "/" + m_DeferredStructureFileName;
+            std::remove(memfsPath.c_str());
+            m_DeferredStructureFileName.clear();
         }
-        ImGui::EndPopup();
-    }
-
-    // XSF grid 파일 안에 ATOMS/cell payload가 있을 때 기존 atomistic 상태를 대체할지 확인한다.
-    if (m_ShowXsfGridReplacePopup) {
-        ImGui::OpenPopup("Replace Atoms and Cell?");
-        m_ShowXsfGridReplacePopup = false;
-    }
-    if (ImGui::BeginPopupModal("Replace Atoms and Cell?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::TextWrapped("Existing atoms or unit cell detected.");
-        ImGui::TextWrapped("Replace them with ATOMS data from the XSF grid file?");
-
-        if (ImGui::Button("Yes")) {
-            // cell vector가 여러 grid block에서 다르면 atoms는 적용하되 cell rendering은 건너뛴다.
-            if (m_PendingXsfGridAtoms) {
-                const bool renderCell = m_PendingXsfGridAtoms->hasCellVectors &&
-                                        m_PendingXsfGridAtoms->cellVectorsConsistent;
-                applyXsfGridAtomsPayload(*m_PendingXsfGridAtoms, renderCell);
-                if (m_PendingXsfGridAtoms->hasCellVectors &&
-                    !m_PendingXsfGridAtoms->cellVectorsConsistent) {
-                    m_XsfGridCellWarningText =
-                        "Cell vectors differ across DATAGRID_3D blocks. Cell rendering was skipped.";
-                    m_ShowXsfGridCellWarningPopup = true;
-                }
+        App::Instance().ShowProgressPopup(false);
+    };
+    callbacks.confirmXsfGridReplace = [this]() {
+        if (m_PendingXsfGridAtoms) {
+            const bool renderCell = m_PendingXsfGridAtoms->hasCellVectors &&
+                                    m_PendingXsfGridAtoms->cellVectorsConsistent;
+            applyXsfGridAtomsPayload(*m_PendingXsfGridAtoms, renderCell);
+            if (m_PendingXsfGridAtoms->hasCellVectors &&
+                !m_PendingXsfGridAtoms->cellVectorsConsistent) {
+                m_XsfGridCellWarningText =
+                    "Cell vectors differ across DATAGRID_3D blocks. Cell rendering was skipped.";
+                m_ShowXsfGridCellWarningPopup = true;
             }
-            m_PendingXsfGridAtoms.reset();
-            ImGui::CloseCurrentPopup();
         }
-        ImGui::SameLine();
-        if (ImGui::Button("No")) {
-            m_PendingXsfGridAtoms.reset();
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
+        m_PendingXsfGridAtoms.reset();
+    };
+    callbacks.cancelXsfGridReplace = [this]() {
+        m_PendingXsfGridAtoms.reset();
+    };
+    callbacks.closeImportError = [this]() {
+        m_StructureImportErrorTitle.clear();
+        m_StructureImportErrorMessage.clear();
+    };
 
-    // XSF grid cell vector 불일치처럼 import는 성공했지만 사용자에게 알려야 하는 상태를 별도 warning으로 표시한다.
-    if (m_ShowXsfGridCellWarningPopup) {
-        ImGui::OpenPopup("XSF Cell Warning");
-        m_ShowXsfGridCellWarningPopup = false;
-    }
-    if (ImGui::BeginPopupModal("XSF Cell Warning", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        if (m_XsfGridCellWarningText.empty()) {
-            ImGui::TextWrapped("Cell vectors differ across DATAGRID_3D blocks.");
-        } else {
-            ImGui::TextWrapped("%s", m_XsfGridCellWarningText.c_str());
-        }
-        if (ImGui::Button("OK")) {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
+    ui::file::RenderStructureImportDialogs(state, callbacks);
 }
 
 void FileLoader::OpenChgcarFileBrowser() {
     // CHGCAR 전용 entry는 accept를 넓게 두어 확장자가 없거나 .vasp인 파일도 선택할 수 있게 한다.
-    EM_ASM({
-        let fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.multiple = false;
-        fileInput.accept = '.vasp,*CHGCAR*,*';
-        fileInput.onchange = () => {
-            if (fileInput.files.length == 0) {
-                return;
-            }
-            const file = fileInput.files[0];
-            
-            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
-            VtkModule.showProgressPopup(true);
-            
-            // 선택 파일을 MemFS에 올린 뒤 CHGCAR parser wrapper로 전달한다.
-            const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
-            reader.onload = () => {
-                try {
-                    const data = new Uint8Array(reader.result);
-                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
-                    VtkModule.loadChgcarFile(file.name);
-                }
-                catch (e) {
-                    console.error("CHGCAR file loading error", e);
-                    VtkModule.showProgressPopup(false);
-                }
-            };
-            reader.onerror = (e) => {
-                console.error("File reading error", e);
-                VtkModule.showProgressPopup(false);
-            };
-        };
-        fileInput.click();
-    });
+    file::infrastructure::OpenBrowserChgcarFileDialog();
 }
 
 void FileLoader::LoadChgcarFile(const std::string& filename) {
@@ -2807,108 +2059,40 @@ void FileLoader::LoadChgcarFile(const std::string& filename) {
 }
 
 void FileLoader::RenderExportWarningPopup() {
-    // ExportStructure()와 IntegrateXSF()가 설정한 one-shot warning flag를 ImGui modal open으로 변환한다.
-    if (m_ShowExportWarningPopup) {
-        ImGui::OpenPopup("Export Warning");
-        m_ShowExportWarningPopup = false;
-    }
-
-    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(420, 200), ImGuiCond_Appearing);
-
-    // popup text는 호출자가 넣은 상세 메시지를 우선 사용하고, 없으면 단일 structure 제한을 안내한다.
-    if (ImGui::BeginPopupModal("Export Warning", nullptr,
-                               ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
-        if (!m_ExportWarningText.empty()) {
-            ImGui::TextWrapped("%s", m_ExportWarningText.c_str());
-        } else {
-            ImGui::TextWrapped("Export is available only when exactly one structure is loaded.");
-        }
-
-        if (ImGui::Button("OK")) {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
+    ui::file::RenderExportWarningDialog({
+        m_ShowExportWarningPopup,
+        m_ExportWarningText
+    });
 }
 
 void FileLoader::ExportStructure(ExportFormat format) {
-    // export는 현재 선택된 단일 structure만 허용한다. 여러 structure나 빈 scene은 popup으로 안내한다.
-    StructureSelection selection;
-    if (!resolveSingleStructure(selection)) {
-        m_ExportWarningText = "Export is available only when exactly one structure is loaded.";
-        m_ShowExportWarningPopup = true;
-        return;
-    }
-
-    // domain 전역 atom 목록과 현재 cell matrix를 export formatter용 snapshot으로 모은다.
-    ExportData data;
-    if (!collectExportData(selection, data)) {
-        m_ExportWarningText = "Export is available only when exactly one structure is loaded.";
-        m_ShowExportWarningPopup = true;
-        return;
-    }
-
-    // format enum은 text builder와 확장자 선택을 동시에 결정한다.
-    std::string content;
-    std::string extension;
+    file::domain::StructureExportFormat domainFormat = file::domain::StructureExportFormat::Xsf;
     switch (format) {
-        case ExportFormat::XSF:
-            content = buildXSFContent(data);
-            extension = "xsf";
-            break;
-        case ExportFormat::CIF:
-            content = buildCIFContent(data);
-            extension = "cif";
-            break;
-        case ExportFormat::MOL:
-            content = buildMOLContent(data);
-            extension = "mol";
-            break;
-        default:
-            SPDLOG_WARN("ExportStructure: unsupported format");
-            return;
-    }
-
-    // 생성된 text가 없으면 browser download를 만들지 않고 log만 남긴다.
-    if (content.empty()) {
-        SPDLOG_WARN("ExportStructure: empty content");
+    case ExportFormat::XSF:
+        domainFormat = file::domain::StructureExportFormat::Xsf;
+        break;
+    case ExportFormat::CIF:
+        domainFormat = file::domain::StructureExportFormat::Cif;
+        break;
+    case ExportFormat::MOL:
+        domainFormat = file::domain::StructureExportFormat::Mol;
+        break;
+    default:
+        SPDLOG_WARN("ExportStructure: unsupported format");
         return;
     }
 
-    // Phase 1 리팩터링: host별 저장 bridge는 file infrastructure adapter로 위임한다.
-    const std::string fileName = makeExportFileName(data.name, extension.c_str());
-    SPDLOG_INFO("ExportStructure: fileName='{}', contentSize={}", fileName, content.size());
-    file::infrastructure::DownloadTextFileToHost(fileName, content);
+    const auto result = file::application::StructureExportCoordinator::ExportStructure({domainFormat});
+    if (result.warningShown) {
+        m_ExportWarningText = result.warningText;
+        m_ShowExportWarningPopup = true;
+    }
 }
 
 void FileLoader::IntegrateXSF() {
-    // integrate도 export와 같은 단일 structure snapshot을 사용하되 출력은 browser download가 아니라 API bridge이다.
-    StructureSelection selection;
-    if (!resolveSingleStructure(selection)) {
-        m_ExportWarningText = "Integrate requires exactly one structure to be loaded.";
+    const auto result = file::application::StructureExportCoordinator::IntegrateXsf();
+    if (result.warningShown) {
+        m_ExportWarningText = result.warningText;
         m_ShowExportWarningPopup = true;
-        return;
     }
-
-    // XSF text를 만들 atom/cell snapshot을 수집한다.
-    ExportData data;
-    if (!collectExportData(selection, data)) {
-        m_ExportWarningText = "Integrate requires exactly one structure to be loaded.";
-        m_ShowExportWarningPopup = true;
-        return;
-    }
-
-    // integrate bridge는 현재 XSF만 사용하므로 buildXSFContent() 결과를 그대로 POST한다.
-    std::string content = buildXSFContent(data);
-    if (content.empty()) {
-        SPDLOG_WARN("IntegrateXSF: empty content");
-        return;
-    }
-
-    // Phase 1 리팩터링: /api/integrate-xsf host bridge는 file infrastructure adapter로 위임한다.
-    const std::string fileName = makeExportFileName(data.name, "xsf");
-    SPDLOG_INFO("IntegrateXSF: fileName='{}', contentSize={}", fileName, content.size());
-    file::infrastructure::PostXsfToIntegrateApi(fileName, content);
 }

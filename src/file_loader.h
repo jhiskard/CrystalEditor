@@ -1,12 +1,13 @@
 /**
  * @file file_loader.h
- * @brief CrystalViewer의 파일 선택, WASM FS 적재, import/export 흐름을 조율하는 FileLoader singleton을 선언한다.
+ * @brief CrystalViewer의 legacy 파일 facade와 embind 호환 entry를 선언한다.
  *
- * @details FileLoader는 App의 File 메뉴와 JavaScript embind 진입점에서 호출되는 최상위 로더이다.
- * 일반 VTK/VTU/UNV mesh 파일은 MeshManager와 VtkViewer로 전달하고, XSF/CHGCAR/POSCAR/CIF/MOL/FDF
- * 구조 파일은 포맷 판별 후 parser와 AtomsTemplate/ChargeDensityUI 적용 단계로 위임한다.
- * 대형 파일은 WriteChunk()/CloseFile()로 MemFS 파일을 streaming 구성할 수 있으며, import 중 기존
- * scene 교체 여부와 실패 rollback 상태도 이 singleton이 보관한다.
+ * @details Phase 5 책임 분리 후 FileLoader는 App/embind 호환 facade와 parser apply callback
+ * glue를 유지한다. File menu action은 file/application/FileActions로, structure dialog host 호출은
+ * file/infrastructure로, format 판별과 import 요청 결정은 file/application으로, popup 렌더링은
+ * ui/file로, export text 생성과 host 전달은 file/application 및 file/infrastructure로 분리된다.
+ * 대형 mesh streaming과 parser thread slot, replace import rollback snapshot은 기존 public API와
+ * runtime callback 계약 보존을 위해 이 facade 안에 남긴다.
  *
  * @warning 파일 로딩 경로를 수정할 때는 bind_function.cpp의 embind 이름, app/workbench/page.tsx의
  * WASM FS 적재 흐름, progress popup, background thread에서 main runtime thread로 돌아오는 apply
@@ -32,12 +33,12 @@ class vtkCallbackCommand;
 class Mesh;
 
 /**
- * @brief 파일 import, mesh/structure routing, export popup 상태를 관리하는 singleton.
+ * @brief 파일 import/export public API와 legacy parser apply 상태를 보존하는 singleton.
  *
  * @details 브라우저 file input 또는 JS에서 넘긴 MemFS 파일명을 받아 일반 mesh 파일과 atomistic
- * structure 파일을 서로 다른 파이프라인으로 분기한다. 파싱은 가능한 경우 background thread에서
- * 수행하고, MeshManager/AtomsTemplate/VtkViewer 상태 변경은 Emscripten main runtime thread의
- * Apply... callback에서 처리한다.
+ * structure 파일을 서로 다른 파이프라인으로 분기한다. Phase 5에서 menu facade, format registry,
+ * import coordinator, export coordinator, ui/file popup renderer가 분리되었고, 이 singleton은
+ * embind 이름과 main runtime thread Apply... callback ownership을 보존한다.
  *
  * @note 포맷별 문법 파싱, atom/bond/cell 생성, VTK primitive 생성의 최종 책임은 각각 parser,
  * AtomsTemplate, MeshManager, VtkViewer에 있다.
@@ -52,8 +53,8 @@ public:
     /**
      * @brief 현재 structure를 text로 내보낼 때 사용할 export format.
      *
-     * @details ExportStructure()의 switch 분기와 파일 확장자, browser download helper가 이 값을
-     * 기준으로 선택된다.
+     * @details embind/menu compatibility 때문에 이름을 유지한다. 내부에서는
+     * file::domain::StructureExportFormat으로 변환한 뒤 application coordinator에 위임한다.
      */
     enum class ExportFormat {
         XSF, ///< XCrySDen Structure File text.
@@ -88,6 +89,7 @@ public:
      *
      * @post scene이 비어 있으면 OpenStructureFileBrowser()가 바로 호출되고, scene 데이터가 있으면
      * m_ShowStructureReplacePopup이 설정된다.
+     * @note Phase 5 계약 보존: 결정 흐름은 file::application::StructureImportCoordinator에 위임한다.
      */
     void RequestOpenStructureImport();
 
@@ -206,11 +208,14 @@ public:
      *
      * @details 기존 scene 교체 확인, 구조 import 실패, XSF grid atoms/cell 적용 확인, cell vector
      * warning popup을 한 프레임 흐름 안에서 소비한다.
+     * @note Phase 5 책임 분리: 실제 ImGui modal rendering은 ui/file renderer에 위임한다.
      */
     void RenderXsfGridImportPopups();
 
     /**
      * @brief export/integrate 제한 사항을 안내하는 modal popup을 렌더링한다.
+     *
+     * @note Phase 5 책임 분리: 실제 ImGui modal rendering은 ui/file renderer에 위임한다.
      */
     void RenderExportWarningPopup();
 
@@ -234,16 +239,16 @@ public:
      *
      * @param[in] format 생성할 export format.
      *
-     * @post 유효한 structure가 하나이면 file infrastructure host export adapter로 전달하고,
-     * 그렇지 않으면 export warning popup 상태를 설정한다.
+     * @post 유효한 structure가 하나이면 file application export coordinator를 거쳐 host export
+     * adapter로 전달하고, 그렇지 않으면 export warning popup 상태를 설정한다.
      */
     void ExportStructure(ExportFormat format);
 
     /**
      * @brief 현재 선택된 단일 structure를 XSF text로 만들어 integrate API bridge에 전송한다.
      *
-     * @post WebAssembly build에서는 file infrastructure host export adapter를 호출하고, 단일 structure 조건을 만족하지
-     * 않으면 export warning popup 상태를 설정한다.
+     * @post WebAssembly build에서는 export coordinator가 file infrastructure host export adapter를 호출하고,
+     * 단일 structure 조건을 만족하지 않으면 export warning popup 상태를 설정한다.
      * @warning 이 API를 React/Next.js에서 직접 쓰려면 bind_function.cpp와 TypeScript VtkModule
      * 타입에 같은 이름이 노출되어 있는지 확인해야 한다.
      */
@@ -349,6 +354,9 @@ private:
 
     /**
      * @brief 구조 파일 format routing을 build target에 맞게 동기 또는 background thread로 실행한다.
+     *
+     * @note Phase 5 책임 분리: routing switch와 detector는 StructureImportCoordinator와
+     * FileFormatRegistry에 위임한다.
      */
     void processStructureFileInBackground(const std::string& fileName);
 

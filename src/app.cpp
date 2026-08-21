@@ -4,17 +4,17 @@
  *
  * @details 이 파일은 CrystalViewer의 중심 UI 허브 구현부이다. App은 Phase 4에서 분리된
  * WindowState, DockSpace shell, menu/dialog renderer, layout/focus service를 조합하고,
- * 실제 Viewer, Model Tree, Mesh Detail, Atoms, FileLoader 렌더링은 각 모듈의 Render 계열 함수로 위임한다.
+ * 실제 Viewer, Model Tree, Mesh Detail, Atoms, File 기능은 각 feature facade로 위임한다.
  */
 #include "app.h"
 #include "font_manager.h"
-#include "file_loader.h"
 #include "vtk_viewer.h"
 #include "test_window.h"
 #include "model_tree.h"
 #include "mesh_detail.h"
 #include "mesh_manager.h"
 #include "mesh_group_detail.h"
+#include "file/application/file_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
 #include "ui/app_shell/dockspace_shell.h"
 #include "ui/dialogs/about_dialog.h"
@@ -398,16 +398,16 @@ void App::renderDockSpaceAndMenu() {
 
     ui::menu::MainMenuBarActions actions {};
     actions.openStructureFile = []() {
-        FileLoader::Instance().RequestOpenStructureImport();
+        file::application::FileActions::OpenStructureFile();
     };
     actions.exportXsf = []() {
-        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::XSF);
+        file::application::FileActions::ExportXsf();
     };
     actions.exportCif = []() {
-        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::CIF);
+        file::application::FileActions::ExportCif();
     };
     actions.exportMol = []() {
-        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::MOL);
+        file::application::FileActions::ExportMol();
     };
 
     actions.openEditAtoms = [this]() {
@@ -635,8 +635,7 @@ void App::renderImGuiWindows() {
     if (m_ProgressPopupState.show) {
         renderProgressPopup();
     }
-    FileLoader::Instance().RenderXsfGridImportPopups();
-    FileLoader::Instance().RenderExportWarningPopup();
+    file::application::FileActions::RenderFileDialogs();
 
     if (hasResetLayout) {
         ImGui::MarkIniSettingsDirty();

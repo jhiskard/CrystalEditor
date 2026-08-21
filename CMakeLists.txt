@@ -103,6 +103,26 @@ add_executable(${PROJECT_NAME}
   webassembly/src/windows/infrastructure/legacy_app_window_controller.h
   webassembly/src/settings/application/settings_store.h
 
+  # Phase 5 리팩터링: File import/export/dialog/routing 책임 분리, host/export 계약 보존.
+  webassembly/src/file/domain/structure_file_kind.h
+  webassembly/src/file/domain/import_request.h
+  webassembly/src/file/domain/import_error.h
+  webassembly/src/file/domain/export_request.h
+  webassembly/src/file/application/file_actions.cpp
+  webassembly/src/file/application/file_actions.h
+  webassembly/src/file/application/file_format_registry.cpp
+  webassembly/src/file/application/file_format_registry.h
+  webassembly/src/file/application/structure_import_coordinator.cpp
+  webassembly/src/file/application/structure_import_coordinator.h
+  webassembly/src/file/application/structure_export_coordinator.cpp
+  webassembly/src/file/application/structure_export_coordinator.h
+  webassembly/src/file/application/structure_export_formatter.cpp
+  webassembly/src/file/application/structure_export_formatter.h
+  webassembly/src/ui/file/structure_import_dialogs.cpp
+  webassembly/src/ui/file/structure_import_dialogs.h
+  webassembly/src/ui/file/export_warning_dialog.cpp
+  webassembly/src/ui/file/export_warning_dialog.h
+
   # Phase 4 리팩터링: App UI shell, menu, dialogs, window state, layout/focus, settings 책임 분리.
   webassembly/src/ui/menu/main_menu_bar.cpp
   webassembly/src/ui/menu/main_menu_bar.h
