@@ -19,8 +19,7 @@
 // Forward declarations
 class AtomsTemplate;
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 /**
  * @brief "Created Atoms" 편집 섹션 전용 UI class.
@@ -45,7 +44,7 @@ public:
      * @brief "Created Atoms" 섹션 전체를 렌더링한다.
      *
      * @details App/AtomsTemplate frame render 경로에서 호출된다. edit mode 종료 시 pending 변경을
-     * AtomsTemplate::applyAtomChanges()로 적용한다.
+     * EditService와 legacy gateway를 통해 기존 AtomsTemplate apply 계약으로 적용한다.
      */
     void render();
 
@@ -82,5 +81,4 @@ private:
     void renderSelectionPanel(bool editMode, bool useFractionalCoords, bool* hasChanges);
 };
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::edit

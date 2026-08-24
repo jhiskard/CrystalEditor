@@ -62,14 +62,14 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 5 책임 분리: About renderer가 현재 Phase 표시 계약을 소유한다.
-        const char* refactoringPhase = "Phase 5";
-        const char* phaseTitle = "File Feature Separation";
+        // Phase 6 책임 분리: About renderer가 현재 Phase 표시 계약을 소유한다.
+        const char* refactoringPhase = "Phase 6";
+        const char* phaseTitle = "Build/Edit Feature Separation";
         const char* phaseStatus = "completed";
         const char* planVersion = "Integrated Plan";
         const char* phaseUpdated = "2026-08-21";
         const char* phaseSummary =
-            "File import, export, dialog, routing, and host bridge responsibilities separated";
+            "Build and Edit menu actions, panels, and atom editing responsibilities separated";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

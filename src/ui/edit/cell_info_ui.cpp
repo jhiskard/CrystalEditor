@@ -3,21 +3,22 @@
  * @brief CellInfoUI의 edit mode toggle과 3x3 unit cell matrix table을 구현한다.
  *
  * @details UI는 cellInfo.matrix 값을 직접 table cell로 보여주고, edit mode에서 InputFloat를 통해
- * 수정한다. 입력 중에는 modified flag만 세우고, edit mode 종료 시 AtomsTemplate::applyCellChanges()
- * 경로로 inverse matrix, unit cell actor, atom fractional 좌표, surrounding atom 상태를 갱신한다.
+ * 수정한다. 입력 중에는 modified flag만 세우고, edit mode 종료 시 EditService와 legacy gateway로
+ * inverse matrix, unit cell actor, atom fractional 좌표, surrounding atom 상태를 갱신한다.
  *
  * @warning cellInfo.matrix가 singular 또는 near-singular가 되면 domain layer의 inverse 계산이 identity
  * fallback을 사용할 수 있다. matrix validation 정책을 바꾸면 cell_manager와 함께 확인해야 한다.
  */
 #include "cell_info_ui.h"
-#include "../atoms_template.h"
-#include "../domain/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
+#include "../../atoms/atoms_template.h"
+#include "../../atoms/domain/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
+#include "../../edit/application/cell_edit_service.h"
+#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
 #include "../../config/log_config.h"
 #include <cstdio>  // snprintf
 
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 CellInfoUI::CellInfoUI(AtomsTemplate* parent)
     : m_parent(parent) {
@@ -31,9 +32,9 @@ void CellInfoUI::applyCellChangesOnEditEnd() {
         return;
     }
 
-    // 실제 셀 변경 적용은 도메인 계층(AtomsTemplate)에게 위임
-    // AtomsTemplate가 batch scope를 열고 cell_manager에서 inverse/좌표/surrounding 상태를 갱신한다.
-    m_parent->applyCellChanges();
+    // Phase 6 책임 분리: 실제 cell 적용은 EditService와 legacy gateway를 거쳐 기존 계약을 보존한다.
+    ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+    ::edit::application::CellEditService::Apply(editGateway);
 }
 
 void CellInfoUI::render() {
@@ -93,7 +94,12 @@ void CellInfoUI::render() {
                 if (m_editMode) {
                     char id[32];
                     std::snprintf(id, sizeof(id), "##cell_%d_%d", row, col);
-                    if (ImGui::InputFloat(id, &cellInfo.matrix[row][col], 0.0f, 0.0f, "%.6f")) {
+                    if (ImGui::InputFloat(
+                            id,
+                            &cellInfo.matrix[row][col],
+                            0.0f,
+                            0.0f,
+                            "%.6f")) {
                         SPDLOG_DEBUG("Cell matrix[{}][{}] changed to: {:.6f}",
                                      row, col, cellInfo.matrix[row][col]);
                         cellInfo.modified = true;
@@ -119,5 +125,4 @@ void CellInfoUI::render() {
     }
 }
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::edit

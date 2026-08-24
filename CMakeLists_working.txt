@@ -123,6 +123,42 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/file/export_warning_dialog.cpp
   webassembly/src/ui/file/export_warning_dialog.h
 
+  # Phase 6 리팩터링: Build/Edit menu, window, legacy gateway 책임 분리.
+  webassembly/src/build/domain/build_section.h
+  webassembly/src/build/domain/build_result.h
+  webassembly/src/build/domain/bravais_lattice_command.h
+  webassembly/src/build/application/build_atoms_gateway.h
+  webassembly/src/build/application/build_service.cpp
+  webassembly/src/build/application/build_service.h
+  webassembly/src/build/application/build_window_controller.cpp
+  webassembly/src/build/application/build_window_controller.h
+  webassembly/src/build/application/build_actions.cpp
+  webassembly/src/build/application/build_actions.h
+  webassembly/src/build/infrastructure/legacy_atoms_template_build_gateway.cpp
+  webassembly/src/build/infrastructure/legacy_atoms_template_build_gateway.h
+  webassembly/src/edit/domain/edit_section.h
+  webassembly/src/edit/domain/edit_result.h
+  webassembly/src/edit/domain/atom_edit_command.h
+  webassembly/src/edit/domain/bond_edit_command.h
+  webassembly/src/edit/domain/cell_edit_command.h
+  webassembly/src/edit/application/edit_atoms_gateway.h
+  webassembly/src/edit/application/atom_edit_service.cpp
+  webassembly/src/edit/application/atom_edit_service.h
+  webassembly/src/edit/application/bond_edit_service.cpp
+  webassembly/src/edit/application/bond_edit_service.h
+  webassembly/src/edit/application/cell_edit_service.cpp
+  webassembly/src/edit/application/cell_edit_service.h
+  webassembly/src/edit/application/edit_window_controller.cpp
+  webassembly/src/edit/application/edit_window_controller.h
+  webassembly/src/edit/application/edit_actions.cpp
+  webassembly/src/edit/application/edit_actions.h
+  webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.cpp
+  webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.h
+  webassembly/src/ui/build/build_windows.cpp
+  webassembly/src/ui/build/build_windows.h
+  webassembly/src/ui/edit/edit_windows.cpp
+  webassembly/src/ui/edit/edit_windows.h
+
   # Phase 4 리팩터링: App UI shell, menu, dialogs, window state, layout/focus, settings 책임 분리.
   webassembly/src/ui/menu/main_menu_bar.cpp
   webassembly/src/ui/menu/main_menu_bar.h
@@ -196,16 +232,16 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/domain/crystal_structure.cpp
   webassembly/src/atoms/domain/crystal_structure.h
   webassembly/src/atoms/domain/color.h 
-  webassembly/src/atoms/ui/periodic_table_ui.cpp 
-  webassembly/src/atoms/ui/periodic_table_ui.h 
-  webassembly/src/atoms/ui/bravais_lattice_ui.cpp 
-  webassembly/src/atoms/ui/bravais_lattice_ui.h 
-  webassembly/src/atoms/ui/atom_editor_ui.cpp 
-  webassembly/src/atoms/ui/atom_editor_ui.h 
-  webassembly/src/atoms/ui/bond_ui.cpp
-  webassembly/src/atoms/ui/bond_ui.h
-  webassembly/src/atoms/ui/cell_info_ui.cpp 
-  webassembly/src/atoms/ui/cell_info_ui.h 
+  webassembly/src/ui/build/periodic_table_ui.cpp
+  webassembly/src/ui/build/periodic_table_ui.h
+  webassembly/src/ui/build/bravais_lattice_ui.cpp
+  webassembly/src/ui/build/bravais_lattice_ui.h
+  webassembly/src/ui/edit/atom_editor_ui.cpp
+  webassembly/src/ui/edit/atom_editor_ui.h
+  webassembly/src/ui/edit/bond_ui.cpp
+  webassembly/src/ui/edit/bond_ui.h
+  webassembly/src/ui/edit/cell_info_ui.cpp
+  webassembly/src/ui/edit/cell_info_ui.h
   webassembly/src/atoms/ui/bz_plot_ui.cpp 
   webassembly/src/atoms/ui/bz_plot_ui.h 
   webassembly/src/atoms/ui/ui_color_utils.h

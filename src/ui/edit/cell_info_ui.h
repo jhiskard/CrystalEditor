@@ -4,8 +4,7 @@
  *
  * @details CellInfoUI는 전역 cellInfo.matrix를 ImGui table로 노출하고, edit mode 동안 입력된 값을
  * cellInfo.modified로 표시한다. 실제 inverse matrix 재계산, unit cell renderer 갱신, atom fractional
- * 좌표 재계산, surrounding atom 재생성은 edit mode 종료 시 AtomsTemplate::applyCellChanges()로
- * 위임한다.
+ * 좌표 재계산, surrounding atom 재생성은 edit mode 종료 시 EditService와 legacy gateway로 위임한다.
  *
  * @warning cell matrix는 atom 좌표계와 surrounding/bond 상태의 기준이므로, UI에서 값을 직접 적용하지
  * 말고 edit mode 종료 경로를 통해 batch 처리해야 한다.
@@ -16,8 +15,7 @@
 
 class AtomsTemplate;
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 /**
  * @brief "Cell Information" 섹션 전용 UI class.
@@ -58,11 +56,10 @@ private:
     /**
      * @brief edit mode가 종료될 때 cell matrix 변경사항을 parent에 적용한다.
      *
-     * @details AtomsTemplate::applyCellChanges()는 BatchGuard를 사용해 inverse matrix, unit cell,
+     * @details EditService는 legacy AtomsTemplate apply 경로를 호출하며, 그 경로는 BatchGuard를 사용해 inverse matrix, unit cell,
      * atom fractional 좌표, surrounding atom 상태를 한 번에 갱신한다.
      */
     void applyCellChangesOnEditEnd();
 };
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::edit

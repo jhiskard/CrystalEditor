@@ -14,6 +14,8 @@
 #include "mesh_detail.h"
 #include "mesh_manager.h"
 #include "mesh_group_detail.h"
+#include "build/application/build_actions.h"
+#include "edit/application/edit_actions.h"
 #include "file/application/file_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
 #include "ui/app_shell/dockspace_shell.h"
@@ -411,30 +413,29 @@ void App::renderDockSpaceAndMenu() {
     };
 
     actions.openEditAtoms = [this]() {
-        m_WindowState.createdAtoms = true;
-        requestFocus(FocusTarget::CreatedAtoms);
-        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Atoms);
+        edit::application::EditActions::OpenAtoms(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); });
     };
     actions.openEditBonds = [this]() {
-        m_WindowState.bondsManagement = true;
-        requestFocus(FocusTarget::BondsManagement);
-        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Bonds);
+        edit::application::EditActions::OpenBonds(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); });
     };
     actions.openEditCell = [this]() {
-        m_WindowState.cellInformation = true;
-        requestFocus(FocusTarget::CellInformation);
-        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Cell);
+        edit::application::EditActions::OpenCell(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); });
     };
     actions.openBuildAddAtoms = [this]() {
-        m_WindowState.periodicTable = true;
-        requestFocus(FocusTarget::PeriodicTable);
-        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+        build::application::BuildActions::OpenAddAtoms(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); });
     };
     actions.openBuildBravais = [this]() {
-        m_WindowState.crystalTemplates = true;
-        requestFocus(FocusTarget::CrystalTemplates);
-        AtomsTemplate::Instance().RequestBuilderSection(
-            AtomsTemplate::BuilderSectionRequest::BravaisLatticeTemplates);
+        build::application::BuildActions::OpenBravaisLatticeTemplates(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); });
     };
 
     actions.isMeasurementModeActive = [](ui::menu::MeasurementCommand item) {
@@ -577,24 +578,24 @@ void App::renderImGuiWindows() {
         ModelTree::Instance().Render(&m_WindowState.modelTree);
     }
 
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
     if (m_WindowState.periodicTable) {
-        atomsTemplate.RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
     }
     if (m_WindowState.crystalTemplates) {
-        atomsTemplate.RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
     }
+    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
     if (m_WindowState.brillouinZonePlot) {
         atomsTemplate.RenderBrillouinZonePlotWindow(&m_WindowState.brillouinZonePlot);
     }
     if (m_WindowState.createdAtoms) {
-        atomsTemplate.RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
     }
     if (m_WindowState.bondsManagement) {
-        atomsTemplate.RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
     }
     if (m_WindowState.cellInformation) {
-        atomsTemplate.RenderCellInformationWindow(&m_WindowState.cellInformation);
+        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
     }
     if (m_WindowState.chargeDensityViewer) {
         atomsTemplate.RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);

@@ -51,11 +51,6 @@ template<class T> class vtkSmartPointer;
 
 namespace atoms {
     namespace ui {
-        class PeriodicTableUI;
-        class BravaisLatticeUI;
-        class AtomEditorUI;
-        class BondUI;
-        class CellInfoUI;
         class BZPlotUI;
     } // namespace ui
     namespace domain {
@@ -63,6 +58,25 @@ namespace atoms {
         struct BravaisParameters;
     } // namespace domain
 } // namespace atoms
+
+namespace build::infrastructure {
+    class LegacyAtomsTemplateBuildGateway;
+} // namespace build::infrastructure
+
+namespace edit::infrastructure {
+    class LegacyAtomsTemplateEditGateway;
+} // namespace edit::infrastructure
+
+namespace ui::build {
+    class PeriodicTableUI;
+    class BravaisLatticeUI;
+} // namespace ui::build
+
+namespace ui::edit {
+    class AtomEditorUI;
+    class BondUI;
+    class CellInfoUI;
+} // namespace ui::edit
 
 // ============================================================================
 // Atom rendering bridge
@@ -590,7 +604,7 @@ public:
      *
      * @details Builder는 Bravais lattice, periodic table, BZ plot UI를 묶고,
      * Editor는 created atoms, bonds, cell information UI를 묶는다. App 메뉴가 개별 창을
-     * 직접 열어도 하위 UI 소유권은 AtomsTemplate에 남는다.
+     * 직접 열어도 Build/Edit 하위 UI 소유권은 ui/build와 ui/edit 경계에 남는다.
      *
      * @pre ImGui frame 안에서 호출되어야 한다.
      * @post pending section request와 forced window layout request가 소비될 수 있다.
@@ -1653,12 +1667,7 @@ private:
     std::unique_ptr<atoms::domain::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
     std::unique_ptr<atoms::domain::SurroundingAtomManager> m_surroundingAtomManager; ///< surrounding atom manager 소유.
 
-    std::unique_ptr<atoms::ui::AtomEditorUI> m_atomEditorUI; ///< Created Atoms UI 소유.
-    std::unique_ptr<atoms::ui::BondUI> m_bondUI; ///< Bonds Management UI 소유.
-    std::unique_ptr<atoms::ui::CellInfoUI> m_cellInfoUI; ///< Cell Information UI 소유.
     std::unique_ptr<atoms::ui::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
-    std::unique_ptr<atoms::ui::PeriodicTableUI> m_periodicTableUI; ///< Periodic Table UI 소유.
-    std::unique_ptr<atoms::ui::BravaisLatticeUI> m_bravaisLatticeUI; ///< Bravais lattice UI 소유.
 
     // ========================================================================
     // FRIENDS
@@ -1666,10 +1675,12 @@ private:
     friend class atoms::infrastructure::BatchUpdateSystem;
     friend class atoms::infrastructure::VTKRenderer;
     friend class atoms::infrastructure::FileIOManager;  ///< FileIOManager가 structure 초기화 helper에 접근한다.
-    friend class atoms::ui::PeriodicTableUI; 
-    friend class atoms::ui::BravaisLatticeUI;
-    friend class atoms::ui::AtomEditorUI;
-    friend class atoms::ui::BondUI;
-    friend class atoms::ui::CellInfoUI;
+    friend class build::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Phase 6 Build gateway가 legacy 적용 API를 위임한다.
+    friend class edit::infrastructure::LegacyAtomsTemplateEditGateway; ///< Phase 6 Edit gateway가 legacy apply API를 위임한다.
+    friend class ui::build::PeriodicTableUI;
+    friend class ui::build::BravaisLatticeUI;
+    friend class ui::edit::AtomEditorUI;
+    friend class ui::edit::BondUI;
+    friend class ui::edit::CellInfoUI;
     friend class atoms::ui::BZPlotUI;
 };

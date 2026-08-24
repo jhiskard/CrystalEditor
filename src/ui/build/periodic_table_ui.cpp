@@ -4,21 +4,22 @@
  *
  * @details ElementDatabase singleton에서 원소 metadata와 periodic table 위치를 읽어 button grid를
  * 구성한다. 원소 선택 후 Cartesian 좌표 또는 unit cell 기반 fractional 좌표를 입력받고,
- * AtomsTemplate::createAtomSphere()로 atom 생성과 renderer/domain 갱신을 위임한다.
+ * BuildService와 legacy gateway로 atom 생성과 renderer/domain 갱신을 위임한다.
  *
  * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cellInfo.matrix가 바뀌는
  * 경로와 atom 생성 좌표 변환 경로를 함께 확인해야 한다.
  */
 #include "periodic_table_ui.h"
-#include "ui_color_utils.h"
-#include "../atoms_template.h"
-#include "../domain/element_database.h"
-#include "../domain/cell_manager.h"
+#include "../../atoms/ui/ui_color_utils.h"
+#include "../../atoms/atoms_template.h"
+#include "../../atoms/domain/element_database.h"
+#include "../../atoms/domain/cell_manager.h"
+#include "../../build/application/build_service.h"
+#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
 #include "../../config/log_config.h"
 #include <cstdio>
 
-namespace atoms {
-namespace ui {
+namespace ui::build {
 
 // ============================================================================
 // 생성자
@@ -258,7 +259,7 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
     ImVec4 baseColor = atoms::ui::ToImVec4(element.defaultColor);
     ImVec4 hoveredColor = calculateHoveredColor(baseColor);
     ImVec4 activeColor = calculateActiveColor(baseColor);
-    ImVec4 textColor = GetContrastTextColor(baseColor);
+    ImVec4 textColor = atoms::ui::GetContrastTextColor(baseColor);
 
     // 원소 버튼 스타일 설정
     ImGui::PushStyleColor(ImGuiCol_Button, baseColor);
@@ -346,7 +347,8 @@ void PeriodicTableUI::renderSelectedElementDetails() {
     
     // Cell이 없는 경우 체크박스 비활성화
     // fractional 좌표는 unit cell matrix가 있어야 Cartesian 좌표로 변환할 수 있다.
-    bool hasCellInfo = m_parent->hasUnitCell();
+    ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+    bool hasCellInfo = buildGateway.HasUnitCell();
     
     if (!hasCellInfo) {
         ImGui::BeginDisabled();
@@ -383,11 +385,14 @@ void PeriodicTableUI::renderSelectedElementDetails() {
             // Fractional 좌표를 Cartesian 좌표로 변환
             // createAtomSphere()는 Cartesian 좌표를 받으므로 cellInfo.matrix로 먼저 변환한다.
             float cartPosition[3];
-            atoms::domain::fractionalToCartesian(fracPosition, cartPosition, cellInfo.matrix);
+            atoms::domain::fractionalToCartesian(
+                fracPosition,
+                cartPosition,
+                cellInfo.matrix);
             
-            // 원자 추가
-            // parent는 AtomInfo 생성, atom group 등록, renderer actor/transform 갱신을 맡는다.
-            m_parent->createAtomSphere(
+            // Phase 6 책임 분리: atom 생성 side effect는 BuildService와 legacy gateway를 거쳐 보존한다.
+            ::build::application::BuildService::CreateAtom(
+                buildGateway,
                 element->symbol.c_str(),
                 element->defaultColor,
                 element->covalentRadius,
@@ -403,9 +408,9 @@ void PeriodicTableUI::renderSelectedElementDetails() {
         ImGui::DragFloat3("Position (X,Y,Z)", m_atomPosition, 0.1f);
         
         if (ImGui::Button("Add to Structure")) {
-            // 원자 추가
-            // 입력값은 이미 Cartesian 좌표이므로 변환 없이 parent에 전달한다.
-            m_parent->createAtomSphere(
+            // Phase 6 책임 분리: 입력값은 이미 Cartesian 좌표이므로 변환 없이 gateway에 전달한다.
+            ::build::application::BuildService::CreateAtom(
+                buildGateway,
                 element->symbol.c_str(),
                 element->defaultColor,
                 element->covalentRadius,
@@ -480,5 +485,4 @@ void PeriodicTableUI::clearSelection() {
     SPDLOG_DEBUG("Cleared element selection");
 }
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::build

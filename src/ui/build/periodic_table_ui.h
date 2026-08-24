@@ -3,8 +3,8 @@
  * @brief Periodic Table 섹션에서 원소 선택과 atom 생성 입력 UI를 선언한다.
  *
  * @details PeriodicTableUI는 ElementDatabase의 원소 metadata와 periodic table 위치 정보를 ImGui
- * button grid로 표시한다. 사용자가 원소와 좌표를 선택하면 AtomsTemplate::createAtomSphere()로 atom
- * 생성을 위임하며, fractional 좌표 입력은 unit cell이 있을 때만 허용한다.
+ * button grid로 표시한다. 사용자가 원소와 좌표를 선택하면 BuildService와 legacy gateway를 통해
+ * 기존 atom 생성 계약을 보존하며, fractional 좌표 입력은 unit cell이 있을 때만 허용한다.
  *
  * @warning fractional 좌표 입력은 cellInfo.matrix를 Cartesian 좌표로 변환한 뒤 atom을 생성한다.
  * unit cell 생성/변경 경로, atom group 갱신, bond 재생성 정책과 함께 확인해야 한다.
@@ -26,15 +26,14 @@ struct ElementInfo;
 } // atoms
 } // domain
 
-namespace atoms {
-namespace ui {
+namespace ui::build {
 
 /**
  * @brief Periodic Table 기반 atom 생성 UI class.
  *
  * @details render()는 classification filter, main periodic table, lanthanide/actinide row, 선택
  * 원소 상세 정보와 atom 생성 form을 순서대로 렌더링한다. 이 class는 선택 원소와 입력 좌표만
- * 보관하며, atom 생성과 renderer/domain state 갱신은 parent AtomsTemplate에 위임한다.
+ * 보관하며, atom 생성과 renderer/domain state 갱신은 Build application gateway에 위임한다.
  */
 class PeriodicTableUI {
 public:
@@ -173,5 +172,4 @@ private:
     static constexpr float TOTAL_WIDTH = (BUTTON_SIZE + SPACING) * 18 + SPACING;  ///< 18족 table 기준 폭.
 };
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::build

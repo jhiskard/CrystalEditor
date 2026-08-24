@@ -15,8 +15,7 @@
 
 class AtomsTemplate;
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 /**
  * @brief Bonds Management 섹션 전용 UI class.
@@ -81,5 +80,4 @@ private:
     void renderPerformanceSection();
 };
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::edit

@@ -3,27 +3,29 @@
  * @brief BravaisLatticeUI의 결정계 filter, lattice parameter table, overlap warning popup을 구현한다.
  *
  * @details UI는 14개 Bravais lattice의 editable parameter preset을 표시하고, 선택된 lattice를
- * AtomsTemplate::setBravaisLattice()로 적용한다. 기존 atom을 유지하는 적용은 먼저 새 cell matrix로
+ * BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는 적용은 먼저 새 cell matrix로
  * atom 간 거리를 예측해 겹침 위험을 검사하며, 위험이 있으면 modal popup에서 사용자 선택을 받는다.
  *
- * @warning setBravaisLattice()는 unit cell, atom transform, bond, surrounding atom 상태를 함께
- * 갱신하므로 UI에서는 parent API를 통해서만 적용해야 한다.
+ * @warning legacy lattice 적용 경로는 unit cell, atom transform, bond, surrounding atom 상태를 함께
+ * 갱신하므로 UI에서는 Build application gateway를 통해서만 적용해야 한다.
  */
 #include "bravais_lattice_ui.h"
-#include "../domain/crystal_structure.h"
-#include "../domain/crystal_system.h"
-#include "../domain/atom_manager.h"
-#include "../domain/cell_manager.h"
+#include "../../atoms/domain/crystal_structure.h"
+#include "../../atoms/domain/crystal_system.h"
+#include "../../atoms/domain/atom_manager.h"
+#include "../../atoms/domain/cell_manager.h"
+#include "../../build/application/build_service.h"
+#include "../../build/domain/bravais_lattice_command.h"
+#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
 #include "../../app.h"
 #include "../../config/log_config.h"
-#include "../atoms_template.h"
+#include "../../atoms/atoms_template.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
 
-namespace atoms {
-namespace ui {
+namespace ui::build {
 
 namespace {
 /**
@@ -463,8 +465,11 @@ void BravaisLatticeUI::onLatticeSelected(int latticeIndex) {
             return;
         }
 
-        // 위험이 없으면 기존 atom fractional 좌표를 유지한 채 parent에 lattice 변경을 위임한다.
-        m_parent->setBravaisLattice(type, m_latticeParams[latticeIndex], true);
+        // Phase 6 책임 분리: 위험이 없으면 기존 atom fractional 좌표를 유지한 채 gateway에 적용을 위임한다.
+        ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+        ::build::application::BuildService::ApplyBravaisLattice(
+            buildGateway,
+            ::build::domain::BravaisLatticeCommand{type, m_latticeParams[latticeIndex], true});
     }
 }
 
@@ -500,7 +505,13 @@ void BravaisLatticeUI::renderOverlapWarningPopup() {
         if (ImGui::Button("Clear Existing Atoms")) {
             if (m_parent) {
                 auto type = static_cast<atoms::domain::BravaisLatticeType>(m_pendingLatticeIndex);
-                m_parent->setBravaisLattice(type, m_latticeParams[m_pendingLatticeIndex], false);
+                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+                ::build::application::BuildService::ApplyBravaisLattice(
+                    buildGateway,
+                    ::build::domain::BravaisLatticeCommand{
+                        type,
+                        m_latticeParams[m_pendingLatticeIndex],
+                        false});
             }
             m_pendingLatticeIndex = -1;
             m_pendingSymbolA.clear();
@@ -514,7 +525,13 @@ void BravaisLatticeUI::renderOverlapWarningPopup() {
         if (ImGui::Button("Keep Existing Atoms")) {
             if (m_parent) {
                 auto type = static_cast<atoms::domain::BravaisLatticeType>(m_pendingLatticeIndex);
-                m_parent->setBravaisLattice(type, m_latticeParams[m_pendingLatticeIndex], true);
+                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+                ::build::application::BuildService::ApplyBravaisLattice(
+                    buildGateway,
+                    ::build::domain::BravaisLatticeCommand{
+                        type,
+                        m_latticeParams[m_pendingLatticeIndex],
+                        true});
             }
             m_pendingLatticeIndex = -1;
             m_pendingSymbolA.clear();
@@ -637,5 +654,4 @@ void BravaisLatticeUI::clearSelection() {
     SPDLOG_DEBUG("Bravais lattice selection cleared");
 }
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::build

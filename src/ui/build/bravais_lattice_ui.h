@@ -3,7 +3,7 @@
  * @brief Bravais 격자 템플릿 선택과 lattice parameter 입력 UI를 선언한다.
  *
  * @details BravaisLatticeUI는 14가지 Bravais lattice별 기본 parameter와 결정계 filter 상태를
- * 보관하고, 선택된 lattice를 AtomsTemplate::setBravaisLattice()로 적용한다. 기존 atom을 유지하는
+ * 보관하고, 선택된 lattice를 BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는
  * 적용 경로에서는 cell matrix 변경 후 atom Cartesian 좌표와 bond/surrounding 상태가 함께 갱신된다.
  *
  * @warning lattice parameter 변경은 현재 UI instance의 임시 parameter에 먼저 반영된다. 선택 적용 시
@@ -11,8 +11,8 @@
  */
 #pragma once
 
-#include "../domain/crystal_structure.h"
-#include "../domain/crystal_system.h"
+#include "../../atoms/domain/crystal_structure.h"
+#include "../../atoms/domain/crystal_system.h"
 // #include <imgui.h>
 #include <array>
 #include <string>
@@ -20,8 +20,7 @@
 // Forward declaration
 class AtomsTemplate;
 
-namespace atoms {
-namespace ui {
+namespace ui::build {
 
 /**
  * @brief Bravais 격자 템플릿 UI class.
@@ -49,8 +48,8 @@ public:
     /**
      * @brief Bravais lattice template UI 전체를 렌더링한다.
      *
-     * @details AtomsTemplate의 Crystal Builder section 또는 main window UI에서 호출된다. 선택 action은
-     * overlap 예측을 먼저 수행하고, 안전하면 즉시 AtomsTemplate::setBravaisLattice()를 호출한다.
+     * @details Crystal Builder section 또는 Build split window에서 호출된다. 선택 action은
+     * overlap 예측을 먼저 수행하고, 안전하면 즉시 BuildService에 lattice 적용을 요청한다.
      */
     void render();
     
@@ -125,7 +124,7 @@ private:
      * @param[in] latticeIndex 선택된 lattice index.
      *
      * @details 기존 atom을 유지한 적용에서 예상 overlap이 발견되면 즉시 적용하지 않고 pending popup
-     * 상태를 채운다. 안전하면 parent의 setBravaisLattice(..., preserveExistingAtoms=true)를 호출한다.
+ * 상태를 채운다. 안전하면 Build application gateway로 preserveExistingAtoms=true 적용을 요청한다.
      */
     void onLatticeSelected(int latticeIndex);
 
@@ -214,5 +213,4 @@ private:
     
 };
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::build

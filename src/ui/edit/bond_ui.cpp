@@ -11,12 +11,11 @@
  * 전체 bond rebuild가 발생한다.
  */
 #include "bond_ui.h"
-#include "../atoms_template.h"
-#include "../domain/bond_manager.h"
+#include "../../atoms/atoms_template.h"
+#include "../../atoms/domain/bond_manager.h"
 #include "../../config/log_config.h"
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 BondUI::BondUI(AtomsTemplate* parent)
     : m_parent(parent) {
@@ -239,5 +238,4 @@ void BondUI::renderPerformanceSection() {
     }
 }
 
-} // namespace ui
-} // namespace atoms
+} // namespace ui::edit

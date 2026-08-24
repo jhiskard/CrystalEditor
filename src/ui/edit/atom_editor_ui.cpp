@@ -11,17 +11,18 @@
  * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
  */
 #include "atom_editor_ui.h"
-#include "ui_color_utils.h"
-#include "../atoms_template.h"
-#include "../domain/atom_manager.h"
-#include "../domain/bond_manager.h"
-#include "../domain/cell_manager.h"
+#include "../../atoms/ui/ui_color_utils.h"
+#include "../../atoms/atoms_template.h"
+#include "../../atoms/domain/atom_manager.h"
+#include "../../atoms/domain/bond_manager.h"
+#include "../../atoms/domain/cell_manager.h"
+#include "../../edit/application/atom_edit_service.h"
+#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
 #include "../../config/log_config.h"
 #include <algorithm>
 #include <unordered_map>
 
-namespace atoms {
-namespace ui {
+namespace ui::edit {
 
 using atoms::domain::createdAtoms;
 using atoms::domain::surroundingAtoms;
@@ -86,7 +87,8 @@ void AtomEditorUI::render() {
             SPDLOG_INFO("Exiting edit mode - applying changes and updating rendering");
 
             if (m_parent) {
-                m_parent->applyAtomChanges();
+                ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+                ::edit::application::AtomEditService::Apply(editGateway);
             }
             hasChanges = false;
             
@@ -282,7 +284,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 bgColor.z *= 0.7f;
             }
             bgColor.w = 0.3f;
-            ImVec4 textColor = GetContrastTextColor(bgColor);
+            ImVec4 textColor = atoms::ui::GetContrastTextColor(bgColor);
             
             ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, ImGui::ColorConvertFloat4ToU32(bgColor));
             
@@ -360,9 +362,15 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                     SPDLOG_DEBUG("Atom {} coordinate[0] changed to: {:.4f}", i + 1, tempCoords[0]);
                     
                     if (useFractionalCoords) {
-                        atoms::domain::fractionalToCartesian(atom->tempFracPosition, atom->tempPosition, cellInfo.matrix);
+                        atoms::domain::fractionalToCartesian(
+                            atom->tempFracPosition,
+                            atom->tempPosition,
+                            cellInfo.matrix);
                     } else {
-                        atoms::domain::cartesianToFractional(atom->tempPosition, atom->tempFracPosition, cellInfo.invmatrix);
+                        atoms::domain::cartesianToFractional(
+                            atom->tempPosition,
+                            atom->tempFracPosition,
+                            cellInfo.invmatrix);
                     }
                 }
                 ImGui::PopID();
@@ -380,9 +388,15 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                     SPDLOG_DEBUG("Atom {} coordinate[1] changed to: {:.4f}", i + 1, tempCoords[1]);
                     
                     if (useFractionalCoords) {
-                        atoms::domain::fractionalToCartesian(atom->tempFracPosition, atom->tempPosition, cellInfo.matrix);
+                        atoms::domain::fractionalToCartesian(
+                            atom->tempFracPosition,
+                            atom->tempPosition,
+                            cellInfo.matrix);
                     } else {
-                        atoms::domain::cartesianToFractional(atom->tempPosition, atom->tempFracPosition, cellInfo.invmatrix);
+                        atoms::domain::cartesianToFractional(
+                            atom->tempPosition,
+                            atom->tempFracPosition,
+                            cellInfo.invmatrix);
                     }
                 }
                 ImGui::PopID();
@@ -400,9 +414,15 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                     SPDLOG_DEBUG("Atom {} coordinate[2] changed to: {:.4f}", i + 1, tempCoords[2]);
                     
                     if (useFractionalCoords) {
-                        atoms::domain::fractionalToCartesian(atom->tempFracPosition, atom->tempPosition, cellInfo.matrix);
+                        atoms::domain::fractionalToCartesian(
+                            atom->tempFracPosition,
+                            atom->tempPosition,
+                            cellInfo.matrix);
                     } else {
-                        atoms::domain::cartesianToFractional(atom->tempPosition, atom->tempFracPosition, cellInfo.invmatrix);
+                        atoms::domain::cartesianToFractional(
+                            atom->tempPosition,
+                            atom->tempFracPosition,
+                            cellInfo.invmatrix);
                     }
                 }
                 ImGui::PopID();
@@ -814,7 +834,8 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
             atom.modified = true;
         }
         if (m_parent) {
-            m_parent->applyAtomChanges();
+            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+            ::edit::application::AtomEditService::Apply(editGateway);
         }
         if (hasChanges) {
             *hasChanges = false;
@@ -862,7 +883,8 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
         }
 
         if (anySelected && m_parent) {
-            m_parent->applyAtomChanges();
+            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+            ::edit::application::AtomEditService::Apply(editGateway);
         }
         if (anySelected && hasChanges) {
             *hasChanges = false;
@@ -876,5 +898,4 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
     }
 }
 
-} // ui
-} // atoms
+} // namespace ui::edit

@@ -15,13 +15,10 @@
 #include "../mesh_detail.h"
 #include "../mesh_manager.h"
 #include "../config/log_config.h"
+#include "../ui/build/build_windows.h"
+#include "../ui/edit/edit_windows.h"
 
 #include "infrastructure/bond_renderer.h"
-#include "ui/atom_editor_ui.h"
-#include "ui/bond_ui.h"
-#include "ui/cell_info_ui.h"
-#include "ui/bravais_lattice_ui.h"
-#include "ui/periodic_table_ui.h"
 #include "ui/bz_plot_ui.h"
 
 // Standard library
@@ -1451,15 +1448,10 @@ AtomsTemplate::AtomsTemplate() {
     m_bondRenderer = std::make_unique<atoms::infrastructure::BondRenderer>(m_vtkRenderer.get());
     m_fileIOManager = std::make_unique<atoms::infrastructure::FileIOManager>(this);
 
-    // 3) ImGui window/controller objects를 생성한다.
-    m_atomEditorUI = std::make_unique<atoms::ui::AtomEditorUI>(this);
-    m_bondUI = std::make_unique<atoms::ui::BondUI>(this);
-    m_cellInfoUI = std::make_unique<atoms::ui::CellInfoUI>(this);
+    // 3) Phase 6 책임 분리: Build/Edit UI instance 소유권은 ui/build, ui/edit wrapper로 이동했다.
     m_bzPlotUI = std::make_unique<atoms::ui::BZPlotUI>(this);
     m_bzPlotController = std::make_unique<atoms::domain::BZPlotController>();
     m_surroundingAtomManager = std::make_unique<atoms::domain::SurroundingAtomManager>(this);
-    m_periodicTableUI = std::make_unique<atoms::ui::PeriodicTableUI>(this);
-    m_bravaisLatticeUI = std::make_unique<atoms::ui::BravaisLatticeUI>(this);
 
     SPDLOG_DEBUG("AtomsTemplate initialized with clean state");
 
@@ -2131,9 +2123,8 @@ void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
     ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
     applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
     if (ImGui::Begin("Crystal Templates", openWindow)) {
-        if (m_bravaisLatticeUI) {
-            m_bravaisLatticeUI->render();
-        }
+        // Phase 6 책임 분리: Build UI 내용은 ui/build 경계가 소유하고 렌더링한다.
+        ui::build::BuildWindows::RenderCrystalTemplatesContent(*this);
     }
     ImGui::End();
 }
@@ -2150,9 +2141,8 @@ void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
     ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
     applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
     if (ImGui::Begin("Periodic Table", openWindow)) {
-        if (m_periodicTableUI) {
-            m_periodicTableUI->render();
-        }
+        // Phase 6 책임 분리: Build UI 내용은 ui/build 경계가 소유하고 렌더링한다.
+        ui::build::BuildWindows::RenderPeriodicTableContent(*this);
     }
     ImGui::End();
 }
@@ -2188,9 +2178,8 @@ void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
     ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
     applyForcedWindowLayout(m_EditorWindowLayoutRequest);
     if (ImGui::Begin("Created Atoms", openWindow)) {
-        if (m_atomEditorUI) {
-            m_atomEditorUI->render();
-        }
+        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+        ui::edit::EditWindows::RenderCreatedAtomsContent(*this);
     }
     ImGui::End();
 }
@@ -2207,9 +2196,8 @@ void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
     ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
     applyForcedWindowLayout(m_EditorWindowLayoutRequest);
     if (ImGui::Begin("Bonds Management", openWindow)) {
-        if (m_bondUI) {
-            m_bondUI->render();
-        }
+        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+        ui::edit::EditWindows::RenderBondsManagementContent(*this);
     }
     ImGui::End();
 }
@@ -2226,9 +2214,8 @@ void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
     ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
     applyForcedWindowLayout(m_EditorWindowLayoutRequest);
     if (ImGui::Begin("Cell Information", openWindow)) {
-        if (m_cellInfoUI) {
-            m_cellInfoUI->render();
-        }
+        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+        ui::edit::EditWindows::RenderCellInformationContent(*this);
     }
     ImGui::End();
 }
@@ -2465,16 +2452,12 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
     auto renderBuilderContents = [&]() {
         requestBuilderSectionOpen(PendingBuilderSection::BravaisLatticeTemplates);
         if (ImGui::CollapsingHeader("Crystal Templates")) {
-            if (m_bravaisLatticeUI) {
-                m_bravaisLatticeUI->render();
-            }
+            ui::build::BuildWindows::RenderCrystalTemplatesContent(*this);
         }
 
         requestBuilderSectionOpen(PendingBuilderSection::AddAtoms);
         if (ImGui::CollapsingHeader("Periodic Table")) {
-            if (m_periodicTableUI) {
-                m_periodicTableUI->render();
-            }
+            ui::build::BuildWindows::RenderPeriodicTableContent(*this);
         }
 
         requestBuilderSectionOpen(PendingBuilderSection::BrillouinZone);
@@ -2489,23 +2472,17 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
     auto renderEditorContents = [&]() {
         requestEditorSectionOpen(PendingEditorSection::Atoms);
         if (ImGui::CollapsingHeader("Created Atoms")) {
-            if (m_atomEditorUI) {
-                m_atomEditorUI->render();
-            }
+            ui::edit::EditWindows::RenderCreatedAtomsContent(*this);
         }
 
         requestEditorSectionOpen(PendingEditorSection::Bonds);
         if (ImGui::CollapsingHeader("Bonds Management")) {
-            if (m_bondUI) {
-                m_bondUI->render();
-            }
+            ui::edit::EditWindows::RenderBondsManagementContent(*this);
         }
 
         requestEditorSectionOpen(PendingEditorSection::Cell);
         if (ImGui::CollapsingHeader("Cell Information")) {
-            if (m_cellInfoUI) {
-                m_cellInfoUI->render();
-            }
+            ui::edit::EditWindows::RenderCellInformationContent(*this);
         }
 
     };
