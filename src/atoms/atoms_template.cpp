@@ -17,6 +17,9 @@
 #include "../config/log_config.h"
 #include "../ui/build/build_windows.h"
 #include "../ui/edit/edit_windows.h"
+#include "../measurement/domain/measurement_calculator.h"
+#include "../measurement/infrastructure/vtk_measurement_overlay_renderer.h"
+#include "../ui/measurement/measurement_overlay_panel.h"
 
 #include "infrastructure/bond_renderer.h"
 #include "ui/bz_plot_ui.h"
@@ -86,6 +89,8 @@ static std::chrono::high_resolution_clock::time_point g_lastMeasureTime;
 
 
 namespace {
+using MeasurementCalculator = measurement::domain::MeasurementCalculator;
+using MeasurementOverlayRenderer = measurement::infrastructure::VtkMeasurementOverlayRenderer;
 /// @name Measurement style bounds
 /// @{
 constexpr float kMinMeasurementLineWidth = 2.0f;
@@ -534,16 +539,6 @@ const atoms::domain::AtomInfo* resolveBondAtom(
 }
 
 /**
- * @brief 두 Cartesian 위치 사이의 Euclidean distance를 계산한다.
- */
-double calcDistance(const float lhs[3], const float rhs[3]) {
-    const double dx = static_cast<double>(lhs[0]) - static_cast<double>(rhs[0]);
-    const double dy = static_cast<double>(lhs[1]) - static_cast<double>(rhs[1]);
-    const double dz = static_cast<double>(lhs[2]) - static_cast<double>(rhs[2]);
-    return std::sqrt(dx * dx + dy * dy + dz * dz);
-}
-
-/**
  * @brief measurement overlay에 사용할 pick 불가 VTK line actor를 만든다.
  */
 vtkSmartPointer<vtkActor> createMeasurementLineActor(
@@ -573,132 +568,6 @@ vtkSmartPointer<vtkActor> createMeasurementLineActor(
     actor->GetProperty()->SetLineWidth(2.0);
     return actor;
 }
-
-double vectorNorm(const std::array<double, 3>& vec) {
-    return std::sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
-}
-
-std::array<double, 3> normalizeVector(const std::array<double, 3>& vec) {
-    const double norm = vectorNorm(vec);
-    if (norm <= 1e-12) {
-        return { 0.0, 0.0, 0.0 };
-    }
-    return { vec[0] / norm, vec[1] / norm, vec[2] / norm };
-}
-
-std::array<double, 3> crossVector(const std::array<double, 3>& lhs, const std::array<double, 3>& rhs) {
-    return {
-        lhs[1] * rhs[2] - lhs[2] * rhs[1],
-        lhs[2] * rhs[0] - lhs[0] * rhs[2],
-        lhs[0] * rhs[1] - lhs[1] * rhs[0]
-    };
-}
-
-double dotVector(const std::array<double, 3>& lhs, const std::array<double, 3>& rhs) {
-    return lhs[0] * rhs[0] + lhs[1] * rhs[1] + lhs[2] * rhs[2];
-}
-
-std::array<double, 3> pickPerpendicularAxis(const std::array<double, 3>& vec) {
-    if (std::fabs(vec[2]) < 0.8) {
-        return { 0.0, 0.0, 1.0 };
-    }
-    return { 0.0, 1.0, 0.0 };
-}
-
-/**
- * @brief 세 atom 위치에서 angle 값, arc geometry, label 위치를 계산한다.
- *
- * @details point2를 꼭짓점으로 하는 두 vector를 정규화하고, 짧은 변 길이를 기준으로
- * arc radius를 잡는다. 두 vector가 반대 방향에 가까워 bisector가 불안정하면 법선과
- * 수직축을 이용해 label 방향을 보정한다.
- */
-bool computeAngleMeasurementGeometry(
-    const float point1[3],
-    const float point2[3],
-    const float point3[3],
-    double arcRadiusScale,
-    double& angleDeg,
-    std::array<double, 3>& arcStart,
-    std::array<double, 3>& arcEnd,
-    std::array<double, 3>& arcCenter,
-    std::array<double, 3>& textPos) {
-    constexpr double kEps = 1e-8;
-    constexpr double kRadToDeg = 180.0 / 3.14159265358979323846;
-
-    const std::array<double, 3> center = {
-        static_cast<double>(point2[0]),
-        static_cast<double>(point2[1]),
-        static_cast<double>(point2[2])
-    };
-
-    // 1) 꼭짓점 기준 두 방향 벡터를 만들고 degenerate 입력을 먼저 거른다.
-    const std::array<double, 3> vec1 = {
-        static_cast<double>(point1[0]) - center[0],
-        static_cast<double>(point1[1]) - center[1],
-        static_cast<double>(point1[2]) - center[2]
-    };
-    const std::array<double, 3> vec2 = {
-        static_cast<double>(point3[0]) - center[0],
-        static_cast<double>(point3[1]) - center[1],
-        static_cast<double>(point3[2]) - center[2]
-    };
-
-    const double len1 = vectorNorm(vec1);
-    const double len2 = vectorNorm(vec2);
-    if (len1 <= kEps || len2 <= kEps) {
-        return false;
-    }
-
-    const std::array<double, 3> dir1 = normalizeVector(vec1);
-    const std::array<double, 3> dir2 = normalizeVector(vec2);
-
-    const double cosine = std::clamp(dotVector(dir1, dir2), -1.0, 1.0);
-    angleDeg = std::acos(cosine) * kRadToDeg;
-
-    // 2) 짧은 edge 길이에 비례하는 arc와 arc endpoint를 만든다.
-    const double radius = std::max(
-        0.05,
-        std::min(len1, len2) * 0.35 * std::max(0.05, arcRadiusScale));
-    arcCenter = center;
-    arcStart = {
-        center[0] + dir1[0] * radius,
-        center[1] + dir1[1] * radius,
-        center[2] + dir1[2] * radius
-    };
-    arcEnd = {
-        center[0] + dir2[0] * radius,
-        center[1] + dir2[1] * radius,
-        center[2] + dir2[2] * radius
-    };
-
-    // 3) label은 angle bisector 방향에 둔다. 180도 부근은 수직축 fallback을 사용한다.
-    std::array<double, 3> bisector = {
-        dir1[0] + dir2[0],
-        dir1[1] + dir2[1],
-        dir1[2] + dir2[2]
-    };
-    if (vectorNorm(bisector) <= kEps) {
-        std::array<double, 3> normal = crossVector(dir1, dir2);
-        if (vectorNorm(normal) <= kEps) {
-            normal = crossVector(dir1, pickPerpendicularAxis(dir1));
-        }
-        normal = normalizeVector(normal);
-        bisector = crossVector(normal, dir1);
-    }
-    bisector = normalizeVector(bisector);
-    if (vectorNorm(bisector) <= kEps) {
-        return false;
-    }
-
-    const double textRadius = radius * 1.18;
-    textPos = {
-        center[0] + bisector[0] * textRadius,
-        center[1] + bisector[1] * textRadius,
-        center[2] + bisector[2] * textRadius
-    };
-    return true;
-}
-
 /**
  * @brief distance measurement를 끊어진 선분 스타일의 VTK actor로 만든다.
  */
@@ -822,230 +691,6 @@ vtkSmartPointer<vtkActor2D> createDistanceTextActor(const std::string& text, con
         (static_cast<double>(lhs[2]) + static_cast<double>(rhs[2])) * 0.5
     };
     return createMeasurementValueTextActor(text, midpoint);
-}
-
-/**
- * @brief Angstrom 단위 distance 표시 문자열을 만든다.
- */
-std::string formatDistanceText(double distance) {
-    std::ostringstream oss;
-    oss << std::fixed << std::setprecision(4) << distance;
-    return oss.str();
-}
-
-/**
- * @brief degree 단위 angle 표시 문자열을 만든다.
- */
-std::string formatAngleText(double angleDeg) {
-    std::ostringstream oss;
-    oss << std::fixed << std::setprecision(4) << angleDeg << "°";
-    return oss.str();
-}
-
-/**
- * @brief degree 단위 dihedral angle 표시 문자열을 만든다.
- */
-std::string formatDihedralText(double angleDeg) {
-    std::ostringstream oss;
-    oss << std::fixed << std::setprecision(4) << angleDeg << "°";
-    return oss.str();
-}
-
-/**
- * @brief center 계열 measurement의 좌표 표시 문자열을 만든다.
- */
-std::string formatCenterCoordinateText(
-    AtomsTemplate::MeasurementType type,
-    const std::array<double, 3>& centerPos) {
-    const char* prefix = "Center(geom.)";
-    if (type == AtomsTemplate::MeasurementType::CenterOfMass) {
-        prefix = "Center(mass)";
-    }
-
-    std::ostringstream oss;
-    oss << prefix << " " << std::fixed << std::setprecision(4)
-        << "(" << centerPos[0] << ", " << centerPos[1] << ", " << centerPos[2] << ")";
-    return oss.str();
-}
-
-/**
- * @brief float[3] 위치를 geometry helper용 double vector로 변환한다.
- */
-std::array<double, 3> toVec3(const float pos[3]) {
-    return {
-        static_cast<double>(pos[0]),
-        static_cast<double>(pos[1]),
-        static_cast<double>(pos[2])
-    };
-}
-
-/// 3D vector subtraction helper.
-std::array<double, 3> subtractVector(
-    const std::array<double, 3>& lhs,
-    const std::array<double, 3>& rhs) {
-    return { lhs[0] - rhs[0], lhs[1] - rhs[1], lhs[2] - rhs[2] };
-}
-
-/// 3D vector addition helper.
-std::array<double, 3> addVector(
-    const std::array<double, 3>& lhs,
-    const std::array<double, 3>& rhs) {
-    return { lhs[0] + rhs[0], lhs[1] + rhs[1], lhs[2] + rhs[2] };
-}
-
-/// 3D vector scalar multiplication helper.
-std::array<double, 3> scaleVector(const std::array<double, 3>& vec, double scale) {
-    return { vec[0] * scale, vec[1] * scale, vec[2] * scale };
-}
-
-/**
- * @brief vector에서 plane normal 방향 성분을 제거한다.
- */
-std::array<double, 3> projectVectorToPlane(
-    const std::array<double, 3>& vec,
-    const std::array<double, 3>& planeNormalUnit) {
-    return subtractVector(vec, scaleVector(planeNormalUnit, dotVector(vec, planeNormalUnit)));
-}
-
-/**
- * @brief Rodrigues formula로 vector를 axis 기준 회전한다.
- */
-std::array<double, 3> rotateVectorAroundAxis(
-    const std::array<double, 3>& vec,
-    const std::array<double, 3>& axisUnit,
-    double angleRad) {
-    const double cosTheta = std::cos(angleRad);
-    const double sinTheta = std::sin(angleRad);
-    const auto term1 = scaleVector(vec, cosTheta);
-    const auto term2 = scaleVector(crossVector(axisUnit, vec), sinTheta);
-    const auto term3 = scaleVector(axisUnit, dotVector(axisUnit, vec) * (1.0 - cosTheta));
-    return addVector(addVector(term1, term2), term3);
-}
-
-/**
- * @brief dihedral measurement actor 생성에 필요한 계산 결과 묶음.
- */
-struct DihedralGeometry {
-    double dihedralDeg = 0.0; ///< Oriented dihedral angle in degrees.
-    std::array<double, 3> textPos {}; ///< Value label world position.
-    std::array<std::array<double, 3>, 4> helperPlaneQuadA {}; ///< First helper plane quad.
-    std::array<std::array<double, 3>, 4> helperPlaneQuadB {}; ///< Second helper plane quad.
-    std::vector<std::array<double, 3>> helperArcPoints; ///< Polyline points for the helper arc.
-};
-
-/**
- * @brief 네 atom 위치에서 oriented dihedral angle과 보조 plane/arc geometry를 계산한다.
- *
- * @details p2-p3 bond를 회전축으로 사용한다. bond vector나 plane normal이 degenerate이면
- * actor를 만들 수 없으므로 false를 반환한다.
- */
-bool computeDihedralMeasurementGeometry(
-    const float point1[3],
-    const float point2[3],
-    const float point3[3],
-    const float point4[3],
-    DihedralGeometry& geometry) {
-    constexpr double kEps = 1e-8;
-    constexpr double kPi = 3.14159265358979323846;
-    constexpr double kRadToDeg = 180.0 / kPi;
-
-    // 1) 입력 point를 vector helper 형식으로 변환하고 세 bond vector를 만든다.
-    const auto p1 = toVec3(point1);
-    const auto p2 = toVec3(point2);
-    const auto p3 = toVec3(point3);
-    const auto p4 = toVec3(point4);
-
-    const auto b1 = subtractVector(p2, p1);
-    const auto b2 = subtractVector(p3, p2);
-    const auto b3 = subtractVector(p4, p3);
-
-    // 2) 중앙 bond와 양쪽 plane normal이 유효한지 먼저 검증한다.
-    const double b2Len = vectorNorm(b2);
-    if (b2Len <= kEps) {
-        return false;
-    }
-
-    const auto n12 = crossVector(b1, b2);
-    const auto n23 = crossVector(b2, b3);
-    const double n12Len = vectorNorm(n12);
-    const double n23Len = vectorNorm(n23);
-    if (n12Len <= kEps || n23Len <= kEps) {
-        return false;
-    }
-
-    // 3) oriented dihedral angle을 계산한다. 부호는 p2-p3 축 회전 방향을 따른다.
-    const auto axis23 = normalizeVector(b2);
-    // Wikipedia (polymer physics) oriented dihedral definition:
-    // phi = atan2(|b2| * dot(b1, cross(b2,b3)), dot(cross(b1,b2), cross(b2,b3)))
-    const double x = dotVector(n12, n23);
-    const double y = b2Len * dotVector(b1, crossVector(b2, b3));
-    const double angleRad = std::atan2(y, x);
-    geometry.dihedralDeg = angleRad * kRadToDeg;
-
-    // 4) p2-p3 축에 수직인 투영 vector로 arc 시작/끝 방향을 만든다.
-    const auto proj1 = projectVectorToPlane(b1, axis23);
-    const auto proj3 = projectVectorToPlane(b3, axis23);
-    const double proj1Len = vectorNorm(proj1);
-    const double proj3Len = vectorNorm(proj3);
-    if (proj1Len <= kEps || proj3Len <= kEps) {
-        return false;
-    }
-
-    const auto startDir = normalizeVector(proj1);
-    const auto endDir = normalizeVector(proj3);
-    const auto orthoDir = normalizeVector(crossVector(axis23, startDir));
-    if (vectorNorm(orthoDir) <= kEps) {
-        return false;
-    }
-    const auto mid23 = scaleVector(addVector(p2, p3), 0.5);
-
-    // 5) 두 helper plane은 중앙 bond 주변의 얇은 quad로 표시한다.
-    const double arcRadius = std::max(0.05, std::min(proj1Len, proj3Len) * 0.6);
-    const double planeRadius = std::max(0.05, arcRadius * 1.0);
-    const double halfLen = std::max(0.08, b2Len * 0.55);
-
-    const auto axisOffset = scaleVector(axis23, halfLen);
-    const auto planeOffset1 = scaleVector(startDir, planeRadius);
-    const auto planeOffset3 = scaleVector(endDir, planeRadius);
-
-    geometry.helperPlaneQuadA = {
-        addVector(subtractVector(mid23, axisOffset), planeOffset1),
-        addVector(addVector(mid23, axisOffset), planeOffset1),
-        subtractVector(addVector(mid23, axisOffset), planeOffset1),
-        subtractVector(subtractVector(mid23, axisOffset), planeOffset1)
-    };
-    geometry.helperPlaneQuadB = {
-        addVector(subtractVector(mid23, axisOffset), planeOffset3),
-        addVector(addVector(mid23, axisOffset), planeOffset3),
-        subtractVector(addVector(mid23, axisOffset), planeOffset3),
-        subtractVector(subtractVector(mid23, axisOffset), planeOffset3)
-    };
-
-    // 6) angle 크기에 맞춰 helper arc polyline을 sampling한다.
-    int arcResolution = 48;
-    if (std::fabs(angleRad) < (kPi / 12.0)) {
-        arcResolution = 24;
-    }
-    geometry.helperArcPoints.clear();
-    geometry.helperArcPoints.reserve(static_cast<size_t>(arcResolution) + 1);
-    for (int i = 0; i <= arcResolution; ++i) {
-        const double t = static_cast<double>(i) / static_cast<double>(arcResolution);
-        const double theta = angleRad * t;
-        const auto dir = addVector(
-            scaleVector(startDir, std::cos(theta)),
-            scaleVector(orthoDir, std::sin(theta)));
-        geometry.helperArcPoints.push_back(addVector(mid23, scaleVector(dir, arcRadius)));
-    }
-
-    // 7) label은 arc 중간 방향에서 중앙 bond 축으로 조금 띄워 배치한다.
-    const auto textDir = normalizeVector(rotateVectorAroundAxis(startDir, axis23, angleRad * 0.5));
-    const double textRadius = arcRadius * 1.18;
-    const double textAxisOffset = std::max(0.02, arcRadius * 0.12);
-    geometry.textPos = addVector(
-        addVector(mid23, scaleVector(textDir, textRadius)),
-        scaleVector(axis23, textAxisOffset));
-
-    return true;
 }
 
 /**
@@ -4067,23 +3712,11 @@ void AtomsTemplate::SyncCreatedAtomSelectionVisualsFromState() {
 }
 
 bool AtomsTemplate::isCenterMeasurementMode() const {
-    return m_MeasurementMode == MeasurementMode::GeometricCenter ||
-        m_MeasurementMode == MeasurementMode::CenterOfMass;
+    return measurement::domain::IsCenterMeasurementMode(m_MeasurementMode);
 }
 
 bool AtomsTemplate::IsMeasurementDragSelectionEnabled() const {
-    switch (m_MeasurementMode) {
-        case MeasurementMode::Distance:
-        case MeasurementMode::Angle:
-        case MeasurementMode::Dihedral:
-            return false;
-        case MeasurementMode::GeometricCenter:
-        case MeasurementMode::CenterOfMass:
-            return true;
-        case MeasurementMode::None:
-        default:
-            return false;
-    }
+    return measurement::domain::IsMeasurementDragSelectionEnabled(m_MeasurementMode);
 }
 
 void AtomsTemplate::ClearSelection() {
@@ -4104,7 +3737,7 @@ void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
         m_MeasurementPickedAtomIds.clear();
         clearMeasurementPickVisuals();
         ClearSelection();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -4113,7 +3746,7 @@ void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
     clearMeasurementPickVisuals();
     syncCreatedAtomSelectionVisuals();
     ClearSelection();
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::ExitMeasurementMode() {
@@ -4125,14 +3758,14 @@ void AtomsTemplate::ExitMeasurementMode() {
     clearMeasurementPickVisuals();
     syncCreatedAtomSelectionVisuals();
     ClearSelection();
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::HandleMeasurementEmptyClick() {
     if (!m_MeasurementPickedAtomIds.empty()) {
         m_MeasurementPickedAtomIds.clear();
         clearMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
     }
 }
 
@@ -4311,7 +3944,7 @@ void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>&
     if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
         createMeasurementFromPickedAtoms();
     }
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::applyDragSelectionToCreatedAtoms(const std::vector<uint32_t>& atomIds, bool additive) {
@@ -4383,11 +4016,11 @@ void AtomsTemplate::syncCreatedAtomSelectionVisuals() {
 void AtomsTemplate::clearMeasurementPickVisuals() {
     for (auto& visual : m_MeasurementPickVisuals) {
         if (visual.shellActor) {
-            VtkViewer::Instance().RemoveActor(visual.shellActor);
+            MeasurementOverlayRenderer::RemoveSceneActor(visual.shellActor);
             visual.shellActor = nullptr;
         }
         if (visual.orderTextActor) {
-            VtkViewer::Instance().RemoveActor2D(visual.orderTextActor);
+            MeasurementOverlayRenderer::RemoveScreenActor(visual.orderTextActor);
             visual.orderTextActor = nullptr;
         }
     }
@@ -4427,11 +4060,11 @@ void AtomsTemplate::syncMeasurementPickVisuals() {
             IsAtomVisibleById(atomId);
         if (visual.shellActor) {
             visual.shellActor->SetVisibility(visible ? 1 : 0);
-            VtkViewer::Instance().AddActor(visual.shellActor, false);
+            MeasurementOverlayRenderer::AddSceneActor(visual.shellActor, false);
         }
         if (visual.orderTextActor) {
             visual.orderTextActor->SetVisibility(visible ? 1 : 0);
-            VtkViewer::Instance().AddActor2D(visual.orderTextActor, false);
+            MeasurementOverlayRenderer::AddScreenActor(visual.orderTextActor, false);
         }
         m_MeasurementPickVisuals.push_back(std::move(visual));
     }
@@ -4439,19 +4072,7 @@ void AtomsTemplate::syncMeasurementPickVisuals() {
 }
 
 size_t AtomsTemplate::measurementTargetPickCount() const {
-    switch (m_MeasurementMode) {
-    case MeasurementMode::Distance:
-        return 2;
-    case MeasurementMode::Angle:
-        return 3;
-    case MeasurementMode::Dihedral:
-        return 4;
-    case MeasurementMode::GeometricCenter:
-    case MeasurementMode::CenterOfMass:
-        return 0;
-    default:
-        return 0;
-    }
+    return measurement::domain::MeasurementTargetPickCount(m_MeasurementMode);
 }
 
 void AtomsTemplate::createMeasurementFromPickedAtoms() {
@@ -4520,7 +4141,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
     if (m_MeasurementPickedAtomIds.empty()) {
         m_MeasurementPickedAtomIds.push_back(atomId);
         syncMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -4530,7 +4151,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
             m_MeasurementPickedAtomIds.end(),
             atomId) != m_MeasurementPickedAtomIds.end()) {
         syncMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -4540,7 +4161,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         m_MeasurementPickedAtomIds.clear();
         m_MeasurementPickedAtomIds.push_back(atomId);
         syncMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -4548,7 +4169,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
         m_MeasurementPickedAtomIds.clear();
         m_MeasurementPickedAtomIds.push_back(atomId);
         syncMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -4558,7 +4179,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
     if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
         createMeasurementFromPickedAtoms();
     }
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::RenderMeasurementModeOverlay() {
@@ -4566,117 +4187,49 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
         return;
     }
 
-    // 1) 현재 measurement mode에 맞는 overlay title을 정한다.
-    const char* modeLabel = "Measurement Mode";
-    const bool centerMode = isCenterMeasurementMode();
-    if (m_MeasurementMode == MeasurementMode::Distance) {
-        modeLabel = "Distance Mode";
-    } else if (m_MeasurementMode == MeasurementMode::Angle) {
-        modeLabel = "Angle Mode";
-    } else if (m_MeasurementMode == MeasurementMode::Dihedral) {
-        modeLabel = "Dihedral Mode";
-    } else if (m_MeasurementMode == MeasurementMode::GeometricCenter) {
-        modeLabel = "Geometric Center Mode";
-    } else if (m_MeasurementMode == MeasurementMode::CenterOfMass) {
-        modeLabel = "Center of Mass Mode";
+    bool* stylePanelExpanded = nullptr;
+    switch (m_MeasurementMode) {
+    case MeasurementMode::Distance:
+        stylePanelExpanded = &m_DistanceStylePanelExpanded;
+        break;
+    case MeasurementMode::Angle:
+        stylePanelExpanded = &m_AngleStylePanelExpanded;
+        break;
+    case MeasurementMode::Dihedral:
+        stylePanelExpanded = &m_DihedralStylePanelExpanded;
+        break;
+    case MeasurementMode::GeometricCenter:
+        stylePanelExpanded = &m_GeometricCenterStylePanelExpanded;
+        break;
+    case MeasurementMode::CenterOfMass:
+        stylePanelExpanded = &m_CenterOfMassStylePanelExpanded;
+        break;
+    default:
+        break;
+    }
+    if (!stylePanelExpanded) {
+        return;
     }
 
-    // 2) Viewer toolbar 아래에 auto-size child panel을 배치한다.
-    const ImVec2 contentMin = ImGui::GetWindowContentRegionMin();
-    const float overlayX = contentMin.x + 12.0f * App::UiScale();
-    const float toolbarTopPadding = 5.0f * static_cast<float>(App::DevicePixelRatio());
-    const float toolbarReservedHeight = 56.0f * App::UiScale();
-    const float overlayY = contentMin.y + toolbarTopPadding + toolbarReservedHeight;
-    ImGui::SetCursorPos(ImVec2(overlayX, overlayY));
-    const ImVec2 overlayPadding(12.0f * App::UiScale(), 10.0f * App::UiScale());
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, overlayPadding);
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.35f));
-    const ImGuiChildFlags overlayChildFlags =
-        ImGuiChildFlags_AutoResizeX |
-        ImGuiChildFlags_AutoResizeY |
-        ImGuiChildFlags_AlwaysUseWindowPadding;
-    if (ImGui::BeginChild(
-            "##MeasurementModeOverlay",
-            ImVec2(0.0f, 0.0f),
-            overlayChildFlags,
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted(modeLabel);
-        ImGui::SameLine();
-        if (ImGui::Button("Exit")) {
-            ExitMeasurementMode();
-        }
+    // Phase 7 책임 분리: overlay ImGui layout은 ui/measurement가 렌더링하고
+    // AtomsTemplate은 legacy state와 actor 갱신 callback만 제공한다.
+    ui::measurement::MeasurementOverlayPanelState state {
+        m_MeasurementMode,
+        m_MeasurementPickedAtomIds.size(),
+        *stylePanelExpanded
+    };
+    ui::measurement::MeasurementOverlayPanelActions actions {};
+    actions.exitMode = [this]() { ExitMeasurementMode(); };
+    actions.clearPicked = [this]() {
+        m_MeasurementPickedAtomIds.clear();
+        clearMeasurementPickVisuals();
+        MeasurementOverlayRenderer::RequestRender();
+    };
+    actions.applyPicked = [this]() { commitCenterMeasurementFromPickedAtoms(); };
+    actions.toggleStylePanel = [stylePanelExpanded]() { *stylePanelExpanded = !(*stylePanelExpanded); };
+    actions.renderStyleOptions = [this]() { renderMeasurementStyleOptionsOverlay(); };
 
-        if (centerMode) {
-            const size_t pickedCount = m_MeasurementPickedAtomIds.size();
-            const bool canApply = pickedCount >= 2;
-
-            // 3) center 계열 mode는 2개 이상 pick 후 Apply/Enter로 확정한다.
-            ImGui::Spacing();
-            ImGui::Text("Selected: %zu", pickedCount);
-
-            bool applyTriggered = false;
-            ImGui::BeginDisabled(!canApply);
-            if (ImGui::Button("Apply")) {
-                applyTriggered = true;
-            }
-            ImGui::EndDisabled();
-            ImGui::SameLine();
-            if (ImGui::Button("Clear")) {
-                m_MeasurementPickedAtomIds.clear();
-                clearMeasurementPickVisuals();
-                VtkViewer::Instance().RequestRender();
-            }
-
-            const ImGuiIO& io = ImGui::GetIO();
-            const bool typing = io.WantTextInput || ImGui::IsAnyItemActive();
-            if (!typing && canApply &&
-                (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
-                 ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
-                applyTriggered = true;
-            }
-
-            if (applyTriggered) {
-                commitCenterMeasurementFromPickedAtoms();
-            }
-        }
-
-        // 4) mode별 style panel 상태를 선택하고 펼쳐져 있으면 control을 렌더링한다.
-        bool* stylePanelExpanded = nullptr;
-        switch (m_MeasurementMode) {
-        case MeasurementMode::Distance:
-            stylePanelExpanded = &m_DistanceStylePanelExpanded;
-            break;
-        case MeasurementMode::Angle:
-            stylePanelExpanded = &m_AngleStylePanelExpanded;
-            break;
-        case MeasurementMode::Dihedral:
-            stylePanelExpanded = &m_DihedralStylePanelExpanded;
-            break;
-        case MeasurementMode::GeometricCenter:
-            stylePanelExpanded = &m_GeometricCenterStylePanelExpanded;
-            break;
-        case MeasurementMode::CenterOfMass:
-            stylePanelExpanded = &m_CenterOfMassStylePanelExpanded;
-            break;
-        default:
-            break;
-        }
-        if (stylePanelExpanded) {
-            ImGui::Spacing();
-            if (ImGui::Button(*stylePanelExpanded ? "Preference (Collapse)" : "Preference (Expand)")) {
-                *stylePanelExpanded = !(*stylePanelExpanded);
-            }
-            if (*stylePanelExpanded) {
-                renderMeasurementStyleOptionsOverlay();
-            }
-        }
-    }
-    ImGui::EndChild();
-    ImGui::PopStyleColor();
-    ImGui::PopStyleVar(3);
+    ui::measurement::MeasurementOverlayPanel::RenderModeOverlay(state, actions);
 }
 
 void AtomsTemplate::clampMeasurementStyles() {
@@ -4898,46 +4451,41 @@ bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measuremen
     }
 
     // 2) 현재 style의 arc radius scale로 angle geometry를 다시 계산한다.
-    double angleDeg = 0.0;
-    std::array<double, 3> arcStart {};
-    std::array<double, 3> arcEnd {};
-    std::array<double, 3> arcCenter {};
-    std::array<double, 3> textPos {};
-    if (!computeAngleMeasurementGeometry(
+    measurement::domain::AngleMeasurementGeometry geometry {};
+    if (!MeasurementCalculator::ComputeAngleGeometry(
             atom1->position,
             atom2->position,
             atom3->position,
             static_cast<double>(m_AngleStyle.arcRadiusScale),
-            angleDeg,
-            arcStart,
-            arcEnd,
-            arcCenter,
-            textPos)) {
+            geometry)) {
         return false;
     }
 
     // 3) 기존 arc/text actor를 제거하고 새 actor로 교체한다.
-    vtkSmartPointer<vtkActor> newArcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
+    vtkSmartPointer<vtkActor> newArcActor =
+        createAngleArcActor(geometry.arcStart, geometry.arcEnd, geometry.arcCenter);
     vtkSmartPointer<vtkActor2D> newTextActor =
-        createMeasurementValueTextActor(formatAngleText(angleDeg), textPos);
+        createMeasurementValueTextActor(
+            MeasurementCalculator::FormatAngleText(geometry.angleDeg),
+            geometry.textPos);
 
     if (measurement.arcActor) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.arcActor);
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
     }
 
-    measurement.angleDeg = angleDeg;
+    measurement.angleDeg = geometry.angleDeg;
     measurement.arcActor = std::move(newArcActor);
     measurement.textActor = std::move(newTextActor);
 
     // 4) 새 actor를 Viewer overlay layer에 다시 등록한다.
     if (measurement.arcActor) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.arcActor, false);
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
     }
 
     return true;
@@ -4975,186 +4523,28 @@ void AtomsTemplate::applyCenterStyleToAllMeasurements() {
 }
 
 void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
-    bool styleChanged = false;
-    bool rebuildAngleGeometry = false;
+    ui::measurement::MeasurementStyleBounds bounds {};
+    bounds.minLineWidth = kMinMeasurementLineWidth;
+    bounds.maxLineWidth = kMaxMeasurementLineWidth;
+    bounds.minLabelScale = kMinMeasurementLabelScale;
+    bounds.maxLabelScale = kMaxMeasurementLabelScale;
+    bounds.minAngleArcRadiusScale = kMinAngleArcRadiusScale;
+    bounds.maxAngleArcRadiusScale = kMaxAngleArcRadiusScale;
+    bounds.minDihedralPlaneOpacity = kMinDihedralPlaneOpacity;
+    bounds.maxDihedralPlaneOpacity = kMaxDihedralPlaneOpacity;
 
-    ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::TextUnformatted("Style");
-
-    constexpr ImGuiColorEditFlags colorFlags = ImGuiColorEditFlags_NoInputs;
-
-    // 1) 현재 measurement mode에 맞는 style control만 표시한다.
-    switch (m_MeasurementMode) {
-    case MeasurementMode::Distance:
-        styleChanged |= ImGui::ColorEdit3(
-            "Line Color##DistanceStyle",
-            m_DistanceStyle.lineColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Line Width (px)##DistanceStyle",
-            &m_DistanceStyle.lineWidth,
-            kMinMeasurementLineWidth,
-            kMaxMeasurementLineWidth,
-            "%.1f");
-        styleChanged |= ImGui::SliderFloat(
-            "Value Label Size##DistanceStyle",
-            &m_DistanceStyle.labelScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        if (ImGui::Button("Reset Style##DistanceStyle")) {
-            m_DistanceStyle = DistanceStyle {};
-            styleChanged = true;
-        }
-        break;
-    case MeasurementMode::Angle:
-        styleChanged |= ImGui::ColorEdit3(
-            "Line(1,2) Color##AngleStyle",
-            m_AngleStyle.lineColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Line Width (px)##AngleStyle",
-            &m_AngleStyle.lineWidth,
-            kMinMeasurementLineWidth,
-            kMaxMeasurementLineWidth,
-            "%.1f");
-        if (ImGui::SliderFloat(
-                "Arc Radius Scale##AngleStyle",
-                &m_AngleStyle.arcRadiusScale,
-                kMinAngleArcRadiusScale,
-                kMaxAngleArcRadiusScale,
-                "%.1fx")) {
-            styleChanged = true;
-            rebuildAngleGeometry = true;
-        }
-        styleChanged |= ImGui::SliderFloat(
-            "Value Label Size##AngleStyle",
-            &m_AngleStyle.labelScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        if (ImGui::Button("Reset Style##AngleStyle")) {
-            m_AngleStyle = AngleStyle {};
-            styleChanged = true;
-            rebuildAngleGeometry = true;
-        }
-        break;
-    case MeasurementMode::Dihedral:
-        styleChanged |= ImGui::ColorEdit3(
-            "Base Line Color##DihedralStyle",
-            m_DihedralStyle.baseLineColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Base Line Width (px)##DihedralStyle",
-            &m_DihedralStyle.baseLineWidth,
-            kMinMeasurementLineWidth,
-            kMaxMeasurementLineWidth,
-            "%.1f");
-        styleChanged |= ImGui::ColorEdit3(
-            "Helper Plane 1 Color##DihedralStyle",
-            m_DihedralStyle.helperPlane1Color.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Helper Plane 1 Opacity##DihedralStyle",
-            &m_DihedralStyle.helperPlane1Opacity,
-            kMinDihedralPlaneOpacity,
-            kMaxDihedralPlaneOpacity,
-            "%.2f");
-        styleChanged |= ImGui::ColorEdit3(
-            "Helper Plane 2 Color##DihedralStyle",
-            m_DihedralStyle.helperPlane2Color.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Helper Plane 2 Opacity##DihedralStyle",
-            &m_DihedralStyle.helperPlane2Opacity,
-            kMinDihedralPlaneOpacity,
-            kMaxDihedralPlaneOpacity,
-            "%.2f");
-        styleChanged |= ImGui::SliderFloat(
-            "Value Label Size##DihedralStyle",
-            &m_DihedralStyle.labelScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        if (ImGui::Button("Reset Style##DihedralStyle")) {
-            m_DihedralStyle = DihedralStyle {};
-            styleChanged = true;
-        }
-        break;
-    case MeasurementMode::GeometricCenter: {
-        CenterStyle& style = m_GeometricCenterStyle;
-        styleChanged |= ImGui::ColorEdit3(
-            "Center + Color##GeometricCenterStyle",
-            style.centerPlusColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Center + Size##GeometricCenterStyle",
-            &style.centerPlusScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        styleChanged |= ImGui::ColorEdit3(
-            "Selected + Color##GeometricCenterStyle",
-            style.selectedPlusColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Selected + Size##GeometricCenterStyle",
-            &style.selectedPlusScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        styleChanged |= ImGui::SliderFloat(
-            "Coordinate Text Size##GeometricCenterStyle",
-            &style.coordinateLabelScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        if (ImGui::Button("Reset Style##GeometricCenterStyle")) {
-            style = CenterStyle {};
-            styleChanged = true;
-        }
-        break;
-    }
-    case MeasurementMode::CenterOfMass: {
-        CenterStyle& style = m_CenterOfMassStyle;
-        styleChanged |= ImGui::ColorEdit3(
-            "Center + Color##CenterOfMassStyle",
-            style.centerPlusColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Center + Size##CenterOfMassStyle",
-            &style.centerPlusScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        styleChanged |= ImGui::ColorEdit3(
-            "Selected + Color##CenterOfMassStyle",
-            style.selectedPlusColor.data(),
-            colorFlags);
-        styleChanged |= ImGui::SliderFloat(
-            "Selected + Size##CenterOfMassStyle",
-            &style.selectedPlusScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        styleChanged |= ImGui::SliderFloat(
-            "Coordinate Text Size##CenterOfMassStyle",
-            &style.coordinateLabelScale,
-            kMinMeasurementLabelScale,
-            kMaxMeasurementLabelScale,
-            "%.1fx");
-        if (ImGui::Button("Reset Style##CenterOfMassStyle")) {
-            style = CenterStyle {};
-            styleChanged = true;
-        }
-        break;
-    }
-    default:
-        break;
-    }
-
-    if (!styleChanged) {
+    // Phase 7 책임 분리: style ImGui controls는 ui/measurement에서 렌더링하고
+    // AtomsTemplate은 style 값 보정과 legacy actor 반영 계약만 유지한다.
+    const auto result = ui::measurement::MeasurementOverlayPanel::RenderStyleControls({
+        m_MeasurementMode,
+        m_DistanceStyle,
+        m_AngleStyle,
+        m_DihedralStyle,
+        m_GeometricCenterStyle,
+        m_CenterOfMassStyle,
+        bounds
+    });
+    if (!result.styleChanged) {
         return;
     }
 
@@ -5165,7 +4555,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
         applyDistanceStyleToAllMeasurements();
         break;
     case MeasurementMode::Angle:
-        applyAngleStyleToAllMeasurements(rebuildAngleGeometry);
+        applyAngleStyleToAllMeasurements(result.rebuildAngleGeometry);
         break;
     case MeasurementMode::Dihedral:
         applyDihedralStyleToAllMeasurements();
@@ -5177,7 +4567,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
     default:
         break;
     }
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 std::string AtomsTemplate::buildMeasurementAtomLabel(const atoms::domain::AtomInfo* atom) const {
@@ -5277,20 +4667,24 @@ bool AtomsTemplate::createCenterMeasurement(
         return false;
     }
 
-    // 2) measurement type에 따라 geometric center 또는 mass-weighted center를 계산한다.
+    // 2) Phase 7 책임 분리: center 좌표 계산은 measurement domain 계산기로 위임한다.
     std::array<double, 3> centerPos { 0.0, 0.0, 0.0 };
     if (type == MeasurementType::GeometricCenter) {
+        std::vector<measurement::domain::Vec3> positions;
+        positions.reserve(atoms.size());
         for (const auto* atom : atoms) {
-            centerPos[0] += static_cast<double>(atom->position[0]);
-            centerPos[1] += static_cast<double>(atom->position[1]);
-            centerPos[2] += static_cast<double>(atom->position[2]);
+            positions.push_back({
+                static_cast<double>(atom->position[0]),
+                static_cast<double>(atom->position[1]),
+                static_cast<double>(atom->position[2])
+            });
         }
-        const double scale = 1.0 / static_cast<double>(atoms.size());
-        centerPos[0] *= scale;
-        centerPos[1] *= scale;
-        centerPos[2] *= scale;
+        if (!MeasurementCalculator::CalculateGeometricCenter(positions, centerPos)) {
+            return false;
+        }
     } else if (type == MeasurementType::CenterOfMass) {
-        double totalMass = 0.0;
+        std::vector<measurement::domain::WeightedPosition> weightedPositions;
+        weightedPositions.reserve(atoms.size());
         for (const auto* atom : atoms) {
             double mass = 0.0;
             if (m_elementDB) {
@@ -5302,17 +4696,18 @@ bool AtomsTemplate::createCenterMeasurement(
                     atom->symbol);
                 mass = 1.0;
             }
-            centerPos[0] += static_cast<double>(atom->position[0]) * mass;
-            centerPos[1] += static_cast<double>(atom->position[1]) * mass;
-            centerPos[2] += static_cast<double>(atom->position[2]) * mass;
-            totalMass += mass;
+            weightedPositions.push_back({
+                {
+                    static_cast<double>(atom->position[0]),
+                    static_cast<double>(atom->position[1]),
+                    static_cast<double>(atom->position[2])
+                },
+                mass
+            });
         }
-        if (totalMass <= 1e-12) {
+        if (!MeasurementCalculator::CalculateCenterOfMass(weightedPositions, centerPos)) {
             return false;
         }
-        centerPos[0] /= totalMass;
-        centerPos[1] /= totalMass;
-        centerPos[2] /= totalMass;
     } else {
         return false;
     }
@@ -5364,7 +4759,7 @@ bool AtomsTemplate::createCenterMeasurement(
         markerRadius,
         centerPlusColor);
     measurement.centerCoordinateTextActor = createMeasurementValueTextActor(
-        formatCenterCoordinateText(type, centerPos),
+        MeasurementCalculator::FormatCenterCoordinateText(type, centerPos),
         centerTextPos);
     if (measurement.centerPlusTextActor) {
         vtkTextProperty* property = textPropertyFromActor2D(measurement.centerPlusTextActor);
@@ -5392,7 +4787,7 @@ bool AtomsTemplate::createCenterMeasurement(
             kSelectedCircleColor,
             kSelectedCircleOpacity);
         if (atomBackgroundCircle) {
-            VtkViewer::Instance().AddActor2D(atomBackgroundCircle, false);
+            MeasurementOverlayRenderer::AddScreenActor(atomBackgroundCircle, false);
             measurement.selectedAtomBackgroundCircleActors.push_back(std::move(atomBackgroundCircle));
         }
         vtkSmartPointer<vtkActor2D> atomPlusText = createPlusTextActor(
@@ -5406,18 +4801,18 @@ bool AtomsTemplate::createCenterMeasurement(
             } else {
                 measurement.selectedAtomPlusBaseFontSizes.push_back(0);
             }
-            VtkViewer::Instance().AddActor2D(atomPlusText, false);
+            MeasurementOverlayRenderer::AddScreenActor(atomPlusText, false);
             measurement.selectedAtomPlusTextActors.push_back(std::move(atomPlusText));
         }
     }
     if (measurement.centerBackgroundCircleActor) {
-        VtkViewer::Instance().AddActor2D(measurement.centerBackgroundCircleActor, false);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.centerBackgroundCircleActor, false);
     }
     if (measurement.centerPlusTextActor) {
-        VtkViewer::Instance().AddActor2D(measurement.centerPlusTextActor, false);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.centerPlusTextActor, false);
     }
     if (measurement.centerCoordinateTextActor) {
-        VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.centerCoordinateTextActor, false, true);
     }
 
     // 5) 현재 style과 visibility를 적용한 뒤 state container에 보관한다.
@@ -5459,7 +4854,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
         // 2) center measurement는 최소 2개 atom이 필요하다. 부족하면 valid pick만 유지한다.
         m_MeasurementPickedAtomIds = std::move(atomIds);
         syncMeasurementPickVisuals();
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return false;
     }
 
@@ -5476,7 +4871,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
     // 3) 생성 성공 후 pending pick visual을 지우고 viewer를 갱신한다.
     m_MeasurementPickedAtomIds.clear();
     clearMeasurementPickVisuals();
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
     return true;
 }
 
@@ -5501,22 +4896,24 @@ void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2
     measurement.structureId = atom1->structureId;
     measurement.atomId1 = atomId1;
     measurement.atomId2 = atomId2;
-    measurement.distance = calcDistance(atom1->position, atom2->position);
+    measurement.distance = MeasurementCalculator::CalculateDistance(atom1->position, atom2->position);
     measurement.displayName = "Distance (" +
         buildMeasurementAtomLabel(atom1) + "-" +
         buildMeasurementAtomLabel(atom2) + ")";
     measurement.visible = true;
     measurement.lineActor = createSegmentedDistanceLineActor(atom1->position, atom2->position);
     measurement.textActor = createDistanceTextActor(
-        formatDistanceText(measurement.distance), atom1->position, atom2->position);
+        MeasurementCalculator::FormatDistanceText(measurement.distance),
+        atom1->position,
+        atom2->position);
     applyDistanceStyleToMeasurement(measurement);
 
     // 3) actor를 viewer에 등록하고 effective visibility를 적용한다.
     if (measurement.lineActor) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor, false);
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
     }
     applyDistanceMeasurementVisibility(measurement);
     m_DistanceMeasurements.push_back(std::move(measurement));
@@ -5544,21 +4941,13 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
     }
 
     // 2) geometry helper가 angle 값, arc endpoint, label 위치를 계산한다.
-    double angleDeg = 0.0;
-    std::array<double, 3> arcStart {};
-    std::array<double, 3> arcEnd {};
-    std::array<double, 3> arcCenter {};
-    std::array<double, 3> textPos {};
-    if (!computeAngleMeasurementGeometry(
+    measurement::domain::AngleMeasurementGeometry geometry {};
+    if (!MeasurementCalculator::ComputeAngleGeometry(
             atom1->position,
             atom2->position,
             atom3->position,
             static_cast<double>(m_AngleStyle.arcRadiusScale),
-            angleDeg,
-            arcStart,
-            arcEnd,
-            arcCenter,
-            textPos)) {
+            geometry)) {
         return;
     }
 
@@ -5569,7 +4958,7 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
     measurement.atomId1 = atomId1;
     measurement.atomId2 = atomId2;
     measurement.atomId3 = atomId3;
-    measurement.angleDeg = angleDeg;
+    measurement.angleDeg = geometry.angleDeg;
     measurement.displayName = "Angle (" +
         buildMeasurementAtomLabel(atom1) + "-" +
         buildMeasurementAtomLabel(atom2) + "-" +
@@ -5577,22 +4966,24 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
     measurement.visible = true;
     measurement.lineActor12 = createMeasurementLineActor(atom1->position, atom2->position);
     measurement.lineActor23 = createMeasurementLineActor(atom2->position, atom3->position);
-    measurement.arcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
-    measurement.textActor = createMeasurementValueTextActor(formatAngleText(measurement.angleDeg), textPos);
+    measurement.arcActor = createAngleArcActor(geometry.arcStart, geometry.arcEnd, geometry.arcCenter);
+    measurement.textActor = createMeasurementValueTextActor(
+        MeasurementCalculator::FormatAngleText(measurement.angleDeg),
+        geometry.textPos);
     applyAngleStyleToMeasurement(measurement);
 
     // 4) actor 등록 후 visibility를 적용하고 state container에 저장한다.
     if (measurement.lineActor12) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor12, false);
     }
     if (measurement.lineActor23) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor23, false);
     }
     if (measurement.arcActor) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.arcActor, false);
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
     }
     applyAngleMeasurementVisibility(measurement);
     m_AngleMeasurements.push_back(std::move(measurement));
@@ -5627,8 +5018,8 @@ void AtomsTemplate::createDihedralMeasurement(
     }
 
     // 2) oriented dihedral angle과 helper plane/arc geometry를 계산한다.
-    DihedralGeometry geometry;
-    if (!computeDihedralMeasurementGeometry(
+    measurement::domain::DihedralMeasurementGeometry geometry;
+    if (!MeasurementCalculator::ComputeDihedralGeometry(
             atom1->position,
             atom2->position,
             atom3->position,
@@ -5659,31 +5050,31 @@ void AtomsTemplate::createDihedralMeasurement(
     measurement.helperPlaneActor2 = createDihedralHelperPlaneActor(geometry.helperPlaneQuadB);
     measurement.helperArcActor = createDihedralHelperArcActor(geometry.helperArcPoints);
     measurement.textActor = createMeasurementValueTextActor(
-        formatDihedralText(measurement.dihedralDeg),
+        MeasurementCalculator::FormatDihedralText(measurement.dihedralDeg),
         geometry.textPos);
     applyDihedralStyleToMeasurement(measurement);
 
     // 4) actor type에 맞는 Viewer layer에 등록한다.
     if (measurement.lineActor12) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor12, false);
     }
     if (measurement.lineActor23) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor23, false);
     }
     if (measurement.lineActor34) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor34, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor34, false);
     }
     if (measurement.helperPlaneActor1) {
-        VtkViewer::Instance().AddActor(measurement.helperPlaneActor1, false);
+        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor1, false);
     }
     if (measurement.helperPlaneActor2) {
-        VtkViewer::Instance().AddActor(measurement.helperPlaneActor2, false);
+        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor2, false);
     }
     if (measurement.helperArcActor) {
-        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.helperArcActor, false);
+        MeasurementOverlayRenderer::AddOverlayActor(measurement.helperArcActor, false);
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
     }
 
     // 5) visibility를 반영하고 state container에 저장한다.
@@ -5791,88 +5182,88 @@ void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
         applyCenterMeasurementVisibility(measurement);
     }
     syncMeasurementPickVisuals();
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::removeDistanceMeasurementActors(DistanceMeasurement& measurement) {
     if (measurement.lineActor) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor);
         measurement.lineActor = nullptr;
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
         measurement.textActor = nullptr;
     }
 }
 
 void AtomsTemplate::removeAngleMeasurementActors(AngleMeasurement& measurement) {
     if (measurement.lineActor12) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor12);
         measurement.lineActor12 = nullptr;
     }
     if (measurement.lineActor23) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor23);
         measurement.lineActor23 = nullptr;
     }
     if (measurement.arcActor) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.arcActor);
         measurement.arcActor = nullptr;
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
         measurement.textActor = nullptr;
     }
 }
 
 void AtomsTemplate::removeDihedralMeasurementActors(DihedralMeasurement& measurement) {
     if (measurement.lineActor12) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor12);
         measurement.lineActor12 = nullptr;
     }
     if (measurement.lineActor23) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor23);
         measurement.lineActor23 = nullptr;
     }
     if (measurement.lineActor34) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor34);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor34);
         measurement.lineActor34 = nullptr;
     }
     if (measurement.helperPlaneActor1) {
-        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor1);
+        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor1);
         measurement.helperPlaneActor1 = nullptr;
     }
     if (measurement.helperPlaneActor2) {
-        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor2);
+        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor2);
         measurement.helperPlaneActor2 = nullptr;
     }
     if (measurement.helperArcActor) {
-        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.helperArcActor);
+        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.helperArcActor);
         measurement.helperArcActor = nullptr;
     }
     if (measurement.textActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
         measurement.textActor = nullptr;
     }
 }
 
 void AtomsTemplate::removeCenterMeasurementActors(CenterMeasurement& measurement) {
     if (measurement.centerBackgroundCircleActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.centerBackgroundCircleActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerBackgroundCircleActor);
         measurement.centerBackgroundCircleActor = nullptr;
     }
     if (measurement.centerPlusTextActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.centerPlusTextActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerPlusTextActor);
         measurement.centerPlusTextActor = nullptr;
     }
     if (measurement.centerCoordinateTextActor) {
-        VtkViewer::Instance().RemoveActor2D(measurement.centerCoordinateTextActor);
+        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerCoordinateTextActor);
         measurement.centerCoordinateTextActor = nullptr;
     }
     for (auto& actor : measurement.selectedAtomBackgroundCircleActors) {
         if (!actor) {
             continue;
         }
-        VtkViewer::Instance().RemoveActor2D(actor);
+        MeasurementOverlayRenderer::RemoveScreenActor(actor);
         actor = nullptr;
     }
     measurement.selectedAtomBackgroundCircleActors.clear();
@@ -5880,7 +5271,7 @@ void AtomsTemplate::removeCenterMeasurementActors(CenterMeasurement& measurement
         if (!actor) {
             continue;
         }
-        VtkViewer::Instance().RemoveActor2D(actor);
+        MeasurementOverlayRenderer::RemoveScreenActor(actor);
         actor = nullptr;
     }
     measurement.selectedAtomPlusTextActors.clear();
@@ -6200,7 +5591,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
         }
         measurement.visible = visible;
         applyDistanceMeasurementVisibility(measurement);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
     for (auto& measurement : m_AngleMeasurements) {
@@ -6209,7 +5600,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
         }
         measurement.visible = visible;
         applyAngleMeasurementVisibility(measurement);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
     for (auto& measurement : m_DihedralMeasurements) {
@@ -6218,7 +5609,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
         }
         measurement.visible = visible;
         applyDihedralMeasurementVisibility(measurement);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
     for (auto& measurement : m_CenterMeasurements) {
@@ -6227,7 +5618,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
         }
         measurement.visible = visible;
         applyCenterMeasurementVisibility(measurement);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 }
@@ -6243,7 +5634,7 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
     if (distanceIt != m_DistanceMeasurements.end()) {
         removeDistanceMeasurementActors(*distanceIt);
         m_DistanceMeasurements.erase(distanceIt);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
@@ -6264,7 +5655,7 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
         if (dihedralIt != m_DihedralMeasurements.end()) {
             removeDihedralMeasurementActors(*dihedralIt);
             m_DihedralMeasurements.erase(dihedralIt);
-            VtkViewer::Instance().RequestRender();
+            MeasurementOverlayRenderer::RequestRender();
             return;
         }
 
@@ -6279,14 +5670,14 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
         }
         removeCenterMeasurementActors(*centerIt);
         m_CenterMeasurements.erase(centerIt);
-        VtkViewer::Instance().RequestRender();
+        MeasurementOverlayRenderer::RequestRender();
         return;
     }
 
     // 3) angle measurement 삭제 경로.
     removeAngleMeasurementActors(*angleIt);
     m_AngleMeasurements.erase(angleIt);
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
@@ -6308,7 +5699,7 @@ void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
         m_NextMeasurementId = 1;
         m_NextCenterMarkerStyleIndex = 0;
     }
-    VtkViewer::Instance().RequestRender();
+    MeasurementOverlayRenderer::RequestRender();
 }
 
 std::vector<AtomsTemplate::DistanceMeasurementListItem>

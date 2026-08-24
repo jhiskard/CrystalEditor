@@ -13,6 +13,7 @@
 #include "font_manager.h"
 #include "toolbar.h"
 #include "mesh_manager.h"
+#include "measurement/application/measurement_actions.h"
 
 // GLFW
 #define GLFW_INCLUDE_ES3    // Include OpenGL ES 3.0 headers
@@ -1286,9 +1287,10 @@ void VtkViewer::processEvents() {
     static bool pendingMeasurementPick = false;
     bool requestRender = false;
     AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    const bool measurementModeActive = atomsTemplate.IsMeasurementModeActive();
+    const bool measurementModeActive =
+        measurement::application::MeasurementActions::IsAnyModeActive();
     const bool measurementDragSelectionEnabled =
-        measurementModeActive && atomsTemplate.IsMeasurementDragSelectionEnabled();
+        measurementModeActive && measurement::application::MeasurementActions::IsDragSelectionEnabled();
     const bool selectionModifierDown = io.KeySuper || io.KeyCtrl;
     const bool canStartModifierDragSelection =
         selectionModifierDown && (!measurementModeActive || measurementDragSelectionEnabled);
@@ -1391,14 +1393,24 @@ void VtkViewer::processEvents() {
                 const int dragY0 = static_cast<int>(std::lround(m_DragSelection.startPos.y));
                 const int dragX1 = static_cast<int>(std::lround(m_DragSelection.currentPos.x));
                 const int dragY1 = static_cast<int>(std::lround(m_DragSelection.currentPos.y));
-                atomsTemplate.HandleDragSelectionInScreenRect(
-                    dragX0,
-                    dragY0,
-                    dragX1,
-                    dragY1,
-                    m_Renderer,
-                    m_Height,
-                    true);
+                if (m_DragSelection.measurementModeAtStart) {
+                    measurement::application::MeasurementActions::HandleDragSelectionInScreenRect(
+                        dragX0,
+                        dragY0,
+                        dragX1,
+                        dragY1,
+                        m_Renderer,
+                        m_Height);
+                } else {
+                    atomsTemplate.HandleDragSelectionInScreenRect(
+                        dragX0,
+                        dragY0,
+                        dragX1,
+                        dragY1,
+                        m_Renderer,
+                        m_Height,
+                        true);
+                }
             } else {
                 float relX = io.MousePos.x - windowPos.x - viewportPos.x;
                 float relY = io.MousePos.y - windowPos.y - viewportPos.y;
@@ -1408,9 +1420,11 @@ void VtkViewer::processEvents() {
                     if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
                         vtkActor* pickedActor = m_Picker->GetActor();
                         double* pickPos = m_Picker->GetPickPosition();
-                        atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+                        measurement::application::MeasurementActions::HandleClickByPicker(
+                            pickedActor,
+                            pickPos);
                     } else {
-                        atomsTemplate.HandleMeasurementEmptyClick();
+                        measurement::application::MeasurementActions::HandleEmptyClick();
                     }
                 } else {
                     if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
@@ -1458,9 +1472,11 @@ void VtkViewer::processEvents() {
             if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
                 vtkActor* pickedActor = m_Picker->GetActor();
                 double* pickPos = m_Picker->GetPickPosition();
-                atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+                measurement::application::MeasurementActions::HandleClickByPicker(
+                    pickedActor,
+                    pickPos);
             } else {
-                atomsTemplate.HandleMeasurementEmptyClick();
+                measurement::application::MeasurementActions::HandleEmptyClick();
             }
             requestRender = true;
         }
@@ -1807,7 +1823,7 @@ void VtkViewer::Render(bool* openWindow) {
         ImVec2(0, 1), ImVec2(1, 0));
     
     Toolbar::Instance().Render(windowSize);
-    AtomsTemplate::Instance().RenderMeasurementModeOverlay();
+    measurement::application::MeasurementActions::RenderModeOverlay();
 
     ImGuiIO& io = ImGui::GetIO();
     bool isHovered = ImGui::IsWindowHovered();

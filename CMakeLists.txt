@@ -154,6 +154,31 @@ add_executable(${PROJECT_NAME}
   webassembly/src/edit/application/edit_actions.h
   webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.cpp
   webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.h
+
+  # Phase 7 책임 분리: Measurement domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/measurement/domain/measurement_mode.cpp
+  webassembly/src/measurement/domain/measurement_mode.h
+  webassembly/src/measurement/domain/measurement_type.cpp
+  webassembly/src/measurement/domain/measurement_type.h
+  webassembly/src/measurement/domain/measurement_item.h
+  webassembly/src/measurement/domain/measurement_style.h
+  webassembly/src/measurement/domain/measurement_geometry.h
+  webassembly/src/measurement/domain/measurement_calculator.cpp
+  webassembly/src/measurement/domain/measurement_calculator.h
+  webassembly/src/measurement/application/measurement_scene_gateway.h
+  webassembly/src/measurement/application/measurement_service.cpp
+  webassembly/src/measurement/application/measurement_service.h
+  webassembly/src/measurement/application/measurement_actions.cpp
+  webassembly/src/measurement/application/measurement_actions.h
+  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp
+  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.h
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.h
+  webassembly/src/ui/measurement/measurement_menu_mapper.cpp
+  webassembly/src/ui/measurement/measurement_menu_mapper.h
+  webassembly/src/ui/measurement/measurement_overlay_panel.cpp
+  webassembly/src/ui/measurement/measurement_overlay_panel.h
+
   webassembly/src/ui/build/build_windows.cpp
   webassembly/src/ui/build/build_windows.h
   webassembly/src/ui/edit/edit_windows.cpp

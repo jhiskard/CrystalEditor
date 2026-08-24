@@ -15,6 +15,10 @@
 
 #include "../macro/singleton_macro.h"
 #include "../config/log_config.h"
+#include "../measurement/domain/measurement_item.h"
+#include "../measurement/domain/measurement_mode.h"
+#include "../measurement/domain/measurement_style.h"
+#include "../measurement/domain/measurement_type.h"
 
 #include "infrastructure/batch_update_system.h"
 #include "infrastructure/bond_renderer.h"
@@ -225,44 +229,22 @@ public:
      * @details Distance/Angle/Dihedral은 고정 개수 atom을 클릭하면 즉시 생성하고,
      * GeometricCenter/CenterOfMass는 여러 atom을 선택한 뒤 overlay의 Apply로 확정한다.
      */
-    enum class MeasurementMode {
-        None = 0,
-        Distance = 1,
-        Angle = 2,
-        Dihedral = 3,
-        GeometricCenter = 4,
-        CenterOfMass = 5
-    };
+    using MeasurementMode = measurement::domain::MeasurementMode;
 
     /**
      * @brief 저장된 measurement item의 표시/삭제/visibility 분기 타입.
      */
-    enum class MeasurementType {
-        Distance = 0,
-        Angle = 1,
-        Dihedral = 2,
-        GeometricCenter = 3,
-        CenterOfMass = 4
-    };
+    using MeasurementType = measurement::domain::MeasurementType;
 
     /**
      * @brief ModelTree와 measurement list UI에 전달하는 measurement 요약 정보.
      */
-    struct MeasurementListItem {
-        uint32_t id = 0; ///< measurement id. AtomsTemplate 생명주기 동안 증가한다.
-        MeasurementType type = MeasurementType::Distance; ///< 삭제/표시 분기에 사용할 measurement 종류.
-        std::string displayName; ///< UI에 표시할 atom label 기반 이름.
-        bool visible = true; ///< 사용자가 토글한 표시 상태.
-    };
+    using MeasurementListItem = measurement::domain::MeasurementListItem;
 
     /**
      * @brief 기존 distance 전용 UI와 호환하기 위한 measurement 요약 정보.
      */
-    struct DistanceMeasurementListItem {
-        uint32_t id = 0; ///< distance measurement id.
-        std::string displayName; ///< UI 표시 이름.
-        bool visible = true; ///< 사용자가 토글한 표시 상태.
-    };
+    using DistanceMeasurementListItem = measurement::domain::DistanceMeasurementListItem;
 
     /**
      * @brief measurement picking 모드로 진입한다.
@@ -278,7 +260,9 @@ public:
     void ExitMeasurementMode();
 
     /// measurement mode가 활성 상태이면 true를 반환한다.
-    bool IsMeasurementModeActive() const { return m_MeasurementMode != MeasurementMode::None; }
+    bool IsMeasurementModeActive() const {
+        return measurement::domain::IsMeasurementModeActive(m_MeasurementMode);
+    }
 
     /// 현재 measurement mode 값을 반환한다.
     MeasurementMode GetMeasurementMode() const { return m_MeasurementMode; }
@@ -1189,39 +1173,16 @@ private:
     };
 
     /// distance measurement style snapshot.
-    struct DistanceStyle {
-        std::array<float, 3> lineColor { 0.133333f, 0.133333f, 0.133333f };
-        float lineWidth = 2.0f;
-        float labelScale = 1.0f;
-    };
+    using DistanceStyle = measurement::domain::DistanceStyle;
 
     /// angle measurement style snapshot.
-    struct AngleStyle {
-        std::array<float, 3> lineColor { 0.133333f, 0.133333f, 0.133333f };
-        float lineWidth = 2.0f;
-        float arcRadiusScale = 1.0f;
-        float labelScale = 1.0f;
-    };
+    using AngleStyle = measurement::domain::AngleStyle;
 
     /// dihedral measurement style snapshot.
-    struct DihedralStyle {
-        std::array<float, 3> baseLineColor { 0.133333f, 0.133333f, 0.133333f };
-        float baseLineWidth = 2.0f;
-        std::array<float, 3> helperPlane1Color { 0.0f, 0.0f, 1.0f };
-        float helperPlane1Opacity = 0.2f;
-        std::array<float, 3> helperPlane2Color { 125.0f / 255.0f, 0.0f, 1.0f };
-        float helperPlane2Opacity = 0.2f;
-        float labelScale = 1.0f;
-    };
+    using DihedralStyle = measurement::domain::DihedralStyle;
 
     /// center measurement marker and label style snapshot.
-    struct CenterStyle {
-        std::array<float, 3> centerPlusColor { 1.0f, 0.0f, 0.0f };
-        float centerPlusScale = 1.0f;
-        std::array<float, 3> selectedPlusColor { 0.0f, 0.0f, 0.0f };
-        float selectedPlusScale = 1.0f;
-        float coordinateLabelScale = 1.0f;
-    };
+    using CenterStyle = measurement::domain::CenterStyle;
 
     /// normal atom selection shell actor state.
     struct CreatedAtomSelectionVisual {

@@ -19,6 +19,9 @@
 #include "mesh_manager.h"
 #include "lcrs_tree.h"
 #include "mesh_detail.h"
+#include "measurement/application/measurement_actions.h"
+#include "measurement/domain/measurement_item.h"
+#include "measurement/domain/measurement_type.h"
 
 // ImGui
 #include <imgui.h>
@@ -31,6 +34,8 @@ using atoms::domain::createdAtoms;
 using atoms::domain::createdBonds;
 using atoms::domain::surroundingAtoms;
 using atoms::domain::surroundingBonds;
+using MeasurementListItem = measurement::domain::MeasurementListItem;
+using MeasurementType = measurement::domain::MeasurementType;
 
 int32_t ModelTree::s_DeleteMeshId = -1;
 int32_t ModelTree::s_SelectedMeshId = -1;
@@ -199,7 +204,7 @@ void ModelTree::renderClearMeasurementsConfirmPopup() {
         ImGui::SetCursorPosX(startX);
         if (ImGui::Button("Yes", ImVec2(buttonWidth, 0))) {
             if (s_PendingClearMeasurementsStructureId != -1) {
-                AtomsTemplate::Instance().RemoveMeasurementsByStructure(
+                measurement::application::MeasurementActions::RemoveMeasurementsByStructure(
                     s_PendingClearMeasurementsStructureId);
             }
             s_PendingClearMeasurementsStructureId = -1;
@@ -1038,31 +1043,16 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     ImGui::TextDisabled("--");
                 }
 
-                auto measurementEntries = atomsTemplate.GetMeasurementsForStructure(entry.id);
+                auto measurementEntries =
+                    measurement::application::MeasurementActions::GetMeasurementsForStructure(entry.id);
                 if (!measurementEntries.empty()) {
-                    // Measurement는 enum 표시 순서를 고정해 frame마다 row 위치가 흔들리지 않게 한다.
-                    auto measurementTypeLabel = [](AtomsTemplate::MeasurementType type) -> const char* {
-                        switch (type) {
-                        case AtomsTemplate::MeasurementType::Distance:
-                            return "Distance";
-                        case AtomsTemplate::MeasurementType::Angle:
-                            return "Angle";
-                        case AtomsTemplate::MeasurementType::Dihedral:
-                            return "Dihedral";
-                        case AtomsTemplate::MeasurementType::GeometricCenter:
-                            return "Geometric Center";
-                        case AtomsTemplate::MeasurementType::CenterOfMass:
-                            return "Center of Mass";
-                        }
-                        return "Measurement";
-                    };
-
-                    const AtomsTemplate::MeasurementType measurementTypeOrder[] = {
-                        AtomsTemplate::MeasurementType::Distance,
-                        AtomsTemplate::MeasurementType::Angle,
-                        AtomsTemplate::MeasurementType::Dihedral,
-                        AtomsTemplate::MeasurementType::GeometricCenter,
-                        AtomsTemplate::MeasurementType::CenterOfMass
+                    // Measurement는 enum 표시 순서를 고정해 frame마다 row 위치가 흔들리지 않게 한다.// Phase 7 책임 분리: 표시 순서는 domain enum으로 고정하고 legacy owner에는 의존하지 않는다.
+                    const MeasurementType measurementTypeOrder[] = {
+                        MeasurementType::Distance,
+                        MeasurementType::Angle,
+                        MeasurementType::Dihedral,
+                        MeasurementType::GeometricCenter,
+                        MeasurementType::CenterOfMass
                     };
 
                     ImGui::TableNextRow();
@@ -1087,21 +1077,21 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             for (const auto& measurement : measurementEntries) {
-                                atomsTemplate.SetMeasurementVisible(measurement.id, false);
+                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, false);
                             }
                         }
                     } else if (anyMeasurementVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             for (const auto& measurement : measurementEntries) {
-                                atomsTemplate.SetMeasurementVisible(measurement.id, true);
+                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
                             }
                         }
                     } else {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             for (const auto& measurement : measurementEntries) {
-                                atomsTemplate.SetMeasurementVisible(measurement.id, true);
+                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
                             }
                         }
                     }
@@ -1124,7 +1114,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
                     if (measurementOpen) {
                         for (const auto measurementType : measurementTypeOrder) {
-                            std::vector<const AtomsTemplate::MeasurementListItem*> typedMeasurements;
+                            std::vector<const MeasurementListItem*> typedMeasurements;
                             typedMeasurements.reserve(measurementEntries.size());
                             for (const auto& measurement : measurementEntries) {
                                 if (measurement.type == measurementType) {
@@ -1148,7 +1138,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 measurementTypeNodeId.c_str(),
                                 typeFlags,
                                 ICON_FA6_RULER"  %s",
-                                measurementTypeLabel(measurementType));
+                                measurement::domain::MeasurementTypeLabel(measurementType));
 
                             bool anyTypeVisible = false;
                             bool allTypeVisible = true;
@@ -1162,21 +1152,21 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     for (const auto* measurement : typedMeasurements) {
-                                        atomsTemplate.SetMeasurementVisible(measurement->id, false);
+                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
                                     }
                                 }
                             } else if (anyTypeVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     for (const auto* measurement : typedMeasurements) {
-                                        atomsTemplate.SetMeasurementVisible(measurement->id, true);
+                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
                                     }
                                 }
                             } else {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     for (const auto* measurement : typedMeasurements) {
-                                        atomsTemplate.SetMeasurementVisible(measurement->id, true);
+                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
                                     }
                                 }
                             }
@@ -1214,12 +1204,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 if (measurement->visible) {
                                     TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                        atomsTemplate.SetMeasurementVisible(measurement->id, false);
+                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
                                     }
                                 } else {
                                     TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                        atomsTemplate.SetMeasurementVisible(measurement->id, true);
+                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
                                     }
                                 }
 
@@ -1232,7 +1222,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 ImGui::TableSetColumnIndex(4);
                                 TextColoredCentered(ImVec4(0.7f, 0.0f, 0.0f, 1.0f), ICON_FA6_TRASH_CAN);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.RemoveMeasurement(measurement->id);
+                                    measurement::application::MeasurementActions::RemoveMeasurement(measurement->id);
                                 }
                             }
                             ImGui::TreePop();

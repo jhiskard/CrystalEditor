@@ -17,11 +17,13 @@
 #include "build/application/build_actions.h"
 #include "edit/application/edit_actions.h"
 #include "file/application/file_actions.h"
+#include "measurement/application/measurement_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
 #include "ui/app_shell/dockspace_shell.h"
 #include "ui/dialogs/about_dialog.h"
 #include "ui/dialogs/progress_popup.h"
 #include "ui/menu/main_menu_bar.h"
+#include "ui/measurement/measurement_menu_mapper.h"
 #include "windows/application/focus_service.h"
 #include "windows/application/layout_preset_service.h"
 #include "windows/application/window_visibility_store.h"
@@ -95,25 +97,6 @@ App::FontSizePreset toAppFontSizePreset(ui::menu::FontSizeChoice item) {
         return App::FontSizePreset::Large;
     }
     return App::FontSizePreset::Large;
-}
-
-/**
- * @brief MainMenuBar measurement item을 AtomsTemplate measurement mode로 변환한다.
- */
-AtomsTemplate::MeasurementMode toMeasurementMode(ui::menu::MeasurementCommand item) {
-    switch (item) {
-    case ui::menu::MeasurementCommand::Distance:
-        return AtomsTemplate::MeasurementMode::Distance;
-    case ui::menu::MeasurementCommand::Angle:
-        return AtomsTemplate::MeasurementMode::Angle;
-    case ui::menu::MeasurementCommand::Dihedral:
-        return AtomsTemplate::MeasurementMode::Dihedral;
-    case ui::menu::MeasurementCommand::GeometricCenter:
-        return AtomsTemplate::MeasurementMode::GeometricCenter;
-    case ui::menu::MeasurementCommand::CenterOfMass:
-        return AtomsTemplate::MeasurementMode::CenterOfMass;
-    }
-    return AtomsTemplate::MeasurementMode::Distance;
 }
 
 /**
@@ -439,10 +422,12 @@ void App::renderDockSpaceAndMenu() {
     };
 
     actions.isMeasurementModeActive = [](ui::menu::MeasurementCommand item) {
-        return AtomsTemplate::Instance().GetMeasurementMode() == toMeasurementMode(item);
+        return measurement::application::MeasurementActions::IsModeActive(
+            ui::measurement::ToMeasurementMode(item));
     };
     actions.enterMeasurementMode = [](ui::menu::MeasurementCommand item) {
-        AtomsTemplate::Instance().EnterMeasurementMode(toMeasurementMode(item));
+        measurement::application::MeasurementActions::EnterMode(
+            ui::measurement::ToMeasurementMode(item));
     };
 
     actions.openDataIsosurface = [this]() {
