@@ -19,6 +19,10 @@
 #include "mesh_manager.h"
 #include "lcrs_tree.h"
 #include "mesh_detail.h"
+#include "data/application/data_actions.h"
+#include "data/application/volume_display_settings_service.h"
+#include "data/domain/data_menu_request.h"
+#include "data/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "measurement/application/measurement_actions.h"
 #include "measurement/domain/measurement_item.h"
 #include "measurement/domain/measurement_type.h"
@@ -26,7 +30,6 @@
 // ImGui
 #include <imgui.h>
 #include "atoms/atoms_template.h"
-#include "atoms/ui/charge_density_ui.h"
 #include "atoms/domain/bond_manager.h"
 #include "atoms/domain/atom_manager.h"
 using atoms::domain::bondGroups;
@@ -36,6 +39,11 @@ using atoms::domain::surroundingAtoms;
 using atoms::domain::surroundingBonds;
 using MeasurementListItem = measurement::domain::MeasurementListItem;
 using MeasurementType = measurement::domain::MeasurementType;
+using DataActions = data::application::DataActions;
+using DataMenuRequest = data::domain::DataMenuRequest;
+using GridVisibilityEntry = data::domain::GridVisibilityEntry;
+using MagnetizationArrowEntry = data::domain::MagnetizationArrowEntry;
+using MagnetizationArrowElementGroupEntry = data::domain::MagnetizationArrowElementGroupEntry;
 
 int32_t ModelTree::s_DeleteMeshId = -1;
 int32_t ModelTree::s_SelectedMeshId = -1;
@@ -227,7 +235,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
     AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
     auto structures = atomsTemplate.GetStructures();
 
-    if (structures.empty() && !atomsTemplate.HasChargeDensity()) {
+    if (structures.empty() && !DataActions::HasChargeDensity()) {
         return;
     }
     
@@ -246,42 +254,36 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
     // Charge density 관련 row는 viewer window를 열고 현재 structure context를 먼저 맞춘 뒤
     // 세부 grid 상태를 변경한다. frame 끝에서 한 번만 view type state를 동기화한다.
     auto setChargeDensityContext = [&](int32_t structureId) {
-        atomsTemplate.SetCurrentStructureId(structureId);
-        atomsTemplate.SetChargeDensityStructureId(structureId);
+        DataActions::SetStructureContext(structureId);
     };
-    auto openChargeDensityViewer = [&](int32_t structureId, AtomsTemplate::DataMenuRequest request) {
-        setChargeDensityContext(structureId);
+    auto openChargeDensityViewer = [&](int32_t structureId, DataMenuRequest request) {
         App::ShowAdvancedViewWindow(true);
         App::FocusChargeDensityViewerWindow();
-        atomsTemplate.RequestDataMenu(request);
+        DataActions::RequestDataMenuForStructure(structureId, request);
         hasChargeDensityVisibilityChange = true;
     };
     auto openSliceViewer = [&](int32_t structureId) {
-        setChargeDensityContext(structureId);
         App::ShowSliceViewerWindow(true);
         App::FocusSliceViewerWindow();
-        atomsTemplate.RequestDataMenu(AtomsTemplate::DataMenuRequest::Plane);
+        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::Plane);
         hasChargeDensityVisibilityChange = true;
     };
     auto openMagnetizationArrowViewer = [&](int32_t structureId) {
-        setChargeDensityContext(structureId);
         App::ShowMagnetizationArrowViewerWindow(true);
         App::FocusMagnetizationArrowViewerWindow();
-        atomsTemplate.RequestDataMenu(AtomsTemplate::DataMenuRequest::MagnetizationArrow);
+        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::MagnetizationArrow);
         hasChargeDensityVisibilityChange = true;
     };
     auto activateIsosurfaceGridFromTree = [&](int32_t structureId, const std::string& gridName) {
-        openChargeDensityViewer(structureId, AtomsTemplate::DataMenuRequest::Isosurface);
-        if (auto* chargeDensityUI = atomsTemplate.chargeDensityUI()) {
-            chargeDensityUI->activateIsosurfaceGridByName(gridName);
-        }
+        App::ShowAdvancedViewWindow(true);
+        App::FocusChargeDensityViewerWindow();
+        DataActions::ActivateIsosurfaceGridFromTree(structureId, gridName);
         hasChargeDensityVisibilityChange = true;
     };
     auto activateSliceGridFromTree = [&](int32_t structureId, const std::string& gridName) {
-        openSliceViewer(structureId);
-        if (auto* chargeDensityUI = atomsTemplate.chargeDensityUI()) {
-            chargeDensityUI->activateSliceGridByName(gridName);
-        }
+        App::ShowSliceViewerWindow(true);
+        App::FocusSliceViewerWindow();
+        DataActions::ActivateSliceGridFromTree(structureId, gridName);
         hasChargeDensityVisibilityChange = true;
     };
     auto renderLabelState = [&](bool allVisible, bool anyVisible, auto&& onToggle) {
@@ -338,8 +340,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                     atomsTemplate.SetStructureVisible(entry.id, false);
                     MeshManager::Instance().HideMesh(entry.id);
-                    if (atomsTemplate.HasChargeDensity() &&
-                        atomsTemplate.GetChargeDensityStructureId() == entry.id) {
+                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
                         hasChargeDensityVisibilityChange = true;
                     }
                 }
@@ -347,11 +348,13 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                     atomsTemplate.SetStructureVisible(entry.id, true);
-                    MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+                    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+                        volumeGateway,
+                        true);
                     MeshManager::Instance().ShowMesh(entry.id);
-                    atomsTemplate.HideChargeDensityGridDataForStructure(entry.id);
-                    if (atomsTemplate.HasChargeDensity() &&
-                        atomsTemplate.GetChargeDensityStructureId() == entry.id) {
+                    DataActions::HideGridDataForStructure(entry.id);
+                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
                         hasChargeDensityVisibilityChange = true;
                     }
                 }
@@ -1231,26 +1234,23 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     }
                 }
 
-                auto* chargeDensityUI = atomsTemplate.chargeDensityUI();
                 const bool hasChargeDensityForEntry =
-                    atomsTemplate.HasChargeDensity() &&
-                    atomsTemplate.GetChargeDensityStructureId() == entry.id;
-                const auto simpleGridEntries = chargeDensityUI
-                    ? chargeDensityUI->getSimpleGridEntries()
-                    : std::vector<atoms::ui::ChargeDensityUI::SimpleGridEntry>{};
-                const auto sliceGridEntries = chargeDensityUI
-                    ? chargeDensityUI->getSliceGridEntries()
-                    : std::vector<atoms::ui::ChargeDensityUI::SliceGridEntry>{};
+                    DataActions::HasChargeDensityForStructure(entry.id);
+                const auto simpleGridEntries = hasChargeDensityForEntry
+                    ? DataActions::GetSimpleGridEntries()
+                    : std::vector<GridVisibilityEntry>{};
+                const auto sliceGridEntries = hasChargeDensityForEntry
+                    ? DataActions::GetSliceGridEntries()
+                    : std::vector<GridVisibilityEntry>{};
                 const bool magnetizationArrowAvailable =
                     hasChargeDensityForEntry &&
-                    chargeDensityUI &&
-                    chargeDensityUI->hasMagnetizationArrowData();
+                    DataActions::HasMagnetizationArrowData();
                 const auto magnetizationArrowEntries = magnetizationArrowAvailable
-                    ? chargeDensityUI->getMagnetizationArrowEntries()
-                    : std::vector<atoms::ui::ChargeDensityUI::MagnetizationArrowEntry>{};
+                    ? DataActions::GetMagnetizationArrowEntries()
+                    : std::vector<MagnetizationArrowEntry>{};
                 const auto magnetizationArrowElementGroups = magnetizationArrowAvailable
-                    ? chargeDensityUI->getMagnetizationArrowElementGroups()
-                    : std::vector<atoms::ui::ChargeDensityUI::MagnetizationArrowElementGroupEntry>{};
+                    ? DataActions::GetMagnetizationArrowElementGroups()
+                    : std::vector<MagnetizationArrowElementGroupEntry>{};
                 bool anyMagnetizationArrowEntryVisible = false;
                 bool allMagnetizationArrowEntriesVisible = !magnetizationArrowEntries.empty();
                 for (const auto& arrowEntry : magnetizationArrowEntries) {
@@ -1287,7 +1287,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool allSimpleGridVisible = true;
                     if (hasChargeDensityForEntry) {
                         if (simpleGridEntries.empty()) {
-                            anySimpleGridVisible = atomsTemplate.IsChargeDensityVisible();
+                            anySimpleGridVisible = DataActions::IsChargeDensityVisible();
                             allSimpleGridVisible = anySimpleGridVisible;
                         } else {
                             allSimpleGridVisible = true;
@@ -1303,12 +1303,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool anyVolumeVisible = false;
                     bool allVolumeVisible = !gridNodes.empty();
                     for (const TreeNode* gridNode : gridNodes) {
-                        const bool surfaceVisible = atomsTemplate.IsChargeDensityAdvancedGridVisible(
+                        const bool surfaceVisible = DataActions::IsAdvancedGridVisible(
                             gridNode->GetId(), false);
                         anySurfaceVisible = anySurfaceVisible || surfaceVisible;
                         allSurfaceVisible = allSurfaceVisible && surfaceVisible;
 
-                        const bool volumeVisible = atomsTemplate.IsChargeDensityAdvancedGridVisible(
+                        const bool volumeVisible = DataActions::IsAdvancedGridVisible(
                             gridNode->GetId(), true);
                         anyVolumeVisible = anyVolumeVisible || volumeVisible;
                         allVolumeVisible = allVolumeVisible && volumeVisible;
@@ -1318,7 +1318,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool allPlaneVisible = true;
                     if (hasChargeDensityForEntry) {
                         if (sliceGridEntries.empty()) {
-                            anyPlaneVisible = chargeDensityUI && chargeDensityUI->isSliceVisible();
+                            anyPlaneVisible = DataActions::IsSliceVisible();
                             allPlaneVisible = anyPlaneVisible;
                         } else {
                             allPlaneVisible = true;
@@ -1380,21 +1380,21 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             setChargeDensityContext(entry.id);
                             if (hasChargeDensityForEntry) {
-                                if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                    chargeDensityUI->setAllSimpleGridVisible(false);
+                                if (!simpleGridEntries.empty()) {
+                                    DataActions::SetAllSimpleGridVisible(false);
                                 } else {
-                                    atomsTemplate.SetChargeDensityVisible(false);
+                                    DataActions::SetChargeDensityVisible(false);
                                 }
-                                if (chargeDensityUI) {
-                                    chargeDensityUI->setAllSliceGridVisible(false);
+                                if (hasChargeDensityForEntry) {
+                                    DataActions::SetAllSliceGridVisible(false);
                                     if (magnetizationArrowAvailable) {
-                                        chargeDensityUI->setMagnetizationArrowGroupVisible(false);
+                                        DataActions::SetMagnetizationArrowGroupVisible(false);
                                     }
                                 }
                             }
                             if (!gridNodes.empty()) {
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, false, false);
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, true, false);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, false, false);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, true, false);
                             }
                             hasChargeDensityVisibilityChange = true;
                         }
@@ -1403,21 +1403,21 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             setChargeDensityContext(entry.id);
                             if (hasChargeDensityForEntry) {
-                                if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                    chargeDensityUI->setAllSimpleGridVisible(true);
+                                if (!simpleGridEntries.empty()) {
+                                    DataActions::SetAllSimpleGridVisible(true);
                                 } else {
-                                    atomsTemplate.SetChargeDensityVisible(true);
+                                    DataActions::SetChargeDensityVisible(true);
                                 }
-                                if (chargeDensityUI) {
-                                    chargeDensityUI->setAllSliceGridVisible(true);
+                                if (hasChargeDensityForEntry) {
+                                    DataActions::SetAllSliceGridVisible(true);
                                     if (magnetizationArrowAvailable) {
-                                        chargeDensityUI->setMagnetizationArrowGroupVisible(true);
+                                        DataActions::SetMagnetizationArrowGroupVisible(true);
                                     }
                                 }
                             }
                             if (!gridNodes.empty()) {
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, false, true);
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, true, true);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
                             }
                             hasChargeDensityVisibilityChange = true;
                         }
@@ -1426,21 +1426,21 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                             setChargeDensityContext(entry.id);
                             if (hasChargeDensityForEntry) {
-                                if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                    chargeDensityUI->setAllSimpleGridVisible(true);
+                                if (!simpleGridEntries.empty()) {
+                                    DataActions::SetAllSimpleGridVisible(true);
                                 } else {
-                                    atomsTemplate.SetChargeDensityVisible(true);
+                                    DataActions::SetChargeDensityVisible(true);
                                 }
-                                if (chargeDensityUI) {
-                                    chargeDensityUI->setAllSliceGridVisible(true);
+                                if (hasChargeDensityForEntry) {
+                                    DataActions::SetAllSliceGridVisible(true);
                                     if (magnetizationArrowAvailable) {
-                                        chargeDensityUI->setMagnetizationArrowGroupVisible(true);
+                                        DataActions::SetMagnetizationArrowGroupVisible(true);
                                     }
                                 }
                             }
                             if (!gridNodes.empty()) {
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, false, true);
-                                atomsTemplate.SetAllChargeDensityAdvancedGridVisible(entry.id, true, true);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
                             }
                             hasChargeDensityVisibilityChange = true;
                         }
@@ -1477,10 +1477,10 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                        chargeDensityUI->setAllSimpleGridVisible(false);
+                                    if (!simpleGridEntries.empty()) {
+                                        DataActions::SetAllSimpleGridVisible(false);
                                     } else {
-                                        atomsTemplate.SetChargeDensityVisible(false);
+                                        DataActions::SetChargeDensityVisible(false);
                                     }
                                     hasChargeDensityVisibilityChange = true;
                                 }
@@ -1488,10 +1488,10 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                        chargeDensityUI->setAllSimpleGridVisible(true);
+                                    if (!simpleGridEntries.empty()) {
+                                        DataActions::SetAllSimpleGridVisible(true);
                                     } else {
-                                        atomsTemplate.SetChargeDensityVisible(true);
+                                        DataActions::SetChargeDensityVisible(true);
                                     }
                                     hasChargeDensityVisibilityChange = true;
                                 }
@@ -1499,10 +1499,10 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    if (chargeDensityUI && !simpleGridEntries.empty()) {
-                                        chargeDensityUI->setAllSimpleGridVisible(true);
+                                    if (!simpleGridEntries.empty()) {
+                                        DataActions::SetAllSimpleGridVisible(true);
                                     } else {
-                                        atomsTemplate.SetChargeDensityVisible(true);
+                                        DataActions::SetChargeDensityVisible(true);
                                     }
                                     hasChargeDensityVisibilityChange = true;
                                 }
@@ -1533,24 +1533,23 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         ("##SimpleGrid_" + std::to_string(entry.id) + "_" + simpleEntry.name).c_str(),
                                         simpleFlags, ICON_FA6_LAYER_GROUP"  %s", simpleEntry.name.c_str());
                                     if (ImGui::IsItemHovered() &&
-                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                        chargeDensityUI) {
+                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                         activateIsosurfaceGridFromTree(entry.id, simpleEntry.name);
                                     }
 
                                     ImGui::TableSetColumnIndex(1);
                                     if (simpleEntry.visible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setSimpleGridVisible(simpleEntry.name, false);
+                                            DataActions::SetSimpleGridVisible(simpleEntry.name, false);
                                             hasChargeDensityVisibilityChange = true;
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setSimpleGridVisible(simpleEntry.name, true);
+                                            DataActions::SetSimpleGridVisible(simpleEntry.name, true);
                                             hasChargeDensityVisibilityChange = true;
                                         }
                                     }
@@ -1576,9 +1575,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                                bool volumeMode,
                                                                bool anyGridVisible,
                                                                bool allGridVisible) {
-                                const AtomsTemplate::DataMenuRequest request = volumeMode
-                                    ? AtomsTemplate::DataMenuRequest::Volumetric
-                                    : AtomsTemplate::DataMenuRequest::Surface;
+                                const DataMenuRequest request = volumeMode
+                                    ? DataMenuRequest::Volumetric
+                                    : DataMenuRequest::Surface;
                                 ImGui::TableNextRow();
                                 ImGui::TableSetColumnIndex(0);
                                 ImGuiTreeNodeFlags groupFlags = ImGuiTreeNodeFlags_OpenOnArrow |
@@ -1594,7 +1593,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                         setChargeDensityContext(entry.id);
-                                        atomsTemplate.SetAllChargeDensityAdvancedGridVisible(
+                                        DataActions::SetAllAdvancedGridVisible(
                                             entry.id, volumeMode, false);
                                         hasChargeDensityVisibilityChange = true;
                                     }
@@ -1602,7 +1601,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                         setChargeDensityContext(entry.id);
-                                        atomsTemplate.SetAllChargeDensityAdvancedGridVisible(
+                                        DataActions::SetAllAdvancedGridVisible(
                                             entry.id, volumeMode, true);
                                         hasChargeDensityVisibilityChange = true;
                                     }
@@ -1610,7 +1609,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                         setChargeDensityContext(entry.id);
-                                        atomsTemplate.SetAllChargeDensityAdvancedGridVisible(
+                                        DataActions::SetAllAdvancedGridVisible(
                                             entry.id, volumeMode, true);
                                         hasChargeDensityVisibilityChange = true;
                                     }
@@ -1646,19 +1645,19 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                         s_SelectedMeshId = gridNode->GetId();
                                         openChargeDensityViewer(entry.id, request);
-                                        atomsTemplate.SetChargeDensityAdvancedGridVisible(
+                                        DataActions::SetAdvancedGridVisible(
                                             gridNode->GetId(), volumeMode, true);
                                         hasChargeDensityVisibilityChange = true;
                                     }
 
                                     ImGui::TableSetColumnIndex(1);
-                                    const bool visible = atomsTemplate.IsChargeDensityAdvancedGridVisible(
+                                    const bool visible = DataActions::IsAdvancedGridVisible(
                                         gridNode->GetId(), volumeMode);
                                     if (visible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            atomsTemplate.SetChargeDensityAdvancedGridVisible(
+                                            DataActions::SetAdvancedGridVisible(
                                                 gridNode->GetId(), volumeMode, false);
                                             hasChargeDensityVisibilityChange = true;
                                         }
@@ -1667,7 +1666,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                             ICON_FA6_EYE_SLASH);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            atomsTemplate.SetChargeDensityAdvancedGridVisible(
+                                            DataActions::SetAdvancedGridVisible(
                                                 gridNode->GetId(), volumeMode, true);
                                             hasChargeDensityVisibilityChange = true;
                                         }
@@ -1705,32 +1704,31 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                             const bool planeOpen = ImGui::TreeNodeEx(
                                 planeGroupId.c_str(), planeFlags, ICON_FA6_LAYER_GROUP"  Plane");
                             if (ImGui::IsItemHovered() &&
-                                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                chargeDensityUI) {
+                                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                 openSliceViewer(entry.id);
                             }
 
                             ImGui::TableSetColumnIndex(1);
-                            ImGui::BeginDisabled(chargeDensityUI == nullptr);
+                            ImGui::BeginDisabled(!hasChargeDensityForEntry);
                             if (allPlaneVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setAllSliceGridVisible(false);
+                                    DataActions::SetAllSliceGridVisible(false);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             } else if (anyPlaneVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setAllSliceGridVisible(true);
+                                    DataActions::SetAllSliceGridVisible(true);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             } else {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setAllSliceGridVisible(true);
+                                    DataActions::SetAllSliceGridVisible(true);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             }
@@ -1762,25 +1760,24 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     ImGui::TreeNodeEx(sliceNodeId.c_str(), sliceGridFlags,
                                                       ICON_FA6_LAYER_GROUP"  %s", sliceEntry.name.c_str());
                                     if (ImGui::IsItemHovered() &&
-                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                        chargeDensityUI) {
+                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                         activateSliceGridFromTree(entry.id, sliceEntry.name);
                                     }
 
                                     ImGui::TableSetColumnIndex(1);
                                     if (sliceEntry.visible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setSliceGridVisible(sliceEntry.name, false);
+                                            DataActions::SetSliceGridVisible(sliceEntry.name, false);
                                             hasChargeDensityVisibilityChange = true;
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setSliceGridVisible(sliceEntry.name, true);
+                                            DataActions::SetSliceGridVisible(sliceEntry.name, true);
                                             hasChargeDensityVisibilityChange = true;
                                         }
                                     }
@@ -1818,8 +1815,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 arrowFlags,
                                 ICON_FA6_LAYER_GROUP"  magnetization_arrow");
                             if (ImGui::IsItemHovered() &&
-                                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                chargeDensityUI) {
+                                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                 openMagnetizationArrowViewer(entry.id);
                             }
 
@@ -1828,27 +1824,27 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                 TextColoredCentered(
                                     ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                     ICON_FA6_EYE);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setMagnetizationArrowGroupVisible(false);
+                                    DataActions::SetMagnetizationArrowGroupVisible(false);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             } else if (anyMagnetizationArrowVisible) {
                                 TextColoredCentered(
                                     ImVec4(curColor.x, curColor.y, curColor.z, 0.65f),
                                     ICON_FA6_EYE);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setMagnetizationArrowGroupVisible(true);
+                                    DataActions::SetMagnetizationArrowGroupVisible(true);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             } else {
                                 TextColoredCentered(
                                     ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                     ICON_FA6_EYE_SLASH);
-                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                     setChargeDensityContext(entry.id);
-                                    chargeDensityUI->setMagnetizationArrowGroupVisible(true);
+                                    DataActions::SetMagnetizationArrowGroupVisible(true);
                                     hasChargeDensityVisibilityChange = true;
                                 }
                             }
@@ -1917,9 +1913,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         TextColoredCentered(
                                             ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                             ICON_FA6_EYE);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setMagnetizationArrowEntriesVisible(
+                                            DataActions::SetMagnetizationArrowEntriesVisible(
                                                 elementArrowAtomIds,
                                                 false);
                                             hasChargeDensityVisibilityChange = true;
@@ -1928,9 +1924,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         TextColoredCentered(
                                             ImVec4(curColor.x, curColor.y, curColor.z, 0.65f),
                                             ICON_FA6_EYE);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setMagnetizationArrowEntriesVisible(
+                                            DataActions::SetMagnetizationArrowEntriesVisible(
                                                 elementArrowAtomIds,
                                                 true);
                                             hasChargeDensityVisibilityChange = true;
@@ -1939,9 +1935,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         TextColoredCentered(
                                             ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                             ICON_FA6_EYE_SLASH);
-                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && chargeDensityUI) {
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                             setChargeDensityContext(entry.id);
-                                            chargeDensityUI->setMagnetizationArrowEntriesVisible(
+                                            DataActions::SetMagnetizationArrowEntriesVisible(
                                                 elementArrowAtomIds,
                                                 true);
                                             hasChargeDensityVisibilityChange = true;
@@ -1980,10 +1976,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                 treeEntry.original.label.c_str());
                                             if (ImGui::IsItemHovered() &&
                                                 ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                                chargeDensityUI &&
                                                 treeEntry.hasOriginalArrow) {
                                                 openMagnetizationArrowViewer(entry.id);
-                                                chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                DataActions::SetMagnetizationArrowEntryVisible(
                                                     treeEntry.original.atomId,
                                                     true);
                                                 hasChargeDensityVisibilityChange = true;
@@ -1996,10 +1991,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                 TextColoredCentered(
                                                     ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                     ICON_FA6_EYE);
-                                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-                                                    chargeDensityUI) {
+                                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                                     setChargeDensityContext(entry.id);
-                                                    chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                    DataActions::SetMagnetizationArrowEntryVisible(
                                                         treeEntry.original.atomId,
                                                         false);
                                                     hasChargeDensityVisibilityChange = true;
@@ -2008,10 +2002,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                 TextColoredCentered(
                                                     ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                     ICON_FA6_EYE_SLASH);
-                                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-                                                    chargeDensityUI) {
+                                                if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                                     setChargeDensityContext(entry.id);
-                                                    chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                    DataActions::SetMagnetizationArrowEntryVisible(
                                                         treeEntry.original.atomId,
                                                         true);
                                                     hasChargeDensityVisibilityChange = true;
@@ -2050,10 +2043,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                         ICON_FA6_LAYER_GROUP"  %s",
                                                         surroundingEntry.label.c_str());
                                                     if (ImGui::IsItemHovered() &&
-                                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-                                                        chargeDensityUI) {
+                                                        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                                                         openMagnetizationArrowViewer(entry.id);
-                                                        chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                        DataActions::SetMagnetizationArrowEntryVisible(
                                                             surroundingEntry.atomId,
                                                             true);
                                                         hasChargeDensityVisibilityChange = true;
@@ -2064,10 +2056,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                         TextColoredCentered(
                                                             ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                             ICON_FA6_EYE);
-                                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-                                                            chargeDensityUI) {
+                                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                                             setChargeDensityContext(entry.id);
-                                                            chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                            DataActions::SetMagnetizationArrowEntryVisible(
                                                                 surroundingEntry.atomId,
                                                                 false);
                                                             hasChargeDensityVisibilityChange = true;
@@ -2076,10 +2067,9 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                         TextColoredCentered(
                                                             ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
-                                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-                                                            chargeDensityUI) {
+                                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                                                             setChargeDensityContext(entry.id);
-                                                            chargeDensityUI->setMagnetizationArrowEntryVisible(
+                                                            DataActions::SetMagnetizationArrowEntryVisible(
                                                                 surroundingEntry.atomId,
                                                                 true);
                                                             hasChargeDensityVisibilityChange = true;
@@ -2115,7 +2105,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
         ImGui::EndTable();
         if (hasChargeDensityVisibilityChange) {
-            atomsTemplate.SyncChargeDensityViewTypeState();
+            DataActions::SyncViewTypeState();
         }
     }
 }
@@ -2321,9 +2311,12 @@ void ModelTree::renderMeshTree(TreeNode* node) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                     atomsTemplate.SetStructureVisible(node->GetId(), true);
-                    MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+                    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+                        volumeGateway,
+                        true);
                     meshManager.ShowMesh(node->GetId());
-                    atomsTemplate.HideChargeDensityGridDataForStructure(node->GetId());
+                    DataActions::HideGridDataForStructure(node->GetId());
                 }
             }
         } else {

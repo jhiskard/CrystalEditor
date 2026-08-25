@@ -6,6 +6,7 @@
 #include "main_menu_bar.h"
 
 #include "../app_shell/layout_bar.h"
+#include "../data/data_menu_mapper.h"
 #include "menu_visibility_policy.h"
 #include "../../icon/FontAwesome6.h"
 
@@ -165,31 +166,19 @@ void RenderMeasurementMenu(const MainMenuBarActions& actions) {
 
 void RenderDataMenu(const MainMenuBarActions& actions) {
     if (ImGui::BeginMenu("  Data")) {
-        if (ImGui::MenuItem("Isosurface")) {
-            if (actions.openDataIsosurface) {
-                actions.openDataIsosurface();
+        auto renderDataItem = [&](::data::domain::DataMenuRequest request) {
+            if (ImGui::MenuItem(ui::data::DataMenuLabel(request))) {
+                if (actions.openDataMenu) {
+                    actions.openDataMenu(request);
+                }
             }
-        }
-        if (ImGui::MenuItem("Surface")) {
-            if (actions.openDataSurface) {
-                actions.openDataSurface();
-            }
-        }
-        if (ImGui::MenuItem("Volumetric")) {
-            if (actions.openDataVolumetric) {
-                actions.openDataVolumetric();
-            }
-        }
-        if (ImGui::MenuItem("Plane")) {
-            if (actions.openDataPlane) {
-                actions.openDataPlane();
-            }
-        }
-        if (ImGui::MenuItem("Magnetization Arrow")) {
-            if (actions.openDataMagnetizationArrow) {
-                actions.openDataMagnetizationArrow();
-            }
-        }
+        };
+
+        renderDataItem(::data::domain::DataMenuRequest::Isosurface);
+        renderDataItem(::data::domain::DataMenuRequest::Surface);
+        renderDataItem(::data::domain::DataMenuRequest::Volumetric);
+        renderDataItem(::data::domain::DataMenuRequest::Plane);
+        renderDataItem(::data::domain::DataMenuRequest::MagnetizationArrow);
         ImGui::EndMenu();
     }
 }

@@ -423,8 +423,8 @@ private:
      *
      * @details menu item 클릭으로 WindowState flag를 변경하고,
      * m_PendingLayoutPreset이 있으면 DockBuilder layout을 재구성한다.
-     * Build/Edit section request는 Phase 6 feature action facade로 위임하고,
-     * Measurement/Data/Utilities focus request는 legacy AtomsTemplate 계약을 유지한다.
+     * Build/Edit/Data section request는 feature action facade로 위임하고,
+     * Measurement/Utilities focus request는 legacy 계약을 유지한다.
      *
      * @warning menu에서 새 창을 열면 renderImGuiWindows()와 저장/복원 key도 함께 추가한다.
      */

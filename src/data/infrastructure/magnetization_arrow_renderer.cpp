@@ -1,5 +1,5 @@
 /**
- * @file atoms/infrastructure/magnetization_arrow_renderer.cpp
+ * @file data/infrastructure/magnetization_arrow_renderer.cpp
  * @brief MagnetizationArrowRenderer의 VTK geometry 생성 세부를 구현한다.
  *
  * @details public API의 의미와 호출 계약은 header에 기록하고, 이 파일에는 local Y축 기준 arrow geometry를
@@ -23,7 +23,7 @@
 #include <cmath>
 #include <utility>
 
-namespace atoms {
+namespace data {
 namespace infrastructure {
 
 namespace {
@@ -232,4 +232,4 @@ void MagnetizationArrowRenderer::clear() {
 }
 
 } // namespace infrastructure
-} // namespace atoms
+} // namespace data

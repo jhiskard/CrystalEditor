@@ -6,7 +6,7 @@
  * mesh display mode, projection mode, camera reset/alignment, boundary atoms toggle,
  * charge density animation, arrow-key camera rotation step을 버튼/입력 위젯으로 제공한다.
  * 실제 mesh actor property 변경, camera 계산, charge density 데이터 갱신은 MeshManager,
- * VtkViewer, AtomsTemplate, ChargeDensityUI에 위임한다.
+ * VtkViewer, AtomsTemplate, DataActions에 위임한다.
  *
  * @warning 버튼을 추가하거나 mode enum을 확장할 때는 icon resource, Texture 생성,
  * tooltip, 고정 버튼 크기, 작은 Viewer 창에서의 겹침 여부, 호출 대상의 RequestRender()
@@ -50,7 +50,7 @@ public:
      * 상단 main toolbar와 하단 arrow rotation step toolbar를 별도 child window로 그린다.
      *
      * @pre VtkViewer window 내부에서 호출되어 ImGui current window가 Viewer여야 한다.
-     * @post 버튼 클릭에 따라 MeshManager, VtkViewer, AtomsTemplate, ChargeDensityUI 상태가
+     * @post 버튼 클릭에 따라 MeshManager, VtkViewer, AtomsTemplate, DataActions 상태가
      * 즉시 변경될 수 있다.
      */
     void Render(const ImVec2& viewerContentSize);
@@ -137,7 +137,7 @@ private:
     /**
      * @brief charge density simple view의 play/restart/level control을 렌더링한다.
      *
-     * @pre AtomsTemplate에 charge density가 있고 simple view가 활성화되어 있어야 호출된다.
+     * @pre DataActions 기준으로 simple charge density toolbar 상태가 available이어야 호출된다.
      */
     void renderChargeDensityControls();
 

@@ -12,9 +12,10 @@
 #include "../app.h"
 #include "../vtk_viewer.h"
 #include "../model_tree.h"
-#include "../mesh_detail.h"
 #include "../mesh_manager.h"
 #include "../config/log_config.h"
+#include "../data/application/volume_display_settings_service.h"
+#include "../data/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "../ui/build/build_windows.h"
 #include "../ui/edit/edit_windows.h"
 #include "../measurement/domain/measurement_calculator.h"
@@ -1497,7 +1498,8 @@ void AtomsTemplate::setChargeDensityGridMeshVisibilityImmediate(
 
     const bool anyVisible = surfaceVisible || volumeVisible;
     if (anyVisible) {
-        MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+        data::infrastructure::LegacyMeshVolumeSettingsGateway gateway;
+        data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(gateway, true);
     }
     mesh->SetVolumeSurfaceVisibility(surfaceVisible);
     mesh->SetVolumeRenderVisibility(volumeVisible);
@@ -1966,8 +1968,12 @@ void AtomsTemplate::renderChargeDensityViewerContent() {
         ImGui::Spacing();
     }
 
-    MeshDetail::Instance().RenderVolumeControls(
-        activeMeshId, "ChargeDensityVolumeControls", false);
+    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+    data::application::VolumeDisplaySettingsService::RenderVolumeControls(
+        volumeGateway,
+        activeMeshId,
+        "ChargeDensityVolumeControls",
+        false);
     syncChargeDensityUiToAdvancedMesh(activeMeshId);
 }
 
@@ -2276,8 +2282,12 @@ void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
                                  static_cast<int>(nameCstrs.size()));
 
                     int32_t activeMeshId = volumeMeshIds[selectedIndex];
-                    MeshDetail::Instance().RenderVolumeControls(
-                        activeMeshId, "ChargeDensityVolumeControls", false);
+                    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                    data::application::VolumeDisplaySettingsService::RenderVolumeControls(
+                        volumeGateway,
+                        activeMeshId,
+                        "ChargeDensityVolumeControls",
+                        false);
                 }
             }
         }

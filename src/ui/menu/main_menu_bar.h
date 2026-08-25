@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../../enum/app_enums.h"
+#include "../../data/domain/data_menu_request.h"
 #include "../../windows/application/focus_service.h"
 #include "../../windows/application/layout_preset_service.h"
 #include "../../windows/domain/window_state.h"
@@ -68,11 +69,7 @@ struct MainMenuBarActions {
     std::function<bool(MeasurementCommand)> isMeasurementModeActive; ///< measurement checked state 조회.
     std::function<void(MeasurementCommand)> enterMeasurementMode;    ///< measurement mode 진입.
 
-    std::function<void()> openDataIsosurface;     ///< Isosurface data menu 요청.
-    std::function<void()> openDataSurface;        ///< Surface data menu 요청.
-    std::function<void()> openDataVolumetric;     ///< Volumetric data menu 요청.
-    std::function<void()> openDataPlane;          ///< Plane data menu 요청.
-    std::function<void()> openDataMagnetizationArrow; ///< Magnetization Arrow data menu 요청.
+    std::function<void(data::domain::DataMenuRequest)> openDataMenu; ///< Data menu workflow 요청.
     std::function<void()> openUtilitiesBrillouinZone; ///< Brillouin Zone builder section 요청.
 
     std::function<bool()> getNodeTooltipEnabled;  ///< Node Tooltip 설정 조회.

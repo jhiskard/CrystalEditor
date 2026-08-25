@@ -561,7 +561,10 @@ public:
     };
 
     /**
-     * @brief Data 메뉴에서 advanced charge density 계열 창을 열도록 요청하는 값.
+     * @brief legacy gateway가 Data menu 요청을 내부 view state로 변환할 때 사용하는 값.
+     *
+     * @details Phase 8 계약 보존: App/Menu/ModelTree는 data::domain::DataMenuRequest를 사용하고,
+     * 이 enum은 data/infrastructure legacy gateway와 AtomsTemplate 내부 호환 경로에만 남긴다.
      */
     enum class DataMenuRequest {
         Isosurface = 0,
@@ -578,6 +581,7 @@ public:
     void RequestEditorSection(EditorSectionRequest section);
 
     /// Data 메뉴 요청을 advanced/simple charge density 표시 상태로 변환한다.
+    /// Phase 8 이후 상위 UI는 data::application::DataActions를 통해 이 legacy wrapper에 접근한다.
     void RequestDataMenu(DataMenuRequest request);
 
     /**
@@ -1216,6 +1220,9 @@ private:
     bool m_NodeInfoEnabled = true; ///< hover tooltip 표시 여부.
 
     // Charge density UI and view state
+    // Phase 8 계약 보존: CHGCAR/XSF grid import, BZ suppression, slice preview cache의
+    // 기존 동작을 유지하기 위해 Data state host는 AtomsTemplate에 남긴다.
+    // 상위 호출자는 data/application facade를 사용하고, 이 상태는 Phase 11에서 축소한다.
     std::unique_ptr<atoms::ui::ChargeDensityUI> m_chargeDensityUI; ///< charge density/slice/magnetization UI 소유.
     enum class PendingBuilderSection {
         None = 0,

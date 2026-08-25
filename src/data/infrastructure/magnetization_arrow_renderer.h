@@ -1,5 +1,5 @@
 /**
- * @file atoms/infrastructure/magnetization_arrow_renderer.h
+ * @file data/infrastructure/magnetization_arrow_renderer.h
  * @brief 원자별 magnetization vector를 VTK arrow actor로 표시하는 renderer를 선언한다.
  *
  * @details MagnetizationArrowRenderer는 원자 위치와 magnetization vector sample을 받아 shaft cylinder와
@@ -19,7 +19,7 @@
 #include <vtkActor.h>
 #include <vtkSmartPointer.h>
 
-namespace atoms {
+namespace data {
 namespace infrastructure {
 
 /**
@@ -159,4 +159,4 @@ private:
 };
 
 } // namespace infrastructure
-} // namespace atoms
+} // namespace data

@@ -23,14 +23,20 @@
 #include <unordered_set>
 #include <vector>
 #include "../infrastructure/chgcar_parser.h"
-#include "../infrastructure/magnetization_arrow_renderer.h"
+#include "../../data/infrastructure/magnetization_arrow_renderer.h"
 #include "../../common/colormap.h"
 
 class AtomsTemplate;
 
-namespace atoms {
+namespace data {
 namespace infrastructure {
 class ChargeDensityRenderer;
+}
+}
+
+namespace atoms {
+namespace infrastructure {
+class ChgcarParser;
 }
 namespace domain {
 struct AtomInfo;
@@ -466,9 +472,9 @@ private:
     /// @name Parent and renderer bridge
     /// @{
     ::AtomsTemplate* m_atomsTemplate; ///< 구조/mesh/renderer 접근을 위임하는 상위 객체.
-    std::unique_ptr<infrastructure::ChargeDensityRenderer> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
-    std::unordered_map<std::string, std::unique_ptr<infrastructure::ChargeDensityRenderer>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
-    std::unique_ptr<infrastructure::MagnetizationArrowRenderer> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.
+    std::unique_ptr<data::infrastructure::ChargeDensityRenderer> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
+    std::unordered_map<std::string, std::unique_ptr<data::infrastructure::ChargeDensityRenderer>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
+    std::unique_ptr<data::infrastructure::MagnetizationArrowRenderer> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.
     /// @}
 
     static constexpr int kHistogramBinCount = 256; ///< value distribution graph bin 개수.
@@ -618,7 +624,7 @@ private:
     struct SliceRenderTarget {
         std::string key; ///< preview/cache map key.
         std::string label; ///< preview 아래 표시할 UI label.
-        infrastructure::ChargeDensityRenderer* renderer = nullptr; ///< slice image source renderer.
+        data::infrastructure::ChargeDensityRenderer* renderer = nullptr; ///< slice image source renderer.
     };
 
     /**
@@ -721,7 +727,7 @@ private:
      * @brief 현재 structure atom 위치에서 자기화 vector field를 샘플링한다.
      */
     bool buildMagnetizationArrowSamples(
-        std::vector<infrastructure::MagnetizationArrowSample>& samples) const;
+        std::vector<data::infrastructure::MagnetizationArrowSample>& samples) const;
 
     /**
      * @brief 자기화 arrow tree에서 사용할 atom label을 만든다.
@@ -818,7 +824,7 @@ private:
      */
     SliceDisplaySettings& ensureSliceDisplaySettingsForKey(
         const std::string& key,
-        const infrastructure::ChargeDensityRenderer* renderer = nullptr);
+        const data::infrastructure::ChargeDensityRenderer* renderer = nullptr);
 
     /**
      * @brief grid key의 slice display settings를 조회한다.
@@ -838,7 +844,7 @@ private:
     /**
      * @brief UI slice plane/range/color curve 설정을 renderer에 적용한다.
      */
-    void syncSliceSettingsForRenderer(infrastructure::ChargeDensityRenderer* renderer,
+    void syncSliceSettingsForRenderer(data::infrastructure::ChargeDensityRenderer* renderer,
                                       const std::string& key);
 
     /**
@@ -854,7 +860,7 @@ private:
     /**
      * @brief renderer의 slice 값을 RGBA image buffer로 rasterize한다.
      */
-    bool buildSliceImageForRenderer(const infrastructure::ChargeDensityRenderer* renderer,
+    bool buildSliceImageForRenderer(const data::infrastructure::ChargeDensityRenderer* renderer,
                                     const std::string& settingsKey,
                                     int targetWidth,
                                     int targetHeight,

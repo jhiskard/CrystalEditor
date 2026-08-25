@@ -1,5 +1,5 @@
 /**
- * @file atoms/infrastructure/charge_density_renderer.cpp
+ * @file data/infrastructure/charge_density_renderer.cpp
  * @brief CHGCAR charge density grid를 VTK ImageData, isosurface, slice actor로 변환한다.
  *
  * @details parser 결과 또는 domain::ChargeDensity에서 얻은 scalar grid를 분수 좌표계 vtkImageData에 복사하고,
@@ -10,7 +10,7 @@
  * 제거하지 않으면 scene에 stale actor가 남고, capture 함수는 visibility를 임시 변경하므로 복원 경로를 유지해야 한다.
  */
 #include "charge_density_renderer.h"
-#include "chgcar_parser.h"
+#include "../../atoms/infrastructure/chgcar_parser.h"
 #include "../../config/log_config.h"
 #include "../../vtk_viewer.h"
 
@@ -270,10 +270,10 @@ double normalizedGridSpacing(int dim, atoms::infrastructure::GridCoordinateConve
 }  // namespace
 
 
-namespace atoms {
+namespace data {
 namespace infrastructure {
 
-ChargeDensityRenderer::ChargeDensityRenderer(VTKRenderer* vtkRenderer)
+ChargeDensityRenderer::ChargeDensityRenderer(atoms::infrastructure::VTKRenderer* vtkRenderer)
     : m_vtkRenderer(vtkRenderer) {
     SPDLOG_DEBUG("ChargeDensityRenderer initialized");
 }
@@ -1171,4 +1171,4 @@ bool ChargeDensityRenderer::loadFromParseResult(
 }
 
 } // namespace infrastructure
-} // namespace atoms
+} // namespace data

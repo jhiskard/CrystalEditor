@@ -179,6 +179,43 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/measurement/measurement_overlay_panel.cpp
   webassembly/src/ui/measurement/measurement_overlay_panel.h
 
+  # Phase 8 책임 분리: Data domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/data/domain/data_menu_request.h
+  webassembly/src/data/domain/charge_density_grid.h
+  webassembly/src/data/domain/grid_data_entry.h
+  webassembly/src/data/domain/grid_display_settings.h
+  webassembly/src/data/domain/slice_display_settings.h
+  webassembly/src/data/domain/magnetization_arrow_item.h
+  webassembly/src/data/domain/volume_display_settings.h
+  webassembly/src/data/application/data_atoms_gateway.h
+  webassembly/src/data/application/data_gateway_factory.h
+  webassembly/src/data/application/data_mesh_gateway.h
+  webassembly/src/data/application/data_window_controller.cpp
+  webassembly/src/data/application/data_window_controller.h
+  webassembly/src/data/application/charge_density_service.cpp
+  webassembly/src/data/application/charge_density_service.h
+  webassembly/src/data/application/slice_view_service.cpp
+  webassembly/src/data/application/slice_view_service.h
+  webassembly/src/data/application/magnetization_arrow_service.cpp
+  webassembly/src/data/application/magnetization_arrow_service.h
+  webassembly/src/data/application/volume_display_settings_service.cpp
+  webassembly/src/data/application/volume_display_settings_service.h
+  webassembly/src/data/application/data_actions.cpp
+  webassembly/src/data/application/data_actions.h
+  webassembly/src/data/infrastructure/data_gateway_factory.cpp
+  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.cpp
+  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.h
+  webassembly/src/data/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+  webassembly/src/data/infrastructure/legacy_mesh_volume_settings_gateway.h
+  webassembly/src/data/infrastructure/charge_density_renderer.cpp
+  webassembly/src/data/infrastructure/charge_density_renderer.h
+  webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
+  webassembly/src/data/infrastructure/magnetization_arrow_renderer.h
+  webassembly/src/ui/data/data_menu_mapper.cpp
+  webassembly/src/ui/data/data_menu_mapper.h
+  webassembly/src/ui/data/charge_density_toolbar_panel.cpp
+  webassembly/src/ui/data/charge_density_toolbar_panel.h
+
   webassembly/src/ui/build/build_windows.cpp
   webassembly/src/ui/build/build_windows.h
   webassembly/src/ui/edit/edit_windows.cpp
@@ -273,7 +310,6 @@ add_executable(${PROJECT_NAME}
   # Charge Density 관련 파일 추가
   webassembly/src/atoms/ui/charge_density_ui.cpp
   webassembly/src/atoms/infrastructure/chgcar_parser.cpp
-  webassembly/src/atoms/infrastructure/charge_density_renderer.cpp
   webassembly/src/atoms/domain/charge_density.cpp
   # Charge Density 관련 파일 추가 v2 260617
   # POSCAR / VASP parser
@@ -284,8 +320,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/infrastructure/fdf_structure_parser.h
   webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
   webassembly/src/atoms/infrastructure/bz_plot_layer.h 
-  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.cpp
-  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.h
 )
 
 # Add dependencies

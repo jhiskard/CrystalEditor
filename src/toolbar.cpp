@@ -3,7 +3,7 @@
  * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
  *
  * @details Toolbar는 VtkViewer::Render()에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
- * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, ChargeDensityUI 호출로 바로 이어진다.
+ * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, DataActions 호출로 이어진다.
  * 이 파일은 UI 배치와 입력 위젯 연결만 담당하고, 실제 mesh property 변경, camera 계산,
  * charge density isosurface 갱신은 각 대상 모듈에 위임한다.
  *
@@ -16,6 +16,7 @@
 #include "app.h"
 #include "atoms/atoms_template.h"
 #include "atoms/domain/cell_manager.h"
+#include "data/application/data_actions.h"
 #include "mesh_manager.h"
 #include "vtk_viewer.h"
 #include "icon/FontAwesome6.h"
@@ -24,7 +25,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "atoms/ui/charge_density_ui.h"
+#include "ui/data/charge_density_toolbar_panel.h"
 
 
 /**
@@ -104,12 +105,11 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
     }
     
     // Charge density quick controls are shown only in simple view.
-    if (AtomsTemplate::Instance().HasChargeDensity() &&
-        AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
+    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
         ImGui::SameLine();
         ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
         ImGui::SameLine();
-        renderChargeDensityControls();
+        ui::data::ChargeDensityToolbarPanel::Render();
     }
 
     ImGui::EndChild();
@@ -133,12 +133,8 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
     ImGui::PopStyleVar();
     
     // Keep charge density animation progressing while the toolbar is visible.
-    if (AtomsTemplate::Instance().HasChargeDensity() &&
-        AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
-        auto* cdUI = AtomsTemplate::Instance().chargeDensityUI();
-        if (cdUI) {
-            cdUI->updateAnimation();
-        }
+    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+        data::application::DataActions::UpdateSimpleAnimation();
     }
 }
 
@@ -201,89 +197,8 @@ void Toolbar::renderArrowRotationStepInput() {
 
 
 void Toolbar::renderChargeDensityControls() {
-    auto* cdUI = AtomsTemplate::Instance().chargeDensityUI();
-    if (!cdUI || !cdUI->hasData()) return;
-
-    bool isPlaying = cdUI->isPlaying();
-    float level = cdUI->getLevelPercent() * 100.0f; // 0~100%
-
-    // =========================
-    // Play / Pause 버튼
-    // =========================
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 6.0f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.2f, 0.3f, 0.2f));
-
-    const char* playIcon = isPlaying ? ICON_FA6_PAUSE : ICON_FA6_PLAY;
-    const char* playTooltip = isPlaying
-        ? "Pause animation"
-        : "Play from current charge density level";
-
-    if (ImGui::Button(playIcon, ImVec2(46.0f, 46.0f))) {
-        if (isPlaying) {
-            cdUI->stopAnimation();          // Pause
-        } else {
-            cdUI->startAnimation(10.0f);    // 현재 level에서 재생
-        }
-    }
-    App::AddTooltip("Play/Pause", playTooltip);
-
-    ImGui::PopStyleColor();
-    ImGui::PopStyleVar();
-
-    // =========================
-    // Restart 버튼
-    // =========================
-    ImGui::SameLine();
-
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 6.0f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.15f, 0.15f, 0.25f));
-
-    if (ImGui::Button(ICON_FA6_ROTATE_LEFT, ImVec2(46.0f, 46.0f))) {
-        cdUI->stopAnimation();
-        cdUI->setLevelPercent(0.0f, false); // 0%로 리셋
-        cdUI->startAnimation(10.0f);        // 처음부터 재생
-    }
-    App::AddTooltip("Restart", "Restart charge density animation from beginning");
-
-    ImGui::PopStyleColor();
-    ImGui::PopStyleVar();
-
-    // =========================
-    // Level 슬라이더
-    // =========================
-    ImGui::SameLine();
-
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 4.0f));
-    ImGui::PushItemWidth(120.0f);
-
-    ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.1f, 0.1f, 0.1f, 0.6f));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.2f, 0.2f, 0.2f, 0.7f));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.3f, 0.3f, 0.3f, 0.8f));
-    ImGui::PushStyleColor(ImGuiCol_SliderGrab, ImVec4(0.4f, 0.7f, 1.0f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(0.5f, 0.8f, 1.0f, 1.0f));
-
-    // 수직 중앙 정렬
-    float sliderHeight = ImGui::GetFrameHeight();
-    float buttonHeight = 46.0f;
-    float offsetY = (buttonHeight - sliderHeight) * 0.5f;
-    ImVec2 cursorPos = ImGui::GetCursorPos();
-    ImGui::SetCursorPosY(cursorPos.y + offsetY);
-
-    if (ImGui::SliderFloat("##DensityLevel", &level, 0.0f, 100.0f, "%.0f%%")) {
-        cdUI->stopAnimation(); // 슬라이더 조작 시 정지
-        cdUI->setLevelPercent(level / 100.0f, true);
-    }
-
-    ImGui::PopStyleColor(5);
-    ImGui::PopItemWidth();
-    ImGui::PopStyleVar();
-
-    if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip(
-            "Charge density level: %.1f%%\nDrag to adjust manually",
-            level
-        );
-    }
+    // Phase 8 책임 분리: 실제 simple charge density control은 ui/data 패널과 DataActions가 담당한다.
+    ui::data::ChargeDensityToolbarPanel::Render();
 }
 
 // Legacy implementation note:

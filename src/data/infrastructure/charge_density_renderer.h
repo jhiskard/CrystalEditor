@@ -1,5 +1,5 @@
 /**
- * @file atoms/infrastructure/charge_density_renderer.h
+ * @file data/infrastructure/charge_density_renderer.h
  * @brief CHGCAR/ChargeDensity volumetric data를 VTK isosurface와 slice actor로 변환하는 renderer를 선언한다.
  *
  * @details ChargeDensityRenderer는 전하 밀도 grid를 vtkImageData로 보관하고, contour 기반 등치면,
@@ -11,9 +11,9 @@
  */
 #pragma once
 
-#include "chgcar_parser.h"  // ✅ include 추가
-#include "../domain/charge_density.h"
-#include "vtk_renderer.h"
+#include "../../atoms/infrastructure/chgcar_parser.h"
+#include "../../atoms/domain/charge_density.h"
+#include "../../atoms/infrastructure/vtk_renderer.h"
 #include "../../common/colormap.h"
 
 #include <vtkSmartPointer.h>
@@ -27,8 +27,11 @@
 #include <cstdint>
 #include <vector>
 
-namespace atoms {
+namespace data {
 namespace infrastructure {
+
+using ChgcarParser = atoms::infrastructure::ChgcarParser;
+using GridCoordinateConvention = atoms::infrastructure::GridCoordinateConvention;
 
 /**
  * @brief 전하 밀도 volumetric rendering 전용 infrastructure renderer.
@@ -46,7 +49,7 @@ public:
      *
      * @param[in] vtkRenderer 상위 VTK renderer. 현재 구현은 actor 등록에 VtkViewer::Instance()를 직접 사용한다.
      */
-    explicit ChargeDensityRenderer(VTKRenderer* vtkRenderer);
+    explicit ChargeDensityRenderer(atoms::infrastructure::VTKRenderer* vtkRenderer);
 
     /**
      * @brief 보유한 charge-density actor와 vtkImageData를 정리한다.
@@ -70,7 +73,7 @@ public:
      *
      * @warning 현재 header에는 선언되어 있지만 cpp 구현이 없으므로 호출 경로를 추가하기 전에 구현 여부를 확인해야 한다.
      */
-    bool setData(const domain::ChargeDensity& data);
+    bool setData(const atoms::domain::ChargeDensity& data);
 
     /**
      * @brief isosurface, slice, multi-isosurface actor와 image data를 정리한다.
@@ -229,7 +232,7 @@ public:
     const std::array<int, 3>& getGridShape() const { return m_gridShape; }
     
 private:
-    VTKRenderer* m_vtkRenderer; ///< 상위 VTKRenderer 참조. 현재 구현에서는 주로 lifetime 연결 용도로 보관한다.
+    atoms::infrastructure::VTKRenderer* m_vtkRenderer; ///< 상위 VTKRenderer 참조. 현재 구현에서는 주로 lifetime 연결 용도로 보관한다.
     
     // 데이터
     vtkSmartPointer<vtkImageData> m_imageData; ///< 분수 좌표계에 배치된 scalar volume data.
@@ -308,4 +311,4 @@ private:
 };
 
 } // namespace infrastructure
-} // namespace atoms
+} // namespace data

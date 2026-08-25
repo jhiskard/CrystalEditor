@@ -15,6 +15,7 @@
 #include "mesh_manager.h"
 #include "mesh_group_detail.h"
 #include "build/application/build_actions.h"
+#include "data/application/data_actions.h"
 #include "edit/application/edit_actions.h"
 #include "file/application/file_actions.h"
 #include "measurement/application/measurement_actions.h"
@@ -430,35 +431,11 @@ void App::renderDockSpaceAndMenu() {
             ui::measurement::ToMeasurementMode(item));
     };
 
-    actions.openDataIsosurface = [this]() {
-        m_WindowState.modelTree = true;
-        m_WindowState.chargeDensityViewer = true;
-        requestFocus(FocusTarget::ChargeDensityViewer);
-        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Isosurface);
-    };
-    actions.openDataSurface = [this]() {
-        m_WindowState.modelTree = true;
-        m_WindowState.chargeDensityViewer = true;
-        requestFocus(FocusTarget::ChargeDensityViewer);
-        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Surface);
-    };
-    actions.openDataVolumetric = [this]() {
-        m_WindowState.modelTree = true;
-        m_WindowState.chargeDensityViewer = true;
-        requestFocus(FocusTarget::ChargeDensityViewer);
-        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Volumetric);
-    };
-    actions.openDataPlane = [this]() {
-        m_WindowState.modelTree = true;
-        m_WindowState.sliceViewer = true;
-        requestFocus(FocusTarget::SliceViewer);
-        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Plane);
-    };
-    actions.openDataMagnetizationArrow = [this]() {
-        m_WindowState.modelTree = true;
-        m_WindowState.magnetizationArrowViewer = true;
-        requestFocus(FocusTarget::MagnetizationArrowViewer);
-        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::MagnetizationArrow);
+    actions.openDataMenu = [this](data::domain::DataMenuRequest request) {
+        data::application::DataActions::OpenDataMenu(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); },
+            request);
     };
     actions.openUtilitiesBrillouinZone = [this]() {
         m_WindowState.brillouinZonePlot = true;
@@ -583,13 +560,13 @@ void App::renderImGuiWindows() {
         edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
     }
     if (m_WindowState.chargeDensityViewer) {
-        atomsTemplate.RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
     }
     if (m_WindowState.sliceViewer) {
-        atomsTemplate.RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
     }
     if (m_WindowState.magnetizationArrowViewer) {
-        atomsTemplate.RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
     }
 
     const int32_t selectedMeshId = ModelTree::Instance().GetSelectedMeshId();
