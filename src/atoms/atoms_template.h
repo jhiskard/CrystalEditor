@@ -31,8 +31,6 @@
 #include "domain/cell_manager.h"
 #include "domain/crystal_structure.h" 
 #include "domain/element_database.h"
-#include "domain/special_points.h"
-#include "domain/bz_plot.h"
 #include "domain/surrounding_atom_manager.h"
 
 // ImGui
@@ -53,10 +51,21 @@ class vtkPolyData;
 class Mesh;
 template<class T> class vtkSmartPointer;
 
+namespace ui::utilities {
+    class BZPlotUI;
+} // namespace ui::utilities
+
+namespace utilities {
+    namespace brillouin_zone {
+        class BZPlotController;
+        struct BrillouinZoneOptions;
+    } // namespace brillouin_zone
+    namespace infrastructure {
+        class LegacyAtomsTemplateUtilitiesGateway;
+    } // namespace infrastructure
+} // namespace utilities
+
 namespace atoms {
-    namespace ui {
-        class BZPlotUI;
-    } // namespace ui
     namespace domain {
         enum class BravaisLatticeType;
         struct BravaisParameters;
@@ -1605,6 +1614,23 @@ private:
     void exitBZPlotMode();
 
     /**
+     * @brief Utilities gateway가 호출하는 BZ scene-only 진입 helper.
+     *
+     * @details Phase 9 계약 보존: BZ 계산, crystal actor hide, BZ actor 생성, camera 저장은
+     * 기존 controller 경로를 유지하고, Data/Measurement suppression은 Utilities application service가 담당한다.
+     */
+    bool EnterBrillouinZoneSceneMode(
+        const utilities::brillouin_zone::BrillouinZoneOptions& options,
+        std::string& outErrorMessage);
+
+    /**
+     * @brief Utilities gateway가 호출하는 BZ scene-only 종료 helper.
+     *
+     * @details BZ actor 제거와 crystal/camera 복원만 수행하며, cross-feature restore는 service가 담당한다.
+     */
+    void ExitBrillouinZoneSceneMode();
+
+    /**
      * @brief batch renderer update 성능 통계를 갱신한다.
      *
      * @param[in] duration batch update 시간(ms).
@@ -1632,10 +1658,10 @@ private:
     // Domain and UI collaborators
     // ========================================================================
     atoms::domain::ElementDatabase* m_elementDB; ///< ElementDatabase singleton raw pointer cache. 비소유.
-    std::unique_ptr<atoms::domain::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
+    std::unique_ptr<utilities::brillouin_zone::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
     std::unique_ptr<atoms::domain::SurroundingAtomManager> m_surroundingAtomManager; ///< surrounding atom manager 소유.
 
-    std::unique_ptr<atoms::ui::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
+    std::unique_ptr<ui::utilities::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
 
     // ========================================================================
     // FRIENDS
@@ -1650,5 +1676,5 @@ private:
     friend class ui::edit::AtomEditorUI;
     friend class ui::edit::BondUI;
     friend class ui::edit::CellInfoUI;
-    friend class atoms::ui::BZPlotUI;
+    friend class utilities::infrastructure::LegacyAtomsTemplateUtilitiesGateway;
 };

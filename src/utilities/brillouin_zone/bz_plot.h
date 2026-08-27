@@ -13,8 +13,7 @@
 struct CellInfo;
 class AtomsTemplate;
 
-namespace atoms {
-namespace domain {
+namespace utilities::brillouin_zone {
 
 /**
  * @brief Brillouin zone의 한 facet을 표현한다.
@@ -26,7 +25,7 @@ struct BZFacet {
     std::vector<std::array<double, 3>> vertices; ///< Facet을 구성하는 꼭지점 목록.
     std::array<double, 3> normal;                ///< 바깥쪽을 향하도록 정규화된 facet normal.
     int neighborId;                              ///< Facet을 만든 인접 reciprocal lattice point ID.
-    
+
     BZFacet() : neighborId(-1) {
         normal = {0.0, 0.0, 0.0};
     }
@@ -39,7 +38,7 @@ struct BZVerticesResult {
     std::vector<BZFacet> facets; ///< 계산된 BZ facet 목록. 실패 시 비어 있을 수 있다.
     bool success;                ///< Voro++ 계산과 facet 추출이 성공했으면 `true`.
     std::string errorMessage;    ///< 실패 원인을 설명하는 메시지. 성공 시 비어 있을 수 있다.
-    
+
     BZVerticesResult() : success(false) {}
 };
 
@@ -79,7 +78,7 @@ public:
      * @return BZ facet 목록과 성공/실패 상태를 담은 결과 구조체.
      */
     static BZVerticesResult calculateBZVertices(const double icell[3][3]);
-    
+
     /**
      * @brief 중심점을 포함하는 3x3x3 reciprocal lattice point를 생성한다.
      *
@@ -92,7 +91,7 @@ public:
      */
     static std::vector<std::array<double, 4>> generateLatticePoints(
         const double icell[3][3]);
-    
+
     /**
      * @brief Voronoi ridge를 공유하는 두 lattice point에서 facet normal을 계산한다.
      *
@@ -106,7 +105,7 @@ public:
     static std::array<double, 3> calculateNormal(
         const std::array<double, 3>& point1,
         const std::array<double, 3>& point2);
-    
+
     /**
      * @brief Voro++ container를 만들기 위한 축 정렬 bounds를 계산한다.
      *
@@ -132,14 +131,14 @@ namespace BZTestUtils {
      * @param[in] a real-space cubic lattice constant.
      */
     void createCubicReciprocalLattice(double icell[3][3], double a = 1.0);
-    
+
     /**
      * @brief BZ 계산 결과를 로그로 출력한다.
      *
      * @param result 출력할 BZ 계산 결과.
      */
     void printBZResult(const BZVerticesResult& result);
-    
+
     /**
      * @brief Python `scipy.spatial.Voronoi` 결과와 C++ 계산 결과를 비교한다.
      *
@@ -173,7 +172,7 @@ public:
      */
     static std::map<std::string, std::array<double, 3>> getCubicSpecialPoints(
         const double icell[3][3]);
-    
+
     /**
      * @brief path 문자열을 특수점 라벨 배열로 파싱한다.
      *
@@ -181,7 +180,7 @@ public:
      * @return 특수점 라벨 배열.
      */
     static std::vector<std::string> parsePath(const std::string& path);
-    
+
     /**
      * @brief 두 k-point 사이를 선형 보간한다.
      *
@@ -194,7 +193,7 @@ public:
         const std::array<double, 3>& start,
         const std::array<double, 3>& end,
         int npoints);
-    
+
     /**
      * @brief path를 따라 k-point 배열을 생성한다.
      *
@@ -269,5 +268,4 @@ private:
     CameraState m_savedCameraState;    ///< BZ mode 진입 전 camera 상태.
 };
 
-} // namespace domain
-} // namespace atoms
+} // namespace utilities::brillouin_zone

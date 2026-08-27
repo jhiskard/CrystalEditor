@@ -216,6 +216,32 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/data/charge_density_toolbar_panel.cpp
   webassembly/src/ui/data/charge_density_toolbar_panel.h
 
+  # Phase 9 책임 분리: Utilities/BZ domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/utilities/domain/utilities_menu_request.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_options.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_mode_state.h
+  webassembly/src/utilities/brillouin_zone/bz_plot.cpp
+  webassembly/src/utilities/brillouin_zone/bz_plot.h
+  webassembly/src/utilities/brillouin_zone/special_points.h
+  webassembly/src/utilities/brillouin_zone/bz_plot_layer.cpp
+  webassembly/src/utilities/brillouin_zone/bz_plot_layer.h
+  webassembly/src/utilities/application/brillouin_zone_scene_gateway.h
+  webassembly/src/utilities/application/brillouin_zone_visibility_gateway.h
+  webassembly/src/utilities/application/brillouin_zone_service.cpp
+  webassembly/src/utilities/application/brillouin_zone_service.h
+  webassembly/src/utilities/application/utilities_window_controller.cpp
+  webassembly/src/utilities/application/utilities_window_controller.h
+  webassembly/src/utilities/application/utilities_gateway_factory.h
+  webassembly/src/utilities/application/utilities_actions.cpp
+  webassembly/src/utilities/application/utilities_actions.h
+  webassembly/src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.cpp
+  webassembly/src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.h
+  webassembly/src/utilities/infrastructure/utilities_gateway_factory.cpp
+  webassembly/src/ui/utilities/utilities_menu_mapper.cpp
+  webassembly/src/ui/utilities/utilities_menu_mapper.h
+  webassembly/src/ui/utilities/bz_plot_ui.cpp
+  webassembly/src/ui/utilities/bz_plot_ui.h
+
   webassembly/src/ui/build/build_windows.cpp
   webassembly/src/ui/build/build_windows.h
   webassembly/src/ui/edit/edit_windows.cpp
@@ -274,8 +300,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/infrastructure/vtk_renderer.h 
   webassembly/src/atoms/infrastructure/file_io_manager.cpp 
   webassembly/src/atoms/infrastructure/file_io_manager.h 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
   webassembly/src/atoms/domain/atom_manager.cpp 
   webassembly/src/atoms/domain/atom_manager.h 
   webassembly/src/atoms/domain/bond_manager.cpp 
@@ -286,9 +310,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/domain/element_database.h 
   webassembly/src/atoms/domain/surrounding_atom_manager.cpp
   webassembly/src/atoms/domain/surrounding_atom_manager.h
-  webassembly/src/atoms/domain/bz_plot.cpp 
-  webassembly/src/atoms/domain/bz_plot.h 
-  webassembly/src/atoms/domain/special_points.h 
   webassembly/src/atoms/domain/crystal_system.cpp
   webassembly/src/atoms/domain/crystal_system.h
   webassembly/src/atoms/domain/crystal_structure.cpp
@@ -304,8 +325,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/edit/bond_ui.h
   webassembly/src/ui/edit/cell_info_ui.cpp
   webassembly/src/ui/edit/cell_info_ui.h
-  webassembly/src/atoms/ui/bz_plot_ui.cpp 
-  webassembly/src/atoms/ui/bz_plot_ui.h 
   webassembly/src/atoms/ui/ui_color_utils.h
   # Charge Density 관련 파일 추가
   webassembly/src/atoms/ui/charge_density_ui.cpp
@@ -318,8 +337,6 @@ add_executable(${PROJECT_NAME}
   # xsf bug fix & add iso value func. button v0.0.4 260706
   webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp
   webassembly/src/atoms/infrastructure/fdf_structure_parser.h
-  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
 )
 
 # Add dependencies

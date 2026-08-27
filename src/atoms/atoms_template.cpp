@@ -21,9 +21,11 @@
 #include "../measurement/domain/measurement_calculator.h"
 #include "../measurement/infrastructure/vtk_measurement_overlay_renderer.h"
 #include "../ui/measurement/measurement_overlay_panel.h"
+#include "../ui/utilities/bz_plot_ui.h"
+#include "../utilities/application/utilities_actions.h"
+#include "../utilities/brillouin_zone/bz_plot.h"
 
 #include "infrastructure/bond_renderer.h"
-#include "ui/bz_plot_ui.h"
 
 // Standard library
 #include <algorithm>
@@ -1095,8 +1097,8 @@ AtomsTemplate::AtomsTemplate() {
     m_fileIOManager = std::make_unique<atoms::infrastructure::FileIOManager>(this);
 
     // 3) Phase 6 책임 분리: Build/Edit UI instance 소유권은 ui/build, ui/edit wrapper로 이동했다.
-    m_bzPlotUI = std::make_unique<atoms::ui::BZPlotUI>(this);
-    m_bzPlotController = std::make_unique<atoms::domain::BZPlotController>();
+    m_bzPlotUI = std::make_unique<ui::utilities::BZPlotUI>();
+    m_bzPlotController = std::make_unique<utilities::brillouin_zone::BZPlotController>();
     m_surroundingAtomManager = std::make_unique<atoms::domain::SurroundingAtomManager>(this);
 
     SPDLOG_DEBUG("AtomsTemplate initialized with clean state");
@@ -2789,6 +2791,23 @@ bool AtomsTemplate::enterBZPlotMode(
     bool showLabels,
     std::string& outErrorMessage
 ) {
+    utilities::brillouin_zone::BrillouinZoneOptions options {};
+    options.path = path;
+    options.npoints = npoints;
+    options.showVectors = showVectors;
+    options.showLabels = showLabels;
+    return utilities::application::UtilitiesActions::EnterBrillouinZoneMode(
+        options,
+        outErrorMessage);
+}
+
+void AtomsTemplate::exitBZPlotMode() {
+    utilities::application::UtilitiesActions::ExitBrillouinZoneMode();
+}
+
+bool AtomsTemplate::EnterBrillouinZoneSceneMode(
+    const utilities::brillouin_zone::BrillouinZoneOptions& options,
+    std::string& outErrorMessage) {
     outErrorMessage.clear();
     if (!m_bzPlotController) {
         outErrorMessage = "BZPlotController not initialized";
@@ -2796,41 +2815,25 @@ bool AtomsTemplate::enterBZPlotMode(
         return false;
     }
 
-    const int32_t targetStructureId =
-        m_ChargeDensityStructureId >= 0 ? m_ChargeDensityStructureId : m_CurrentStructureId;
-    const bool hadVisibleGridData =
-        isChargeDensityGridDataVisibleForStructure(targetStructureId);
-
-    setMeasurementVisibilitySuppressedByBZ(true);
-    setChargeDensityGridDataSuppressedForBZ(targetStructureId, true);
-    const bool success = m_bzPlotController->enterBZPlotMode(
+    // Phase 9 계약 보존: 이 helper는 scene/controller 책임만 유지한다.
+    // Data/Measurement suppress/restore는 utilities::application::BrillouinZoneService가 수행한다.
+    return m_bzPlotController->enterBZPlotMode(
         this,
         cellInfo,
-        path,
-        npoints,
-        showVectors,
-        showLabels,
+        options.path,
+        options.npoints,
+        options.showVectors,
+        options.showLabels,
         outErrorMessage
     );
-    if (!success) {
-        setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
-        setMeasurementVisibilitySuppressedByBZ(false);
-    } else if (hadVisibleGridData) {
-        VtkViewer::Instance().ResetView();
-    }
-    return success;
 }
 
-void AtomsTemplate::exitBZPlotMode() {
+void AtomsTemplate::ExitBrillouinZoneSceneMode() {
     if (!m_bzPlotController) {
         SPDLOG_ERROR("BZPlotController not initialized");
         return;
     }
     m_bzPlotController->exitBZPlotMode(this);
-    const int32_t targetStructureId =
-        m_ChargeDensityStructureId >= 0 ? m_ChargeDensityStructureId : m_CurrentStructureId;
-    setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
-    setMeasurementVisibilitySuppressedByBZ(false);
 }
 
 // ============================================================================

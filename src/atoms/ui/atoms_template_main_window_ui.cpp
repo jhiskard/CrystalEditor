@@ -3,7 +3,7 @@
 #include <imgui.h>
 
 // 하위 UI 모듈
-#include "bz_plot_ui.h"
+#include "../../ui/utilities/bz_plot_ui.h"
 #include "../../ui/build/build_windows.h"
 #include "../../ui/edit/edit_windows.h"
 
@@ -16,7 +16,7 @@ AtomsTemplateMainWindowUI::AtomsTemplateMainWindowUI(::AtomsTemplate* parent)
     : m_parent(parent)
 {
     // Phase 6 책임 분리: Build/Edit UI 소유권은 ui/build, ui/edit wrapper가 가진다.
-    m_bzPlotUI         = std::make_unique<BZPlotUI>(m_parent);
+    m_bzPlotUI = std::make_unique<::ui::utilities::BZPlotUI>();
 }
 
 AtomsTemplateMainWindowUI::~AtomsTemplateMainWindowUI() = default;

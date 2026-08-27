@@ -12,8 +12,8 @@
 #pragma once
 
 #include "../../vtk_viewer.h"
-#include "bz_plot_layer.h"      // 추가
-#include "../domain/bz_plot.h"  // 추가
+#include "../../utilities/brillouin_zone/bz_plot_layer.h"      // 추가
+#include "../../utilities/brillouin_zone/bz_plot.h"  // 추가
 #include "../domain/color.h" 
 
 #include <vtkSmartPointer.h>
@@ -43,10 +43,6 @@ class vtkTransform;
 class vtkLineSource;
 
 namespace atoms {
-
-namespace domain {
-struct BZVerticesResult;  // ⭐ Forward declaration
-}
 
 namespace infrastructure {
 
@@ -296,7 +292,7 @@ public:
     /**
      * @brief BZ facet edge만 사용해 기본 BZ Plot actor를 생성한다.
      */
-    void createBZPlot(const domain::BZVerticesResult& bzData);
+    void createBZPlot(const utilities::brillouin_zone::BZVerticesResult& bzData);
     
     /**
      * @brief BZ Plot의 3D/2D actor를 모두 제거한다.
@@ -317,7 +313,7 @@ public:
      * @brief BZ edge, reciprocal vector, band path, k-point, special point label을 함께 생성한다.
      */
     void createCompleteBZPlot(
-        const domain::BZVerticesResult& bzData,
+        const utilities::brillouin_zone::BZVerticesResult& bzData,
         const double cell[3][3], 
         const double icell[3][3],
         bool showVectors = true,

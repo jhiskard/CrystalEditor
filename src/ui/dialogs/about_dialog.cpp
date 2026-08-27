@@ -62,14 +62,14 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 8 책임 분리: About renderer의 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
-        const char* refactoringPhase = "Phase 8";
-        const char* phaseTitle = "Data Feature Separation";
+        // Phase 9 책임 분리: About renderer의 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
+        const char* refactoringPhase = "Phase 9";
+        const char* phaseTitle = "Utilities Feature Separation";
         const char* phaseStatus = "completed";
         const char* planVersion = "Integrated Plan";
         const char* phaseUpdated = "2026-08-25";
         const char* phaseSummary =
-            "Data menu actions, grid display DTOs, renderer ownership, and toolbar/tree workflows separated";
+            "Utilities menu, Brillouin Zone Plot UI, mode actions, and suppression gateways separated";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

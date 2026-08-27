@@ -10,7 +10,7 @@
  * clear 함수, visibility 함수, label sync 함수 수정 시 actor 제거 누락과 stale vtkSmartPointer를 함께 확인한다.
  */
 #include "vtk_renderer.h"
-#include "../domain/special_points.h"
+#include "../../utilities/brillouin_zone/special_points.h"
 #include "../../config/log_config.h"
 #include <vtkSphereSource.h>
 #include <vtkCylinderSource.h>
@@ -26,7 +26,7 @@
 #include <vtkAppendPolyData.h>
 
 // 기존 include 목록에 추가
-#include "bz_plot_layer.h"
+#include "../../utilities/brillouin_zone/bz_plot_layer.h"
 #include <vtkPolyLine.h>
 #include <vtkCellArray.h>
 #include <vtkPoints.h>
@@ -931,7 +931,7 @@ void VTKRenderer::setupActorProperties(vtkSmartPointer<vtkActor> actor, bool isB
 // BZ Plot 렌더링 구현
 // ============================================================================
 
-void VTKRenderer::createBZPlot(const domain::BZVerticesResult& bzData) {
+void VTKRenderer::createBZPlot(const utilities::brillouin_zone::BZVerticesResult& bzData) {
     clearBZPlot();
     
     if (!bzData.success || bzData.facets.empty()) {
@@ -1038,7 +1038,7 @@ bool VTKRenderer::isBZPlotVisible() const {
 // ============================================================================
 
 void VTKRenderer::createCompleteBZPlot(
-    const domain::BZVerticesResult& bzData,
+    const utilities::brillouin_zone::BZVerticesResult& bzData,
     const double cell[3][3], 
     const double icell[3][3],
     bool showVectors,
@@ -1118,7 +1118,7 @@ void VTKRenderer::createCompleteBZPlot(
             try {
                 // 3-1. Path 파싱
                 SPDLOG_INFO("Step 3-1: Parsing path string...");
-                auto pathSegments = atoms::domain::PathParser::parse(pathInput);
+                auto pathSegments = utilities::brillouin_zone::PathParser::parse(pathInput);
                 
                 if (!pathSegments.empty()) {
                     SPDLOG_INFO("✓ Successfully parsed {} path segment(s)", pathSegments.size());
@@ -1140,11 +1140,13 @@ void VTKRenderer::createCompleteBZPlot(
                     SPDLOG_INFO("Step 3-2: Detecting lattice type and loading special points...");
 
                     // ⭐ 격자 타입 자동 감지
-                    std::string latticeType = atoms::domain::SpecialPointsDatabase::detectLatticeType(cell);
+                    std::string latticeType =
+                        utilities::brillouin_zone::SpecialPointsDatabase::detectLatticeType(cell);
                     SPDLOG_INFO("  Detected lattice type: {}", latticeType);
 
                     // 감지된 격자 타입에 해당하는 특수점 로드
-                    auto specialPointsFrac = atoms::domain::SpecialPointsDatabase::getSpecialPoints(latticeType);
+                    auto specialPointsFrac =
+                        utilities::brillouin_zone::SpecialPointsDatabase::getSpecialPoints(latticeType);
                     SPDLOG_INFO("  Loaded {} special points (fractional coordinates)", specialPointsFrac.size());
 
                     // 분수 좌표 출력 (디버그 레벨)
@@ -1160,7 +1162,7 @@ void VTKRenderer::createCompleteBZPlot(
                     std::map<std::string, std::array<double, 3>> specialPointsCart;
                     
                     for (const auto& [label, fracCoord] : specialPointsFrac) {
-                        auto cartCoord = atoms::domain::SpecialPointsDatabase::fractionalToCartesian(
+                        auto cartCoord = utilities::brillouin_zone::SpecialPointsDatabase::fractionalToCartesian(
                             fracCoord, icell);
                         specialPointsCart[label] = cartCoord;
                         
@@ -1176,7 +1178,7 @@ void VTKRenderer::createCompleteBZPlot(
                     SPDLOG_INFO("Step 3-4: Generating k-points along bandpath...");
                     SPDLOG_INFO("  Target total points: {}", npoints);
                     
-                    auto kpoints = atoms::domain::KpointsInterpolator::generateKpoints(
+                    auto kpoints = utilities::brillouin_zone::KpointsInterpolator::generateKpoints(
                         pathSegments, specialPointsCart, npoints);
                     
                     if (!kpoints.empty()) {

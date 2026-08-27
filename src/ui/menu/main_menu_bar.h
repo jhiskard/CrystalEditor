@@ -10,6 +10,7 @@
 
 #include "../../enum/app_enums.h"
 #include "../../data/domain/data_menu_request.h"
+#include "../../utilities/domain/utilities_menu_request.h"
 #include "../../windows/application/focus_service.h"
 #include "../../windows/application/layout_preset_service.h"
 #include "../../windows/domain/window_state.h"
@@ -70,7 +71,7 @@ struct MainMenuBarActions {
     std::function<void(MeasurementCommand)> enterMeasurementMode;    ///< measurement mode 진입.
 
     std::function<void(data::domain::DataMenuRequest)> openDataMenu; ///< Data menu workflow 요청.
-    std::function<void()> openUtilitiesBrillouinZone; ///< Brillouin Zone builder section 요청.
+    std::function<void(::utilities::domain::UtilitiesMenuRequest)> openUtilitiesMenu; ///< Utilities menu workflow 요청.
 
     std::function<bool()> getNodeTooltipEnabled;  ///< Node Tooltip 설정 조회.
     std::function<void(bool)> setNodeTooltipEnabled; ///< Node Tooltip 설정 저장.

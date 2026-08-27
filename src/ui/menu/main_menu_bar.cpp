@@ -7,6 +7,7 @@
 
 #include "../app_shell/layout_bar.h"
 #include "../data/data_menu_mapper.h"
+#include "../utilities/utilities_menu_mapper.h"
 #include "menu_visibility_policy.h"
 #include "../../icon/FontAwesome6.h"
 
@@ -185,9 +186,10 @@ void RenderDataMenu(const MainMenuBarActions& actions) {
 
 void RenderUtilitiesMenu(const MainMenuBarActions& actions) {
     if (ImGui::BeginMenu("  Utilities")) {
-        if (ImGui::MenuItem("Brillouin Zone")) {
-            if (actions.openUtilitiesBrillouinZone) {
-                actions.openUtilitiesBrillouinZone();
+        constexpr auto request = ::utilities::domain::UtilitiesMenuRequest::BrillouinZone;
+        if (ImGui::MenuItem(ui::utilities::UtilitiesMenuLabel(request))) {
+            if (actions.openUtilitiesMenu) {
+                actions.openUtilitiesMenu(request);
             }
         }
         ImGui::EndMenu();

@@ -17,6 +17,7 @@
 #include "atoms/atoms_template.h"
 #include "atoms/domain/cell_manager.h"
 #include "data/application/data_actions.h"
+#include "utilities/application/utilities_actions.h"
 #include "mesh_manager.h"
 #include "vtk_viewer.h"
 #include "icon/FontAwesome6.h"
@@ -445,7 +446,8 @@ void Toolbar::renderCellAlignButtons() {
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 6.0f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1, 0.2, 0.3, 0.2));
 
-    const bool isBzMode = AtomsTemplate::Instance().IsBZPlotMode();
+    const bool isBzMode =
+        utilities::application::UtilitiesActions::IsBrillouinZoneModeActive();
     const char* const labelsA[3] = { "a1", "a2", "a3" };
     const char* const labelsB[3] = { "b1", "b2", "b3" };
     const char* const* labels = isBzMode ? labelsB : labelsA;

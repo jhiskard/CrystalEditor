@@ -20,6 +20,7 @@
 #include "file/application/file_actions.h"
 #include "measurement/application/measurement_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
+#include "utilities/application/utilities_actions.h"
 #include "ui/app_shell/dockspace_shell.h"
 #include "ui/dialogs/about_dialog.h"
 #include "ui/dialogs/progress_popup.h"
@@ -437,10 +438,11 @@ void App::renderDockSpaceAndMenu() {
             [this](FocusTarget target) { requestFocus(target); },
             request);
     };
-    actions.openUtilitiesBrillouinZone = [this]() {
-        m_WindowState.brillouinZonePlot = true;
-        requestFocus(FocusTarget::BrillouinZonePlot);
-        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+    actions.openUtilitiesMenu = [this](utilities::domain::UtilitiesMenuRequest request) {
+        utilities::application::UtilitiesActions::OpenUtilitiesMenu(
+            m_WindowState,
+            [this](FocusTarget target) { requestFocus(target); },
+            request);
     };
 
     actions.getNodeTooltipEnabled = []() {
@@ -546,9 +548,9 @@ void App::renderImGuiWindows() {
     if (m_WindowState.crystalTemplates) {
         build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
     }
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
     if (m_WindowState.brillouinZonePlot) {
-        atomsTemplate.RenderBrillouinZonePlotWindow(&m_WindowState.brillouinZonePlot);
+        utilities::application::UtilitiesActions::RenderBrillouinZonePlotWindow(
+            &m_WindowState.brillouinZonePlot);
     }
     if (m_WindowState.createdAtoms) {
         edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);

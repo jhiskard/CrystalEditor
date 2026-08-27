@@ -5,9 +5,11 @@
 // 전역 AtomsTemplate로 고정 (네임스페이스 불일치 방지)
 class AtomsTemplate;
 
-namespace atoms::ui {
-
+namespace ui::utilities {
 class BZPlotUI;
+} // namespace ui::utilities
+
+namespace atoms::ui {
 
 /**
  * @brief AtomsTemplate의 최상위 ImGui 창/레이아웃을 전담하는 UI 파사드.
@@ -35,7 +37,7 @@ public:
 private:
     ::AtomsTemplate* m_parent = nullptr;
 
-    std::unique_ptr<BZPlotUI>         m_bzPlotUI;
+    std::unique_ptr<::ui::utilities::BZPlotUI> m_bzPlotUI;
 };
 
 } // namespace atoms::ui
