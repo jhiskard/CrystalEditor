@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include "../brillouin_zone/brillouin_zone_options.h"
+#include "../domain/brillouin_zone_options.h"
 #include "../domain/utilities_menu_request.h"
 #include "../../windows/application/focus_service.h"
 #include "../../windows/domain/window_state.h"
@@ -18,7 +18,7 @@ namespace utilities::application {
  * @brief Utilities menu, window, BZ mode action facade.
  *
  * @details Phase 9 책임 분리: App/Menu/Toolbar/BZ UI는 legacy AtomsTemplate section,
- * BZPlotController, renderer concrete API를 직접 호출하지 않고 이 facade만 사용한다.
+ * BZ controller, renderer concrete API를 직접 호출하지 않고 이 facade만 사용한다.
  */
 class UtilitiesActions {
 public:

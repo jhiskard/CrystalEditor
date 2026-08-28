@@ -17,7 +17,7 @@
 #include "../../build/application/build_service.h"
 #include "../../build/domain/bravais_lattice_command.h"
 #include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
-#include "../../app.h"
+#include "../common/ui_metrics.h"
 #include "../../config/log_config.h"
 #include "../../atoms/atoms_template.h"
 #include <algorithm>
@@ -34,8 +34,8 @@ namespace {
 float calcScaledInputWidth() {
     const ImGuiStyle& style = ImGui::GetStyle();
     const float numericSampleWidth = ImGui::CalcTextSize("-1234.567").x;
-    const float extraPadding = 8.0f * App::UiScale();
-    const float minWidth = App::TextBaseWidth() * 6.5f;
+    const float extraPadding = 8.0f * ui::common::UiMetrics::UiScale();
+    const float minWidth = ui::common::UiMetrics::TextBaseWidth() * 6.5f;
     return std::max(minWidth, numericSampleWidth + style.FramePadding.x * 2.0f + extraPadding);
 }
 }
@@ -254,7 +254,9 @@ void BravaisLatticeUI::renderLatticeTable() {
     }
 
     const float minButtonWidth =
-        maxLatticeLabelWidth + style.FramePadding.x * 2.0f + (App::UiScale() * 16.0f);
+        maxLatticeLabelWidth +
+        style.FramePadding.x * 2.0f +
+        (ui::common::UiMetrics::UiScale() * 16.0f);
     const float preferredButtonWidth = availWidth * 0.28f;
     const float maxButtonWidth = std::max(minButtonWidth, availWidth * 0.50f);
     const float buttonWidth = std::clamp(std::max(minButtonWidth, preferredButtonWidth),

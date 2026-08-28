@@ -4,8 +4,8 @@
  */
 #pragma once
 
-#include "../../utilities/brillouin_zone/brillouin_zone_mode_state.h"
-#include "../../utilities/brillouin_zone/brillouin_zone_options.h"
+#include "../../utilities/domain/brillouin_zone_mode_state.h"
+#include "../../utilities/domain/brillouin_zone_options.h"
 
 #include <string>
 

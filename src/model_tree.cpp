@@ -20,9 +20,9 @@
 #include "lcrs_tree.h"
 #include "mesh_detail.h"
 #include "data/application/data_actions.h"
-#include "data/application/volume_display_settings_service.h"
+#include "mesh/application/volume_display_settings_service.h"
 #include "data/domain/data_menu_request.h"
-#include "data/infrastructure/legacy_mesh_volume_settings_gateway.h"
+#include "mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "measurement/application/measurement_actions.h"
 #include "measurement/domain/measurement_item.h"
 #include "measurement/domain/measurement_type.h"
@@ -348,8 +348,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                     atomsTemplate.SetStructureVisible(entry.id, true);
-                    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+                    mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                    mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                         volumeGateway,
                         true);
                     MeshManager::Instance().ShowMesh(entry.id);
@@ -2311,8 +2311,8 @@ void ModelTree::renderMeshTree(TreeNode* node) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                     atomsTemplate.SetStructureVisible(node->GetId(), true);
-                    data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+                    mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                    mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                         volumeGateway,
                         true);
                     meshManager.ShowMesh(node->GetId());

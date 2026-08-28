@@ -47,7 +47,7 @@ public:
     /**
      * @brief charge density renderer를 생성한다.
      *
-     * @param[in] vtkRenderer 상위 VTK renderer. 현재 구현은 actor 등록에 VtkViewer::Instance()를 직접 사용한다.
+     * @param[in] vtkRenderer 상위 VTK renderer. actor 등록은 viewer scene gateway를 통해 수행한다.
      */
     explicit ChargeDensityRenderer(atoms::infrastructure::VTKRenderer* vtkRenderer);
 

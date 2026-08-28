@@ -1,9 +1,9 @@
-/**
+﻿/**
  * @file toolbar.cpp
  * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
  *
- * @details Toolbar는 VtkViewer::Render()에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
- * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, DataActions 호출로 이어진다.
+ * @details Toolbar는 Viewer host render path에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
+ * 버튼 클릭은 MeshManager, ViewerActions, AtomsTemplate, DataActions 호출로 이어진다.
  * 이 파일은 UI 배치와 입력 위젯 연결만 담당하고, 실제 mesh property 변경, camera 계산,
  * charge density isosurface 갱신은 각 대상 모듈에 위임한다.
  *
@@ -12,21 +12,22 @@
  * RequestRender() 호출 여부를 함께 확인해야 한다.
  */
 #include "toolbar.h"
-#include "config/log_config.h"
-#include "app.h"
-#include "atoms/atoms_template.h"
-#include "atoms/domain/cell_manager.h"
-#include "data/application/data_actions.h"
-#include "utilities/application/utilities_actions.h"
-#include "mesh_manager.h"
-#include "vtk_viewer.h"
-#include "icon/FontAwesome6.h"
+#include "../../config/log_config.h"
+#include "../../app.h"
+#include "../../atoms/atoms_template.h"
+#include "../../atoms/domain/cell_manager.h"
+#include "../../data/application/data_actions.h"
+#include "../../utilities/application/utilities_actions.h"
+#include "../../mesh_manager.h"
+#include "../../viewer/application/viewer_actions.h"
+#include "../../icon/FontAwesome6.h"
+#include "../common/ui_metrics.h"
 
 // ImGui
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "ui/data/charge_density_toolbar_panel.h"
+#include "../data/charge_density_toolbar_panel.h"
 
 
 /**
@@ -35,7 +36,7 @@
  * @details App::DevicePixelRatio()로 기본 padding을 정하고 init()에서 icon texture를 생성한다.
  */
 Toolbar::Toolbar()
-    : m_Padding(5 * App::DevicePixelRatio()) {
+    : m_Padding(5 * ui::common::UiMetrics::DevicePixelRatio()) {
     init();
 }
 
@@ -172,7 +173,8 @@ void Toolbar::renderBoundaryAtomsQuickButton() {
 }
 
 void Toolbar::renderArrowRotationStepInput() {
-    int stepDeg = static_cast<int>(VtkViewer::Instance().GetArrowRotateStepDeg());
+    int stepDeg =
+        static_cast<int>(viewer::application::ViewerActions::GetArrowRotateStepDeg());
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 6.0f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.2f, 0.3f, 0.2f));
@@ -183,7 +185,7 @@ void Toolbar::renderArrowRotationStepInput() {
     ImGui::PopStyleVar();
 
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(160.0f * App::UiScale());
+    ImGui::SetNextItemWidth(160.0f * ui::common::UiMetrics::UiScale());
     if (ImGui::InputInt("##ArrowRotationStepDegree", &stepDeg, 1, 1)) {
         if (stepDeg < 1) {
             stepDeg = 1;
@@ -191,7 +193,7 @@ void Toolbar::renderArrowRotationStepInput() {
         else if (stepDeg > 180) {
             stepDeg = 180;
         }
-        VtkViewer::Instance().SetArrowRotateStepDeg(static_cast<float>(stepDeg));
+        viewer::application::ViewerActions::SetArrowRotateStepDeg(static_cast<float>(stepDeg));
     }
     App::AddTooltip("Arrow key camera rotation step (1 - 180 degrees)");
 }
@@ -412,14 +414,14 @@ void Toolbar::renderProjectionModeButtons() {
         if (isPerspectiveClicked) {
             if (m_ProjectionMode != ProjectionMode::PERSPECTIVE) {
                 m_ProjectionMode = ProjectionMode::PERSPECTIVE;
-                VtkViewer::Instance().SetProjectionMode(ProjectionMode::PERSPECTIVE);
+                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PERSPECTIVE);
             }
             ImGui::CloseCurrentPopup();
         }
         else if (isParallelClicked) {
             if (m_ProjectionMode != ProjectionMode::PARALLEL) {
                 m_ProjectionMode = ProjectionMode::PARALLEL;  
-                VtkViewer::Instance().SetProjectionMode(ProjectionMode::PARALLEL);
+                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PARALLEL);
             }
             ImGui::CloseCurrentPopup();
         }
@@ -438,7 +440,7 @@ void Toolbar::renderResetViewButton() {
     App::AddTooltip("Reset View", "Reset camera to fit current view");
 
     if (clicked) {
-        VtkViewer::Instance().ResetView();
+        viewer::application::ViewerActions::ResetView();
     }
 }
 
@@ -455,10 +457,10 @@ void Toolbar::renderCellAlignButtons() {
     const ImVec2 btnSize(32.0f, 46.0f);
     if (ImGui::Button(labels[0], btnSize)) {
         if (isBzMode) {
-            VtkViewer::Instance().AlignCameraToIcellAxis(0);
+            viewer::application::ViewerActions::AlignCameraToIcellAxis(0);
         }
         else {
-            VtkViewer::Instance().AlignCameraToCellAxis(0);
+            viewer::application::ViewerActions::AlignCameraToCellAxis(0);
         }
     }
     App::AddTooltip(isBzMode ? "Align camera to icell[0] direction" : "Align camera to cell[0] direction");
@@ -466,10 +468,10 @@ void Toolbar::renderCellAlignButtons() {
     ImGui::SameLine();
     if (ImGui::Button(labels[1], btnSize)) {
         if (isBzMode) {
-            VtkViewer::Instance().AlignCameraToIcellAxis(1);
+            viewer::application::ViewerActions::AlignCameraToIcellAxis(1);
         }
         else {
-            VtkViewer::Instance().AlignCameraToCellAxis(1);
+            viewer::application::ViewerActions::AlignCameraToCellAxis(1);
         }
     }
     App::AddTooltip(isBzMode ? "Align camera to icell[1] direction" : "Align camera to cell[1] direction");
@@ -477,10 +479,10 @@ void Toolbar::renderCellAlignButtons() {
     ImGui::SameLine();
     if (ImGui::Button(labels[2], btnSize)) {
         if (isBzMode) {
-            VtkViewer::Instance().AlignCameraToIcellAxis(2);
+            viewer::application::ViewerActions::AlignCameraToIcellAxis(2);
         }
         else {
-            VtkViewer::Instance().AlignCameraToCellAxis(2);
+            viewer::application::ViewerActions::AlignCameraToCellAxis(2);
         }
     }
     App::AddTooltip(isBzMode ? "Align camera to icell[2] direction" : "Align camera to cell[2] direction");
@@ -488,3 +490,4 @@ void Toolbar::renderCellAlignButtons() {
     ImGui::PopStyleColor();
     ImGui::PopStyleVar();  // ImGuiStyleVar_FramePadding
 }
+

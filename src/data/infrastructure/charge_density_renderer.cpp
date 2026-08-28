@@ -6,13 +6,13 @@
  * lattice transform을 적용해 world 좌표계 actor로 렌더링한다. 단일/다중 등치면은 vtkContourFilter를,
  * slice는 vtkCutter와 vtkColorTransferFunction을 사용한다.
  *
- * @warning 이 구현은 VtkViewer::Instance()에 actor를 직접 등록/제거한다. update 함수에서 기존 actor를
- * 제거하지 않으면 scene에 stale actor가 남고, capture 함수는 visibility를 임시 변경하므로 복원 경로를 유지해야 한다.
+ * @warning Phase 10 이후 actor 등록/제거와 capture는 viewer infrastructure scene gateway로 위임한다.
+ * update 함수에서 기존 actor를 제거하지 않으면 scene에 stale actor가 남으므로 gateway 호출 순서를 보존해야 한다.
  */
 #include "charge_density_renderer.h"
 #include "../../atoms/infrastructure/chgcar_parser.h"
 #include "../../config/log_config.h"
-#include "../../vtk_viewer.h"
+#include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
 
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
@@ -38,6 +38,10 @@
 
 namespace {
 constexpr double kSliceEpsilon = 1e-8;
+
+viewer::infrastructure::IVtkSceneGateway& SceneGateway() {
+    return viewer::infrastructure::DefaultVtkSceneGateway();
+}
 
 /**
  * @brief slice plane 계산에 사용하는 단순 3D vector.
@@ -446,7 +450,7 @@ void ChargeDensityRenderer::addIsosurface(float value, float r, float g, float b
     actor->GetProperty()->SetOpacity(alpha);
     actor->SetVisibility(1);
     
-    VtkViewer::Instance().AddActor(actor, false);
+    SceneGateway().AddActor(actor, false);
     
     m_isosurfaces.push_back({value, actor});
 }
@@ -464,7 +468,7 @@ void ChargeDensityRenderer::setIsosurfaceColorForValue(float value, float r, flo
 void ChargeDensityRenderer::clearIsosurfaces() {
     for (auto& iso : m_isosurfaces) {
         if (iso.actor) {
-            VtkViewer::Instance().RemoveActor(iso.actor);
+            SceneGateway().RemoveActor(iso.actor);
         }
     }
     m_isosurfaces.clear();
@@ -480,7 +484,7 @@ void ChargeDensityRenderer::updateIsosurface() {
     
     // 기존 액터 제거
     if (m_isosurfaceActor) {
-        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+        SceneGateway().RemoveActor(m_isosurfaceActor);
         m_isosurfaceActor = nullptr;
     }
     
@@ -537,19 +541,19 @@ void ChargeDensityRenderer::updateIsosurface() {
     m_isosurfaceActor->SetVisibility(1);
     
     // 렌더러에 추가
-    VtkViewer::Instance().AddActor(m_isosurfaceActor, false);
+    SceneGateway().AddActor(m_isosurfaceActor, false);
     
     SPDLOG_INFO("Isosurface actor added with lattice transform");
 }
 
 void ChargeDensityRenderer::clear() {
     if (m_isosurfaceActor) {
-        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+        SceneGateway().RemoveActor(m_isosurfaceActor);
         m_isosurfaceActor = nullptr;
     }
     
     if (m_sliceActor) {
-        VtkViewer::Instance().RemoveActor(m_sliceActor);
+        SceneGateway().RemoveActor(m_sliceActor);
         m_sliceActor = nullptr;
     }
     
@@ -970,7 +974,7 @@ bool ChargeDensityRenderer::captureRenderedSliceImage(std::vector<uint8_t>& pixe
     double backgroundColor[3] = {0.0, 0.0, 0.0};
     colorTransfer->GetColor(rangeMin, backgroundColor);
 
-    const bool captured = VtkViewer::Instance().CaptureActorImage(
+    const bool captured = SceneGateway().CaptureActorImage(
         m_sliceActor.GetPointer(),
         pixels,
         width,
@@ -994,7 +998,7 @@ void ChargeDensityRenderer::updateSlice() {
     
     // 기존 액터 제거
     if (m_sliceActor) {
-        VtkViewer::Instance().RemoveActor(m_sliceActor);
+        SceneGateway().RemoveActor(m_sliceActor);
     }
     
     // 슬라이스 위치 계산
@@ -1098,7 +1102,7 @@ void ChargeDensityRenderer::updateSlice() {
     m_sliceActor->SetMapper(mapper);
     m_sliceActor->SetVisibility(m_sliceVisible ? 1 : 0);
     
-    VtkViewer::Instance().AddActor(m_sliceActor, false);
+    SceneGateway().AddActor(m_sliceActor, false);
     
     if (m_slicePlane == SlicePlane::Miller) {
         SPDLOG_DEBUG("Slice updated: plane=Miller, hkl=({},{},{}), position={:.2f}",

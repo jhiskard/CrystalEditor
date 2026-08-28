@@ -36,8 +36,17 @@ void LegacyAtomsTemplateMeasurementGateway::ExitMode() {
     atomsTemplate().ExitMeasurementMode();
 }
 
-void LegacyAtomsTemplateMeasurementGateway::HandleClickByPicker(vtkActor* actor, double pickPos[3]) {
-    atomsTemplate().HandleMeasurementClickByPicker(actor, pickPos);
+void LegacyAtomsTemplateMeasurementGateway::HandlePick(
+    const viewer::domain::PickingResult& pick) {
+    double pickPos[3] = {
+        pick.worldPosition[0],
+        pick.worldPosition[1],
+        pick.worldPosition[2],
+    };
+    // Phase 10 계약 보존: opaque handle은 legacy adapter 내부에서만 VTK actor pointer로 복원한다.
+    atomsTemplate().HandleMeasurementClickByPicker(
+        static_cast<vtkActor*>(pick.actorHandle),
+        pickPos);
 }
 
 void LegacyAtomsTemplateMeasurementGateway::HandleEmptyClick() {
@@ -45,13 +54,15 @@ void LegacyAtomsTemplateMeasurementGateway::HandleEmptyClick() {
 }
 
 void LegacyAtomsTemplateMeasurementGateway::HandleDragSelectionInScreenRect(
-    int x0,
-    int y0,
-    int x1,
-    int y1,
-    vtkRenderer* renderer,
-    int screenHeight) {
-    atomsTemplate().HandleDragSelectionInScreenRect(x0, y0, x1, y1, renderer, screenHeight, true);
+    const viewer::domain::ScreenRect& rect) {
+    atomsTemplate().HandleDragSelectionInScreenRect(
+        rect.x0,
+        rect.y0,
+        rect.x1,
+        rect.y1,
+        static_cast<vtkRenderer*>(rect.rendererHandle),
+        rect.screenHeight,
+        true);
 }
 
 void LegacyAtomsTemplateMeasurementGateway::RenderModeOverlay() {

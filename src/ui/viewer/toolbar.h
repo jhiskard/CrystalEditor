@@ -1,12 +1,12 @@
-/**
+﻿/**
  * @file toolbar.h
  * @brief Viewer overlay toolbar의 상태와 렌더링 API를 선언한다.
  *
- * @details Toolbar는 VtkViewer::Render() 안에서 호출되는 즉시 실행형 ImGui UI이다.
+ * @details Toolbar는 Viewer host render path 안에서 호출되는 즉시 실행형 ImGui UI이다.
  * mesh display mode, projection mode, camera reset/alignment, boundary atoms toggle,
  * charge density animation, arrow-key camera rotation step을 버튼/입력 위젯으로 제공한다.
  * 실제 mesh actor property 변경, camera 계산, charge density 데이터 갱신은 MeshManager,
- * VtkViewer, AtomsTemplate, DataActions에 위임한다.
+ * ViewerActions, AtomsTemplate, DataActions에 위임한다.
  *
  * @warning 버튼을 추가하거나 mode enum을 확장할 때는 icon resource, Texture 생성,
  * tooltip, 고정 버튼 크기, 작은 Viewer 창에서의 겹침 여부, 호출 대상의 RequestRender()
@@ -14,10 +14,10 @@
  */
 #pragma once
 
-#include "macro/singleton_macro.h"
-#include "enum/toolbar_enums.h"
-#include "enum/viewer_enums.h"
-#include "texture.h"
+#include "../../macro/singleton_macro.h"
+#include "../../enum/toolbar_enums.h"
+#include "../../enum/viewer_enums.h"
+#include "../../texture.h"
 
 // Standard library
 #include <cstdint>
@@ -28,12 +28,12 @@ struct ImVec2;
 /**
  * @brief Viewer 창 내부에 표시되는 singleton overlay toolbar.
  *
- * @details VtkViewer::init()에서 singleton 생성이 보장되고, VtkViewer::Render()에서 매 frame
+ * @details Viewer host init에서 singleton 생성이 보장되고, Viewer host render path에서 매 frame
  * Render()가 호출된다. m_MeshDisplayMode와 m_ProjectionMode는 현재 toolbar 선택 상태를 저장하며,
- * 선택 변경 시 각각 MeshManager::SetAllDisplayMode(), VtkViewer::SetProjectionMode()로 즉시 전달된다.
+ * 선택 변경 시 각각 MeshManager::SetAllDisplayMode(), ViewerActions::SetProjectionMode()로 즉시 전달된다.
  *
  * @note Toolbar는 VTK camera 내부 계산이나 mesh/charge-density 데이터 계산을 직접 수행하지 않는다.
- * @warning icon texture는 OpenGL context가 준비된 뒤 생성되어야 하므로 초기화 시점을 VtkViewer와
+ * @warning icon texture는 OpenGL context가 준비된 뒤 생성되어야 하므로 초기화 시점을 Viewer host와
  * 분리할 때는 Texture resource 생성 순서를 함께 점검한다.
  */
 class Toolbar {
@@ -44,13 +44,13 @@ public:
     /**
      * @brief Viewer content 영역 위에 toolbar UI를 렌더링한다.
      *
-     * @param[in] viewerContentSize VtkViewer가 전달하는 Viewer content 크기.
+     * @param[in] viewerContentSize Viewer host가 전달하는 Viewer content 크기.
      *
      * @details 현재 위치 계산은 ImGui::GetWindowContentRegionMin()/Max()를 기준으로 하며,
      * 상단 main toolbar와 하단 arrow rotation step toolbar를 별도 child window로 그린다.
      *
-     * @pre VtkViewer window 내부에서 호출되어 ImGui current window가 Viewer여야 한다.
-     * @post 버튼 클릭에 따라 MeshManager, VtkViewer, AtomsTemplate, DataActions 상태가
+     * @pre Viewer window 내부에서 호출되어 ImGui current window가 Viewer여야 한다.
+     * @post 버튼 클릭에 따라 MeshManager, ViewerActions, AtomsTemplate, DataActions 상태가
      * 즉시 변경될 수 있다.
      */
     void Render(const ImVec2& viewerContentSize);
@@ -86,7 +86,7 @@ private:
 
     /// @name Projection mode state
     /// @{
-    ProjectionMode m_ProjectionMode { ProjectionMode::PERSPECTIVE }; ///< VtkViewer active camera에 적용할 projection mode.
+    ProjectionMode m_ProjectionMode { ProjectionMode::PERSPECTIVE }; ///< Viewer active camera에 적용할 projection mode.
     std::unordered_map<ProjectionMode, TextureUPtr> m_ProjectionIconMap; ///< projection mode별 toolbar icon texture.
     /// @}
 
@@ -115,14 +115,14 @@ private:
     /**
      * @brief perspective/parallel projection mode popup button을 렌더링한다.
      *
-     * @post 선택 변경 시 m_ProjectionMode가 갱신되고 VtkViewer::SetProjectionMode()가 호출된다.
+     * @post 선택 변경 시 m_ProjectionMode가 갱신되고 ViewerActions::SetProjectionMode()가 호출된다.
      */
     void renderProjectionModeButtons();
 
     /**
      * @brief camera reset button을 렌더링한다.
      *
-     * @post 클릭 시 VtkViewer::ResetView()가 호출된다.
+     * @post 클릭 시 ViewerActions::ResetView()가 호출된다.
      */
     void renderResetViewButton();
 
@@ -130,7 +130,7 @@ private:
      * @brief unit cell 또는 reciprocal cell 축 방향 camera align button을 렌더링한다.
      *
      * @pre atoms::domain::hasUnitCell()이 true인 frame에서 호출된다.
-     * @post 클릭 시 VtkViewer::AlignCameraToCellAxis() 또는 AlignCameraToIcellAxis()가 호출된다.
+     * @post 클릭 시 ViewerActions::AlignCameraToCellAxis() 또는 AlignCameraToIcellAxis()가 호출된다.
      */
     void renderCellAlignButtons();
 
@@ -144,8 +144,9 @@ private:
     /**
      * @brief keyboard arrow camera rotation step 입력 UI를 렌더링한다.
      *
-     * @post 값 변경 시 VtkViewer::SetArrowRotateStepDeg()가 호출된다.
+     * @post 값 변경 시 ViewerActions::SetArrowRotateStepDeg()가 호출된다.
      */
     void renderArrowRotationStepInput();
 
 };
+

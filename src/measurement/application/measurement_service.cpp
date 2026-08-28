@@ -22,11 +22,10 @@ void MeasurementService::EnterMode(MeasurementSceneGateway& gateway, domain::Mea
     gateway.EnterMode(mode);
 }
 
-void MeasurementService::HandleClickByPicker(
+void MeasurementService::HandlePick(
     MeasurementSceneGateway& gateway,
-    vtkActor* actor,
-    double pickPos[3]) {
-    gateway.HandleClickByPicker(actor, pickPos);
+    const viewer::domain::PickingResult& pick) {
+    gateway.HandlePick(pick);
 }
 
 void MeasurementService::HandleEmptyClick(MeasurementSceneGateway& gateway) {
@@ -35,13 +34,8 @@ void MeasurementService::HandleEmptyClick(MeasurementSceneGateway& gateway) {
 
 void MeasurementService::HandleDragSelectionInScreenRect(
     MeasurementSceneGateway& gateway,
-    int x0,
-    int y0,
-    int x1,
-    int y1,
-    vtkRenderer* renderer,
-    int screenHeight) {
-    gateway.HandleDragSelectionInScreenRect(x0, y0, x1, y1, renderer, screenHeight);
+    const viewer::domain::ScreenRect& rect) {
+    gateway.HandleDragSelectionInScreenRect(rect);
 }
 
 void MeasurementService::RenderModeOverlay(MeasurementSceneGateway& gateway) {

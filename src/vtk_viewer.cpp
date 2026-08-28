@@ -1,9 +1,9 @@
-/**
+﻿/**
  * @file vtk_viewer.cpp
  * @brief VtkViewer singleton의 VTK/WebGL framebuffer, ImGui Viewer window, camera/input 처리를 구현한다.
  *
  * @details App frame loop에서 호출되는 Viewer 렌더링의 실제 구현부이다. VTK render window를
- * WebGL framebuffer와 color texture에 연결하고, ImGui::Image로 표시할 texture를 갱신한다.
+ * WebGL framebuffer와 color texture에 연결하고, UI wrapper가 표시할 texture를 갱신한다.
  * 헤더에는 public/private API 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상
  * 주의가 필요한 내부 흐름만 별도로 설명한다.
  */
@@ -11,9 +11,11 @@
 #include "app.h"
 #include "atoms/domain/cell_manager.h"
 #include "font_manager.h"
-#include "toolbar.h"
+#include "ui/viewer/toolbar.h"
+#include "ui/viewer/viewer_window.h"
+#include "ui/common/ui_metrics.h"
 #include "mesh_manager.h"
-#include "measurement/application/measurement_actions.h"
+#include "viewer/application/viewer_input_dispatcher.h"
 
 // GLFW
 #define GLFW_INCLUDE_ES3    // Include OpenGL ES 3.0 headers
@@ -125,11 +127,45 @@ bool isFiniteBounds(const double bounds[6]) {
            std::isfinite(bounds[4]) && std::isfinite(bounds[5]) &&
            bounds[1] >= bounds[0] && bounds[3] >= bounds[2] && bounds[5] >= bounds[4];
 }
+
+viewer::domain::PickingResult makePickingResult(
+    vtkActor* actor,
+    double* pickPos,
+    const ImGuiIO& io) {
+    viewer::domain::PickingResult result {};
+    result.hit = actor != nullptr;
+    result.actorHandle = actor;
+    if (pickPos) {
+        result.worldPosition = {pickPos[0], pickPos[1], pickPos[2]};
+    }
+    result.ctrlDown = io.KeyCtrl;
+    result.shiftDown = io.KeyShift;
+    result.superDown = io.KeySuper;
+    return result;
+}
+
+viewer::domain::ScreenRect makeFeatureSelectionScreenRect(
+    int x0,
+    int y0,
+    int x1,
+    int y1,
+    int screenHeight,
+    vtkRenderer* renderer) {
+    viewer::domain::ScreenRect rect {};
+    rect.x0 = x0;
+    rect.y0 = y0;
+    rect.x1 = x1;
+    rect.y1 = y1;
+    rect.screenHeight = screenHeight;
+    rect.rendererHandle = renderer;
+    rect.mode = viewer::domain::ScreenSelectionMode::Measurement;
+    return rect;
+}
 }
 
 VtkViewer::VtkViewer()
     : m_Renderer(vtkSmartPointer<vtkRenderer>::New())
-    , m_MeasurementOverlayRenderer(vtkSmartPointer<vtkRenderer>::New())
+    , m_OverlayRenderer(vtkSmartPointer<vtkRenderer>::New())
     , m_RenderWindow(vtkSmartPointer<vtkWebAssemblyOpenGLRenderWindow>::New())
     , m_Interactor(vtkSmartPointer<vtkWebAssemblyRenderWindowInteractor>::New())
     , m_InteractorStyle(vtkSmartPointer<MouseInteractorStyle>::New())
@@ -151,14 +187,14 @@ void VtkViewer::init() {
     m_RenderWindow->SetNumberOfLayers(2);
     m_Renderer->SetLayer(0);
 
-    m_MeasurementOverlayRenderer->SetLayer(1);
-    m_MeasurementOverlayRenderer->InteractiveOff();
-    m_MeasurementOverlayRenderer->SetPreserveColorBuffer(true);
-    m_MeasurementOverlayRenderer->SetPreserveDepthBuffer(false);
-    m_MeasurementOverlayRenderer->SetActiveCamera(m_Renderer->GetActiveCamera());
+    m_OverlayRenderer->SetLayer(1);
+    m_OverlayRenderer->InteractiveOff();
+    m_OverlayRenderer->SetPreserveColorBuffer(true);
+    m_OverlayRenderer->SetPreserveDepthBuffer(false);
+    m_OverlayRenderer->SetActiveCamera(m_Renderer->GetActiveCamera());
 
     m_RenderWindow->AddRenderer(m_Renderer);
-    m_RenderWindow->AddRenderer(m_MeasurementOverlayRenderer);
+    m_RenderWindow->AddRenderer(m_OverlayRenderer);
     m_RenderWindow->SetMultiSamples(0);
     m_RenderWindow->SetSize(960, 640);
     m_RenderWindow->SwapBuffersOn();
@@ -1284,16 +1320,17 @@ void VtkViewer::processEvents() {
     static int32_t lastXPos = 0;
     static int32_t lastYPos = 0;
     static bool leftPressForwardedToInteractor = false;
-    static bool pendingMeasurementPick = false;
+    static bool pendingFeaturePick = false;
     bool requestRender = false;
     AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    const bool measurementModeActive =
-        measurement::application::MeasurementActions::IsAnyModeActive();
-    const bool measurementDragSelectionEnabled =
-        measurementModeActive && measurement::application::MeasurementActions::IsDragSelectionEnabled();
+    const bool featurePickModeActive =
+        viewer::application::ViewerInputDispatcher::IsFeaturePickModeActive();
+    const bool featureDragSelectionEnabled =
+        featurePickModeActive &&
+        viewer::application::ViewerInputDispatcher::IsFeatureDragSelectionEnabled();
     const bool selectionModifierDown = io.KeySuper || io.KeyCtrl;
     const bool canStartModifierDragSelection =
-        selectionModifierDown && (!measurementModeActive || measurementDragSelectionEnabled);
+        selectionModifierDown && (!featurePickModeActive || featureDragSelectionEnabled);
     const bool windowHovered = ImGui::IsWindowHovered();
 
     if (windowHovered) {
@@ -1316,7 +1353,7 @@ void VtkViewer::processEvents() {
             clickYPos = io.MousePos.y;
 
             leftPressForwardedToInteractor = false;
-            pendingMeasurementPick = false;
+            pendingFeaturePick = false;
             const bool sceneInputBlockedByUi = io.WantCaptureMouse && ImGui::IsAnyItemHovered();
             if (sceneInputBlockedByUi) {
                 requestRender = true;
@@ -1326,15 +1363,15 @@ void VtkViewer::processEvents() {
             } else if (canStartModifierDragSelection) {
                 m_DragSelection.tracking = true;
                 m_DragSelection.active = false;
-                m_DragSelection.measurementModeAtStart = measurementModeActive;
+                m_DragSelection.featurePickModeAtStart = featurePickModeActive;
                 m_DragSelection.sameElementSelectAtStart = io.MouseDoubleClicked[ImGuiMouseButton_Left];
                 m_DragSelection.startPos = clampedLocalPos;
                 m_DragSelection.currentPos = clampedLocalPos;
                 requestRender = true;
-            } else if (measurementModeActive) {
+            } else if (featurePickModeActive) {
                 m_Interactor->InvokeEvent(vtkCommand::LeftButtonPressEvent, nullptr);
                 leftPressForwardedToInteractor = true;
-                pendingMeasurementPick = true;
+                pendingFeaturePick = true;
                 requestRender = true;
             } else {
                 m_Interactor->InvokeEvent(vtkCommand::LeftButtonPressEvent, nullptr);
@@ -1393,14 +1430,15 @@ void VtkViewer::processEvents() {
                 const int dragY0 = static_cast<int>(std::lround(m_DragSelection.startPos.y));
                 const int dragX1 = static_cast<int>(std::lround(m_DragSelection.currentPos.x));
                 const int dragY1 = static_cast<int>(std::lround(m_DragSelection.currentPos.y));
-                if (m_DragSelection.measurementModeAtStart) {
-                    measurement::application::MeasurementActions::HandleDragSelectionInScreenRect(
-                        dragX0,
-                        dragY0,
-                        dragX1,
-                        dragY1,
-                        m_Renderer,
-                        m_Height);
+                if (m_DragSelection.featurePickModeAtStart) {
+                    viewer::application::ViewerInputDispatcher::HandleFeatureDragSelection(
+                        makeFeatureSelectionScreenRect(
+                            dragX0,
+                            dragY0,
+                            dragX1,
+                            dragY1,
+                            m_Height,
+                            m_Renderer.GetPointer()));
                 } else {
                     atomsTemplate.HandleDragSelectionInScreenRect(
                         dragX0,
@@ -1416,15 +1454,14 @@ void VtkViewer::processEvents() {
                 float relY = io.MousePos.y - windowPos.y - viewportPos.y;
                 int pickX = static_cast<int>(relX);
                 int pickY = static_cast<int>(m_Height - relY);
-                if (m_DragSelection.measurementModeAtStart) {
+                if (m_DragSelection.featurePickModeAtStart) {
                     if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
                         vtkActor* pickedActor = m_Picker->GetActor();
                         double* pickPos = m_Picker->GetPickPosition();
-                        measurement::application::MeasurementActions::HandleClickByPicker(
-                            pickedActor,
-                            pickPos);
+                        viewer::application::ViewerInputDispatcher::HandleFeaturePick(
+                            makePickingResult(pickedActor, pickPos, io));
                     } else {
-                        measurement::application::MeasurementActions::HandleEmptyClick();
+                        viewer::application::ViewerInputDispatcher::HandleFeatureEmptyClick();
                     }
                 } else {
                     if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
@@ -1441,7 +1478,7 @@ void VtkViewer::processEvents() {
                 }
             }
             resetDragSelection();
-            pendingMeasurementPick = false;
+            pendingFeaturePick = false;
             leftPressForwardedToInteractor = false;
             requestRender = true;
             releasedAnyButton = true;
@@ -1453,7 +1490,7 @@ void VtkViewer::processEvents() {
             requestRender = true;
             releasedAnyButton = true;
 
-            if (!measurementModeActive && movedDist <= 4) {
+            if (!featurePickModeActive && movedDist <= 4) {
                 float relX = io.MousePos.x - windowPos.x - viewportPos.x;
                 float relY = io.MousePos.y - windowPos.y - viewportPos.y;
                 int pickX = static_cast<int>(relX);
@@ -1464,7 +1501,7 @@ void VtkViewer::processEvents() {
             }
         }
 
-        if (pendingMeasurementPick && movedDist <= 4) {
+        if (pendingFeaturePick && movedDist <= 4) {
             float relX = io.MousePos.x - windowPos.x - viewportPos.x;
             float relY = io.MousePos.y - windowPos.y - viewportPos.y;
             int pickX = static_cast<int>(relX);
@@ -1472,17 +1509,16 @@ void VtkViewer::processEvents() {
             if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
                 vtkActor* pickedActor = m_Picker->GetActor();
                 double* pickPos = m_Picker->GetPickPosition();
-                measurement::application::MeasurementActions::HandleClickByPicker(
-                    pickedActor,
-                    pickPos);
+                viewer::application::ViewerInputDispatcher::HandleFeaturePick(
+                    makePickingResult(pickedActor, pickPos, io));
             } else {
-                measurement::application::MeasurementActions::HandleEmptyClick();
+                viewer::application::ViewerInputDispatcher::HandleFeatureEmptyClick();
             }
             requestRender = true;
         }
 
         if (!m_DragSelection.tracking) {
-            pendingMeasurementPick = false;
+            pendingFeaturePick = false;
             leftPressForwardedToInteractor = false;
         }
     }
@@ -1719,7 +1755,7 @@ void VtkViewer::renderPerformanceOverlay(const ImVec2& windowPos, const ImVec2& 
         maxTextWidth = std::max(maxTextWidth, ImGui::CalcTextSize(textLine.c_str()).x);
     }
 
-    const float uiScale = std::max(1.0f, App::UiScale());
+    const float uiScale = std::max(1.0f, ui::common::UiMetrics::UiScale());
     const float lineHeight = ImGui::GetTextLineHeight();
     const float lineSpacing = 4.0f * uiScale;
     const float paddingX = 8.0f * uiScale;
@@ -1783,50 +1819,39 @@ void VtkViewer::Render(bool* openWindow) {
         m_RenderDirty = false;
     }
     updatePerformanceStats(now, didRender, renderMs, interactionRender);
-    
-    // 강제 레이아웃 요청이 있으면 도킹을 해제하고 해당 값을 우선 적용한다.
-    if (m_HasForcedWindowLayout && m_ForcedWindowLayoutFramesRemaining > 0) {
-        ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
-        ImGui::SetNextWindowPos(m_ForcedWindowPos, ImGuiCond_Always);
-        ImGui::SetNextWindowSize(m_ForcedWindowSize, ImGuiCond_Always);
-        m_FirstRender = false;
-        m_RequestInitialLayout = false;
-        --m_ForcedWindowLayoutFramesRemaining;
-        if (m_ForcedWindowLayoutFramesRemaining <= 0) {
-            m_HasForcedWindowLayout = false;
-        }
-    }
-    // 초기 창 설정 (첫 렌더링 시 또는 레이아웃 요청 시)
-    else if (m_FirstRender || m_RequestInitialLayout) {
-        ImGuiCond cond = m_RequestInitialLayout ? ImGuiCond_Always : ImGuiCond_FirstUseEver;
-        m_FirstRender = false;
-        m_RequestInitialLayout = false;
-        
-        ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-        ImGui::SetNextWindowPos(center, cond, ImVec2(0.5f, 0.5f));
-        ImGui::SetNextWindowSize(m_PreferredSize, cond);
-    }
-    
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::Begin(ICON_FA6_DISPLAY"  Viewer", openWindow, ImGuiWindowFlags_NoScrollbar);
-    
-    ImVec2 windowPos = ImGui::GetWindowPos();
-    ImVec2 viewportPos = ImGui::GetCursorStartPos();
-    
-    ImVec2 windowSize = ImGui::GetContentRegionAvail();
+    ui::viewer::ViewerWindowLayoutState layoutState {};
+    layoutState.firstRender = m_FirstRender;
+    layoutState.requestInitialLayout = m_RequestInitialLayout;
+    layoutState.preferredSize = m_PreferredSize;
+    layoutState.hasForcedWindowLayout = m_HasForcedWindowLayout;
+    layoutState.forcedWindowPos = m_ForcedWindowPos;
+    layoutState.forcedWindowSize = m_ForcedWindowSize;
+    layoutState.forcedWindowLayoutFramesRemaining = m_ForcedWindowLayoutFramesRemaining;
+    ui::viewer::ApplyViewerWindowLayout(layoutState);
+    m_FirstRender = layoutState.firstRender;
+    m_RequestInitialLayout = layoutState.requestInitialLayout;
+    m_HasForcedWindowLayout = layoutState.hasForcedWindowLayout;
+    m_ForcedWindowLayoutFramesRemaining = layoutState.forcedWindowLayoutFramesRemaining;
+
+    const ui::viewer::ViewerWindowFrame frame =
+        ui::viewer::BeginViewerWindow(openWindow);
+
+    const ImVec2 windowPos = frame.windowPos;
+    const ImVec2 viewportPos = frame.viewportPos;
+    const ImVec2 windowSize = frame.contentSize;
     if (windowSize.x > 0 && windowSize.y > 0 && 
         (m_Width != static_cast<int32_t>(windowSize.x) || m_Height != static_cast<int32_t>(windowSize.y))) {
         resizeFramebuffer(static_cast<int32_t>(windowSize.x), static_cast<int32_t>(windowSize.y));
     }
     
-    ImGui::Image((ImTextureID)(intptr_t)m_ColorTexture, ImVec2(m_Width, m_Height), 
-        ImVec2(0, 1), ImVec2(1, 0));
-    
-    Toolbar::Instance().Render(windowSize);
-    measurement::application::MeasurementActions::RenderModeOverlay();
+    ui::viewer::RenderViewerTextureAndOverlays(
+        m_ColorTexture,
+        m_Width,
+        m_Height,
+        windowSize);
 
     ImGuiIO& io = ImGui::GetIO();
-    bool isHovered = ImGui::IsWindowHovered();
+    bool isHovered = ui::viewer::IsViewerWindowHovered();
 
     if (!m_RenderPaused) {
         processEvents();
@@ -1891,8 +1916,7 @@ void VtkViewer::Render(bool* openWindow) {
     float tooltipMouseX = io.MousePos.x;
     float tooltipMouseY = io.MousePos.y;
     
-    ImGui::End();
-    ImGui::PopStyleVar();
+    ui::viewer::EndViewerWindow();
     
     // ========== 툴팁 렌더링 (윈도우 외부에서) ==========
     AtomsTemplate::Instance().RenderAtomTooltip(tooltipMouseX, tooltipMouseY);
@@ -2254,7 +2278,7 @@ void VtkViewer::RenderBgColorPopup(bool* openWindow) {
     };
 
     if (ImGui::BeginPopupModal(popupTitle, openWindow, ImGuiWindowFlags_AlwaysAutoResize)) {
-        const ImVec2 btnSize = ImVec2(App::TextBaseWidth() * 12,
+        const ImVec2 btnSize = ImVec2(ui::common::UiMetrics::TextBaseWidth() * 12,
             App::TextBaseHeightWithSpacing() * 1.5);
 
         ImGui::ColorEdit3("Top Color", imguiColorTop);
@@ -2389,28 +2413,44 @@ void VtkViewer::AddActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
     RequestRender();
 }
 
-void VtkViewer::AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
-    if (!actor || !m_MeasurementOverlayRenderer) {
+void VtkViewer::AddActor(
+    vtkSmartPointer<vtkActor> actor,
+    viewer::infrastructure::VtkSceneLayer layer,
+    bool resetCamera) {
+    if (!actor) {
         return;
     }
-    m_MeasurementOverlayRenderer->AddActor(actor);
+
+    vtkRenderer* targetRenderer = m_Renderer;
+    if (layer == viewer::infrastructure::VtkSceneLayer::Overlay3D) {
+        targetRenderer = m_OverlayRenderer;
+    }
+    if (!targetRenderer) {
+        return;
+    }
+
+    targetRenderer->AddActor(actor);
     if (resetCamera && m_Renderer) {
         m_Renderer->ResetCamera();
     }
     RequestRender();
 }
 
+void VtkViewer::AddActor2D(vtkSmartPointer<vtkActor2D> actor2D, bool resetCamera) {
+    AddActor2D(actor2D, viewer::infrastructure::VtkSceneLayer::Main2D, resetCamera);
+}
+
 void VtkViewer::AddActor2D(
     vtkSmartPointer<vtkActor2D> actor2D,
-    bool resetCamera,
-    bool measurementOverlay) {
+    viewer::infrastructure::VtkSceneLayer layer,
+    bool resetCamera) {
     if (!actor2D) {
         return;
     }
 
     vtkRenderer* targetRenderer = m_Renderer;
-    if (measurementOverlay && m_MeasurementOverlayRenderer) {
-        targetRenderer = m_MeasurementOverlayRenderer;
+    if (layer == viewer::infrastructure::VtkSceneLayer::Overlay2D) {
+        targetRenderer = m_OverlayRenderer ? m_OverlayRenderer.GetPointer() : m_Renderer.GetPointer();
     }
     if (!targetRenderer) {
         return;
@@ -2624,11 +2664,15 @@ void VtkViewer::RemoveActor(vtkSmartPointer<vtkActor> actor) {
     RequestRender();
 }
 
-void VtkViewer::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
-    if (!m_MeasurementOverlayRenderer) {
+void VtkViewer::RemoveActor(vtkSmartPointer<vtkActor> actor, viewer::infrastructure::VtkSceneLayer layer) {
+    vtkRenderer* targetRenderer = m_Renderer;
+    if (layer == viewer::infrastructure::VtkSceneLayer::Overlay3D) {
+        targetRenderer = m_OverlayRenderer;
+    }
+    if (!targetRenderer) {
         return;
     }
-    m_MeasurementOverlayRenderer->RemoveActor(actor);
+    targetRenderer->RemoveActor(actor);
     RequestRender();
 }
 
@@ -2636,9 +2680,23 @@ void VtkViewer::RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D) {
     if (m_Renderer) {
         m_Renderer->RemoveActor2D(actor2D);
     }
-    if (m_MeasurementOverlayRenderer) {
-        m_MeasurementOverlayRenderer->RemoveActor2D(actor2D);
+    if (m_OverlayRenderer) {
+        m_OverlayRenderer->RemoveActor2D(actor2D);
     }
+    RequestRender();
+}
+
+void VtkViewer::RemoveActor2D(
+    vtkSmartPointer<vtkActor2D> actor2D,
+    viewer::infrastructure::VtkSceneLayer layer) {
+    vtkRenderer* targetRenderer = m_Renderer;
+    if (layer == viewer::infrastructure::VtkSceneLayer::Overlay2D) {
+        targetRenderer = m_OverlayRenderer ? m_OverlayRenderer.GetPointer() : m_Renderer.GetPointer();
+    }
+    if (!targetRenderer) {
+        return;
+    }
+    targetRenderer->RemoveActor2D(actor2D);
     RequestRender();
 }
 

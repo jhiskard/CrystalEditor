@@ -17,19 +17,16 @@ public:
     static bool IsAnyModeActive(MeasurementSceneGateway& gateway);
     static bool IsDragSelectionEnabled(MeasurementSceneGateway& gateway);
     static void EnterMode(MeasurementSceneGateway& gateway, domain::MeasurementMode mode);
-    static void HandleClickByPicker(MeasurementSceneGateway& gateway, vtkActor* actor, double pickPos[3]);
+    static void HandlePick(
+        MeasurementSceneGateway& gateway,
+        const viewer::domain::PickingResult& pick);
     static void HandleEmptyClick(MeasurementSceneGateway& gateway);
     /**
      * @brief Measurement center drag selection 계약을 gateway로 전달한다.
      */
     static void HandleDragSelectionInScreenRect(
         MeasurementSceneGateway& gateway,
-        int x0,
-        int y0,
-        int x1,
-        int y1,
-        vtkRenderer* renderer,
-        int screenHeight);
+        const viewer::domain::ScreenRect& rect);
     static void RenderModeOverlay(MeasurementSceneGateway& gateway);
     static std::vector<domain::MeasurementListItem> GetMeasurementsForStructure(
         MeasurementSceneGateway& gateway,

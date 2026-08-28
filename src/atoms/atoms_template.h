@@ -37,6 +37,7 @@
 #include <imgui.h>
 
 #include <array>
+#include <memory>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -45,7 +46,6 @@
 // Forward declarations and dependencies
 // ============================================================================
 class vtkActor;
-class vtkActor2D;
 class vtkTransform;
 class vtkPolyData;
 class Mesh;
@@ -57,7 +57,6 @@ namespace ui::utilities {
 
 namespace utilities {
     namespace brillouin_zone {
-        class BZPlotController;
         struct BrillouinZoneOptions;
     } // namespace brillouin_zone
     namespace infrastructure {
@@ -79,6 +78,10 @@ namespace build::infrastructure {
 namespace edit::infrastructure {
     class LegacyAtomsTemplateEditGateway;
 } // namespace edit::infrastructure
+
+namespace measurement::infrastructure {
+    class VtkMeasurementOverlaySession;
+} // namespace measurement::infrastructure
 
 namespace ui::build {
     class PeriodicTableUI;
@@ -153,7 +156,7 @@ class ChargeDensityRenderer;
  * @brief Crystal Builder/Editor 기능의 최상위 singleton facade.
  *
  * @details App은 창 표시 flag와 메뉴 진입을 관리하고, AtomsTemplate은 실제 atoms UI 내용,
- * 파일 parse 결과 적용, structure registry, atom/bond/cell visibility, measurement actor,
+ * 파일 parse 결과 적용, structure registry, atom/bond/cell visibility, measurement overlay state,
  * charge density bridge를 조율한다. 실제 atom/bond/cell 계산은 atoms::domain에, VTK pipeline
  * 구성은 atoms::infrastructure에, 개별 ImGui control은 atoms::ui에 위임한다.
  *
@@ -280,7 +283,8 @@ public:
      * @brief Viewer picking 결과를 measurement 선택/생성 workflow에 반영한다.
      *
      * @details 같은 structure의 atom만 하나의 measurement에 포함한다. 고정 개수 measurement는
-     * target count에 도달하면 actor를 즉시 만들고, center 계열은 overlay Apply를 기다린다.
+     * target count에 도달하면 measurement state를 만들고 overlay session에 동기화하며,
+     * center 계열은 overlay Apply를 기다린다.
      */
     void HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]);
 
@@ -315,13 +319,13 @@ public:
     /// structure id에 속한 measurement 목록을 UI 표시용으로 정렬해 반환한다.
     std::vector<MeasurementListItem> GetMeasurementsForStructure(int32_t structureId);
 
-    /// measurement id의 user visibility를 바꾸고 연결된 VTK actor 표시를 갱신한다.
+    /// measurement id의 user visibility를 바꾸고 연결된 overlay 표시를 갱신한다.
     void SetMeasurementVisible(uint32_t measurementId, bool visible);
 
-    /// measurement id에 연결된 VTK actor들을 제거하고 내부 목록에서 삭제한다.
+    /// measurement id에 연결된 overlay 표시를 제거하고 내부 목록에서 삭제한다.
     void RemoveMeasurement(uint32_t measurementId);
 
-    /// structure id에 속한 모든 measurement actor와 목록 item을 제거한다.
+    /// structure id에 속한 모든 measurement overlay와 목록 item을 제거한다.
     void RemoveMeasurementsByStructure(int32_t structureId);
 
     /// distance 전용 legacy UI가 사용할 structure별 distance measurement 목록을 반환한다.
@@ -447,7 +451,7 @@ public:
     /// structure id별 visibility를 반환한다. id가 음수이면 legacy 전체 visibility를 따른다.
     bool IsStructureVisible(int32_t id) const;
 
-    /// structure id별 visibility와 연결된 cell/grid/label/measurement actor를 갱신한다.
+    /// structure id별 visibility와 연결된 cell/grid/label/measurement 표시 상태를 갱신한다.
     void SetStructureVisible(int32_t id, bool visible);
 
     /// 등록된 structure가 하나 이상 있으면 true를 반환한다.
@@ -1108,7 +1112,7 @@ private:
     SelectedAtomInfo m_SelectedAtom;
     vtkActor* m_SelectedActor = nullptr; ///< legacy edge highlight를 복구하기 위한 actor pointer. 비소유.
 
-    /// distance measurement와 연결된 VTK line/text actor 상태.
+    /// distance measurement의 계산값과 표시 visibility 상태.
     struct DistanceMeasurement {
         uint32_t id = 0;
         int32_t structureId = -1;
@@ -1117,11 +1121,9 @@ private:
         std::string displayName;
         double distance = 0.0;
         bool visible = true;
-        vtkSmartPointer<vtkActor> lineActor;
-        vtkSmartPointer<vtkActor2D> textActor;
     };
 
-    /// angle measurement와 연결된 두 line, arc, text actor 상태.
+    /// angle measurement의 계산값과 표시 visibility 상태.
     struct AngleMeasurement {
         uint32_t id = 0;
         int32_t structureId = -1;
@@ -1131,13 +1133,9 @@ private:
         std::string displayName;
         double angleDeg = 0.0;
         bool visible = true;
-        vtkSmartPointer<vtkActor> lineActor12;
-        vtkSmartPointer<vtkActor> lineActor23;
-        vtkSmartPointer<vtkActor> arcActor;
-        vtkSmartPointer<vtkActor2D> textActor;
     };
 
-    /// dihedral measurement와 연결된 base lines, helper planes, helper arc, text actor 상태.
+    /// dihedral measurement의 계산값과 표시 visibility 상태.
     struct DihedralMeasurement {
         uint32_t id = 0;
         int32_t structureId = -1;
@@ -1148,13 +1146,6 @@ private:
         std::string displayName;
         double dihedralDeg = 0.0;
         bool visible = true;
-        vtkSmartPointer<vtkActor> lineActor12;
-        vtkSmartPointer<vtkActor> lineActor23;
-        vtkSmartPointer<vtkActor> lineActor34;
-        vtkSmartPointer<vtkActor> helperPlaneActor1;
-        vtkSmartPointer<vtkActor> helperPlaneActor2;
-        vtkSmartPointer<vtkActor> helperArcActor;
-        vtkSmartPointer<vtkActor2D> textActor;
     };
 
     /// geometric center/center of mass marker와 선택 atom marker 상태.
@@ -1167,24 +1158,9 @@ private:
         std::string displayName;
         bool visible = true;
         size_t styleIndex = 0;
-        vtkSmartPointer<vtkActor2D> centerBackgroundCircleActor;
-        vtkSmartPointer<vtkActor2D> centerPlusTextActor;
-        vtkSmartPointer<vtkActor2D> centerCoordinateTextActor;
-        std::vector<vtkSmartPointer<vtkActor2D>> selectedAtomBackgroundCircleActors;
-        std::vector<vtkSmartPointer<vtkActor2D>> selectedAtomPlusTextActors;
-        int centerPlusBaseFontSize = 0;
-        int centerCoordinateBaseFontSize = 0;
-        std::vector<int> selectedAtomPlusBaseFontSizes;
     };
 
-    /// measurement 생성 중 선택 순서를 보여 주는 임시 actor 묶음.
-    struct MeasurementPickVisual {
-        uint32_t atomId = 0;
-        size_t order = 0;
-        vtkSmartPointer<vtkActor> shellActor;
-        vtkSmartPointer<vtkActor2D> orderTextActor;
-    };
-
+    /// Phase 10-1 계약 보존: measurement overlay VTK resource는 VtkMeasurementOverlaySession이 소유한다.
     /// distance measurement style snapshot.
     using DistanceStyle = measurement::domain::DistanceStyle;
 
@@ -1205,15 +1181,15 @@ private:
 
     MeasurementMode m_MeasurementMode { MeasurementMode::None }; ///< 현재 measurement picking workflow.
     std::vector<uint32_t> m_MeasurementPickedAtomIds; ///< measurement 생성 중 선택된 atom id 목록.
-    std::vector<DistanceMeasurement> m_DistanceMeasurements; ///< distance measurement와 actor 소유 상태.
-    std::vector<AngleMeasurement> m_AngleMeasurements; ///< angle measurement와 actor 소유 상태.
-    std::vector<DihedralMeasurement> m_DihedralMeasurements; ///< dihedral measurement와 actor 소유 상태.
-    std::vector<CenterMeasurement> m_CenterMeasurements; ///< center measurement와 actor 소유 상태.
-    std::vector<MeasurementPickVisual> m_MeasurementPickVisuals; ///< measurement 생성 중 임시 pick 표시 actor.
+    std::vector<DistanceMeasurement> m_DistanceMeasurements; ///< distance measurement 계산/표시 상태.
+    std::vector<AngleMeasurement> m_AngleMeasurements; ///< angle measurement 계산/표시 상태.
+    std::vector<DihedralMeasurement> m_DihedralMeasurements; ///< dihedral measurement 계산/표시 상태.
+    std::vector<CenterMeasurement> m_CenterMeasurements; ///< center measurement 계산/표시 상태.
+    std::unique_ptr<measurement::infrastructure::VtkMeasurementOverlaySession> m_measurementSceneSession; ///< measurement scene 표시 세션.
     std::vector<CreatedAtomSelectionVisual> m_CreatedAtomSelectionVisuals; ///< 일반 atom selection shell actor.
     uint32_t m_NextMeasurementId = 1; ///< 새 measurement id counter.
     size_t m_NextCenterMarkerStyleIndex = 0; ///< center marker palette 순환용 counter.
-    bool m_MeasurementVisibilitySuppressedByBZ = false; ///< BZ plot mode에서 measurement actor를 임시 숨기는 flag.
+    bool m_MeasurementVisibilitySuppressedByBZ = false; ///< BZ plot mode에서 measurement overlay를 임시 숨기는 flag.
     DistanceStyle m_DistanceStyle {};
     AngleStyle m_AngleStyle {};
     DihedralStyle m_DihedralStyle {};
@@ -1382,13 +1358,13 @@ private:
     /// m_MeasurementPickedAtomIds와 현재 mode에 맞는 measurement를 생성한다.
     void createMeasurementFromPickedAtoms();
 
-    /// distance measurement actor와 state를 생성한다.
+    /// distance measurement state를 생성하고 overlay session에 동기화한다.
     void createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2);
 
-    /// angle measurement actor와 state를 생성한다.
+    /// angle measurement state를 생성하고 overlay session에 동기화한다.
     void createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3);
 
-    /// dihedral measurement actor와 state를 생성한다.
+    /// dihedral measurement state를 생성하고 overlay session에 동기화한다.
     void createDihedralMeasurement(
         uint32_t atomId1,
         uint32_t atomId2,
@@ -1404,7 +1380,7 @@ private:
     /// center of mass measurement를 생성한다.
     bool createCenterOfMassMeasurement(const std::vector<uint32_t>& atomIds);
 
-    /// center 계열 measurement actor와 state를 생성한다.
+    /// center 계열 measurement state를 생성하고 overlay session에 동기화한다.
     bool createCenterMeasurement(MeasurementType type, const std::vector<uint32_t>& atomIds);
 
     /// measurement style 값을 허용 범위로 clamp한다.
@@ -1437,7 +1413,7 @@ private:
     /// 모든 center measurement style과 visibility를 갱신한다.
     void applyCenterStyleToAllMeasurements();
 
-    /// angle arc radius 변경 시 geometry actor를 재생성한다.
+    /// angle arc radius 변경 시 overlay geometry를 재계산한다.
     bool rebuildAngleMeasurementGeometry(AngleMeasurement& measurement);
 
     /// center measurement display name을 만든다.
@@ -1445,40 +1421,40 @@ private:
         MeasurementType type,
         const std::vector<uint32_t>& atomIds) const;
 
-    /// distance measurement의 effective visibility를 actor에 적용한다.
+    /// distance measurement의 effective visibility를 overlay session에 적용한다.
     void applyDistanceMeasurementVisibility(DistanceMeasurement& measurement);
 
-    /// angle measurement의 effective visibility를 actor에 적용한다.
+    /// angle measurement의 effective visibility를 overlay session에 적용한다.
     void applyAngleMeasurementVisibility(AngleMeasurement& measurement);
 
-    /// dihedral measurement의 effective visibility를 actor에 적용한다.
+    /// dihedral measurement의 effective visibility를 overlay session에 적용한다.
     void applyDihedralMeasurementVisibility(DihedralMeasurement& measurement);
 
-    /// center measurement의 effective visibility를 actor에 적용한다.
+    /// center measurement의 effective visibility를 overlay session에 적용한다.
     void applyCenterMeasurementVisibility(CenterMeasurement& measurement);
 
-    /// distance measurement actor를 Viewer에서 제거한다.
-    void removeDistanceMeasurementActors(DistanceMeasurement& measurement);
+    /// distance measurement overlay를 session에서 제거한다.
+    void removeDistanceOverlay(DistanceMeasurement& measurement);
 
-    /// angle measurement actor를 Viewer에서 제거한다.
-    void removeAngleMeasurementActors(AngleMeasurement& measurement);
+    /// angle measurement overlay를 session에서 제거한다.
+    void removeAngleOverlay(AngleMeasurement& measurement);
 
-    /// dihedral measurement actor를 Viewer에서 제거한다.
-    void removeDihedralMeasurementActors(DihedralMeasurement& measurement);
+    /// dihedral measurement overlay를 session에서 제거한다.
+    void removeDihedralOverlay(DihedralMeasurement& measurement);
 
-    /// center measurement actor를 Viewer에서 제거한다.
-    void removeCenterMeasurementActors(CenterMeasurement& measurement);
+    /// center measurement overlay를 session에서 제거한다.
+    void removeCenterOverlay(CenterMeasurement& measurement);
 
-    /// 모든 distance measurement와 actor를 제거한다.
+    /// 모든 distance measurement state와 overlay를 제거한다.
     void clearAllDistanceMeasurements();
 
-    /// 모든 angle measurement와 actor를 제거한다.
+    /// 모든 angle measurement state와 overlay를 제거한다.
     void clearAllAngleMeasurements();
 
-    /// 모든 dihedral measurement와 actor를 제거한다.
+    /// 모든 dihedral measurement state와 overlay를 제거한다.
     void clearAllDihedralMeasurements();
 
-    /// 모든 center measurement와 actor를 제거한다.
+    /// 모든 center measurement state와 overlay를 제거한다.
     void clearAllCenterMeasurements();
 
     /// 특정 structure의 distance measurement를 제거한다.
@@ -1505,14 +1481,14 @@ private:
     /// atom 참조가 깨진 center measurement를 제거한다.
     void pruneInvalidCenterMeasurements();
 
-    /// BZ plot mode에서 measurement actor 표시를 임시 suppress한다.
+    /// BZ plot mode에서 measurement overlay 표시를 임시 suppress한다.
     void setMeasurementVisibilitySuppressedByBZ(bool suppressed);
 
-    /// measurement 생성 중인 pick visual actor를 제거한다.
-    void clearMeasurementPickVisuals();
+    /// measurement 생성 중인 pick visual overlay를 제거한다.
+    void clearPendingMeasurementPickOverlay();
 
-    /// measurement pick 목록을 임시 visual actor와 동기화한다.
-    void syncMeasurementPickVisuals();
+    /// measurement pick 목록을 임시 visual overlay와 동기화한다.
+    void syncPendingMeasurementPickOverlay();
 
     /// 일반 atom selection shell actor를 제거한다.
     void clearCreatedAtomSelectionVisuals();
@@ -1616,8 +1592,8 @@ private:
     /**
      * @brief Utilities gateway가 호출하는 BZ scene-only 진입 helper.
      *
-     * @details Phase 9 계약 보존: BZ 계산, crystal actor hide, BZ actor 생성, camera 저장은
-     * 기존 controller 경로를 유지하고, Data/Measurement suppression은 Utilities application service가 담당한다.
+     * @details Phase 10 계약 보존: legacy public helper 이름은 유지하되, BZ 계산과 scene/camera
+     * side effect는 Utilities gateway/controller 경로가 담당한다.
      */
     bool EnterBrillouinZoneSceneMode(
         const utilities::brillouin_zone::BrillouinZoneOptions& options,
@@ -1626,7 +1602,8 @@ private:
     /**
      * @brief Utilities gateway가 호출하는 BZ scene-only 종료 helper.
      *
-     * @details BZ actor 제거와 crystal/camera 복원만 수행하며, cross-feature restore는 service가 담당한다.
+     * @details Phase 10 이후 BZ actor 제거와 crystal/camera 복원은 Utilities infrastructure gateway가
+     * 담당하고, cross-feature restore는 service 계약을 유지한다.
      */
     void ExitBrillouinZoneSceneMode();
 
@@ -1658,7 +1635,6 @@ private:
     // Domain and UI collaborators
     // ========================================================================
     atoms::domain::ElementDatabase* m_elementDB; ///< ElementDatabase singleton raw pointer cache. 비소유.
-    std::unique_ptr<utilities::brillouin_zone::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
     std::unique_ptr<atoms::domain::SurroundingAtomManager> m_surroundingAtomManager; ///< surrounding atom manager 소유.
 
     std::unique_ptr<ui::utilities::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.

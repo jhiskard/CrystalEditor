@@ -8,7 +8,7 @@
 #include "magnetization_arrow_renderer.h"
 
 #include "../../config/log_config.h"
-#include "../../vtk_viewer.h"
+#include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
 
 #include <vtkAlgorithmOutput.h>
 #include <vtkAppendPolyData.h>
@@ -30,6 +30,10 @@ namespace {
 
 constexpr double kEpsilon = 1.0e-9;
 constexpr double kPi = 3.14159265358979323846;
+
+viewer::infrastructure::IVtkSceneGateway& SceneGateway() {
+    return viewer::infrastructure::DefaultVtkSceneGateway();
+}
 
 /**
  * @brief local +Y 방향 geometry를 target direction으로 돌리는 회전을 transform에 누적한다.
@@ -96,7 +100,7 @@ void MagnetizationArrowRenderer::setVisible(bool visible) {
     if (m_actor) {
         m_actor->SetVisibility(visible);
     }
-    VtkViewer::Instance().RequestRender();
+    SceneGateway().RequestRender();
 }
 
 void MagnetizationArrowRenderer::setArrowScaleFactor(float value) {
@@ -126,7 +130,7 @@ void MagnetizationArrowRenderer::setColor(float r, float g, float b) {
     if (m_actor) {
         m_actor->GetProperty()->SetColor(m_color[0], m_color[1], m_color[2]);
     }
-    VtkViewer::Instance().RequestRender();
+    SceneGateway().RequestRender();
 }
 
 double MagnetizationArrowRenderer::maxSampleMagnitude() const {
@@ -220,13 +224,13 @@ void MagnetizationArrowRenderer::rebuild() {
     m_actor->GetProperty()->SetColor(m_color[0], m_color[1], m_color[2]);
     m_actor->SetVisibility(m_visible);
 
-    VtkViewer::Instance().AddActor(m_actor, false);
+    SceneGateway().AddActor(m_actor, false);
     SPDLOG_DEBUG("Built {} magnetization arrow primitives", appendedCount / 2);
 }
 
 void MagnetizationArrowRenderer::clear() {
     if (m_actor) {
-        VtkViewer::Instance().RemoveActor(m_actor);
+        SceneGateway().RemoveActor(m_actor);
         m_actor = nullptr;
     }
 }

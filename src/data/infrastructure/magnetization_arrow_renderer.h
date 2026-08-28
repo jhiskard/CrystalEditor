@@ -45,8 +45,8 @@ struct MagnetizationArrowSample {
  * @brief magnetization vector sample들을 하나의 VTK actor로 병합해 관리하는 renderer.
  *
  * @details rebuild()는 visible sample마다 cylinder shaft와 cone head를 만들고, vtkAppendPolyData로 하나의
- * polydata actor에 병합한다. 생성된 actor는 VtkViewer::Instance().AddActor()로 scene에 등록되고,
- * clear()에서 제거된다.
+ * polydata actor에 병합한다. 생성된 actor는 viewer scene gateway로 scene에 등록되고,
+ * clear()에서 같은 gateway로 제거된다.
  *
  * @note 이 클래스는 sample 계산이나 원자 선택 상태 계산을 담당하지 않는다. sample 구성은 상위 domain/UI
  * 경로에서 수행하고, 이 클래스는 rendering resource만 관리한다.

@@ -9,9 +9,9 @@
  */
 #include "charge_density_ui.h"
 #include "../atoms_template.h"
-#include "../../data/application/volume_display_settings_service.h"
+#include "../../mesh/application/volume_display_settings_service.h"
 #include "../../data/infrastructure/charge_density_renderer.h"
-#include "../../data/infrastructure/legacy_mesh_volume_settings_gateway.h"
+#include "../../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "../../config/log_config.h"
 #include "../domain/atom_manager.h"
 #include "../domain/cell_manager.h"
@@ -1123,8 +1123,8 @@ void ChargeDensityUI::renderIsosurfaceSection(const std::vector<GridMeshEntry>& 
                     std::string label = "Show " + displayName;
                     if (ImGui::Checkbox(label.c_str(), &visible)) {
                         if (visible) {
-                            data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-                            data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+                            mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+                            mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                                 volumeGateway,
                                 true);
                             meshManager.ShowMesh(entry.id);
@@ -3505,8 +3505,8 @@ void ChargeDensityUI::syncGridMeshVisibility(const std::string& selectedName) {
             shouldShow = equalsIgnoreCase(entry.name, selectedName);
         }
         if (shouldShow && !entry.visible) {
-            data::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-            data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+            mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
+            mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                 volumeGateway,
                 true);
             meshManager.ShowMesh(entry.id);

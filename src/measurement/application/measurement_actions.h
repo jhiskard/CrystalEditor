@@ -6,12 +6,11 @@
 
 #include "../domain/measurement_item.h"
 #include "../domain/measurement_mode.h"
+#include "../../viewer/domain/picking_result.h"
+#include "../../viewer/domain/screen_rect.h"
 
 #include <cstdint>
 #include <vector>
-
-class vtkActor;
-class vtkRenderer;
 
 namespace measurement::application {
 
@@ -27,15 +26,9 @@ public:
     static bool IsAnyModeActive();
     static bool IsDragSelectionEnabled();
     static void EnterMode(domain::MeasurementMode mode);
-    static void HandleClickByPicker(vtkActor* actor, double pickPos[3]);
+    static void HandlePick(const viewer::domain::PickingResult& pick);
     static void HandleEmptyClick();
-    static void HandleDragSelectionInScreenRect(
-        int x0,
-        int y0,
-        int x1,
-        int y1,
-        vtkRenderer* renderer,
-        int screenHeight);
+    static void HandleDragSelectionInScreenRect(const viewer::domain::ScreenRect& rect);
     static void RenderModeOverlay();
     static std::vector<domain::MeasurementListItem> GetMeasurementsForStructure(int32_t structureId);
     static void SetMeasurementVisible(uint32_t measurementId, bool visible);

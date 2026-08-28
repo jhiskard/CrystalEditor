@@ -1,11 +1,11 @@
-/**
+﻿/**
  * @file vtk_viewer.h
  * @brief ImGui Viewer 창과 VTK/WebAssembly 렌더 surface를 관리하는 VtkViewer singleton을 선언한다.
  *
- * @details VtkViewer는 VTK renderer/render window/interactor와 ImGui::Image에 표시할
- * OpenGL color texture를 직접 소유한다. Mesh, Atoms infrastructure, Toolbar, App은 이
+ * @details VtkViewer는 VTK renderer/render window/interactor와 ViewerWindow UI wrapper에 표시할
+ * OpenGL color texture를 직접 소유한다. Mesh, Atoms infrastructure, Viewer UI, App은 이
  * 클래스의 actor/volume 등록 API, camera API, render 요청 API를 통해 화면 갱신을 연결한다.
- * 실제 mesh/atom 데이터 생성, 파일 파싱, toolbar button 구성은 각 모듈에 위임한다.
+ * 실제 mesh/atom 데이터 생성, 파일 파싱, viewer UI button 구성은 각 모듈에 위임한다.
  *
  * @warning 렌더링 흐름을 수정할 때는 RequestRender(), framebuffer resize, camera state,
  * MouseInteractorStyle의 interaction LOD, WebGL resource lifetime을 함께 확인해야 한다.
@@ -17,6 +17,7 @@
 #include "macro/singleton_macro.h"
 #include "mouse_interactor_style.h"
 #include "enum/viewer_enums.h"
+#include "viewer/infrastructure/vtk_scene_gateway.h"
 
 // Standard library
 #include <array>
@@ -49,7 +50,7 @@ class vtkVolume;
  *
  * @note 구조 파일 파싱, domain 상태 계산, VTK geometry 생성은 VtkViewer의 책임이 아니다.
  * @warning 새 렌더링 prop 종류나 camera 조작을 추가하면 renderer layer 선택, render dirty flag,
- * toolbar 호출 경로, viewer_enums.h의 camera/projection 계약을 함께 점검한다.
+ * viewer UI 호출 경로, viewer_enums.h의 camera/projection 계약을 함께 점검한다.
  */
 class VtkViewer {
     DECLARE_SINGLETON(VtkViewer)
@@ -62,12 +63,12 @@ public:
      * 외부에서 추적하지 않는다.
      *
      * @details App frame 루프에서 호출되며, render dirty 또는 interaction LOD 상태일 때
-     * m_RenderWindow->Render() 결과를 framebuffer color texture로 갱신한 뒤 ImGui::Image로
-     * 표시한다. 같은 frame에서 Toolbar, measurement overlay, picking, drag selection,
+     * m_RenderWindow->Render() 결과를 framebuffer color texture로 갱신한 뒤 ViewerWindow UI wrapper로
+     * 표시한다. 같은 frame에서 Viewer UI, measurement overlay, picking, drag selection,
      * performance overlay도 처리한다.
      *
      * @pre ImGui::NewFrame() 이후이고 WebGL context와 VTK render window가 초기화되어 있어야 한다.
-     * @post 필요 시 m_RenderDirty가 false가 되고, hover/selection/toolbar 상호작용이 AtomsTemplate
+     * @post 필요 시 m_RenderDirty가 false가 되고, hover/selection/viewer UI 상호작용이 AtomsTemplate
      * 또는 MeshManager 쪽 상태 변경으로 이어질 수 있다.
      */
     void Render(bool* openWindow = nullptr);
@@ -208,28 +209,43 @@ public:
     void AddActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true);
 
     /**
-     * @brief 측정 label/overlay용 actor를 overlay renderer layer에 추가한다.
+     * @brief 3D actor를 지정한 renderer layer에 추가한다.
      *
      * @param[in] actor 추가할 VTK actor.
+     * @param[in] layer 추가 대상 scene layer.
      * @param[in] resetCamera true이면 기본 renderer camera를 reset한다.
      *
-     * @post actor가 measurement overlay renderer에 등록되고 render가 예약된다.
+     * @post actor가 선택된 renderer layer에 등록되고 render가 예약된다.
      */
-    void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true);
+    void AddActor(
+        vtkSmartPointer<vtkActor> actor,
+        viewer::infrastructure::VtkSceneLayer layer,
+        bool resetCamera = true);
 
     /**
-     * @brief 2D actor를 기본 renderer 또는 measurement overlay renderer에 추가한다.
+     * @brief 2D actor를 기본 renderer에 추가한다.
      *
      * @param[in] actor2D 추가할 VTK 2D actor.
      * @param[in] resetCamera true이면 기본 renderer camera를 reset한다.
-     * @param[in] measurementOverlay true이면 overlay renderer layer에 추가한다.
      *
-     * @post actor2D가 선택된 renderer에 등록되고 render가 예약된다.
+     * @post actor2D가 기본 renderer에 등록되고 render가 예약된다.
+     */
+    void AddActor2D(vtkSmartPointer<vtkActor2D> actor2D, bool resetCamera = true);
+
+    /**
+     * @brief 2D actor를 지정한 renderer layer에 추가한다.
+     *
+     * @param[in] actor2D 추가할 VTK 2D actor.
+     * @param[in] layer 추가 대상 scene layer.
+     * @param[in] resetCamera true이면 기본 renderer camera를 reset한다.
+     *
+     * @details Phase 10-1 계약 보존: 기존 2D label 동작은 기본 renderer 경로를 유지하고,
+     * overlay가 필요한 caller만 일반 layer 선택자를 명시한다.
      */
     void AddActor2D(
         vtkSmartPointer<vtkActor2D> actor2D,
-        bool resetCamera = true,
-        bool measurementOverlay = false);
+        viewer::infrastructure::VtkSceneLayer layer,
+        bool resetCamera = true);
 
     /**
      * @brief volume rendering prop을 기본 renderer에 추가한다.
@@ -281,11 +297,12 @@ public:
     void RemoveActor(vtkSmartPointer<vtkActor> actor);
 
     /**
-     * @brief measurement overlay renderer에서 actor를 제거하고 render를 예약한다.
+     * @brief 지정한 renderer layer에서 3D actor를 제거하고 render를 예약한다.
      *
-     * @param[in] actor 제거할 overlay actor.
+     * @param[in] actor 제거할 actor.
+     * @param[in] layer 제거 대상 scene layer.
      */
-    void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor);
+    void RemoveActor(vtkSmartPointer<vtkActor> actor, viewer::infrastructure::VtkSceneLayer layer);
 
     /**
      * @brief 기본 renderer와 overlay renderer 양쪽에서 2D actor 제거를 시도한다.
@@ -293,6 +310,14 @@ public:
      * @param[in] actor2D 제거할 2D actor.
      */
     void RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D);
+
+    /**
+     * @brief 지정한 renderer layer에서 2D actor를 제거하고 render를 예약한다.
+     *
+     * @param[in] actor2D 제거할 2D actor.
+     * @param[in] layer 제거 대상 scene layer.
+     */
+    void RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D, viewer::infrastructure::VtkSceneLayer layer);
 
     /**
      * @brief 기본 renderer에서 volume prop을 제거하고 render를 예약한다.
@@ -346,7 +371,7 @@ private:
     const char* IMGUI_BGCOLOR_KEY { "VtkViewer-BgColor" };
 
     vtkSmartPointer<vtkRenderer> m_Renderer; ///< 기본 3D scene renderer.
-    vtkSmartPointer<vtkRenderer> m_MeasurementOverlayRenderer; ///< 측정 label/overlay 전용 2번째 layer renderer.
+    vtkSmartPointer<vtkRenderer> m_OverlayRenderer; ///< screen/world overlay용 2번째 layer renderer.
     vtkSmartPointer<vtkWebAssemblyOpenGLRenderWindow> m_RenderWindow; ///< WASM/WebGL 기반 VTK render window.
     vtkSmartPointer<vtkWebAssemblyRenderWindowInteractor> m_Interactor; ///< ImGui mouse/keyboard 입력을 VTK event로 전달하는 interactor.
     vtkSmartPointer<MouseInteractorStyle> m_InteractorStyle; ///< trackball camera와 interaction LOD를 연결하는 interactor style.
@@ -356,7 +381,7 @@ private:
     vtkSmartPointer<vtkCameraOrientationWidget> m_CameraOrientationWidget; ///< Viewer 우측 camera orientation widget.
 
     uint32_t m_Framebuffer { 0 };  ///< VTK render 결과를 받을 OpenGL framebuffer id.
-    uint32_t m_ColorTexture { 0 }; ///< ImGui::Image에 전달하는 framebuffer color texture id.
+    uint32_t m_ColorTexture { 0 }; ///< ViewerWindow UI wrapper에 전달하는 framebuffer color texture id.
     // uint32_t m_DepthTexture { 0 };
     int32_t m_Width { 960 };  ///< Viewer content region과 framebuffer width.
     int32_t m_Height { 640 }; ///< Viewer content region과 framebuffer height.
@@ -383,7 +408,7 @@ private:
     CameraDirection getCameraDirection() const { return m_CameraDirection; }
 
     /**
-     * @brief VTK renderer layer, render window, interactor, picker, background, toolbar를 초기화한다.
+     * @brief VTK renderer layer, render window, interactor, picker, background, viewer UI를 초기화한다.
      *
      * @pre WebGL context가 준비된 뒤 VtkViewer singleton이 생성되어야 한다.
      */
@@ -574,7 +599,7 @@ private:
     struct DragSelectionState {
         bool tracking { false }; ///< mouse down 이후 drag/click 판정을 추적 중인지 여부.
         bool active { false }; ///< threshold를 넘겨 selection rectangle을 표시 중인지 여부.
-        bool measurementModeAtStart { false }; ///< drag 시작 당시 measurement mode 활성 여부.
+        bool featurePickModeAtStart { false }; ///< drag 시작 당시 feature pick mode 활성 여부.
         bool sameElementSelectAtStart { false }; ///< drag 시작 당시 same element double-click selection 여부.
         ImVec2 startPos = ImVec2(0.0f, 0.0f);   ///< Viewer local 시작 좌표(top-left origin).
         ImVec2 currentPos = ImVec2(0.0f, 0.0f); ///< Viewer local 현재 좌표(top-left origin).

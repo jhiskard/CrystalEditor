@@ -1,10 +1,10 @@
-/**
+﻿/**
  * @file brillouin_zone_scene_gateway.h
  * @brief Brillouin Zone application service가 scene/window 동작에 접근하기 위한 port를 선언한다.
  */
 #pragma once
 
-#include "../brillouin_zone/brillouin_zone_options.h"
+#include "../domain/brillouin_zone_options.h"
 
 #include <string>
 
@@ -13,7 +13,7 @@ namespace utilities::application {
 /**
  * @brief BZ window, controller, renderer, camera 동작을 감싸는 scene gateway.
  *
- * @details Phase 9 책임 분리: application layer는 AtomsTemplate, VTKRenderer, VtkViewer concrete
+ * @details Phase 10 책임 분리: application layer는 legacy scene/rendering concrete
  * header를 직접 포함하지 않고 이 port를 통해 기존 scene 동작을 보존한다.
  */
 class BrillouinZoneSceneGateway {

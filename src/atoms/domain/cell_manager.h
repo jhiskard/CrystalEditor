@@ -9,7 +9,7 @@
  * @note CellInfo와 관련 전역 변수는 기존 호출부 호환성을 위해 전역 namespace에 남아 있고,
  * 조작 함수만 atoms::domain namespace에 둔다.
  * @warning cell matrix 저장 방식이나 좌표 변환 규칙을 바꾸면 AtomsTemplate::createUnitCell(),
- * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZPlotController, file I/O parser 경로를
+ * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZ controller, file I/O parser 경로를
  * 함께 확인해야 한다.
  */
 #pragma once

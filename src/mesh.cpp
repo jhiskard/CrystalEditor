@@ -11,7 +11,7 @@
 #include "mesh.h"
 #include "app.h"
 #include "vtk_viewer.h"
-#include "toolbar.h"
+#include "ui/viewer/toolbar.h"
 
 // Standard library
 #include <cmath>

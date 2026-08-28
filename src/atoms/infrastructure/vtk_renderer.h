@@ -1,10 +1,10 @@
-/**
+﻿/**
  * @file atoms/infrastructure/vtk_renderer.h
  * @brief atoms domain data를 VTK actor/mapper/polydata pipeline으로 변환하는 renderer facade를 선언한다.
  *
- * @details VTKRenderer는 AtomsTemplate과 domain layer에서 계산된 원자, 결합, 유닛 셀, BZ Plot 데이터를
+ * @details VTKRenderer는 AtomsTemplate과 domain layer에서 계산된 원자, 결합, 유닛 셀 데이터를
  * VtkViewer에 등록 가능한 VTK actor 집합으로 변환한다. 원자/결합 group은 symbol 또는 bond key 단위로
- * 재사용 가능한 geometry pipeline을 유지하고, 유닛 셀과 BZ Plot은 별도 actor 목록으로 수명과 가시성을 관리한다.
+ * 재사용 가능한 geometry pipeline을 유지하고, 유닛 셀은 structure별 actor 목록으로 수명과 가시성을 관리한다.
  *
  * @warning 이 클래스는 VtkViewer::Instance()를 통해 actor를 직접 추가/제거한다. VTK object 수명,
  * WebGL render context, label actor의 2D overlay renderer 등록 여부를 함께 확인해야 한다.
@@ -12,8 +12,6 @@
 #pragma once
 
 #include "../../vtk_viewer.h"
-#include "../../utilities/brillouin_zone/bz_plot_layer.h"      // 추가
-#include "../../utilities/brillouin_zone/bz_plot.h"  // 추가
 #include "../domain/color.h" 
 
 #include <vtkSmartPointer.h>
@@ -53,11 +51,11 @@ enum class BondType;
 /**
  * @brief 원자 구조 시각화를 위한 VTK resource manager.
  *
- * @details VTKRenderer는 원자 그룹, 결합 그룹, 유닛 셀, BZ Plot, 원자/결합 label actor를 생성하고
- * VtkViewer에 등록한다. domain 객체의 의미 계산은 담당하지 않고, 전달받은 transform/color/matrix/k-point
+ * @details VTKRenderer는 원자 그룹, 결합 그룹, 유닛 셀, 원자/결합 label actor를 생성하고
+ * VtkViewer에 등록한다. domain 객체의 의미 계산은 담당하지 않고, 전달받은 transform/color/matrix
  * 데이터를 VTK pipeline으로 변환하는 infrastructure layer 역할을 한다.
  *
- * @note 원자와 결합은 append polydata 기반으로 group 단위 갱신하고, BZ Plot과 유닛 셀은 actor vector를
+ * @note 원자와 결합은 append polydata 기반으로 group 단위 갱신하고, 유닛 셀은 actor vector를
  * 보관해 clear/visibility 변경 시 VtkViewer에서 제거하거나 표시 상태를 갱신한다.
  */
 class VTKRenderer {
@@ -276,77 +274,22 @@ public:
     void setUnitCellVisible(int32_t structureId, bool visible);
 
     /**
-     * @brief 특정 structure id에 유닛 셀 actor가 존재하는지 확인한다.
+     * @brief 특정 structure id의 유닛 셀 actor가 renderer에 등록되어 있는지 반환한다.
+     *
+     * @details Phase 10-1 책임 분리는 유닛 셀 actor 수명 계약을 변경하지 않는다.
+     * structure별 actor 저장소를 조회해 기존 Data/Utilities visibility restore 경로가
+     * 동일한 기준으로 상태를 확인할 수 있게 한다.
      */
     bool hasUnitCell(int32_t structureId) const;
 
     /**
-     * @brief 특정 structure id의 유닛 셀 가시성 상태를 반환한다.
+     * @brief 특정 structure id의 저장된 유닛 셀 가시성 상태를 반환한다.
+     *
+     * @details 실제 actor의 effective visibility 계산 규칙은 setUnitCellVisible()의
+     * 전역 숨김 상태와 결합되며, 이 함수는 structure별 저장 상태만 읽는다.
      */
     bool isUnitCellVisible(int32_t structureId) const;
 
-    // ========================================================================
-    // ⭐ BZ Plot 렌더링 (신규 추가)
-    // ========================================================================
-    
-    /**
-     * @brief BZ facet edge만 사용해 기본 BZ Plot actor를 생성한다.
-     */
-    void createBZPlot(const utilities::brillouin_zone::BZVerticesResult& bzData);
-    
-    /**
-     * @brief BZ Plot의 3D/2D actor를 모두 제거한다.
-     */
-    void clearBZPlot();
-    
-    /**
-     * @brief BZ Plot actor들의 가시성을 변경한다.
-     */
-    void setBZPlotVisible(bool visible);
-    
-    /**
-     * @brief 현재 BZ Plot 표시 상태를 반환한다.
-     */
-    bool isBZPlotVisible() const;
-
-    /**
-     * @brief BZ edge, reciprocal vector, band path, k-point, special point label을 함께 생성한다.
-     */
-    void createCompleteBZPlot(
-        const utilities::brillouin_zone::BZVerticesResult& bzData,
-        const double cell[3][3], 
-        const double icell[3][3],
-        bool showVectors = true,
-        bool showLabels = true,
-        const std::string& pathInput = "",
-        int npoints = 50
-    );
-    
-    /**
-     * @brief reciprocal basis vector b1, b2, b3를 arrow와 label로 렌더링한다.
-     */
-    void renderReciprocalVectors(const double icell[3][3]);
-    
-    /**
-     * @brief k-point sequence를 polyline actor로 렌더링한다.
-     */
-    void renderBandpath(const std::vector<std::array<double, 3>>& kpoints);
-    
-    /**
-     * @brief k-point 위치를 glyph sphere actor로 렌더링한다.
-     */
-    void renderKpoints(
-        const std::vector<std::array<double, 3>>& kpoints,
-        double radius = 0.05
-    );
-    
-    /**
-     * @brief special point 이름을 2D text actor로 렌더링한다.
-     */
-    void renderSpecialPointLabels(
-        const std::map<std::string, std::array<double, 3>>& specialPoints
-    );
-    
     // ========================================================================
     // 렌더링 설정
     // ========================================================================
@@ -437,41 +380,13 @@ private:
     std::unordered_map<int32_t, bool> m_unitCellVisibleByStructure;
     bool m_unitCellGlobalHidden = false;
 
-    // BZ Plot 레이어 (신규 추가)
-    std::vector<vtkSmartPointer<vtkActor>> m_bzPlotActors;
-    std::vector<vtkSmartPointer<vtkActor2D>> m_bzPlotActors2D;
-    bool m_bzPlotVisible;
     std::unordered_map<uint32_t, vtkSmartPointer<vtkActor2D>> m_atomLabelActors2D;
     std::unordered_map<uint32_t, vtkSmartPointer<vtkActor2D>> m_bondLabelActors2D;
-    
+
     // 렌더링 설정
     int m_sphereResolution;
     float m_bondThickness;
     float m_bondOpacity;
-    
-
-    double m_bzScaleFactor = 0.1;  // BZ Plot 스케일 팩터
-
-    /**
-     * @brief start-end 구간을 향하는 arrow actor를 생성한다.
-     */
-    vtkSmartPointer<vtkActor> createArrowActor(
-        const double start[3],
-        const double end[3],
-        const double color[3] = nullptr,
-        double tipLength = 0.2,
-        double shaftRadius = 0.02
-    );
-
-    /**
-     * @brief 3D vector text actor를 생성한다.
-     */
-    vtkSmartPointer<vtkActor> createTextActor(
-        const std::string& text,
-        const double position[3],
-        int fontSize = 18,
-        const double color[3] = nullptr
-    );
 
     /**
      * @brief world coordinate를 따르는 2D text actor를 생성한다.
@@ -483,10 +398,6 @@ private:
         const double color[3] = nullptr
     );
 
-    /**
-     * @brief reciprocal vector 3개 중 가장 긴 길이를 계산한다.
-     */
-    double calculateMaxReciprocalVectorLength(const double icell[3][3]);
 };
 
 } // namespace infrastructure

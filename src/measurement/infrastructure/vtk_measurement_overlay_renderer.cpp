@@ -24,15 +24,15 @@ void VtkMeasurementOverlayRenderer::AddSceneActor(vtkSmartPointer<vtkActor> acto
 
 void VtkMeasurementOverlayRenderer::AddOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
     auto gateway = MakeViewerGateway();
-    gateway.AddMeasurementOverlayActor(actor, resetCamera);
+    gateway.AddActor(actor, viewer::infrastructure::VtkSceneLayer::Overlay3D, resetCamera);
 }
 
 void VtkMeasurementOverlayRenderer::AddScreenActor(
     vtkSmartPointer<vtkActor2D> actor,
     bool resetCamera,
-    bool measurementOverlay) {
+    viewer::infrastructure::VtkSceneLayer layer) {
     auto gateway = MakeViewerGateway();
-    gateway.AddActor2D(actor, resetCamera, measurementOverlay);
+    gateway.AddActor2D(actor, layer, resetCamera);
 }
 
 void VtkMeasurementOverlayRenderer::RemoveSceneActor(vtkSmartPointer<vtkActor> actor) {
@@ -42,7 +42,7 @@ void VtkMeasurementOverlayRenderer::RemoveSceneActor(vtkSmartPointer<vtkActor> a
 
 void VtkMeasurementOverlayRenderer::RemoveOverlayActor(vtkSmartPointer<vtkActor> actor) {
     auto gateway = MakeViewerGateway();
-    gateway.RemoveMeasurementOverlayActor(actor);
+    gateway.RemoveActor(actor, viewer::infrastructure::VtkSceneLayer::Overlay3D);
 }
 
 void VtkMeasurementOverlayRenderer::RemoveScreenActor(vtkSmartPointer<vtkActor2D> actor) {

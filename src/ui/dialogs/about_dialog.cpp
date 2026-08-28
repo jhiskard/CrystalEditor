@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file about_dialog.cpp
  * @brief About Crystal Viewer modal renderer 구현.
  */
@@ -62,14 +62,14 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 9 책임 분리: About renderer의 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
-        const char* refactoringPhase = "Phase 9";
-        const char* phaseTitle = "Utilities Feature Separation";
+        // Phase 10-1 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
+        const char* refactoringPhase = "Phase 10-1";
+        const char* phaseTitle = "Measurement Overlay Blocker Cleanup";
         const char* phaseStatus = "completed";
         const char* planVersion = "Integrated Plan";
-        const char* phaseUpdated = "2026-08-25";
+        const char* phaseUpdated = "2026-08-27";
         const char* phaseSummary =
-            "Utilities menu, Brillouin Zone Plot UI, mode actions, and suppression gateways separated";
+            "Measurement actor session and viewer overlay gateway separated";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

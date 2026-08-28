@@ -6,7 +6,7 @@
 
 #include "brillouin_zone_scene_gateway.h"
 #include "brillouin_zone_visibility_gateway.h"
-#include "../brillouin_zone/brillouin_zone_options.h"
+#include "../domain/brillouin_zone_options.h"
 
 #include <string>
 

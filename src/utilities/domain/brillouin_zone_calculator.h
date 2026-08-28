@@ -1,6 +1,6 @@
-/**
- * @file bz_plot.h
- * @brief Brillouin zone facet 계산 결과와 BZ plot mode 전환 컨트롤러를 선언한다.
+﻿/**
+ * @file brillouin_zone_calculator.h
+ * @brief Brillouin zone facet 계산 결과와 domain calculator를 선언한다.
  */
 #pragma once
 
@@ -9,9 +9,6 @@
 #include <string>
 #include <cmath>
 #include <map>
-
-struct CellInfo;
-class AtomsTemplate;
 
 namespace utilities::brillouin_zone {
 
@@ -206,66 +203,6 @@ public:
         const std::string& path,
         const double icell[3][3],
         int npointsPerSegment = 50);
-};
-
-/**
- * @brief BZ plot mode 진입/종료 시 계산, 렌더러 표시 상태, camera 복구를 조정한다.
- *
- * `AtomsTemplate`에서 renderer 가시성 토글과 BZ actor 생성/정리를 위임받는다.
- * 계산 자체는 @ref BZCalculator, actor 생성은 `VTKRenderer::createCompleteBZPlot()`에
- * 맡기며, 이 클래스는 mode 전환 중 scene/camera 상태를 보존한다.
- */
-class BZPlotController {
-public:
-    /**
-     * @brief 현재 cell 정보로 BZ plot mode에 진입한다.
-     *
-     * 이 함수는 BZ facet을 계산하고, 기존 atom/bond/cell 표시를 숨긴 뒤, renderer에
-     * BZ actor 생성을 요청한다. path가 `"All"`, `"all"`, `"ALL"`이면 현재 cell에서
-     * lattice type을 자동 감지해 기본 path를 선택한다.
-     *
-     * @param parent renderer와 viewer 접근을 제공하는 상위 `AtomsTemplate`.
-     * @param cellInfo 현재 real-space cell과 inverse matrix 정보.
-     * @param path 사용할 band path 문자열 또는 `"All"` 예약어.
-     * @param npoints band path에 배분할 k-point 개수.
-     * @param showVectors reciprocal vector 표시 여부.
-     * @param showLabels special k-point label 표시 여부.
-     * @param[out] outErrorMessage 실패 시 사용자에게 전달할 오류 메시지.
-     * @return BZ 계산과 renderer actor 생성 요청이 성공하면 `true`.
-     */
-    bool enterBZPlotMode(
-        AtomsTemplate* parent,
-        const CellInfo& cellInfo,
-        const std::string& path,
-        int npoints,
-        bool showVectors,
-        bool showLabels,
-        std::string& outErrorMessage);
-
-    /**
-     * @brief BZ plot actor를 제거하고 crystal mode 표시 상태와 camera를 복구한다.
-     *
-     * @param parent renderer 접근을 제공하는 상위 `AtomsTemplate`. `nullptr`이면 가능한
-     *        camera 복구와 render 요청만 수행한다.
-     */
-    void exitBZPlotMode(AtomsTemplate* parent);
-
-private:
-    /**
-     * @brief BZ mode 진입 전 VTK camera 상태를 보존한다.
-     */
-    struct CameraState {
-        std::array<double, 3> position {0.0, 0.0, 0.0};      ///< Camera position.
-        std::array<double, 3> focalPoint {0.0, 0.0, 0.0};    ///< Camera focal point.
-        std::array<double, 3> viewUp {0.0, 1.0, 0.0};        ///< Camera up vector.
-        std::array<double, 2> clippingRange {0.0, 0.0};      ///< Near/far clipping range.
-        double parallelScale = 1.0;                          ///< Parallel projection scale.
-        bool parallelProjection = false;                     ///< Parallel projection enabled state.
-    };
-
-    bool m_wasCellVisible = false;     ///< BZ mode 진입 전 unit cell actor 표시 여부.
-    bool m_hasSavedCamera = false;     ///< `m_savedCameraState`가 유효한지 여부.
-    CameraState m_savedCameraState;    ///< BZ mode 진입 전 camera 상태.
 };
 
 } // namespace utilities::brillouin_zone

@@ -36,9 +36,9 @@ void MeasurementActions::EnterMode(domain::MeasurementMode mode) {
     MeasurementService::EnterMode(gateway, mode);
 }
 
-void MeasurementActions::HandleClickByPicker(vtkActor* actor, double pickPos[3]) {
+void MeasurementActions::HandlePick(const viewer::domain::PickingResult& pick) {
     auto gateway = MakeGateway();
-    MeasurementService::HandleClickByPicker(gateway, actor, pickPos);
+    MeasurementService::HandlePick(gateway, pick);
 }
 
 void MeasurementActions::HandleEmptyClick() {
@@ -47,21 +47,9 @@ void MeasurementActions::HandleEmptyClick() {
 }
 
 void MeasurementActions::HandleDragSelectionInScreenRect(
-    int x0,
-    int y0,
-    int x1,
-    int y1,
-    vtkRenderer* renderer,
-    int screenHeight) {
+    const viewer::domain::ScreenRect& rect) {
     auto gateway = MakeGateway();
-    MeasurementService::HandleDragSelectionInScreenRect(
-        gateway,
-        x0,
-        y0,
-        x1,
-        y1,
-        renderer,
-        screenHeight);
+    MeasurementService::HandleDragSelectionInScreenRect(gateway, rect);
 }
 
 void MeasurementActions::RenderModeOverlay() {

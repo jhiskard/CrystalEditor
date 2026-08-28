@@ -23,15 +23,9 @@ public:
     bool IsDragSelectionEnabled() const override;
     void EnterMode(domain::MeasurementMode mode) override;
     void ExitMode() override;
-    void HandleClickByPicker(vtkActor* actor, double pickPos[3]) override;
+    void HandlePick(const viewer::domain::PickingResult& pick) override;
     void HandleEmptyClick() override;
-    void HandleDragSelectionInScreenRect(
-        int x0,
-        int y0,
-        int x1,
-        int y1,
-        vtkRenderer* renderer,
-        int screenHeight) override;
+    void HandleDragSelectionInScreenRect(const viewer::domain::ScreenRect& rect) override;
     void RenderModeOverlay() override;
     std::vector<domain::MeasurementListItem> GetMeasurementsForStructure(int32_t structureId) override;
     void SetMeasurementVisible(uint32_t measurementId, bool visible) override;

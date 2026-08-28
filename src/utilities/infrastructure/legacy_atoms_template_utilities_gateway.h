@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "../application/brillouin_zone_controller.h"
 #include "../application/brillouin_zone_scene_gateway.h"
 #include "../application/brillouin_zone_visibility_gateway.h"
 
@@ -21,7 +22,8 @@ namespace utilities::infrastructure {
  */
 class LegacyAtomsTemplateUtilitiesGateway final
     : public utilities::application::BrillouinZoneSceneGateway,
-      public utilities::application::BrillouinZoneVisibilityGateway {
+      public utilities::application::BrillouinZoneVisibilityGateway,
+      public utilities::application::BrillouinZoneRenderGateway {
 public:
     explicit LegacyAtomsTemplateUtilitiesGateway(AtomsTemplate* atomsTemplate = nullptr);
 
@@ -34,6 +36,25 @@ public:
     bool IsBrillouinZoneModeActive() const override;
     bool GetCurrentCellMatrix(double outCell[3][3]) const override;
     void ResetViewAfterVisibleDataSuppression() override;
+
+    bool GetCurrentCellInfo(
+        utilities::brillouin_zone::BrillouinZoneCellInfo& outCellInfo) const override;
+    bool IsUnitCellVisible() const override;
+    void SetAtomAndBondGroupsVisible(bool visible) override;
+    void SetUnitCellVisible(bool visible) override;
+    bool CaptureCameraState(viewer::domain::CameraState& outState) const override;
+    void RestoreCameraState(const viewer::domain::CameraState& state) override;
+    void CreateBrillouinZonePlot(
+        const utilities::brillouin_zone::BZVerticesResult& bzData,
+        const utilities::brillouin_zone::BrillouinZoneCellInfo& cellInfo,
+        const std::string& path,
+        int npoints,
+        bool showVectors,
+        bool showLabels) override;
+    void SetBrillouinZonePlotVisible(bool visible) override;
+    void ClearBrillouinZonePlot() override;
+    void FitViewToVisibleProps() override;
+    void RequestRender() override;
 
     int32_t TargetStructureIdForBrillouinZoneSuppression() const override;
     bool IsChargeDensityGridDataVisibleForStructure(int32_t structureId) const override;

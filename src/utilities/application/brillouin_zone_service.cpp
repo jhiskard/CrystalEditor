@@ -4,7 +4,7 @@
  */
 #include "brillouin_zone_service.h"
 
-#include "../brillouin_zone/special_points.h"
+#include "../domain/special_points.h"
 #include "../../config/log_config.h"
 
 namespace utilities::application {

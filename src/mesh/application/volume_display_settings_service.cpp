@@ -1,13 +1,13 @@
 /**
  * @file volume_display_settings_service.cpp
- * @brief Data viewer volume display setting service 구현.
+ * @brief Mesh volume display setting service를 구현한다.
  */
 #include "volume_display_settings_service.h"
 
-namespace data::application {
+namespace mesh::application {
 
 void VolumeDisplaySettingsService::RenderVolumeControls(
-    DataMeshGateway& gateway,
+    MeshVolumeSettingsGateway& gateway,
     int32_t meshId,
     const char* controlId,
     bool showHeader) {
@@ -15,9 +15,9 @@ void VolumeDisplaySettingsService::RenderVolumeControls(
 }
 
 void VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
-    DataMeshGateway& gateway,
+    MeshVolumeSettingsGateway& gateway,
     bool visible) {
     gateway.SetUiVolumeMeshVisibility(visible);
 }
 
-} // namespace data::application
+} // namespace mesh::application

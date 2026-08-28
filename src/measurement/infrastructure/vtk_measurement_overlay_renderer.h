@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "../../viewer/infrastructure/vtk_scene_gateway.h"
+
 template <typename T>
 class vtkSmartPointer;
 
@@ -25,7 +27,7 @@ public:
     static void AddScreenActor(
         vtkSmartPointer<vtkActor2D> actor,
         bool resetCamera = false,
-        bool measurementOverlay = false);
+        viewer::infrastructure::VtkSceneLayer layer = viewer::infrastructure::VtkSceneLayer::Main2D);
     static void RemoveSceneActor(vtkSmartPointer<vtkActor> actor);
     static void RemoveOverlayActor(vtkSmartPointer<vtkActor> actor);
     static void RemoveScreenActor(vtkSmartPointer<vtkActor2D> actor);
@@ -33,4 +35,3 @@ public:
 };
 
 } // namespace measurement::infrastructure
-
