@@ -67,9 +67,14 @@ void BrillouinZoneController::ExitSceneMode(BrillouinZoneRenderGateway& gateway)
     gateway.SetBrillouinZonePlotVisible(false);
     gateway.ClearBrillouinZonePlot();
     gateway.SetAtomAndBondGroupsVisible(true);
-    if (m_wasCellVisible && !gateway.IsUnitCellVisible()) {
+
+    // BZ mode는 unit cell의 사용자 선택 상태를 바꾸지 않고 renderer 전역 숨김만 적용한다.
+    // 종료 시점의 domain visibility 조회값은 renderer suppress 상태를 반영하지 못할 수 있으므로,
+    // 진입 전에 저장한 snapshot만 기준으로 cell renderer visibility를 복원한다.
+    if (m_wasCellVisible) {
         gateway.SetUnitCellVisible(true);
     }
+    m_wasCellVisible = false;
 
     if (m_savedCameraState.valid) {
         gateway.RestoreCameraState(m_savedCameraState);
