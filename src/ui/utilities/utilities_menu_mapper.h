@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include "../../utilities/domain/utilities_menu_request.h"
+#include "../../utilities/application/utilities_menu_request.h"
 
 namespace ui::utilities {
 

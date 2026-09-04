@@ -4,8 +4,8 @@
  */
 #pragma once
 
-#include "../domain/brillouin_zone_options.h"
-#include "../domain/utilities_menu_request.h"
+#include "../brillouin_zone/brillouin_zone_options.h"
+#include "utilities_menu_request.h"
 #include "../../windows/application/focus_service.h"
 #include "../../windows/domain/window_state.h"
 

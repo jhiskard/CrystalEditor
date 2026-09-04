@@ -90,17 +90,30 @@ add_executable(${PROJECT_NAME}
   webassembly/src/file/application/file_dialog.h
   webassembly/src/file/application/structure_import_service.h
   webassembly/src/file/application/structure_export_service.h
+  webassembly/src/file/infrastructure/legacy_file_action_handlers.cpp
+  webassembly/src/file/infrastructure/legacy_file_action_handlers.h
   webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
   webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
   webassembly/src/viewer/application/render_invalidator.h
-  webassembly/src/viewer/application/scene_actor_gateway.h
+  webassembly/src/viewer/application/camera_command.h
+  webassembly/src/viewer/application/camera_state.h
+  webassembly/src/common/picking_result.h
+  webassembly/src/common/screen_rect.h
+  webassembly/src/viewer/application/viewer_camera_gateway.h
+  webassembly/src/viewer/application/viewer_camera_service.cpp
+  webassembly/src/viewer/application/viewer_camera_service.h
+  webassembly/src/viewer/application/viewer_input_dispatcher.cpp
+  webassembly/src/viewer/application/viewer_input_dispatcher.h
+  webassembly/src/viewer/application/viewer_gateway_factory.h
+  webassembly/src/viewer/application/viewer_actions.cpp
+  webassembly/src/viewer/application/viewer_actions.h
   webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
   webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+  webassembly/src/viewer/infrastructure/vtk_scene_gateway.h
+  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.cpp
+  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.h
+  webassembly/src/viewer/infrastructure/viewer_gateway_factory.cpp
   webassembly/src/windows/domain/window_id.h
-  webassembly/src/windows/application/window_controller.h
-  webassembly/src/windows/application/progress_reporter.h
-  webassembly/src/windows/infrastructure/legacy_app_window_controller.cpp
-  webassembly/src/windows/infrastructure/legacy_app_window_controller.h
   webassembly/src/settings/application/settings_store.h
 
   # Phase 5 리팩터링: File import/export/dialog/routing 책임 분리, host/export 계약 보존.
@@ -118,6 +131,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/file/application/structure_export_coordinator.h
   webassembly/src/file/application/structure_export_formatter.cpp
   webassembly/src/file/application/structure_export_formatter.h
+  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.cpp
+  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.h
   webassembly/src/ui/file/structure_import_dialogs.cpp
   webassembly/src/ui/file/structure_import_dialogs.h
   webassembly/src/ui/file/export_warning_dialog.cpp
@@ -128,20 +143,20 @@ add_executable(${PROJECT_NAME}
   webassembly/src/build/domain/build_result.h
   webassembly/src/build/domain/bravais_lattice_command.h
   webassembly/src/build/application/build_atoms_gateway.h
+  webassembly/src/build/application/build_gateway_factory.h
   webassembly/src/build/application/build_service.cpp
   webassembly/src/build/application/build_service.h
   webassembly/src/build/application/build_window_controller.cpp
   webassembly/src/build/application/build_window_controller.h
   webassembly/src/build/application/build_actions.cpp
   webassembly/src/build/application/build_actions.h
-  webassembly/src/build/infrastructure/legacy_atoms_template_build_gateway.cpp
-  webassembly/src/build/infrastructure/legacy_atoms_template_build_gateway.h
   webassembly/src/edit/domain/edit_section.h
   webassembly/src/edit/domain/edit_result.h
   webassembly/src/edit/domain/atom_edit_command.h
   webassembly/src/edit/domain/bond_edit_command.h
   webassembly/src/edit/domain/cell_edit_command.h
   webassembly/src/edit/application/edit_atoms_gateway.h
+  webassembly/src/edit/application/edit_gateway_factory.h
   webassembly/src/edit/application/atom_edit_service.cpp
   webassembly/src/edit/application/atom_edit_service.h
   webassembly/src/edit/application/bond_edit_service.cpp
@@ -152,8 +167,101 @@ add_executable(${PROJECT_NAME}
   webassembly/src/edit/application/edit_window_controller.h
   webassembly/src/edit/application/edit_actions.cpp
   webassembly/src/edit/application/edit_actions.h
-  webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.cpp
-  webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.h
+
+  # Phase 7 책임 분리: Measurement domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/measurement/domain/measurement_mode.cpp
+  webassembly/src/measurement/domain/measurement_mode.h
+  webassembly/src/measurement/domain/measurement_type.cpp
+  webassembly/src/measurement/domain/measurement_type.h
+  webassembly/src/measurement/domain/measurement_item.h
+  webassembly/src/measurement/domain/measurement_style.h
+  webassembly/src/measurement/domain/measurement_geometry.h
+  webassembly/src/measurement/domain/measurement_calculator.cpp
+  webassembly/src/measurement/domain/measurement_calculator.h
+  webassembly/src/measurement/application/measurement_scene_gateway.h
+  webassembly/src/measurement/application/measurement_service.cpp
+  webassembly/src/measurement/application/measurement_service.h
+  webassembly/src/measurement/application/measurement_actions.cpp
+  webassembly/src/measurement/application/measurement_actions.h
+  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp
+  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.h
+  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.cpp
+  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.h
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.h
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.cpp
+  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.h
+  webassembly/src/ui/measurement/measurement_menu_mapper.cpp
+  webassembly/src/ui/measurement/measurement_menu_mapper.h
+  webassembly/src/ui/measurement/measurement_overlay_panel.cpp
+  webassembly/src/ui/measurement/measurement_overlay_panel.h
+
+  # Phase 8 책임 분리: Data domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/data/domain/data_menu_request.h
+  webassembly/src/data/domain/charge_density_grid.h
+  webassembly/src/data/domain/grid_data_entry.h
+  webassembly/src/data/domain/grid_display_settings.h
+  webassembly/src/data/domain/slice_display_settings.h
+  webassembly/src/data/domain/magnetization_arrow_item.h
+  webassembly/src/data/domain/volume_display_settings.h
+  webassembly/src/data/application/data_atoms_gateway.h
+  webassembly/src/data/application/data_gateway_factory.h
+  webassembly/src/data/application/data_window_controller.cpp
+  webassembly/src/data/application/data_window_controller.h
+  webassembly/src/data/application/charge_density_service.cpp
+  webassembly/src/data/application/charge_density_service.h
+  webassembly/src/data/application/slice_view_service.cpp
+  webassembly/src/data/application/slice_view_service.h
+  webassembly/src/data/application/magnetization_arrow_service.cpp
+  webassembly/src/data/application/magnetization_arrow_service.h
+  webassembly/src/data/application/data_actions.cpp
+  webassembly/src/data/application/data_actions.h
+  webassembly/src/data/infrastructure/data_gateway_factory.cpp
+  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.cpp
+  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.h
+  webassembly/src/data/infrastructure/charge_density_renderer.cpp
+  webassembly/src/data/infrastructure/charge_density_renderer.h
+  webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
+  webassembly/src/data/infrastructure/magnetization_arrow_renderer.h
+  webassembly/src/ui/data/data_menu_mapper.cpp
+  webassembly/src/ui/data/data_menu_mapper.h
+  webassembly/src/ui/data/charge_density_toolbar_panel.cpp
+  webassembly/src/ui/data/charge_density_toolbar_panel.h
+  webassembly/src/mesh/application/mesh_volume_settings_gateway.h
+  webassembly/src/mesh/application/volume_display_settings_service.cpp
+  webassembly/src/mesh/application/volume_display_settings_service.h
+  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+
+  # Phase 9 책임 분리: Utilities/BZ domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+  webassembly/src/utilities/application/utilities_menu_request.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_options.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_mode_state.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_cell_info.h
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_calculator.cpp
+  webassembly/src/utilities/brillouin_zone/brillouin_zone_calculator.h
+  webassembly/src/utilities/brillouin_zone/special_points.h
+  webassembly/src/utilities/application/brillouin_zone_controller.cpp
+  webassembly/src/utilities/application/brillouin_zone_controller.h
+  webassembly/src/utilities/application/brillouin_zone_scene_gateway.h
+  webassembly/src/utilities/application/brillouin_zone_visibility_gateway.h
+  webassembly/src/utilities/application/brillouin_zone_service.cpp
+  webassembly/src/utilities/application/brillouin_zone_service.h
+  webassembly/src/utilities/application/utilities_window_controller.cpp
+  webassembly/src/utilities/application/utilities_window_controller.h
+  webassembly/src/utilities/application/utilities_gateway_factory.h
+  webassembly/src/utilities/application/utilities_actions.cpp
+  webassembly/src/utilities/application/utilities_actions.h
+  webassembly/src/utilities/brillouin_zone/legacy_atoms_template_utilities_gateway.cpp
+  webassembly/src/utilities/brillouin_zone/legacy_atoms_template_utilities_gateway.h
+  webassembly/src/utilities/brillouin_zone/utilities_gateway_factory.cpp
+  webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.cpp
+  webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.h
+  webassembly/src/ui/utilities/utilities_menu_mapper.cpp
+  webassembly/src/ui/utilities/utilities_menu_mapper.h
+  webassembly/src/ui/utilities/bz_plot_ui.cpp
+  webassembly/src/ui/utilities/bz_plot_ui.h
+
   webassembly/src/ui/build/build_windows.cpp
   webassembly/src/ui/build/build_windows.h
   webassembly/src/ui/edit/edit_windows.cpp
@@ -162,12 +270,18 @@ add_executable(${PROJECT_NAME}
   # Phase 4 리팩터링: App UI shell, menu, dialogs, window state, layout/focus, settings 책임 분리.
   webassembly/src/ui/menu/main_menu_bar.cpp
   webassembly/src/ui/menu/main_menu_bar.h
+  webassembly/src/ui/widgets/ui_metrics.cpp
+  webassembly/src/ui/widgets/ui_metrics.h
   webassembly/src/ui/dialogs/about_dialog.cpp
   webassembly/src/ui/dialogs/about_dialog.h
   webassembly/src/ui/dialogs/progress_popup.cpp
   webassembly/src/ui/dialogs/progress_popup.h
   webassembly/src/ui/app_shell/dockspace_shell.cpp
   webassembly/src/ui/app_shell/dockspace_shell.h
+  webassembly/src/ui/app_shell/focus_shell.cpp
+  webassembly/src/ui/app_shell/focus_shell.h
+  webassembly/src/ui/app_shell/layout_preset_shell.cpp
+  webassembly/src/ui/app_shell/layout_preset_shell.h
   webassembly/src/ui/app_shell/layout_bar.cpp
   webassembly/src/ui/app_shell/layout_bar.h
   webassembly/src/windows/domain/window_state.h
@@ -181,7 +295,7 @@ add_executable(${PROJECT_NAME}
   webassembly/src/settings/application/default_ui_settings_provider.h
 
   webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
-  webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
+  webassembly/src/viewer/infrastructure/mouse_interactor_style.cpp  webassembly/src/viewer/infrastructure/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
   webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
   webassembly/src/file_loader.cpp             webassembly/src/file_loader.h
@@ -190,12 +304,13 @@ add_executable(${PROJECT_NAME}
   webassembly/src/mesh.cpp                    webassembly/src/mesh.h
   webassembly/src/mesh_manager.cpp            webassembly/src/mesh_manager.h
   webassembly/src/model_tree.cpp              webassembly/src/model_tree.h
-  webassembly/src/custom_ui.cpp               webassembly/src/custom_ui.h
-  webassembly/src/image.cpp                   webassembly/src/image.h
-  webassembly/src/texture.cpp                 webassembly/src/texture.h
-  webassembly/src/toolbar.cpp                 webassembly/src/toolbar.h
+  webassembly/src/ui/widgets/custom_ui.cpp    webassembly/src/ui/widgets/custom_ui.h
+  webassembly/src/ui/widgets/image.cpp        webassembly/src/ui/widgets/image.h
+  webassembly/src/ui/widgets/texture.cpp      webassembly/src/ui/widgets/texture.h
+  webassembly/src/ui/viewer/toolbar.cpp       webassembly/src/ui/viewer/toolbar.h
+  webassembly/src/ui/viewer/viewer_window.cpp webassembly/src/ui/viewer/viewer_window.h
   webassembly/src/mesh_detail.cpp             webassembly/src/mesh_detail.h
-  webassembly/src/unv_reader.cpp              webassembly/src/unv_reader.h
+  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
   webassembly/src/common/string_utils.cpp     webassembly/src/common/string_utils.h
   webassembly/src/common/colormap.cpp         webassembly/src/common/colormap.h
   webassembly/src/mesh_group.cpp              webassembly/src/mesh_group.h
@@ -208,12 +323,16 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/infrastructure/batch_update_system.h 
   webassembly/src/atoms/infrastructure/bond_renderer.cpp
   webassembly/src/atoms/infrastructure/bond_renderer.h
+  webassembly/src/atoms/infrastructure/build_gateway_factory.cpp
+  webassembly/src/atoms/infrastructure/edit_gateway_factory.cpp
+  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.cpp
+  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.h
+  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.cpp
+  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.h
   webassembly/src/atoms/infrastructure/vtk_renderer.cpp 
   webassembly/src/atoms/infrastructure/vtk_renderer.h 
   webassembly/src/atoms/infrastructure/file_io_manager.cpp 
   webassembly/src/atoms/infrastructure/file_io_manager.h 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
   webassembly/src/atoms/domain/atom_manager.cpp 
   webassembly/src/atoms/domain/atom_manager.h 
   webassembly/src/atoms/domain/bond_manager.cpp 
@@ -224,9 +343,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/domain/element_database.h 
   webassembly/src/atoms/domain/surrounding_atom_manager.cpp
   webassembly/src/atoms/domain/surrounding_atom_manager.h
-  webassembly/src/atoms/domain/bz_plot.cpp 
-  webassembly/src/atoms/domain/bz_plot.h 
-  webassembly/src/atoms/domain/special_points.h 
   webassembly/src/atoms/domain/crystal_system.cpp
   webassembly/src/atoms/domain/crystal_system.h
   webassembly/src/atoms/domain/crystal_structure.cpp
@@ -242,13 +358,10 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/edit/bond_ui.h
   webassembly/src/ui/edit/cell_info_ui.cpp
   webassembly/src/ui/edit/cell_info_ui.h
-  webassembly/src/atoms/ui/bz_plot_ui.cpp 
-  webassembly/src/atoms/ui/bz_plot_ui.h 
   webassembly/src/atoms/ui/ui_color_utils.h
   # Charge Density 관련 파일 추가
   webassembly/src/atoms/ui/charge_density_ui.cpp
   webassembly/src/atoms/infrastructure/chgcar_parser.cpp
-  webassembly/src/atoms/infrastructure/charge_density_renderer.cpp
   webassembly/src/atoms/domain/charge_density.cpp
   # Charge Density 관련 파일 추가 v2 260617
   # POSCAR / VASP parser
@@ -257,10 +370,6 @@ add_executable(${PROJECT_NAME}
   # xsf bug fix & add iso value func. button v0.0.4 260706
   webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp
   webassembly/src/atoms/infrastructure/fdf_structure_parser.h
-  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
-  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
-  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.cpp
-  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.h
 )
 
 # Add dependencies

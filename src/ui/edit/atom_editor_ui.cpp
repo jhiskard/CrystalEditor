@@ -16,8 +16,7 @@
 #include "../../atoms/domain/atom_manager.h"
 #include "../../atoms/domain/bond_manager.h"
 #include "../../atoms/domain/cell_manager.h"
-#include "../../edit/application/atom_edit_service.h"
-#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
+#include "../../edit/application/edit_actions.h"
 #include "../../config/log_config.h"
 #include <algorithm>
 #include <unordered_map>
@@ -87,8 +86,7 @@ void AtomEditorUI::render() {
             SPDLOG_INFO("Exiting edit mode - applying changes and updating rendering");
 
             if (m_parent) {
-                ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
-                ::edit::application::AtomEditService::Apply(editGateway);
+                ::edit::application::EditActions::ApplyAtomChanges(m_parent);
             }
             hasChanges = false;
             
@@ -834,8 +832,7 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
             atom.modified = true;
         }
         if (m_parent) {
-            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
-            ::edit::application::AtomEditService::Apply(editGateway);
+            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
         }
         if (hasChanges) {
             *hasChanges = false;
@@ -883,8 +880,7 @@ void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords,
         }
 
         if (anySelected && m_parent) {
-            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
-            ::edit::application::AtomEditService::Apply(editGateway);
+            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
         }
         if (anySelected && hasChanges) {
             *hasChanges = false;

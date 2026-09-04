@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../../enum/viewer_enums.h"
-#include "../domain/camera_command.h"
+#include "camera_command.h"
 
 namespace viewer::application {
 

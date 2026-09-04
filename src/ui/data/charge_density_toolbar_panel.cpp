@@ -6,7 +6,7 @@
 
 #include "../../app.h"
 #include "../../data/application/data_actions.h"
-#include "../../icon/FontAwesome6.h"
+#include "../icons/FontAwesome6.h"
 
 #include <imgui.h>
 

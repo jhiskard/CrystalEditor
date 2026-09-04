@@ -1,17 +1,17 @@
 /**
  * @file legacy_atoms_template_edit_gateway.h
- * @brief Edit feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+ * @brief Declares the Edit port adapter for legacy AtomsTemplate.
  */
 #pragma once
 
-#include "../application/edit_atoms_gateway.h"
+#include "../../edit/application/edit_atoms_gateway.h"
 
 class AtomsTemplate;
 
-namespace edit::infrastructure {
+namespace atoms::infrastructure {
 
 /**
- * @brief Phase 6 Edit feature와 AtomsTemplate 사이의 compatibility gateway.
+ * @brief Compatibility gateway between the Edit feature and AtomsTemplate.
  */
 class LegacyAtomsTemplateEditGateway final : public edit::application::EditAtomsGateway {
 public:
@@ -27,8 +27,7 @@ public:
 private:
     AtomsTemplate& atomsTemplate() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr; ///< UI-local gateway가 사용할 optional legacy instance.
+    AtomsTemplate* m_atomsTemplate = nullptr;
 };
 
-} // namespace edit::infrastructure
-
+} // namespace atoms::infrastructure

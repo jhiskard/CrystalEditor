@@ -10,8 +10,8 @@
  * 함께 검증해야 한다.
  */
 #include "mouse_interactor_style.h"
-#include "config/log_config.h"
-#include "vtk_viewer.h"
+#include "../../config/log_config.h"
+#include "../../vtk_viewer.h"
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindowInteractor.h>

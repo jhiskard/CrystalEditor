@@ -5,7 +5,7 @@
 
 #include "about_dialog.h"
 
-#include "../../icon/FontAwesome6.h"
+#include "../icons/FontAwesome6.h"
 #include "../../platform/build_profile.h"
 
 #include <imgui.h>
@@ -62,14 +62,14 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 10-1 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
-        const char* refactoringPhase = "Phase 10-1";
-        const char* phaseTitle = "Measurement Overlay Blocker Cleanup";
-        const char* phaseStatus = "completed";
-        const char* planVersion = "Integrated Plan";
-        const char* phaseUpdated = "2026-08-27";
+        // Phase 11 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
+        const char* refactoringPhase = "Phase 11 Redefined Stage 2";
+        const char* phaseTitle = "Final Structure Cleanup P11-5";
+        const char* phaseStatus = "manual test pending";
+        const char* planVersion = "Redefined Final Structure Cleanup Plan";
+        const char* phaseUpdated = "2026-09-03";
         const char* phaseSummary =
-            "Measurement actor session and viewer overlay gateway separated";
+            "Build/Edit/Windows infrastructure teardown completed";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

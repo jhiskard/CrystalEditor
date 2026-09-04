@@ -10,7 +10,7 @@
 
 #include "../../enum/app_enums.h"
 #include "../../data/domain/data_menu_request.h"
-#include "../../utilities/domain/utilities_menu_request.h"
+#include "../../utilities/application/utilities_menu_request.h"
 #include "../../windows/application/focus_service.h"
 #include "../../windows/application/layout_preset_service.h"
 #include "../../windows/domain/window_state.h"

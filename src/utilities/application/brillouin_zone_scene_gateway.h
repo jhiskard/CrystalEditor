@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include "../domain/brillouin_zone_options.h"
+#include "../brillouin_zone/brillouin_zone_options.h"
 
 #include <string>
 

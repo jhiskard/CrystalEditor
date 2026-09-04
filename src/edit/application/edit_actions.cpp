@@ -4,13 +4,15 @@
  */
 #include "edit_actions.h"
 
+#include "atom_edit_service.h"
+#include "cell_edit_service.h"
+#include "edit_gateway_factory.h"
 #include "edit_window_controller.h"
-#include "../infrastructure/legacy_atoms_template_edit_gateway.h"
 
 namespace edit::application {
 namespace {
 
-void RequestSection(infrastructure::LegacyAtomsTemplateEditGateway& gateway, domain::EditSection section) {
+void RequestSection(EditAtomsGateway& gateway, domain::EditSection section) {
     gateway.RequestSection(section);
 }
 
@@ -24,7 +26,7 @@ void EditActions::OpenAtoms(
         requestFocus(windows::application::FocusTarget::CreatedAtoms);
     }
 
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     RequestSection(gateway, domain::EditSection::Atoms);
 }
 
@@ -36,7 +38,7 @@ void EditActions::OpenBonds(
         requestFocus(windows::application::FocusTarget::BondsManagement);
     }
 
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     RequestSection(gateway, domain::EditSection::Bonds);
 }
 
@@ -48,23 +50,33 @@ void EditActions::OpenCell(
         requestFocus(windows::application::FocusTarget::CellInformation);
     }
 
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     RequestSection(gateway, domain::EditSection::Cell);
 }
 
 void EditActions::RenderCreatedAtomsWindow(bool* openWindow) {
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     EditWindowController::RenderCreatedAtoms(gateway, openWindow);
 }
 
 void EditActions::RenderBondsManagementWindow(bool* openWindow) {
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     EditWindowController::RenderBondsManagement(gateway, openWindow);
 }
 
 void EditActions::RenderCellInformationWindow(bool* openWindow) {
-    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+    EditAtomsGateway& gateway = DefaultEditAtomsGateway();
     EditWindowController::RenderCellInformation(gateway, openWindow);
+}
+
+edit::domain::EditResult EditActions::ApplyAtomChanges(AtomsTemplate* atomsTemplate) {
+    auto gateway = MakeEditAtomsGateway(atomsTemplate);
+    return AtomEditService::Apply(*gateway);
+}
+
+edit::domain::EditResult EditActions::ApplyCellChanges(AtomsTemplate* atomsTemplate) {
+    auto gateway = MakeEditAtomsGateway(atomsTemplate);
+    return CellEditService::Apply(*gateway);
 }
 
 } // namespace edit::application

@@ -1,20 +1,17 @@
 /**
  * @file legacy_atoms_template_build_gateway.h
- * @brief Build feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+ * @brief Declares the Build port adapter for legacy AtomsTemplate.
  */
 #pragma once
 
-#include "../application/build_atoms_gateway.h"
+#include "../../build/application/build_atoms_gateway.h"
 
 class AtomsTemplate;
 
-namespace build::infrastructure {
+namespace atoms::infrastructure {
 
 /**
- * @brief Phase 6 Build feature와 AtomsTemplate 사이의 compatibility gateway.
- *
- * @details singleton 접근과 legacy enum 변환을 이 infrastructure 경계에 모아 App/application layer가
- * AtomsTemplate concrete API를 직접 알지 않도록 한다.
+ * @brief Compatibility gateway between the Build feature and AtomsTemplate.
  */
 class LegacyAtomsTemplateBuildGateway final : public build::application::BuildAtomsGateway {
 public:
@@ -34,8 +31,7 @@ public:
 private:
     AtomsTemplate& atomsTemplate() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr; ///< UI-local gateway가 사용할 optional legacy instance.
+    AtomsTemplate* m_atomsTemplate = nullptr;
 };
 
-} // namespace build::infrastructure
-
+} // namespace atoms::infrastructure

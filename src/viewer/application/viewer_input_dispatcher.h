@@ -7,8 +7,8 @@
  */
 #pragma once
 
-#include "../domain/picking_result.h"
-#include "../domain/screen_rect.h"
+#include "../../common/picking_result.h"
+#include "../../common/screen_rect.h"
 
 namespace viewer::application {
 

@@ -11,11 +11,9 @@
  */
 #include "periodic_table_ui.h"
 #include "../../atoms/ui/ui_color_utils.h"
-#include "../../atoms/atoms_template.h"
 #include "../../atoms/domain/element_database.h"
 #include "../../atoms/domain/cell_manager.h"
-#include "../../build/application/build_service.h"
-#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
+#include "../../build/application/build_actions.h"
 #include "../../config/log_config.h"
 #include <cstdio>
 
@@ -347,8 +345,7 @@ void PeriodicTableUI::renderSelectedElementDetails() {
     
     // Cell이 없는 경우 체크박스 비활성화
     // fractional 좌표는 unit cell matrix가 있어야 Cartesian 좌표로 변환할 수 있다.
-    ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
-    bool hasCellInfo = buildGateway.HasUnitCell();
+    bool hasCellInfo = ::build::application::BuildActions::HasUnitCell(m_parent);
     
     if (!hasCellInfo) {
         ImGui::BeginDisabled();
@@ -391,8 +388,8 @@ void PeriodicTableUI::renderSelectedElementDetails() {
                 cellInfo.matrix);
             
             // Phase 6 책임 분리: atom 생성 side effect는 BuildService와 legacy gateway를 거쳐 보존한다.
-            ::build::application::BuildService::CreateAtom(
-                buildGateway,
+            ::build::application::BuildActions::CreateAtom(
+                m_parent,
                 element->symbol.c_str(),
                 element->defaultColor,
                 element->covalentRadius,
@@ -409,8 +406,8 @@ void PeriodicTableUI::renderSelectedElementDetails() {
         
         if (ImGui::Button("Add to Structure")) {
             // Phase 6 책임 분리: 입력값은 이미 Cartesian 좌표이므로 변환 없이 gateway에 전달한다.
-            ::build::application::BuildService::CreateAtom(
-                buildGateway,
+            ::build::application::BuildActions::CreateAtom(
+                m_parent,
                 element->symbol.c_str(),
                 element->defaultColor,
                 element->covalentRadius,

@@ -18,10 +18,13 @@
 #include "data/application/data_actions.h"
 #include "edit/application/edit_actions.h"
 #include "file/application/file_actions.h"
+#include "file/infrastructure/legacy_file_action_handlers.h"
 #include "measurement/application/measurement_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
 #include "utilities/application/utilities_actions.h"
 #include "ui/app_shell/dockspace_shell.h"
+#include "ui/app_shell/focus_shell.h"
+#include "ui/app_shell/layout_preset_shell.h"
 #include "ui/dialogs/about_dialog.h"
 #include "ui/dialogs/progress_popup.h"
 #include "ui/menu/main_menu_bar.h"
@@ -124,6 +127,7 @@ ImVec2 sizeOf(const windows::application::WindowGeometry& geometry) {
  */
 App::App() {
     initLogger();
+    file::infrastructure::InstallLegacyFileActionHandlers();
 }
 
 /**
@@ -362,9 +366,8 @@ void App::renderDockSpaceAndMenu() {
     // Phase 4 책임 분리: DockSpace 생성과 layout preset 적용을 각각 shell/service로 위임한다.
     const ui::app_shell::DockspaceFrame dockspaceFrame =
         ui::app_shell::DockspaceShell::Begin(m_bFullDockSpace);
-    windows::application::LayoutPresetService::ApplyPendingLayout(
-        dockspaceFrame.dockspaceId,
-        dockspaceFrame.dockspaceFlags,
+    ui::app_shell::LayoutPresetShell::ApplyPendingLayout(
+        dockspaceFrame,
         m_PendingLayoutPreset,
         m_WindowState,
         m_ShouldApplyInitialLayout,
@@ -607,10 +610,10 @@ void App::renderImGuiWindows() {
         --m_ResetWindowGeometryPassesRemaining;
     }
 
-    windows::application::FocusService::ApplyModelTreeFocusRequest(
+    ui::app_shell::FocusShell::ApplyModelTreeFocusRequest(
         m_RequestModelTreeFocus,
         m_WindowState);
-    windows::application::FocusService::ApplyPendingFocus(
+    ui::app_shell::FocusShell::ApplyPendingFocus(
         m_FocusRequestState,
         m_WindowState);
 }

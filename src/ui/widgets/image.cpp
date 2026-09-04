@@ -8,7 +8,7 @@
  * @warning STB_IMAGE_IMPLEMENTATION은 하나의 translation unit에서만 정의되어야 한다.
  */
 #include "image.h"
-#include "config/log_config.h"
+#include "../../config/log_config.h"
 
 // stb_image
 #define STB_IMAGE_IMPLEMENTATION

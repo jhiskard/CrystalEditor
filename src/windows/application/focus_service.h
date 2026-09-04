@@ -3,7 +3,7 @@
  * @brief App menu와 layout에서 요청하는 window focus 재시도 상태를 관리한다.
  *
  * @details Phase 4 책임 분리로 focus target enum, retry count, window title mapping을
- * App 구현부 밖으로 이동한다. Header는 ImGui concrete type을 노출하지 않는다.
+ * App 구현부 밖으로 이동한다. Header는 UI toolkit concrete type을 노출하지 않는다.
  */
 #pragma once
 
@@ -59,7 +59,7 @@ public:
     /**
      * @brief WindowId에 대응하는 기존 ImGui window title을 반환한다.
      *
-     * @warning 반환 문자열은 DockBuilder, focus, window render title 계약과 연결된다.
+     * @warning 반환 문자열은 layout, focus, window render title 계약과 연결된다.
      */
     static const char* WindowTitle(windows::domain::WindowId id);
 
@@ -76,18 +76,20 @@ public:
         const windows::domain::WindowState& windowState);
 
     /**
-     * @brief pending focus 요청이 있으면 기존 retry 규칙대로 ImGui focus를 적용한다.
+     * @brief pending focus 요청이 있으면 기존 retry 규칙대로 focus 대상 title을 소비한다.
      *
-     * @return focus 처리 후 아직 pending 상태가 남아 있으면 true.
+     * @return 이번 frame에 focus를 적용할 window title. 없으면 nullptr.
      */
-    static bool ApplyPendingFocus(
+    static const char* ConsumePendingFocusTarget(
         FocusRequestState& state,
         const windows::domain::WindowState& windowState);
 
     /**
-     * @brief layout preset에서 예약한 Model Tree focus 요청을 처리한다.
+     * @brief layout preset에서 예약한 Model Tree focus 요청 title을 소비한다.
+     *
+     * @return 이번 frame에 focus를 적용할 window title. 없으면 nullptr.
      */
-    static void ApplyModelTreeFocusRequest(
+    static const char* ConsumeModelTreeFocusRequest(
         bool& requestModelTreeFocus,
         const windows::domain::WindowState& windowState);
 };

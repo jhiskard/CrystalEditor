@@ -17,19 +17,19 @@
 #include "enum/font_icon_enums.h"
 
 // Font icons
-#include "icon/FontAwesome6.h"
-#include "icon/FontAwesome6Brands.h"
-#include "icon/FontAwesome5.h"
-#include "icon/FontAwesome5Brands.h"
-#include "icon/FontAwesome4.h"
-#include "icon/CodIcons.h"
-#include "icon/FontAudio.h"
-#include "icon/ForkAwesome.h"
-#include "icon/Kenney.h"
-#include "icon/Lucide.h"
-#include "icon/MaterialDesign.h"
-#include "icon/MaterialDesignIcons.h"
-#include "icon/MaterialSymbols.h"
+#include "ui/icons/FontAwesome6.h"
+#include "ui/icons/FontAwesome6Brands.h"
+#include "ui/icons/FontAwesome5.h"
+#include "ui/icons/FontAwesome5Brands.h"
+#include "ui/icons/FontAwesome4.h"
+#include "ui/icons/CodIcons.h"
+#include "ui/icons/FontAudio.h"
+#include "ui/icons/ForkAwesome.h"
+#include "ui/icons/Kenney.h"
+#include "ui/icons/Lucide.h"
+#include "ui/icons/MaterialDesign.h"
+#include "ui/icons/MaterialDesignIcons.h"
+#include "ui/icons/MaterialSymbols.h"
 
 // Standard library
 #include <unordered_map>

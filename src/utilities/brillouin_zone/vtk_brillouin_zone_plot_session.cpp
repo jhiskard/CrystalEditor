@@ -4,7 +4,7 @@
  */
 #include "vtk_brillouin_zone_plot_session.h"
 
-#include "../domain/special_points.h"
+#include "special_points.h"
 #include "../../config/log_config.h"
 #include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
 

@@ -14,12 +14,13 @@
 #include "../../atoms/domain/crystal_system.h"
 #include "../../atoms/domain/atom_manager.h"
 #include "../../atoms/domain/cell_manager.h"
-#include "../../build/application/build_service.h"
+#include "../../build/application/build_actions.h"
 #include "../../build/domain/bravais_lattice_command.h"
-#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
-#include "../common/ui_metrics.h"
+#include "../widgets/ui_metrics.h"
 #include "../../config/log_config.h"
-#include "../../atoms/atoms_template.h"
+
+#include <imgui.h>
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -468,9 +469,8 @@ void BravaisLatticeUI::onLatticeSelected(int latticeIndex) {
         }
 
         // Phase 6 책임 분리: 위험이 없으면 기존 atom fractional 좌표를 유지한 채 gateway에 적용을 위임한다.
-        ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
-        ::build::application::BuildService::ApplyBravaisLattice(
-            buildGateway,
+        ::build::application::BuildActions::ApplyBravaisLattice(
+            m_parent,
             ::build::domain::BravaisLatticeCommand{type, m_latticeParams[latticeIndex], true});
     }
 }
@@ -507,9 +507,8 @@ void BravaisLatticeUI::renderOverlapWarningPopup() {
         if (ImGui::Button("Clear Existing Atoms")) {
             if (m_parent) {
                 auto type = static_cast<atoms::domain::BravaisLatticeType>(m_pendingLatticeIndex);
-                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
-                ::build::application::BuildService::ApplyBravaisLattice(
-                    buildGateway,
+                ::build::application::BuildActions::ApplyBravaisLattice(
+                    m_parent,
                     ::build::domain::BravaisLatticeCommand{
                         type,
                         m_latticeParams[m_pendingLatticeIndex],
@@ -527,9 +526,8 @@ void BravaisLatticeUI::renderOverlapWarningPopup() {
         if (ImGui::Button("Keep Existing Atoms")) {
             if (m_parent) {
                 auto type = static_cast<atoms::domain::BravaisLatticeType>(m_pendingLatticeIndex);
-                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
-                ::build::application::BuildService::ApplyBravaisLattice(
-                    buildGateway,
+                ::build::application::BuildActions::ApplyBravaisLattice(
+                    m_parent,
                     ::build::domain::BravaisLatticeCommand{
                         type,
                         m_latticeParams[m_pendingLatticeIndex],

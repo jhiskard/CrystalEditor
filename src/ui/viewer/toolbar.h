@@ -6,7 +6,7 @@
  * mesh display mode, projection mode, camera reset/alignment, boundary atoms toggle,
  * charge density animation, arrow-key camera rotation step을 버튼/입력 위젯으로 제공한다.
  * 실제 mesh actor property 변경, camera 계산, charge density 데이터 갱신은 MeshManager,
- * ViewerActions, AtomsTemplate, DataActions에 위임한다.
+ * ViewerActions, DataActions에 위임한다.
  *
  * @warning 버튼을 추가하거나 mode enum을 확장할 때는 icon resource, Texture 생성,
  * tooltip, 고정 버튼 크기, 작은 Viewer 창에서의 겹침 여부, 호출 대상의 RequestRender()
@@ -17,7 +17,7 @@
 #include "../../macro/singleton_macro.h"
 #include "../../enum/toolbar_enums.h"
 #include "../../enum/viewer_enums.h"
-#include "../../texture.h"
+#include "../widgets/texture.h"
 
 // Standard library
 #include <cstdint>
@@ -50,7 +50,7 @@ public:
      * 상단 main toolbar와 하단 arrow rotation step toolbar를 별도 child window로 그린다.
      *
      * @pre Viewer window 내부에서 호출되어 ImGui current window가 Viewer여야 한다.
-     * @post 버튼 클릭에 따라 MeshManager, ViewerActions, AtomsTemplate, DataActions 상태가
+     * @post 버튼 클릭에 따라 MeshManager, ViewerActions, DataActions 상태가
      * 즉시 변경될 수 있다.
      */
     void Render(const ImVec2& viewerContentSize);
@@ -101,7 +101,7 @@ private:
     /**
      * @brief boundary atoms 표시 상태를 즉시 토글하는 quick button을 렌더링한다.
      *
-     * @post AtomsTemplate::SetBoundaryAtomsEnabled()가 호출될 수 있다.
+     * @post ViewerActions boundary atoms bridge가 호출될 수 있다.
      */
     void renderBoundaryAtomsQuickButton();
 

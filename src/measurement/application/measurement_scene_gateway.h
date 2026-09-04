@@ -6,8 +6,8 @@
 
 #include "../domain/measurement_item.h"
 #include "../domain/measurement_mode.h"
-#include "../../viewer/domain/picking_result.h"
-#include "../../viewer/domain/screen_rect.h"
+#include "../../common/picking_result.h"
+#include "../../common/screen_rect.h"
 
 #include <cstdint>
 #include <vector>

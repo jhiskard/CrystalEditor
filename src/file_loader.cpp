@@ -13,7 +13,7 @@
 #include "vtk_viewer.h"
 #include "app.h"
 #include "common/string_utils.h"
-#include "unv_reader.h"
+#include "mesh/infrastructure/unv_reader.h"
 #include "atoms/atoms_template.h"
 #include "atoms/infrastructure/file_io_manager.h"
 #include "atoms/domain/atom_manager.h"
@@ -21,6 +21,7 @@
 #include "file/application/structure_export_coordinator.h"
 #include "file/application/structure_import_coordinator.h"
 #include "file/infrastructure/host_import_bridge.h"
+#include "file/infrastructure/legacy_structure_export_scene_gateway.h"
 #include "ui/file/export_warning_dialog.h"
 #include "ui/file/structure_import_dialogs.h"
 
@@ -2082,7 +2083,11 @@ void FileLoader::ExportStructure(ExportFormat format) {
         return;
     }
 
-    const auto result = file::application::StructureExportCoordinator::ExportStructure({domainFormat});
+    file::infrastructure::LegacyStructureExportSceneGateway sceneGateway;
+    const auto result =
+        file::application::StructureExportCoordinator::ExportStructure(
+            {domainFormat},
+            sceneGateway);
     if (result.warningShown) {
         m_ExportWarningText = result.warningText;
         m_ShowExportWarningPopup = true;
@@ -2090,7 +2095,9 @@ void FileLoader::ExportStructure(ExportFormat format) {
 }
 
 void FileLoader::IntegrateXSF() {
-    const auto result = file::application::StructureExportCoordinator::IntegrateXsf();
+    file::infrastructure::LegacyStructureExportSceneGateway sceneGateway;
+    const auto result =
+        file::application::StructureExportCoordinator::IntegrateXsf(sceneGateway);
     if (result.warningShown) {
         m_ExportWarningText = result.warningText;
         m_ShowExportWarningPopup = true;

@@ -6,6 +6,7 @@
 
 #include "viewer_camera_service.h"
 #include "viewer_gateway_factory.h"
+#include "../../atoms/atoms_template.h"
 
 namespace viewer::application {
 namespace {
@@ -46,6 +47,14 @@ float ViewerActions::GetArrowRotateStepDeg() {
 
 void ViewerActions::SetArrowRotateStepDeg(float stepDeg) {
     ViewerCameraService::SetArrowRotateStepDeg(CameraGateway(), stepDeg);
+}
+
+bool ViewerActions::IsBoundaryAtomsEnabled() {
+    return AtomsTemplate::Instance().isSurroundingsVisible();
+}
+
+void ViewerActions::SetBoundaryAtomsEnabled(bool enabled) {
+    AtomsTemplate::Instance().SetBoundaryAtomsEnabled(enabled);
 }
 
 } // namespace viewer::application

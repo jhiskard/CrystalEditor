@@ -9,6 +9,7 @@
 
 #include "../domain/export_request.h"
 
+#include <cstdint>
 #include <string>
 
 namespace file::application {
@@ -22,6 +23,27 @@ struct StructureExportResult {
 };
 
 /**
+ * @brief export 대상 단일 structure 선택값.
+ */
+struct StructureSelection {
+    int32_t id = -1;
+    std::string name;
+};
+
+struct ExportData;
+
+/**
+ * @brief Structure export use case가 scene snapshot을 얻기 위한 port.
+ */
+class StructureExportSceneGateway {
+public:
+    virtual ~StructureExportSceneGateway() = default;
+
+    virtual bool ResolveSingleStructure(StructureSelection& out) const = 0;
+    virtual bool CollectExportData(const StructureSelection& selection, ExportData& out) const = 0;
+};
+
+/**
  * @brief 현재 scene의 단일 structure를 text export 또는 integrate host bridge로 전달한다.
  */
 class StructureExportCoordinator {
@@ -29,12 +51,15 @@ public:
     /**
      * @brief XSF/CIF/MOL export를 수행하고 host 저장 bridge로 전달한다.
      */
-    static StructureExportResult ExportStructure(file::domain::ExportRequest request);
+    static StructureExportResult ExportStructure(
+        file::domain::ExportRequest request,
+        const StructureExportSceneGateway& sceneGateway);
 
     /**
      * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
      */
-    static StructureExportResult IntegrateXsf();
+    static StructureExportResult IntegrateXsf(
+        const StructureExportSceneGateway& sceneGateway);
 };
 
 } // namespace file::application

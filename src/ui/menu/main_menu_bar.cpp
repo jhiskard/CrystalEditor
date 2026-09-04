@@ -9,7 +9,7 @@
 #include "../data/data_menu_mapper.h"
 #include "../utilities/utilities_menu_mapper.h"
 #include "menu_visibility_policy.h"
-#include "../../icon/FontAwesome6.h"
+#include "../icons/FontAwesome6.h"
 
 #include <imgui.h>
 

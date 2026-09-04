@@ -11,7 +11,7 @@
  */
 #pragma once
 
-#include "macro/ptr_macro.h"
+#include "../../macro/ptr_macro.h"
 
 // Standard library
 #include <memory>

@@ -1,12 +1,12 @@
 /**
  * @file legacy_atoms_template_edit_gateway.cpp
- * @brief Edit legacy AtomsTemplate gateway 구현.
+ * @brief Implements the Edit adapter for legacy AtomsTemplate.
  */
 #include "legacy_atoms_template_edit_gateway.h"
 
-#include "../../atoms/atoms_template.h"
+#include "../atoms_template.h"
 
-namespace edit::infrastructure {
+namespace atoms::infrastructure {
 
 LegacyAtomsTemplateEditGateway::LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate)
     : m_atomsTemplate(atomsTemplate) {}
@@ -49,5 +49,4 @@ void LegacyAtomsTemplateEditGateway::ApplyCellChanges() {
     atomsTemplate().applyCellChanges();
 }
 
-} // namespace edit::infrastructure
-
+} // namespace atoms::infrastructure

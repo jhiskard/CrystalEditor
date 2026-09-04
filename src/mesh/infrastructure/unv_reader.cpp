@@ -6,11 +6,11 @@
  * `.unv` 로딩 경로가 `UnvReader`를 생성해 파일 파싱 결과를 `MeshManager`로 전달한다.
  */
 #include "unv_reader.h"
-#include "config/log_config.h"
-#include "app.h"
-#include "common/string_utils.h"
-#include "mesh_group.h"
-#include "vtk_viewer.h"  // Test
+#include "../../config/log_config.h"
+#include "../../app.h"
+#include "../../common/string_utils.h"
+#include "../../mesh_group.h"
+#include "../../vtk_viewer.h"  // Test
 #include <vtkVertexGlyphFilter.h>  // Test
 #include <vtkPolyDataMapper.h>  // Test
 #include <vtkActor.h>  // Test

@@ -5,7 +5,7 @@
 #include "viewer_window.h"
 
 #include "toolbar.h"
-#include "../../icon/FontAwesome6.h"
+#include "../icons/FontAwesome6.h"
 #include "../../viewer/application/viewer_input_dispatcher.h"
 
 #include <cstdint>

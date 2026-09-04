@@ -7,8 +7,8 @@
  */
 #pragma once
 
-#include "../domain/brillouin_zone_calculator.h"
-#include "../domain/brillouin_zone_cell_info.h"
+#include "brillouin_zone_calculator.h"
+#include "brillouin_zone_cell_info.h"
 
 #include <array>
 #include <map>

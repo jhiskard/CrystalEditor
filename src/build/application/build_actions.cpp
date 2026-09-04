@@ -4,10 +4,10 @@
  */
 #include "build_actions.h"
 
+#include "build_gateway_factory.h"
 #include "build_service.h"
 #include "build_window_controller.h"
 #include "../domain/build_section.h"
-#include "../infrastructure/legacy_atoms_template_build_gateway.h"
 
 namespace build::application {
 
@@ -19,7 +19,7 @@ void BuildActions::OpenAddAtoms(
         requestFocus(windows::application::FocusTarget::PeriodicTable);
     }
 
-    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+    BuildAtomsGateway& gateway = DefaultBuildAtomsGateway();
     BuildService::RequestSection(gateway, domain::BuildSection::AddAtoms);
 }
 
@@ -31,18 +31,40 @@ void BuildActions::OpenBravaisLatticeTemplates(
         requestFocus(windows::application::FocusTarget::CrystalTemplates);
     }
 
-    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+    BuildAtomsGateway& gateway = DefaultBuildAtomsGateway();
     BuildService::RequestSection(gateway, domain::BuildSection::BravaisLatticeTemplates);
 }
 
 void BuildActions::RenderPeriodicTableWindow(bool* openWindow) {
-    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+    BuildAtomsGateway& gateway = DefaultBuildAtomsGateway();
     BuildWindowController::RenderPeriodicTable(gateway, openWindow);
 }
 
 void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
-    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+    BuildAtomsGateway& gateway = DefaultBuildAtomsGateway();
     BuildWindowController::RenderCrystalTemplates(gateway, openWindow);
+}
+
+bool BuildActions::HasUnitCell(AtomsTemplate* atomsTemplate) {
+    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+    return gateway->HasUnitCell();
+}
+
+build::domain::BuildResult BuildActions::CreateAtom(
+    AtomsTemplate* atomsTemplate,
+    const char* symbol,
+    const atoms::domain::Color4f& color,
+    float radius,
+    const float position[3]) {
+    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+    return BuildService::CreateAtom(*gateway, symbol, color, radius, position);
+}
+
+build::domain::BuildResult BuildActions::ApplyBravaisLattice(
+    AtomsTemplate* atomsTemplate,
+    const build::domain::BravaisLatticeCommand& command) {
+    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+    return BuildService::ApplyBravaisLattice(*gateway, command);
 }
 
 } // namespace build::application

@@ -22,6 +22,8 @@ public:
     static void AlignCameraToIcellAxis(int axisIndex);
     static float GetArrowRotateStepDeg();
     static void SetArrowRotateStepDeg(float stepDeg);
+    static bool IsBoundaryAtomsEnabled();
+    static void SetBoundaryAtomsEnabled(bool enabled);
 };
 
 } // namespace viewer::application

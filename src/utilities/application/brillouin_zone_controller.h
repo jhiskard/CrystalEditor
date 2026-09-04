@@ -8,10 +8,10 @@
  */
 #pragma once
 
-#include "../domain/brillouin_zone_calculator.h"
-#include "../domain/brillouin_zone_cell_info.h"
-#include "../domain/brillouin_zone_options.h"
-#include "../../viewer/domain/camera_state.h"
+#include "../brillouin_zone/brillouin_zone_calculator.h"
+#include "../brillouin_zone/brillouin_zone_cell_info.h"
+#include "../brillouin_zone/brillouin_zone_options.h"
+#include "../../viewer/application/camera_state.h"
 
 #include <string>
 

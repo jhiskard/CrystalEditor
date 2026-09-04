@@ -12,8 +12,7 @@
 #include "cell_info_ui.h"
 #include "../../atoms/atoms_template.h"
 #include "../../atoms/domain/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
-#include "../../edit/application/cell_edit_service.h"
-#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
+#include "../../edit/application/edit_actions.h"
 #include "../../config/log_config.h"
 #include <cstdio>  // snprintf
 
@@ -33,8 +32,7 @@ void CellInfoUI::applyCellChangesOnEditEnd() {
     }
 
     // Phase 6 책임 분리: 실제 cell 적용은 EditService와 legacy gateway를 거쳐 기존 계약을 보존한다.
-    ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
-    ::edit::application::CellEditService::Apply(editGateway);
+    ::edit::application::EditActions::ApplyCellChanges(m_parent);
 }
 
 void CellInfoUI::render() {

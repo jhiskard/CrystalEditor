@@ -69,15 +69,11 @@ namespace atoms {
         enum class BravaisLatticeType;
         struct BravaisParameters;
     } // namespace domain
+    namespace infrastructure {
+        class LegacyAtomsTemplateBuildGateway;
+        class LegacyAtomsTemplateEditGateway;
+    } // namespace infrastructure
 } // namespace atoms
-
-namespace build::infrastructure {
-    class LegacyAtomsTemplateBuildGateway;
-} // namespace build::infrastructure
-
-namespace edit::infrastructure {
-    class LegacyAtomsTemplateEditGateway;
-} // namespace edit::infrastructure
 
 namespace measurement::infrastructure {
     class VtkMeasurementOverlaySession;
@@ -1645,8 +1641,8 @@ private:
     friend class atoms::infrastructure::BatchUpdateSystem;
     friend class atoms::infrastructure::VTKRenderer;
     friend class atoms::infrastructure::FileIOManager;  ///< FileIOManager가 structure 초기화 helper에 접근한다.
-    friend class build::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Phase 6 Build gateway가 legacy 적용 API를 위임한다.
-    friend class edit::infrastructure::LegacyAtomsTemplateEditGateway; ///< Phase 6 Edit gateway가 legacy apply API를 위임한다.
+    friend class atoms::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Build gateway가 legacy 적용 API를 위임한다.
+    friend class atoms::infrastructure::LegacyAtomsTemplateEditGateway; ///< Edit gateway가 legacy apply API를 위임한다.
     friend class ui::build::PeriodicTableUI;
     friend class ui::build::BravaisLatticeUI;
     friend class ui::edit::AtomEditorUI;

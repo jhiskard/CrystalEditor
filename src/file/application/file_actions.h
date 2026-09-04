@@ -7,13 +7,32 @@
  */
 #pragma once
 
+#include "../domain/structure_export_format.h"
+
+#include <functional>
+
 namespace file::application {
+
+/**
+ * @brief File action facade가 호출할 application-level handler 묶음.
+ */
+struct FileActionHandlers {
+    std::function<void()> requestOpenStructureImport;
+    std::function<void(file::domain::StructureExportFormat)> exportStructure;
+    std::function<void()> integrateXsf;
+    std::function<void()> renderFileDialogs;
+};
 
 /**
  * @brief File menu action facade.
  */
 class FileActions {
 public:
+    /**
+     * @brief composition root 또는 infrastructure adapter가 concrete handler를 설치한다.
+     */
+    static void Configure(FileActionHandlers handlers);
+
     /**
      * @brief browser/host structure import 요청을 시작한다.
      */

@@ -1,13 +1,11 @@
 /**
  * @file focus_service.cpp
- * @brief FocusService의 title mapping과 ImGui focus 적용을 구현한다.
+ * @brief FocusService의 title mapping과 focus retry state 계산을 구현한다.
  */
 
 #include "focus_service.h"
 
-#include "../../icon/FontAwesome6.h"
-
-#include <imgui.h>
+#include "../../ui/icons/FontAwesome6.h"
 
 namespace windows::application {
 
@@ -113,11 +111,11 @@ bool FocusService::IsTargetVisible(
     return false;
 }
 
-bool FocusService::ApplyPendingFocus(
+const char* FocusService::ConsumePendingFocusTarget(
     FocusRequestState& state,
     const windows::domain::WindowState& windowState) {
     if (state.target == FocusTarget::None || state.passesRemaining <= 0) {
-        return false;
+        return nullptr;
     }
 
     const char* targetWindowName = nullptr;
@@ -126,7 +124,6 @@ bool FocusService::ApplyPendingFocus(
     }
 
     if (targetWindowName != nullptr) {
-        ImGui::SetWindowFocus(targetWindowName);
         --state.passesRemaining;
     }
     else {
@@ -137,18 +134,18 @@ bool FocusService::ApplyPendingFocus(
         state.target = FocusTarget::None;
     }
 
-    return state.target != FocusTarget::None;
+    return targetWindowName;
 }
 
-void FocusService::ApplyModelTreeFocusRequest(
+const char* FocusService::ConsumeModelTreeFocusRequest(
     bool& requestModelTreeFocus,
     const windows::domain::WindowState& windowState) {
     if (!requestModelTreeFocus || !windowState.modelTree) {
-        return;
+        return nullptr;
     }
 
-    ImGui::SetWindowFocus(WindowTitle(windows::domain::WindowId::ModelTree));
     requestModelTreeFocus = false;
+    return WindowTitle(windows::domain::WindowId::ModelTree);
 }
 
 } // namespace windows::application

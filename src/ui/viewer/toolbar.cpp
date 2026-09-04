@@ -3,7 +3,7 @@
  * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
  *
  * @details Toolbar는 Viewer host render path에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
- * 버튼 클릭은 MeshManager, ViewerActions, AtomsTemplate, DataActions 호출로 이어진다.
+ * 버튼 클릭은 MeshManager, ViewerActions, DataActions 호출로 이어진다.
  * 이 파일은 UI 배치와 입력 위젯 연결만 담당하고, 실제 mesh property 변경, camera 계산,
  * charge density isosurface 갱신은 각 대상 모듈에 위임한다.
  *
@@ -14,14 +14,13 @@
 #include "toolbar.h"
 #include "../../config/log_config.h"
 #include "../../app.h"
-#include "../../atoms/atoms_template.h"
 #include "../../atoms/domain/cell_manager.h"
 #include "../../data/application/data_actions.h"
 #include "../../utilities/application/utilities_actions.h"
 #include "../../mesh_manager.h"
 #include "../../viewer/application/viewer_actions.h"
-#include "../../icon/FontAwesome6.h"
-#include "../common/ui_metrics.h"
+#include "../icons/FontAwesome6.h"
+#include "../widgets/ui_metrics.h"
 
 // ImGui
 #include <imgui.h>
@@ -141,8 +140,8 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
 }
 
 void Toolbar::renderBoundaryAtomsQuickButton() {
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    const bool boundaryAtomsEnabled = atomsTemplate.isSurroundingsVisible();
+    const bool boundaryAtomsEnabled =
+        viewer::application::ViewerActions::IsBoundaryAtomsEnabled();
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
     if (boundaryAtomsEnabled) {
@@ -157,7 +156,7 @@ void Toolbar::renderBoundaryAtomsQuickButton() {
         ? ICON_FA6_BORDER_ALL
         : ICON_FA6_BORDER_NONE;
     if (ImGui::Button(iconLabel, ImVec2(46.0f, 46.0f))) {
-        atomsTemplate.SetBoundaryAtomsEnabled(!boundaryAtomsEnabled);
+        viewer::application::ViewerActions::SetBoundaryAtomsEnabled(!boundaryAtomsEnabled);
     }
 
     if (boundaryAtomsEnabled) {

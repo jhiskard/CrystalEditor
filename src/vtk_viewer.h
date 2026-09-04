@@ -15,7 +15,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "macro/singleton_macro.h"
-#include "mouse_interactor_style.h"
+#include "viewer/infrastructure/mouse_interactor_style.h"
 #include "enum/viewer_enums.h"
 #include "viewer/infrastructure/vtk_scene_gateway.h"
 

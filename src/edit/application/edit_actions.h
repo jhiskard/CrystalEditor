@@ -6,8 +6,11 @@
 
 #include "../../windows/application/focus_service.h"
 #include "../../windows/domain/window_state.h"
+#include "../domain/edit_result.h"
 
 #include <functional>
+
+class AtomsTemplate;
 
 namespace edit::application {
 
@@ -33,7 +36,9 @@ public:
     static void RenderCreatedAtomsWindow(bool* openWindow);
     static void RenderBondsManagementWindow(bool* openWindow);
     static void RenderCellInformationWindow(bool* openWindow);
+
+    static edit::domain::EditResult ApplyAtomChanges(AtomsTemplate* atomsTemplate);
+    static edit::domain::EditResult ApplyCellChanges(AtomsTemplate* atomsTemplate);
 };
 
 } // namespace edit::application
-

@@ -13,7 +13,7 @@
 #include "font_manager.h"
 #include "ui/viewer/toolbar.h"
 #include "ui/viewer/viewer_window.h"
-#include "ui/common/ui_metrics.h"
+#include "ui/widgets/ui_metrics.h"
 #include "mesh_manager.h"
 #include "viewer/application/viewer_input_dispatcher.h"
 

@@ -8,8 +8,8 @@
  */
 #pragma once
 
-#include "macro/ptr_macro.h"
-#include "mesh_group.h"
+#include "../../macro/ptr_macro.h"
+#include "../../mesh_group.h"
 
 // Standard library
 #include <string>

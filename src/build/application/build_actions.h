@@ -6,8 +6,13 @@
 
 #include "../../windows/application/focus_service.h"
 #include "../../windows/domain/window_state.h"
+#include "../../atoms/domain/color.h"
+#include "../domain/bravais_lattice_command.h"
+#include "../domain/build_result.h"
 
 #include <functional>
+
+class AtomsTemplate;
 
 namespace build::application {
 
@@ -31,7 +36,19 @@ public:
 
     static void RenderPeriodicTableWindow(bool* openWindow);
     static void RenderCrystalTemplatesWindow(bool* openWindow);
+
+    static bool HasUnitCell(AtomsTemplate* atomsTemplate);
+
+    static build::domain::BuildResult CreateAtom(
+        AtomsTemplate* atomsTemplate,
+        const char* symbol,
+        const atoms::domain::Color4f& color,
+        float radius,
+        const float position[3]);
+
+    static build::domain::BuildResult ApplyBravaisLattice(
+        AtomsTemplate* atomsTemplate,
+        const build::domain::BravaisLatticeCommand& command);
 };
 
 } // namespace build::application
-

@@ -1,12 +1,12 @@
 /**
  * @file legacy_atoms_template_build_gateway.cpp
- * @brief Build legacy AtomsTemplate gateway 구현.
+ * @brief Implements the Build adapter for legacy AtomsTemplate.
  */
 #include "legacy_atoms_template_build_gateway.h"
 
-#include "../../atoms/atoms_template.h"
+#include "../atoms_template.h"
 
-namespace build::infrastructure {
+namespace atoms::infrastructure {
 
 LegacyAtomsTemplateBuildGateway::LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate)
     : m_atomsTemplate(atomsTemplate) {}
@@ -49,8 +49,10 @@ void LegacyAtomsTemplateBuildGateway::CreateAtom(
 
 void LegacyAtomsTemplateBuildGateway::ApplyBravaisLattice(
     const build::domain::BravaisLatticeCommand& command) {
-    atomsTemplate().setBravaisLattice(command.type, command.parameters, command.preserveExistingAtoms);
+    atomsTemplate().setBravaisLattice(
+        command.type,
+        command.parameters,
+        command.preserveExistingAtoms);
 }
 
-} // namespace build::infrastructure
-
+} // namespace atoms::infrastructure
