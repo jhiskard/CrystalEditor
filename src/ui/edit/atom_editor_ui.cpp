@@ -11,12 +11,12 @@
  * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
  */
 #include "atom_editor_ui.h"
-#include "../../atoms/ui/ui_color_utils.h"
 #include "../../atoms/atoms_template.h"
 #include "../../atoms/domain/atom_manager.h"
 #include "../../atoms/domain/bond_manager.h"
 #include "../../atoms/domain/cell_manager.h"
 #include "../../edit/application/edit_actions.h"
+#include "../widgets/ui_color_utils.h"
 #include "../../config/log_config.h"
 #include <algorithm>
 #include <unordered_map>
@@ -275,14 +275,14 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
 
             ImGui::TableSetColumnIndex(nextColumnIndex + 1);
 
-            ImVec4 bgColor = atoms::ui::ToImVec4(atom->color);
+            ImVec4 bgColor = ui::widgets::ToImVec4(atom->color);
             if (!isOriginal) {
                 bgColor.x *= 0.7f;
                 bgColor.y *= 0.7f;
                 bgColor.z *= 0.7f;
             }
             bgColor.w = 0.3f;
-            ImVec4 textColor = atoms::ui::GetContrastTextColor(bgColor);
+            ImVec4 textColor = ui::widgets::GetContrastTextColor(bgColor);
             
             ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, ImGui::ColorConvertFloat4ToU32(bgColor));
             

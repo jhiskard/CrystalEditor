@@ -10,10 +10,10 @@
  * 경로와 atom 생성 좌표 변환 경로를 함께 확인해야 한다.
  */
 #include "periodic_table_ui.h"
-#include "../../atoms/ui/ui_color_utils.h"
 #include "../../atoms/domain/element_database.h"
 #include "../../atoms/domain/cell_manager.h"
 #include "../../build/application/build_actions.h"
+#include "../widgets/ui_color_utils.h"
 #include "../../config/log_config.h"
 #include <cstdio>
 
@@ -254,10 +254,10 @@ void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& elem
     
     // 호버 및 액티브 색상 계산
     // domain Color4f를 ImGui 색상으로 변환한 뒤 hover/active/contrast 색상을 계산한다.
-    ImVec4 baseColor = atoms::ui::ToImVec4(element.defaultColor);
+    ImVec4 baseColor = ui::widgets::ToImVec4(element.defaultColor);
     ImVec4 hoveredColor = calculateHoveredColor(baseColor);
     ImVec4 activeColor = calculateActiveColor(baseColor);
-    ImVec4 textColor = atoms::ui::GetContrastTextColor(baseColor);
+    ImVec4 textColor = ui::widgets::GetContrastTextColor(baseColor);
 
     // 원소 버튼 스타일 설정
     ImGui::PushStyleColor(ImGuiCol_Button, baseColor);

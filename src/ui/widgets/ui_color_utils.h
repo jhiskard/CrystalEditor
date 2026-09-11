@@ -1,22 +1,19 @@
-// webassembly/src/atoms/ui/ui_color_utils.h
+// webassembly/src/ui/widgets/ui_color_utils.h
 #pragma once
 
-#include <imgui.h>
+#include "../../atoms/domain/color.h"
+
 #include <algorithm>
+#include <imgui.h>
 
-// Color4f 정의 위치에 맞춰 include 경로 조정.
-// 현재 프로젝트 구조상 UI는 webassembly/src/atoms/ui,
-// domain은 webassembly/src/atoms/domain 이므로 아래 경로가 자연스럽습니다.
-#include "../domain/color.h"
+namespace ui::widgets {
 
-namespace atoms::ui {
-
-/// Clamp helper (float 0..1)
+/// Clamp helper (float 0..1).
 inline float Clamp01(float v) {
     return std::max(0.0f, std::min(1.0f, v));
 }
 
-/// Convert domain color to ImGui color (ImVec4)
+/// Convert domain color to ImGui color (ImVec4).
 inline ImVec4 ToImVec4(const atoms::domain::Color4f& c) {
     return ImVec4(Clamp01(c.r), Clamp01(c.g), Clamp01(c.b), Clamp01(c.a));
 }
@@ -29,4 +26,4 @@ inline ImVec4 GetContrastTextColor(const ImVec4& bgColor) {
         : ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
-} // namespace atoms::ui
+} // namespace ui::widgets

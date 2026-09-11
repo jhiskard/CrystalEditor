@@ -4,7 +4,7 @@
  *
  * @details Color4f는 ElementDatabase의 Jmol 기본색, AtomInfo/BondInfo renderer group 색상,
  * VTKRenderer 입력 색상처럼 UI toolkit에 묶이면 안 되는 계층에서 사용된다. ImGui 변환과
- * contrast 계산은 atoms::ui::ui_color_utils.h가 담당한다.
+ * contrast 계산은 ui::widgets::ui_color_utils.h가 담당한다.
  *
  * @warning 이 타입은 값을 clamp하지 않는다. renderer 또는 UI 변환 경로에서 필요에 따라
  * 0.0f~1.0f 범위로 보정해야 한다.

@@ -7,7 +7,7 @@
  * periodic table UI가 이 API를 통해 원소 기본값을 얻는다.
  *
  * @note 이 파일은 domain 계층에 있으므로 ImGui 타입을 직접 노출하지 않는다. 색상은 Color4f로
- * 저장하고 UI 변환은 atoms::ui::ui_color_utils.h에서 처리한다.
+ * 저장하고 UI 변환은 ui::widgets::ui_color_utils.h에서 처리한다.
  * @warning 원소 기본 radius나 색상 값을 바꾸면 atom 표시 크기, bond 생성 거리, periodic table UI,
  * structure import 결과의 기본 시각화가 함께 바뀐다.
  */
