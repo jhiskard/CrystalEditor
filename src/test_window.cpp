@@ -1,5 +1,5 @@
 #include "test_window.h"
-#include "vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "font_manager.h"
 #include "config/log_config.h"
 

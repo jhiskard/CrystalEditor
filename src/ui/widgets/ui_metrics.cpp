@@ -4,7 +4,7 @@
  */
 #include "ui_metrics.h"
 
-#include "../../app.h"
+#include "ui/app_shell/app_runtime.h"
 
 namespace ui::common {
 

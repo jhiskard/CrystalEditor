@@ -1,5 +1,5 @@
 /**
- * @file file_loader.cpp
+ * @file file_loader_runtime_adapter.cpp
  * @brief FileLoader singleton의 legacy facade, parser thread, scene apply callback을 구현한다.
  *
  * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
@@ -7,11 +7,11 @@
  * export formatter/coordinator, popup renderer를 file/application 및 ui/file로 분리했고,
  * 이 파일은 embind public API 이름과 parser apply callback, replace rollback state를 보존한다.
  */
-#include "file_loader.h"
+#include "file/infrastructure/file_loader_runtime_adapter.h"
 #include "config/log_config.h"
 #include "mesh_manager.h"
-#include "vtk_viewer.h"
-#include "app.h"
+#include "vtk_viewer_runtime_adapter.h"
+#include "ui/app_shell/app_runtime.h"
 #include "common/string_utils.h"
 #include "mesh/infrastructure/unv_reader.h"
 #include "atoms/atoms_template.h"

@@ -14,7 +14,7 @@
  * 함께 확인해야 한다.
  */
 #include "model_tree.h"
-#include "app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "font_manager.h"
 #include "mesh_manager.h"
 #include "lcrs_tree.h"

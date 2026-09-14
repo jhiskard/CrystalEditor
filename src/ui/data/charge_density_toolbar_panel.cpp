@@ -4,7 +4,7 @@
  */
 #include "charge_density_toolbar_panel.h"
 
-#include "../../app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "../../data/application/data_actions.h"
 #include "../icons/FontAwesome6.h"
 

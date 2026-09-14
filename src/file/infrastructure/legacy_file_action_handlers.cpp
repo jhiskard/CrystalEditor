@@ -5,7 +5,7 @@
 #include "legacy_file_action_handlers.h"
 
 #include "../application/file_actions.h"
-#include "../../file_loader.h"
+#include "file/infrastructure/file_loader_runtime_adapter.h"
 
 #include <utility>
 
@@ -46,3 +46,11 @@ void InstallLegacyFileActionHandlers() {
 }
 
 } // namespace file::infrastructure
+
+namespace file::application {
+
+void InstallDefaultFileActionHandlers() {
+    file::infrastructure::InstallLegacyFileActionHandlers();
+}
+
+} // namespace file::application

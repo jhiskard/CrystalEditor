@@ -11,7 +11,7 @@
  */
 #pragma once
 
-#include "../../vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "../domain/color.h" 
 
 #include <vtkSmartPointer.h>

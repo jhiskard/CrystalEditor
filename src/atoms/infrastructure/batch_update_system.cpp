@@ -4,7 +4,7 @@
  */
 #include "batch_update_system.h"
 #include "../atoms_template.h"
-#include "../../vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include <spdlog/spdlog.h>
 
 namespace atoms {

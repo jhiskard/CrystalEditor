@@ -67,4 +67,12 @@ public:
     static void RenderFileDialogs();
 };
 
+/**
+ * @brief default runtime file action handlers를 설치한다.
+ *
+ * @details UI app shell은 application entry만 호출하고, concrete legacy
+ * FileLoader 연결은 infrastructure translation unit이 소유한다.
+ */
+void InstallDefaultFileActionHandlers();
+
 } // namespace file::application

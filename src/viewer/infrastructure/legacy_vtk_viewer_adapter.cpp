@@ -5,7 +5,7 @@
 
 #include "legacy_vtk_viewer_adapter.h"
 
-#include "../../vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 
 namespace viewer::infrastructure {
 

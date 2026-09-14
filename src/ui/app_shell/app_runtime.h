@@ -1,5 +1,5 @@
 /**
- * @file app.h
+ * @file app_runtime.h
  * @brief CrystalViewer의 UI 중심 오케스트레이터인 App 클래스를 선언한다.
  *
  * @details App은 main loop에서 호출되는 프레임 진입점, DockSpace/Menu,

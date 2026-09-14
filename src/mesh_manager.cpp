@@ -8,7 +8,7 @@
  * 구현부에서 보강한다.
  */
 #include "mesh_manager.h"
-#include "vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "mesh_detail.h"
 
 // Standard library

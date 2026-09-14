@@ -4,7 +4,7 @@
  */
 #include "measurement_overlay_panel.h"
 
-#include "../../app.h"
+#include "ui/app_shell/app_runtime.h"
 
 #include <imgui.h>
 
@@ -274,4 +274,3 @@ MeasurementStylePanelResult MeasurementOverlayPanel::RenderStyleControls(Measure
 }
 
 } // namespace ui::measurement
-

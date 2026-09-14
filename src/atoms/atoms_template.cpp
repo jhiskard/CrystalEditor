@@ -9,8 +9,8 @@
  * 중요한 흐름을 블록 단위 주석으로 보강한다.
  */
 #include "atoms_template.h"
-#include "../app.h"
-#include "../vtk_viewer.h"
+#include "ui/app_shell/app_runtime.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "../model_tree.h"
 #include "../mesh_manager.h"
 #include "../config/log_config.h"
@@ -2473,6 +2473,10 @@ void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
                                        c1,
                                        c2);
     }
+}
+
+void AtomsTemplate::RequestViewerRender() {
+    VtkViewer::Instance().RequestRender();
 }
 
 void AtomsTemplate::clearAllBondGroupsVTK() {

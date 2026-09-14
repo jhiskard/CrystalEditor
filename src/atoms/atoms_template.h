@@ -790,6 +790,11 @@ public:
     void updateBondGroupVTK(const std::string& bondTypeKey);
 
     /**
+     * @brief Requests a viewer render through the current viewer adapter.
+     */
+    void RequestViewerRender();
+
+    /**
      * @brief 모든 bond group renderer pipeline을 제거한다.
      */
     void clearAllBondGroupsVTK();

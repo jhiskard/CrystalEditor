@@ -13,7 +13,7 @@
  */
 #include "toolbar.h"
 #include "../../config/log_config.h"
-#include "../../app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "../../atoms/domain/cell_manager.h"
 #include "../../data/application/data_actions.h"
 #include "../../utilities/application/utilities_actions.h"

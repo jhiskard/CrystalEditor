@@ -4,7 +4,7 @@
  */
 #include "bz_plot_ui.h"
 
-#include "../../app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "../../config/log_config.h"
 #include "../../utilities/application/utilities_actions.h"
 

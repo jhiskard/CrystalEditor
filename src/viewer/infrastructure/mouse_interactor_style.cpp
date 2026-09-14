@@ -11,7 +11,7 @@
  */
 #include "mouse_interactor_style.h"
 #include "../../config/log_config.h"
-#include "../../vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindowInteractor.h>

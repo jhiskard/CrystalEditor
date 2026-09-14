@@ -69,7 +69,6 @@ set(VOROPP_LIBRARY "${VOROPP_LIB_DIR}/libvoro++.a")
 # Set source files
 add_executable(${PROJECT_NAME}
   webassembly/src/main.cpp
-  webassembly/src/app.cpp                     webassembly/src/app.h
 
   # Phase 0 refactoring helpers keep build/host policy explicit while App UI is split.
   webassembly/src/platform/build_profile.h
@@ -94,6 +93,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/file/infrastructure/legacy_file_action_handlers.h
   webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
   webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
+  webassembly/src/file/infrastructure/file_loader_runtime_adapter.cpp
+  webassembly/src/file/infrastructure/file_loader_runtime_adapter.h
   webassembly/src/viewer/application/render_invalidator.h
   webassembly/src/viewer/application/camera_command.h
   webassembly/src/viewer/application/camera_state.h
@@ -112,6 +113,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/viewer/infrastructure/vtk_scene_gateway.h
   webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.cpp
   webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.h
+  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp
+  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.h
   webassembly/src/viewer/infrastructure/viewer_gateway_factory.cpp
   webassembly/src/windows/domain/window_id.h
   webassembly/src/settings/application/settings_store.h
@@ -276,6 +279,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/dialogs/about_dialog.h
   webassembly/src/ui/dialogs/progress_popup.cpp
   webassembly/src/ui/dialogs/progress_popup.h
+  webassembly/src/ui/app_shell/app_runtime.cpp
+  webassembly/src/ui/app_shell/app_runtime.h
   webassembly/src/ui/app_shell/dockspace_shell.cpp
   webassembly/src/ui/app_shell/dockspace_shell.h
   webassembly/src/ui/app_shell/focus_shell.cpp
@@ -294,11 +299,9 @@ add_executable(${PROJECT_NAME}
   webassembly/src/settings/application/default_ui_settings_provider.cpp
   webassembly/src/settings/application/default_ui_settings_provider.h
 
-  webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
   webassembly/src/viewer/infrastructure/mouse_interactor_style.cpp  webassembly/src/viewer/infrastructure/mouse_interactor_style.h
   webassembly/src/test_window.cpp             webassembly/src/test_window.h
   webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
-  webassembly/src/file_loader.cpp             webassembly/src/file_loader.h
   webassembly/src/bind_function.cpp
   webassembly/src/lcrs_tree.cpp               webassembly/src/lcrs_tree.h
   webassembly/src/mesh.cpp                    webassembly/src/mesh.h
@@ -381,6 +384,8 @@ include(Dependency.cmake)
 
 target_include_directories(${PROJECT_NAME}
   PRIVATE
+    ${CMAKE_SOURCE_DIR}/webassembly/src
+    ${CMAKE_SOURCE_DIR}/webassembly/src/viewer/infrastructure
     ${DEP_INCLUDE_DIR}
     ${VOROPP_INCLUDE_DIR}
     # ${SPGLIB_INCLUDE_DIR}

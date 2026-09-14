@@ -1,5 +1,5 @@
 /**
- * @file file_loader.h
+ * @file file_loader_runtime_adapter.h
  * @brief CrystalViewer의 legacy 파일 facade와 embind 호환 entry를 선언한다.
  *
  * @details Phase 5 책임 분리 후 FileLoader는 App/embind 호환 facade와 parser apply callback

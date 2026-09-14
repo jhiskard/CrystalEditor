@@ -1,14 +1,14 @@
 /**
- * @file app.cpp
+ * @file app_runtime.cpp
  * @brief App singleton의 UI orchestration, 설정 저장/복원, DockSpace/Menu 렌더링을 구현한다.
  *
  * @details 이 파일은 CrystalViewer의 중심 UI 허브 구현부이다. App은 Phase 4에서 분리된
  * WindowState, DockSpace shell, menu/dialog renderer, layout/focus service를 조합하고,
  * 실제 Viewer, Model Tree, Mesh Detail, Atoms, File 기능은 각 feature facade로 위임한다.
  */
-#include "app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "font_manager.h"
-#include "vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "test_window.h"
 #include "model_tree.h"
 #include "mesh_detail.h"
@@ -18,7 +18,6 @@
 #include "data/application/data_actions.h"
 #include "edit/application/edit_actions.h"
 #include "file/application/file_actions.h"
-#include "file/infrastructure/legacy_file_action_handlers.h"
 #include "measurement/application/measurement_actions.h"
 #include "settings/application/default_ui_settings_provider.h"
 #include "utilities/application/utilities_actions.h"
@@ -127,7 +126,7 @@ ImVec2 sizeOf(const windows::application::WindowGeometry& geometry) {
  */
 App::App() {
     initLogger();
-    file::infrastructure::InstallLegacyFileActionHandlers();
+    file::application::InstallDefaultFileActionHandlers();
 }
 
 /**

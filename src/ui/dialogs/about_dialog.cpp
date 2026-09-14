@@ -62,14 +62,14 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 11 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
-        const char* refactoringPhase = "Phase 11 Redefined Stage 3";
-        const char* phaseTitle = "Final Structure Cleanup P11-6";
-        const char* phaseStatus = "manual test pending";
-        const char* planVersion = "Redefined Final Structure Cleanup Plan";
-        const char* phaseUpdated = "2026-09-10";
+        // Phase 12 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
+        const char* refactoringPhase = "Phase 12";
+        const char* phaseTitle = "No-Handoff Final Structure Teardown";
+        const char* phaseStatus = "in progress";
+        const char* planVersion = "Phase 12 Code Modification Detailed Work Plan";
+        const char* phaseUpdated = "2026-09-14";
         const char* phaseSummary =
-            "Atoms facade responsibility split started";
+            "Host-facing wrapper contract protection in progress";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

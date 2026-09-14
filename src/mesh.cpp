@@ -9,8 +9,8 @@
  * quality dataset fallback 같은 구현 규칙만 별도로 설명한다.
  */
 #include "mesh.h"
-#include "app.h"
-#include "vtk_viewer.h"
+#include "ui/app_shell/app_runtime.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "ui/viewer/toolbar.h"
 
 // Standard library

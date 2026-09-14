@@ -5,7 +5,7 @@
 
 #include "legacy_file_loader_adapter.h"
 
-#include "../../file_loader.h"
+#include "file/infrastructure/file_loader_runtime_adapter.h"
 
 namespace file::infrastructure {
 namespace {

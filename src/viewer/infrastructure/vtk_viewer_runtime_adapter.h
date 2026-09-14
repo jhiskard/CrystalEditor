@@ -1,5 +1,5 @@
 ﻿/**
- * @file vtk_viewer.h
+ * @file vtk_viewer_runtime_adapter.h
  * @brief ImGui Viewer 창과 VTK/WebAssembly 렌더 surface를 관리하는 VtkViewer singleton을 선언한다.
  *
  * @details VtkViewer는 VTK renderer/render window/interactor와 ViewerWindow UI wrapper에 표시할

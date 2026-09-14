@@ -1,6 +1,6 @@
 #include "mesh_group_detail.h"
 #include "mesh.h"
-#include "app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "font_manager.h"
 #include "mesh_manager.h"
 

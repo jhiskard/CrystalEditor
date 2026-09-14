@@ -9,7 +9,7 @@
  * 중요한 UI apply 흐름만 별도로 설명한다.
  */
 #include "mesh_detail.h"
-#include "app.h"
+#include "ui/app_shell/app_runtime.h"
 #include "font_manager.h"
 #include "mesh_manager.h"
 

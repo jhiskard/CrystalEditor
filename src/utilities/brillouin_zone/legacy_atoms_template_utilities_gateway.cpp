@@ -6,7 +6,7 @@
 
 #include "../../atoms/atoms_template.h"
 #include "../../atoms/domain/cell_manager.h"
-#include "../../vtk_viewer.h"
+#include "vtk_viewer_runtime_adapter.h"
 #include "vtk_brillouin_zone_plot_session.h"
 
 #include <vtkCamera.h>

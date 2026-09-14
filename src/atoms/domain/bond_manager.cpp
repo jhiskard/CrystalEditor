@@ -8,7 +8,6 @@
  */
 #include "bond_manager.h"
 #include "../atoms_template.h"
-#include "../../vtk_viewer.h"
 #include <algorithm>
 #include <cmath>
 #include <cfloat>
@@ -71,11 +70,11 @@ void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeK
     // 3) batch가 아니면 renderer에 즉시 반영하고 viewer render를 요청한다.
     if (auto* renderer = parent->bondRenderer()) {
         renderer->updateBondGroup(bondTypeKey, it->second);
-        VtkViewer::Instance().RequestRender();
+        parent->RequestViewerRender();
         return;
     }
     parent->updateBondGroupVTK(bondTypeKey);
-    VtkViewer::Instance().RequestRender();
+    parent->RequestViewerRender();
 }
 
 /**

@@ -13,7 +13,7 @@
  */
 #include "font_manager.h"
 #include "config/log_config.h"
-#include "app.h"
+#include "ui/app_shell/app_runtime.h"
 
 
 /**

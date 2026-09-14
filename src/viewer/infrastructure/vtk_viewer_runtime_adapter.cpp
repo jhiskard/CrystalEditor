@@ -1,5 +1,5 @@
 ﻿/**
- * @file vtk_viewer.cpp
+ * @file vtk_viewer_runtime_adapter.cpp
  * @brief VtkViewer singleton의 VTK/WebGL framebuffer, ImGui Viewer window, camera/input 처리를 구현한다.
  *
  * @details App frame loop에서 호출되는 Viewer 렌더링의 실제 구현부이다. VTK render window를
@@ -7,8 +7,8 @@
  * 헤더에는 public/private API 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상
  * 주의가 필요한 내부 흐름만 별도로 설명한다.
  */
-#include "vtk_viewer.h"
-#include "app.h"
+#include "vtk_viewer_runtime_adapter.h"
+#include "ui/app_shell/app_runtime.h"
 #include "atoms/domain/cell_manager.h"
 #include "font_manager.h"
 #include "ui/viewer/toolbar.h"
