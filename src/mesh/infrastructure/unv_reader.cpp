@@ -9,7 +9,7 @@
 #include "../../config/log_config.h"
 #include "ui/app_shell/app_runtime.h"
 #include "../../common/string_utils.h"
-#include "../../mesh_group.h"
+#include "mesh/infrastructure/mesh_group.h"
 #include "vtk_viewer_runtime_adapter.h"  // Test
 #include <vtkVertexGlyphFilter.h>  // Test
 #include <vtkPolyDataMapper.h>  // Test

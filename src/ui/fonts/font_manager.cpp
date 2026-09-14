@@ -1,5 +1,5 @@
 /**
- * @file font_manager.cpp
+ * @file ui/fonts/font_manager.cpp
  * @brief FontManager singleton의 ImGui font atlas 등록과 icon font preview window를 구현한다.
  *
  * @details init()에서 공통 ImFontConfig를 만들고, NotoSansKR text font에 icon glyph range를
@@ -11,7 +11,7 @@
  * 활성화할 때는 init() 호출 목록, m_FontIcons 등록, SetFontIcon() switch, preview Render() 호출
  * 목록을 같은 FontIcon 기준으로 동시에 맞춰야 한다.
  */
-#include "font_manager.h"
+#include "ui/fonts/font_manager.h"
 #include "config/log_config.h"
 #include "ui/app_shell/app_runtime.h"
 

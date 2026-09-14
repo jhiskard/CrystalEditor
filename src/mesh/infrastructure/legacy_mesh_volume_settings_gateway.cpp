@@ -4,7 +4,7 @@
  */
 #include "legacy_mesh_volume_settings_gateway.h"
 
-#include "../../mesh_detail.h"
+#include "ui/windows/mesh_detail_window.h"
 
 namespace mesh::infrastructure {
 

@@ -13,12 +13,12 @@
  * ChargeDensityUI, MeshManager, App focus 호출이 같은 structure id를 기준으로 동기화되는지
  * 함께 확인해야 한다.
  */
-#include "model_tree.h"
+#include "ui/windows/model_tree_window.h"
 #include "ui/app_shell/app_runtime.h"
-#include "font_manager.h"
-#include "mesh_manager.h"
-#include "lcrs_tree.h"
-#include "mesh_detail.h"
+#include "ui/fonts/font_manager.h"
+#include "mesh/application/mesh_manager.h"
+#include "mesh/domain/lcrs_tree.h"
+#include "ui/windows/mesh_detail_window.h"
 #include "data/application/data_actions.h"
 #include "mesh/application/volume_display_settings_service.h"
 #include "data/domain/data_menu_request.h"

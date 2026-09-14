@@ -7,9 +7,8 @@
  * 계약을 반복하지 않고, tree-map-scene 동기화 순서와 shared volume setting snapshot 적용 흐름만
  * 구현부에서 보강한다.
  */
-#include "mesh_manager.h"
-#include "vtk_viewer_runtime_adapter.h"
-#include "mesh_detail.h"
+#include "mesh/application/mesh_manager.h"
+#include "viewer/infrastructure/vtk_viewer_runtime_adapter.h"
 
 // Standard library
 #include <algorithm>
@@ -216,18 +215,11 @@ void MeshManager::ShowMesh(int32_t id) {
 
     Instance().GetMeshTree()->TraverseTreeMutable([&](TreeNode* node, void*) {
         Mesh* mesh = meshManager.GetMeshByIdMutable(node->GetId());
-        MeshDetail& meshDetail = MeshDetail::Instance();
         if (node->GetIconState() == IconState::HIDDEN ||
             node->GetIconState() == IconState::PARTIAL) {
-            if (meshDetail.GetUiEdgeMeshVisibility()) {
-                mesh->SetEdgeMeshVisibility(true);
-            }
-            if (meshDetail.GetUiFaceMeshVisibility()) {
-                mesh->SetFaceMeshVisibility(true);
-            }
-            if (meshDetail.GetUiVolumeMeshVisibility()) {
-                mesh->SetVolumeMeshVisibility(true);
-            }
+            mesh->SetEdgeMeshVisibility(true);
+            mesh->SetFaceMeshVisibility(true);
+            mesh->SetVolumeMeshVisibility(true);
             node->SetIconState(IconState::VISIBLE);
         }
     }, node);

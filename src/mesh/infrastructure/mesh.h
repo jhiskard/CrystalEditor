@@ -1,5 +1,5 @@
 /**
- * @file mesh.h
+ * @file mesh/infrastructure/mesh.h
  * @brief 단일 Mesh dataset과 VTK actor/volume rendering pipeline을 소유하는 Mesh 클래스를 선언한다.
  *
  * @details Mesh는 edge/face/volume 입력 vtkDataSet을 mapper, surface actor, volume actor로 변환한다.
@@ -14,7 +14,7 @@
 
 #include "macro/ptr_macro.h"
 #include "enum/viewer_enums.h"
-#include "mesh_group.h"
+#include "mesh/infrastructure/mesh_group.h"
 #include "common/colormap.h"
 
 // Standard library

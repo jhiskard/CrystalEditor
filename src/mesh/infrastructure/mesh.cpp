@@ -8,9 +8,9 @@
  * 상태 의미를 기록하고, 이 파일에는 window/level 보정, volume rendering 가능 dataset 조건,
  * quality dataset fallback 같은 구현 규칙만 별도로 설명한다.
  */
-#include "mesh.h"
+#include "mesh/infrastructure/mesh.h"
 #include "ui/app_shell/app_runtime.h"
-#include "vtk_viewer_runtime_adapter.h"
+#include "viewer/infrastructure/vtk_viewer_runtime_adapter.h"
 #include "ui/viewer/toolbar.h"
 
 // Standard library

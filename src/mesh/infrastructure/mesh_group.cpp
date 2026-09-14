@@ -1,4 +1,4 @@
-#include "mesh_group.h"
+#include "mesh/infrastructure/mesh_group.h"
 
 // Standard library
 #include <cassert>

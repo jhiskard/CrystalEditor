@@ -1,5 +1,5 @@
 /**
- * @file font_manager.h
+ * @file ui/fonts/font_manager.h
  * @brief ImGui 기본 글꼴과 icon font 병합을 관리하는 FontManager singleton을 선언한다.
  *
  * @details FontManager는 ImGui font atlas에 NotoSansKR 기본 글꼴과 선택된 icon font range를

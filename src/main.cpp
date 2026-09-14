@@ -2,8 +2,8 @@
 // 이 파일은 세부 기능 구현보다 GLFW, ImGui, Emscripten 런타임을 초기화하고
 // 매 프레임 렌더링 제어권을 App::Render()로 위임하는 부트스트랩 역할을 담당한다.
 #include "ui/app_shell/app_runtime.h" // 앱 전체 UI, 스타일, 창 렌더링을 조율하는 오케스트레이터
-#include "font_manager.h"   // ImGui context 이후 초기화되는 폰트 관리자
-#include "mesh_manager.h"   // Mesh tree와 mesh 상태를 관리하는 싱글턴
+#include "ui/fonts/font_manager.h"   // ImGui context 이후 초기화되는 폰트 관리자
+#include "mesh/application/mesh_manager.h"   // Mesh tree와 mesh 상태를 관리하는 싱글턴
 #include "platform/vscode_webview_bridge.h" // VSCode/WebView resize callback platform adapter
 
 // GLFW

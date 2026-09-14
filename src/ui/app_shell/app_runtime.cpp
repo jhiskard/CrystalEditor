@@ -7,13 +7,12 @@
  * 실제 Viewer, Model Tree, Mesh Detail, Atoms, File 기능은 각 feature facade로 위임한다.
  */
 #include "ui/app_shell/app_runtime.h"
-#include "font_manager.h"
+#include "ui/fonts/font_manager.h"
 #include "vtk_viewer_runtime_adapter.h"
-#include "test_window.h"
-#include "model_tree.h"
-#include "mesh_detail.h"
-#include "mesh_manager.h"
-#include "mesh_group_detail.h"
+#include "ui/windows/model_tree_window.h"
+#include "ui/windows/mesh_detail_window.h"
+#include "mesh/application/mesh_manager.h"
+#include "ui/windows/mesh_group_detail_window.h"
 #include "build/application/build_actions.h"
 #include "data/application/data_actions.h"
 #include "edit/application/edit_actions.h"
@@ -344,7 +343,6 @@ void App::InitImGuiWindows() {
     // ImGui::LoadIniSettingsFromMemory("", 0); // 저장된 레이아웃 무시
     VtkViewer& viewer = VtkViewer::Instance();
     // VtkViewer& viewer2 = VtkViewer::Instance();
-    TestWindow& testWindow = TestWindow::Instance();
     ModelTree& modelTree = ModelTree::Instance();
     MeshDetail& meshDetail = MeshDetail::Instance();
     MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
@@ -583,9 +581,6 @@ void App::renderImGuiWindows() {
             MeshGroupDetail::Instance().Render(selectedMeshId);
         }
     }
-    // if (m_bShowTestWindow) {
-    //     TestWindow::Instance().Render(&m_bShowTestWindow);
-    // }
 #ifdef SHOW_IMGUI_DEMO
     if (m_bShowDemoWindow) {
         ImGui::ShowDemoWindow(&m_bShowDemoWindow);

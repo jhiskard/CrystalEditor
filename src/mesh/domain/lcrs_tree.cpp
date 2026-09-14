@@ -7,7 +7,7 @@
  * IconState를 읽거나 갱신하지만, node 소유권과 subtree 삭제는 LcrsTree가 담당한다.
  */
 
-#include "lcrs_tree.h"
+#include "mesh/domain/lcrs_tree.h"
 
 
 TreeNode::TreeNode(int32_t id, const char* label)

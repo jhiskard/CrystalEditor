@@ -1,5 +1,5 @@
 /**
- * @file mesh_detail.h
+ * @file ui/windows/mesh_detail_window.h
  * @brief 선택된 Mesh의 edge/face/volume 표시 속성을 편집하는 MeshDetail singleton을 선언한다.
  *
  * @details MeshDetail은 App::renderImGuiWindows()에서 선택 Mesh id를 기준으로 호출되는 ImGui
@@ -14,7 +14,7 @@
 #pragma once
 
 #include "macro/singleton_macro.h"
-#include "mesh_manager.h"
+#include "mesh/application/mesh_manager.h"
 
 // Standard library
 #include <cstdint>

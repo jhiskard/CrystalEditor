@@ -17,7 +17,7 @@
 #include "../../atoms/domain/cell_manager.h"
 #include "../../data/application/data_actions.h"
 #include "../../utilities/application/utilities_actions.h"
-#include "../../mesh_manager.h"
+#include "mesh/application/mesh_manager.h"
 #include "../../viewer/application/viewer_actions.h"
 #include "../icons/FontAwesome6.h"
 #include "../widgets/ui_metrics.h"

@@ -1,5 +1,5 @@
 /**
- * @file model_tree.h
+ * @file ui/windows/model_tree_window.h
  * @brief Mesh와 원자 구조 계층을 표시하는 ModelTree ImGui window singleton을 선언한다.
  *
  * @details ModelTree는 App::renderImGuiWindows()에서 호출되는 UI 표시 축의 진입점이다.

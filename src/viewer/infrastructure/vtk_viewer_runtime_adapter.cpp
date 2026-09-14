@@ -10,11 +10,11 @@
 #include "vtk_viewer_runtime_adapter.h"
 #include "ui/app_shell/app_runtime.h"
 #include "atoms/domain/cell_manager.h"
-#include "font_manager.h"
+#include "ui/fonts/font_manager.h"
 #include "ui/viewer/toolbar.h"
 #include "ui/viewer/viewer_window.h"
 #include "ui/widgets/ui_metrics.h"
-#include "mesh_manager.h"
+#include "mesh/application/mesh_manager.h"
 #include "viewer/application/viewer_input_dispatcher.h"
 
 // GLFW

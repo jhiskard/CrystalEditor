@@ -1,5 +1,5 @@
 /**
- * @file lcrs_tree.h
+ * @file mesh/domain/lcrs_tree.h
  * @brief ModelTree와 Mesh tree 계층을 표현하는 LCRS tree 자료구조를 선언한다.
  *
  * @details LcrsTree는 left-child/right-sibling 표현을 사용해 임의 개수의 자식 노드를

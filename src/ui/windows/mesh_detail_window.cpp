@@ -8,10 +8,10 @@
  * 헤더에는 API와 상태 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상 순서가
  * 중요한 UI apply 흐름만 별도로 설명한다.
  */
-#include "mesh_detail.h"
+#include "ui/windows/mesh_detail_window.h"
 #include "ui/app_shell/app_runtime.h"
-#include "font_manager.h"
-#include "mesh_manager.h"
+#include "ui/fonts/font_manager.h"
+#include "mesh/application/mesh_manager.h"
 
 // ImGui
 #include <imgui.h>

@@ -1,5 +1,5 @@
 /**
- * @file mesh_manager.h
+ * @file mesh/application/mesh_manager.h
  * @brief Mesh 객체 소유권, Mesh tree, shared volume 표시 설정을 관리하는 MeshManager singleton을 선언한다.
  *
  * @details MeshManager는 전체 Mesh 객체의 유일 소유자이며 id map과 LCRS tree를 함께 유지한다.
@@ -15,8 +15,8 @@
 #pragma once
 
 #include "macro/singleton_macro.h"
-#include "lcrs_tree.h"
-#include "mesh.h"
+#include "mesh/domain/lcrs_tree.h"
+#include "mesh/infrastructure/mesh.h"
 
 // Standard library
 #include <unordered_map>

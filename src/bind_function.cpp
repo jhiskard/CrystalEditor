@@ -1,6 +1,6 @@
 #include "ui/app_shell/app_runtime.h"
 #include "file/infrastructure/file_loader_runtime_adapter.h"
-#include "mesh_manager.h"
+#include "mesh/application/mesh_manager.h"
 
 // Emscripten
 #include <emscripten/bind.h>

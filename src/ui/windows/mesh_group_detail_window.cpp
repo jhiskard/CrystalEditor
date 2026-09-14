@@ -1,8 +1,8 @@
-#include "mesh_group_detail.h"
-#include "mesh.h"
+#include "ui/windows/mesh_group_detail_window.h"
+#include "mesh/infrastructure/mesh.h"
 #include "ui/app_shell/app_runtime.h"
-#include "font_manager.h"
-#include "mesh_manager.h"
+#include "ui/fonts/font_manager.h"
+#include "mesh/application/mesh_manager.h"
 
 // ImGui
 #include <imgui.h>

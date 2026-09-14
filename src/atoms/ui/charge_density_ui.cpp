@@ -16,8 +16,8 @@
 #include "../domain/atom_manager.h"
 #include "../domain/cell_manager.h"
 #include "../../data/infrastructure/magnetization_arrow_renderer.h"
-#include "../../mesh_manager.h"
-#include "../../lcrs_tree.h"
+#include "mesh/application/mesh_manager.h"
+#include "mesh/domain/lcrs_tree.h"
 #include <vtkColorTransferFunction.h>
 #include <vtkSmartPointer.h>
 

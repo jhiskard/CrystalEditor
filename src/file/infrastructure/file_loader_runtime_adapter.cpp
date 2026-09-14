@@ -9,7 +9,7 @@
  */
 #include "file/infrastructure/file_loader_runtime_adapter.h"
 #include "config/log_config.h"
-#include "mesh_manager.h"
+#include "mesh/application/mesh_manager.h"
 #include "vtk_viewer_runtime_adapter.h"
 #include "ui/app_shell/app_runtime.h"
 #include "common/string_utils.h"

@@ -300,24 +300,23 @@ add_executable(${PROJECT_NAME}
   webassembly/src/settings/application/default_ui_settings_provider.h
 
   webassembly/src/viewer/infrastructure/mouse_interactor_style.cpp  webassembly/src/viewer/infrastructure/mouse_interactor_style.h
-  webassembly/src/test_window.cpp             webassembly/src/test_window.h
-  webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
+  webassembly/src/ui/fonts/font_manager.cpp   webassembly/src/ui/fonts/font_manager.h
   webassembly/src/bind_function.cpp
-  webassembly/src/lcrs_tree.cpp               webassembly/src/lcrs_tree.h
-  webassembly/src/mesh.cpp                    webassembly/src/mesh.h
-  webassembly/src/mesh_manager.cpp            webassembly/src/mesh_manager.h
-  webassembly/src/model_tree.cpp              webassembly/src/model_tree.h
+  webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+  webassembly/src/ui/windows/model_tree_window.cpp                  webassembly/src/ui/windows/model_tree_window.h
   webassembly/src/ui/widgets/custom_ui.cpp    webassembly/src/ui/widgets/custom_ui.h
   webassembly/src/ui/widgets/image.cpp        webassembly/src/ui/widgets/image.h
   webassembly/src/ui/widgets/texture.cpp      webassembly/src/ui/widgets/texture.h
   webassembly/src/ui/viewer/toolbar.cpp       webassembly/src/ui/viewer/toolbar.h
   webassembly/src/ui/viewer/viewer_window.cpp webassembly/src/ui/viewer/viewer_window.h
-  webassembly/src/mesh_detail.cpp             webassembly/src/mesh_detail.h
+  webassembly/src/ui/windows/mesh_detail_window.cpp                 webassembly/src/ui/windows/mesh_detail_window.h
   webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
   webassembly/src/common/string_utils.cpp     webassembly/src/common/string_utils.h
   webassembly/src/common/colormap.cpp         webassembly/src/common/colormap.h
-  webassembly/src/mesh_group.cpp              webassembly/src/mesh_group.h
-  webassembly/src/mesh_group_detail.cpp       webassembly/src/mesh_group_detail.h
+  webassembly/src/mesh/infrastructure/mesh_group.cpp                webassembly/src/mesh/infrastructure/mesh_group.h
+  webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
 
   # Atoms
   webassembly/src/atoms/atoms_template.cpp 

@@ -143,7 +143,7 @@ public:
     /**
      * @brief App이 매 프레임 렌더링할 주요 window singleton을 초기화한다.
      *
-     * @details VtkViewer, TestWindow, ModelTree, MeshDetail, MeshGroupDetail,
+     * @details VtkViewer, ModelTree, MeshDetail, MeshGroupDetail,
      * FileLoader, AtomsTemplate singleton 생성을 보장한다.
      *
      * @pre ImGui context와 backend가 초기화되어 있어야 한다.
@@ -343,8 +343,6 @@ private:
     bool m_bShowFontIcons = false;                                     ///< FontManager debug icon window 표시 여부.
 #endif
     windows::domain::WindowState m_WindowState;                        ///< Phase 4 책임 분리: 주요 window 표시 상태 aggregate.
-    // bool m_bShowVtkViewer2 = true;
-    bool m_bShowTestWindow = false;                                    ///< TestWindow 표시 여부. 현재 렌더링 경로는 비활성 후보이다.
     bool m_bShowBgColorPopup = false;                                  ///< Viewer background color popup 표시 여부.
     bool m_bShowMeshDetail = false;                                    ///< 선택 mesh 상세 창 표시 여부.
     /// @}
