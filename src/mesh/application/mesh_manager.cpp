@@ -2,7 +2,7 @@
  * @file mesh_manager.cpp
  * @brief MeshManager singleton의 Mesh 생성/삭제, tree visibility, shared volume 설정, XSF placeholder 등록을 구현한다.
  *
- * @details FileLoader와 AtomsTemplate에서 넘어온 dataset을 Mesh로 만들고 VtkViewer scene에
+ * @details FileLoader와 AtomsSceneRuntime에서 넘어온 dataset을 Mesh로 만들고 VtkViewer scene에
  * actor/volume을 등록한 뒤, LCRS tree와 id map에 같은 id로 저장한다. 이 파일은 header의 API
  * 계약을 반복하지 않고, tree-map-scene 동기화 순서와 shared volume setting snapshot 적용 흐름만
  * 구현부에서 보강한다.

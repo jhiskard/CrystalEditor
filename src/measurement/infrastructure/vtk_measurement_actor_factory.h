@@ -2,14 +2,14 @@
  * @file vtk_measurement_actor_factory.h
  * @brief Measurement overlay용 VTK actor 생성 factory를 선언한다.
  *
- * @details Phase 10-1 책임 분리: AtomsTemplate은 측정 상태와 사용자 흐름만 보관하고,
+ * @details Phase 10-1 책임 분리: AtomsSceneRuntime은 측정 상태와 사용자 흐름만 보관하고,
  * VTK actor 생성과 property 접근은 measurement infrastructure 경계 안에서만 수행한다.
  */
 #pragma once
 
 #include "../domain/measurement_geometry.h"
 #include "../domain/measurement_style.h"
-#include "../../atoms/domain/atom_manager.h"
+#include "../../atoms/infrastructure/atom_manager.h"
 
 #include <array>
 #include <string>

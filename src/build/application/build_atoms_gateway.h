@@ -2,7 +2,7 @@
  * @file build_atoms_gateway.h
  * @brief Build application layer가 atom scene에 접근하기 위한 port를 선언한다.
  *
- * @details Phase 6 책임 분리: Build application/service는 AtomsTemplate singleton을 직접 include하지
+ * @details Phase 6 책임 분리: Build application/service는 AtomsSceneRuntime singleton을 직접 include하지
  * 않고 이 gateway를 통해 menu section, window render, atom 생성, Bravais lattice 적용을 위임한다.
  */
 #pragma once

@@ -11,7 +11,7 @@
  */
 #include "periodic_table_ui.h"
 #include "../../atoms/domain/element_database.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../build/application/build_actions.h"
 #include "../widgets/ui_color_utils.h"
 #include "../../config/log_config.h"
@@ -23,7 +23,7 @@ namespace ui::build {
 // 생성자
 // ============================================================================
 
-PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
+PeriodicTableUI::PeriodicTableUI(AtomsSceneRuntime* parent)
     : m_parent(parent)
     , m_elementDB(&atoms::domain::ElementDatabase::getInstance())
     , m_selectedElementSymbol("")

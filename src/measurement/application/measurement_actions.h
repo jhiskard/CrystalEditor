@@ -17,7 +17,7 @@ namespace measurement::application {
 /**
  * @brief Measurement feature action facade.
  *
- * @details Phase 7 책임 분리: 상위 UI와 Viewer는 AtomsTemplate concrete API 대신
+ * @details Phase 7 책임 분리: 상위 UI와 Viewer는 AtomsSceneRuntime concrete API 대신
  * 이 facade를 호출한다. 내부 legacy gateway가 기존 동작 계약을 보존한다.
  */
 class MeasurementActions {

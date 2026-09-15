@@ -8,7 +8,7 @@
 
 #include <memory>
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace edit::application {
 
@@ -18,8 +18,8 @@ namespace edit::application {
 EditAtomsGateway& DefaultEditAtomsGateway();
 
 /**
- * @brief Creates an Edit atoms gateway bound to a specific legacy AtomsTemplate instance.
+ * @brief Creates an Edit atoms gateway bound to a specific legacy AtomsSceneRuntime instance.
  */
-std::unique_ptr<EditAtomsGateway> MakeEditAtomsGateway(AtomsTemplate* atomsTemplate);
+std::unique_ptr<EditAtomsGateway> MakeEditAtomsGateway(AtomsSceneRuntime* atomsSceneRuntime);
 
 } // namespace edit::application

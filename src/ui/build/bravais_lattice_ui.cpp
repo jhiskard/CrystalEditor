@@ -12,8 +12,8 @@
 #include "bravais_lattice_ui.h"
 #include "../../atoms/domain/crystal_structure.h"
 #include "../../atoms/domain/crystal_system.h"
-#include "../../atoms/domain/atom_manager.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/atom_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../build/application/build_actions.h"
 #include "../../build/domain/bravais_lattice_command.h"
 #include "../widgets/ui_metrics.h"
@@ -45,7 +45,7 @@ float calcScaledInputWidth() {
 // 생성자
 // ============================================================================
 
-BravaisLatticeUI::BravaisLatticeUI(AtomsTemplate* parent)
+BravaisLatticeUI::BravaisLatticeUI(AtomsSceneRuntime* parent)
     : m_parent(parent)
     , m_selectedLatticeType(-1)
     , m_showCubic(true)
@@ -445,7 +445,7 @@ void BravaisLatticeUI::onLatticeSelected(int latticeIndex) {
     SPDLOG_INFO("Bravais lattice selected: {} (index={})", 
                 getLatticeName(latticeIndex), latticeIndex);
     
-    // AtomsTemplate에 격자 설정 요청
+    // AtomsSceneRuntime에 격자 설정 요청
     if (m_parent) {
         atoms::domain::BravaisLatticeType type = 
             static_cast<atoms::domain::BravaisLatticeType>(latticeIndex);

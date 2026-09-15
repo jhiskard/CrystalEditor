@@ -13,7 +13,7 @@ namespace build::application {
  * @brief Build feature use case service.
  *
  * @details Phase 6에서는 기존 atom 생성과 Bravais lattice 적용 의미를 바꾸지 않고
- * AtomsTemplate 직접 호출만 gateway 뒤로 숨긴다.
+ * AtomsSceneRuntime 직접 호출만 gateway 뒤로 숨긴다.
  */
 class BuildService {
 public:

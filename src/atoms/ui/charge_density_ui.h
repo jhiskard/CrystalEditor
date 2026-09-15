@@ -6,7 +6,7 @@
  * ChargeDensityRenderer 및 MagnetizationArrowRenderer에 연결하는 ImGui 패널이다.
  * 등가면, 다중 등가면, 2D 슬라이스, 히스토그램, PNG 다운로드용 미리보기 캐시,
  * 자기화 벡터 샘플의 UI 상태를 직접 보관한다. 실제 원자/구조 상태, mesh tree,
- * renderer scene 등록은 AtomsTemplate와 MeshManager 계층에 위임한다.
+ * renderer scene 등록은 AtomsSceneRuntime와 MeshManager 계층에 위임한다.
  *
  * @warning 그리드 visibility, slice window/level, iso value, magnetization arrow 상태는
  * renderer 캐시와 UI 캐시가 함께 움직인다. 새 표시 모드를 추가할 때는 메인 renderer,
@@ -26,7 +26,7 @@
 #include "../../data/infrastructure/magnetization_arrow_renderer.h"
 #include "../../common/colormap.h"
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace data {
 namespace infrastructure {
@@ -48,7 +48,7 @@ namespace ui {
  * @brief Atoms UI에서 전하 밀도 기반 표시 기능을 조정하는 패널.
  *
  * @details render() 계열 함수는 ImGui 컨트롤을 그리고 사용자의 입력을 renderer 상태에
- * 즉시 반영한다. 파일에서 직접 읽은 CHGCAR 데이터와 AtomsTemplate가 전달한 복수 grid
+ * 즉시 반영한다. 파일에서 직접 읽은 CHGCAR 데이터와 AtomsSceneRuntime가 전달한 복수 grid
  * 데이터를 모두 처리하며, grid별 visibility와 slice 표시 설정을 별도로 보존한다.
  *
  * @note 구조/원자 데이터의 생성과 VTK scene 소유권은 이 class가 갖지 않는다.
@@ -118,13 +118,13 @@ public:
     };
 
     /**
-     * @brief AtomsTemplate와 연결된 charge density UI를 생성한다.
+     * @brief AtomsSceneRuntime와 연결된 charge density UI를 생성한다.
      *
-     * @param[in] atomsTemplate 구조, renderer, mesh tree 접근을 제공하는 상위 객체.
+     * @param[in] atomsSceneRuntime 구조, renderer, mesh tree 접근을 제공하는 상위 객체.
      *
-     * @pre atomsTemplate는 일반 render 경로에서 non-null이어야 한다.
+     * @pre atomsSceneRuntime는 일반 render 경로에서 non-null이어야 한다.
      */
-    explicit ChargeDensityUI(::AtomsTemplate* atomsTemplate);
+    explicit ChargeDensityUI(::AtomsSceneRuntime* atomsSceneRuntime);
 
     /**
      * @brief VTK/OpenGL preview resource를 정리한다.
@@ -471,7 +471,7 @@ public:
 private:
     /// @name Parent and renderer bridge
     /// @{
-    ::AtomsTemplate* m_atomsTemplate; ///< 구조/mesh/renderer 접근을 위임하는 상위 객체.
+    ::AtomsSceneRuntime* m_atomsSceneRuntime; ///< 구조/mesh/renderer 접근을 위임하는 상위 객체.
     std::unique_ptr<data::infrastructure::ChargeDensityRenderer> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
     std::unordered_map<std::string, std::unique_ptr<data::infrastructure::ChargeDensityRenderer>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
     std::unique_ptr<data::infrastructure::MagnetizationArrowRenderer> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.

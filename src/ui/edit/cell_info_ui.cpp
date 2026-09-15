@@ -10,8 +10,8 @@
  * fallback을 사용할 수 있다. matrix validation 정책을 바꾸면 cell_manager와 함께 확인해야 한다.
  */
 #include "cell_info_ui.h"
-#include "../../atoms/atoms_template.h"
-#include "../../atoms/domain/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
 #include "../../edit/application/edit_actions.h"
 #include "../../config/log_config.h"
 #include <cstdio>  // snprintf
@@ -19,7 +19,7 @@
 
 namespace ui::edit {
 
-CellInfoUI::CellInfoUI(AtomsTemplate* parent)
+CellInfoUI::CellInfoUI(AtomsSceneRuntime* parent)
     : m_parent(parent) {
     SPDLOG_DEBUG("CellInfoUI initialized");
 }
@@ -39,7 +39,7 @@ void CellInfoUI::render() {
     // parent가 없으면 cell 변경 적용이 불가능하므로 editable table을 노출하지 않는다.
     if (!m_parent) {
         ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
-                           "CellInfoUI: AtomsTemplate is not available.");
+                           "CellInfoUI: AtomsSceneRuntime is not available.");
         return;
     }
 

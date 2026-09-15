@@ -2,10 +2,10 @@
  * @file atom_editor_ui.h
  * @brief Created Atoms 편집 섹션을 렌더링하는 AtomEditorUI를 선언한다.
  *
- * @details AtomEditorUI는 AtomsTemplate가 소유한 atom/bond/cell 상태를 ImGui 편집 UI로 노출한다.
+ * @details AtomEditorUI는 AtomsSceneRuntime가 소유한 atom/bond/cell 상태를 ImGui 편집 UI로 노출한다.
  * ORIGINAL atom은 선택, symbol, 좌표, radius 편집 대상이고, SURROUNDING atom은 boundary 표시용
  * 읽기 전용 row로 취급한다. 실제 atom 생성, 삭제, batch update, renderer 동기화는 parent
- * AtomsTemplate와 domain manager 함수로 위임한다.
+ * AtomsSceneRuntime와 domain manager 함수로 위임한다.
  *
  * @warning 편집 흐름을 바꿀 때는 createdAtoms, surroundingAtoms, atomGroups, bond 재생성,
  * 선택 상태 시각화 동기화가 같은 순서로 갱신되는지 확인해야 한다.
@@ -17,7 +17,7 @@
 #include <vector>
 
 // Forward declarations
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace ui::edit {
 
@@ -31,27 +31,27 @@ namespace ui::edit {
 class AtomEditorUI {
 public:
     /**
-     * @brief parent AtomsTemplate에 연결된 editor UI를 생성한다.
+     * @brief parent AtomsSceneRuntime에 연결된 editor UI를 생성한다.
      *
      * @param[in] parent atom domain 상태와 renderer update API를 제공하는 상위 객체.
      *
      * @warning parent가 nullptr이면 표시 전용 일부 UI는 그려질 수 있지만, 선택 시각화 동기화,
      * atom 삭제/복원, batch 적용은 수행되지 않는다.
      */
-    explicit AtomEditorUI(AtomsTemplate* parent);
+    explicit AtomEditorUI(AtomsSceneRuntime* parent);
 
     /**
      * @brief "Created Atoms" 섹션 전체를 렌더링한다.
      *
-     * @details App/AtomsTemplate frame render 경로에서 호출된다. edit mode 종료 시 pending 변경을
-     * EditService와 legacy gateway를 통해 기존 AtomsTemplate apply 계약으로 적용한다.
+     * @details App/AtomsSceneRuntime frame render 경로에서 호출된다. edit mode 종료 시 pending 변경을
+     * EditService와 legacy gateway를 통해 기존 AtomsSceneRuntime apply 계약으로 적용한다.
      */
     void render();
 
 private:
     /// @name Parent and UI state
     /// @{
-    AtomsTemplate* m_parent;  ///< 도메인/상태에 접근하기 위한 상위 객체 포인터.
+    AtomsSceneRuntime* m_parent;  ///< 도메인/상태에 접근하기 위한 상위 객체 포인터.
 
     bool m_editMode = false;              ///< edit mode UI 상태 후보. 현재 render()는 legacy static 상태를 사용한다.
     bool m_hasChanges = false;            ///< pending 변경 여부 후보. 현재 render()는 legacy static 상태를 사용한다.

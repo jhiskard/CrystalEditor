@@ -14,9 +14,9 @@
 #include "ui/app_shell/app_runtime.h"
 #include "common/string_utils.h"
 #include "mesh/infrastructure/unv_reader.h"
-#include "atoms/atoms_template.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "atoms/infrastructure/file_io_manager.h"
-#include "atoms/domain/atom_manager.h"
+#include "atoms/infrastructure/atom_manager.h"
 #include "atoms/ui/charge_density_ui.h"
 #include "file/application/structure_export_coordinator.h"
 #include "file/application/structure_import_coordinator.h"
@@ -429,19 +429,19 @@ bool FileLoader::hasSceneDataForStructureImport() const {
         return true;
     }
 
-    // AtomsTemplate와 atoms domain 전역 상태는 mesh tree가 비어 있어도 cell, atom, charge density를
+    // AtomsSceneRuntime와 atoms domain 전역 상태는 mesh tree가 비어 있어도 cell, atom, charge density를
     // 보유할 수 있으므로 별도로 검사한다.
-    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    if (atomsTemplate.HasStructures()) {
+    const AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+    if (atomsSceneRuntime.HasStructures()) {
         return true;
     }
     if (!atoms::domain::createdAtoms.empty() || !atoms::domain::surroundingAtoms.empty()) {
         return true;
     }
-    if (atomsTemplate.hasUnitCell()) {
+    if (atomsSceneRuntime.hasUnitCell()) {
         return true;
     }
-    if (atomsTemplate.HasChargeDensity()) {
+    if (atomsSceneRuntime.HasChargeDensity()) {
         return true;
     }
 
@@ -475,10 +475,10 @@ void FileLoader::beginReplaceSceneImportTransaction() {
     m_ReplaceSceneImportTransactionActive = true;
     m_PreImportRootMeshIds = collectRootMeshIds();
 
-    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    m_PreImportCurrentStructureId = atomsTemplate.GetCurrentStructureId();
-    m_PreImportChargeDensityStructureId = atomsTemplate.GetChargeDensityStructureId();
-    m_PreImportLoadedFileName = atomsTemplate.GetLoadedFileName();
+    const AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+    m_PreImportCurrentStructureId = atomsSceneRuntime.GetCurrentStructureId();
+    m_PreImportChargeDensityStructureId = atomsSceneRuntime.GetChargeDensityStructureId();
+    m_PreImportLoadedFileName = atomsSceneRuntime.GetLoadedFileName();
 }
 
 void FileLoader::clearReplaceSceneImportTransaction() {
@@ -507,7 +507,7 @@ void FileLoader::showStructureImportErrorPopup(const std::string& title, const s
 
 void FileLoader::finalizeReplaceSceneImportSuccess(int32_t importedStructureId) {
     MeshManager& meshManager = MeshManager::Instance();
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
 
     // 새로 import된 structure를 제외한 transaction 이전 root mesh를 제거한다.
     for (int32_t rootMeshId : m_PreImportRootMeshIds) {
@@ -521,7 +521,7 @@ void FileLoader::finalizeReplaceSceneImportSuccess(int32_t importedStructureId) 
         }
 
         if (mesh->IsXsfStructure()) {
-            atomsTemplate.RemoveStructure(rootMeshId);
+            atomsSceneRuntime.RemoveStructure(rootMeshId);
             meshManager.DeleteXsfStructure(rootMeshId);
         } else {
             meshManager.DeleteMesh(rootMeshId);
@@ -530,9 +530,9 @@ void FileLoader::finalizeReplaceSceneImportSuccess(int32_t importedStructureId) 
 
     // old scene과 연결이 끊어진 atoms/charge density 보조 데이터를 정리하고 current structure를
     // 새 import 결과로 확정한다.
-    atomsTemplate.RemoveUnassignedData();
+    atomsSceneRuntime.RemoveUnassignedData();
     if (importedStructureId >= 0 && meshManager.GetMeshById(importedStructureId) != nullptr) {
-        atomsTemplate.SetCurrentStructureId(importedStructureId);
+        atomsSceneRuntime.SetCurrentStructureId(importedStructureId);
     }
 
     clearReplaceSceneImportTransaction();
@@ -540,15 +540,15 @@ void FileLoader::finalizeReplaceSceneImportSuccess(int32_t importedStructureId) 
 
 void FileLoader::rollbackFailedStructureImport(int32_t importedStructureId) {
     MeshManager& meshManager = MeshManager::Instance();
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
 
-    // parser는 성공했지만 AtomsTemplate 적용 중 실패한 경우 새 structure mesh가 이미 생겼을 수 있다.
+    // parser는 성공했지만 AtomsSceneRuntime 적용 중 실패한 경우 새 structure mesh가 이미 생겼을 수 있다.
     // replace 실패 시에는 그 새 항목을 먼저 제거한다.
     if (importedStructureId >= 0) {
         const Mesh* importedMesh = meshManager.GetMeshById(importedStructureId);
         if (importedMesh != nullptr) {
             if (importedMesh->IsXsfStructure()) {
-                atomsTemplate.RemoveStructure(importedStructureId);
+                atomsSceneRuntime.RemoveStructure(importedStructureId);
                 meshManager.DeleteXsfStructure(importedStructureId);
             } else {
                 meshManager.DeleteMesh(importedStructureId);
@@ -557,7 +557,7 @@ void FileLoader::rollbackFailedStructureImport(int32_t importedStructureId) {
     }
 
     // 표시 파일명과 선택 structure id를 transaction 시작 전 snapshot으로 되돌린다.
-    atomsTemplate.SetLoadedFileName(m_PreImportLoadedFileName);
+    atomsSceneRuntime.SetLoadedFileName(m_PreImportLoadedFileName);
 
     const auto isValidStructureId = [&meshManager](int32_t structureId) {
         if (structureId < 0) {
@@ -568,15 +568,15 @@ void FileLoader::rollbackFailedStructureImport(int32_t importedStructureId) {
     };
 
     if (isValidStructureId(m_PreImportCurrentStructureId)) {
-        atomsTemplate.SetCurrentStructureId(m_PreImportCurrentStructureId);
+        atomsSceneRuntime.SetCurrentStructureId(m_PreImportCurrentStructureId);
     } else {
-        atomsTemplate.SetCurrentStructureId(-1);
+        atomsSceneRuntime.SetCurrentStructureId(-1);
     }
 
     if (isValidStructureId(m_PreImportChargeDensityStructureId)) {
-        atomsTemplate.SetChargeDensityStructureId(m_PreImportChargeDensityStructureId);
+        atomsSceneRuntime.SetChargeDensityStructureId(m_PreImportChargeDensityStructureId);
     } else {
-        atomsTemplate.SetChargeDensityStructureId(-1);
+        atomsSceneRuntime.SetChargeDensityStructureId(-1);
     }
 
     // rollback 완료 후에는 다음 import가 독립적으로 시작되도록 transaction 상태를 닫는다.
@@ -941,7 +941,7 @@ void FileLoader::processXSFFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting XSF file processing (single-thread): {}", fileName);
     std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     loader.SetProgressCallback([](float progress) {
         App::Instance().SetProgress(progress);
     });
@@ -961,7 +961,7 @@ void FileLoader::processXSFFileInBackground(const std::string& fileName) {
         SPDLOG_INFO("Starting XSF file processing (background): {}", fileName);
         std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         loader.SetProgressCallback([](float progress) {
             App::Instance().SetProgress(progress);
         });
@@ -981,7 +981,7 @@ void FileLoader::processXSFGridFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting XSF grid file processing (single-thread): {}", fileName);
     std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     loader.SetProgressCallback([](float progress) {
         App::Instance().SetProgress(progress);
     });
@@ -1001,7 +1001,7 @@ void FileLoader::processXSFGridFileInBackground(const std::string& fileName) {
         SPDLOG_INFO("Starting XSF grid file processing (background): {}", fileName);
         std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         loader.SetProgressCallback([](float progress) {
             App::Instance().SetProgress(progress);
         });
@@ -1060,7 +1060,7 @@ void FileLoader::processPOSCARFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting POSCAR file processing (single-thread): {}", fileName);
     const std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     auto result = loader.loadPOSCARFile(filePath);
     App::Instance().SetProgress(1.0f);
 
@@ -1078,7 +1078,7 @@ void FileLoader::processPOSCARFileInBackground(const std::string& fileName) {
         SPDLOG_INFO("Starting POSCAR file processing (background): {}", fileName);
         const std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         auto result = loader.loadPOSCARFile(filePath);
         App::Instance().SetProgress(1.0f);
 
@@ -1095,7 +1095,7 @@ void FileLoader::processMOLFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting MOL file processing (single-thread): {}", fileName);
     const std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     auto result = loader.loadMOLFile(filePath);
     App::Instance().SetProgress(1.0f);
 
@@ -1112,7 +1112,7 @@ void FileLoader::processMOLFileInBackground(const std::string& fileName) {
     m_PoscarLoadingThread = std::thread([fileName]() {
         const std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         auto result = loader.loadMOLFile(filePath);
         App::Instance().SetProgress(1.0f);
 
@@ -1129,7 +1129,7 @@ void FileLoader::processCIFFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting CIF file processing (single-thread): {}", fileName);
     const std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     auto result = loader.loadCIFFile(filePath);
 
     App::Instance().SetProgress(1.0f);
@@ -1147,7 +1147,7 @@ void FileLoader::processCIFFileInBackground(const std::string& fileName) {
     m_PoscarLoadingThread = std::thread([fileName]() {
         const std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         auto result = loader.loadCIFFile(filePath);
         App::Instance().SetProgress(1.0f);
 
@@ -1164,7 +1164,7 @@ void FileLoader::processFDFFileInBackground(const std::string& fileName) {
     SPDLOG_INFO("Starting FDF file processing (single-thread): {}", fileName);
     const std::string filePath = "/" + fileName;
 
-    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+    atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
     auto result = loader.loadFDFFile(filePath);
     App::Instance().SetProgress(1.0f);
 
@@ -1182,7 +1182,7 @@ void FileLoader::processFDFFileInBackground(const std::string& fileName) {
         SPDLOG_INFO("Starting FDF file processing (background): {}", fileName);
         const std::string filePath = "/" + fileName;
 
-        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+        atoms::infrastructure::FileIOManager loader(&AtomsSceneRuntime::Instance());
         auto result = loader.loadFDFFile(filePath);
         App::Instance().SetProgress(1.0f);
 
@@ -1237,7 +1237,7 @@ void FileLoader::ApplyXSFParseResult(int dummy, const void* data) {
         fileNameOnly = "XSF";
     }
 
-    // 구조 mesh id를 먼저 등록한 뒤 AtomsTemplate가 atom, bond, cell renderer 상태를 구성한다.
+    // 구조 mesh id를 먼저 등록한 뒤 AtomsSceneRuntime가 atom, bond, cell renderer 상태를 구성한다.
     int32_t structureId = -1;
     bool applySuccess = false;
     std::string failureReason;
@@ -1246,10 +1246,10 @@ void FileLoader::ApplyXSFParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register XSF structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
-        applySuccess = AtomsTemplate::Instance().LoadXSFParsedData(task->result);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
+        applySuccess = AtomsSceneRuntime::Instance().LoadXSFParsedData(task->result);
     }
     catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying XSF data: {}", e.what());
@@ -1266,7 +1266,7 @@ void FileLoader::ApplyXSFParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1330,9 +1330,9 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
             throw std::runtime_error("Failed to register XSF grid structure");
         }
 
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
 
         MeshManager& meshManager = MeshManager::Instance();
         std::vector<atoms::ui::ChargeDensityUI::GridDataEntry> gridEntries;
@@ -1429,15 +1429,15 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
         // ChargeDensityUI에는 grid raw values를 넘기고, ModelTree advanced surface/volume visibility는
         // import 직후 모두 숨김으로 초기화한다.
         if (!gridEntries.empty()) {
-            if (auto* cdUI = AtomsTemplate::Instance().chargeDensityUI()) {
+            if (auto* cdUI = AtomsSceneRuntime::Instance().chargeDensityUI()) {
                 cdUI->setGridDataEntries(std::move(gridEntries));
             }
 
             // XSF grid import 초기 상태: Isosurface 첫 번째 데이터만 표시되도록
             // Advanced(Surface/Volume) visibility 상태는 모두 숨김으로 초기화한다.
-            AtomsTemplate::Instance().SetAllChargeDensityAdvancedGridVisible(
+            AtomsSceneRuntime::Instance().SetAllChargeDensityAdvancedGridVisible(
                 structureId, false, false);
-            AtomsTemplate::Instance().SetAllChargeDensityAdvancedGridVisible(
+            AtomsSceneRuntime::Instance().SetAllChargeDensityAdvancedGridVisible(
                 structureId, true, false);
         }
 
@@ -1484,7 +1484,7 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1547,12 +1547,12 @@ void FileLoader::ApplyChgcarParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register CHGCAR structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
 
-        applySuccess = AtomsTemplate::Instance().LoadChgcarParsedData(task->result);
+        applySuccess = AtomsSceneRuntime::Instance().LoadChgcarParsedData(task->result);
         if (applySuccess) {
-            AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+            AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
             SPDLOG_INFO("CHGCAR file loaded successfully: {}", fileNameOnly);
         } else {
             SPDLOG_ERROR("Failed to apply CHGCAR parse result: {}", fileNameOnly);
@@ -1564,7 +1564,7 @@ void FileLoader::ApplyChgcarParseResult(int dummy, const void* data) {
         applySuccess = false;
     }
 
-    // 적용 실패 시 구조 등록 이후 생성된 Mesh/AtomsTemplate 상태를 제거하거나 transaction rollback한다.
+    // 적용 실패 시 구조 등록 이후 생성된 Mesh/AtomsSceneRuntime 상태를 제거하거나 transaction rollback한다.
     if (!applySuccess) {
         if (failureReason.empty()) {
             failureReason = "Failed to import CHGCAR data.";
@@ -1573,7 +1573,7 @@ void FileLoader::ApplyChgcarParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1636,10 +1636,10 @@ void FileLoader::ApplyPOSCARParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register POSCAR structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
-        applySuccess = AtomsTemplate::Instance().LoadPOSCARParsedData(task->result);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
+        applySuccess = AtomsSceneRuntime::Instance().LoadPOSCARParsedData(task->result);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying POSCAR data: {}", e.what());
         failureReason = e.what();
@@ -1655,7 +1655,7 @@ void FileLoader::ApplyPOSCARParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1719,10 +1719,10 @@ void FileLoader::ApplyFDFParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register FDF structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
-        applySuccess = AtomsTemplate::Instance().LoadPOSCARParsedData(task->result);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
+        applySuccess = AtomsSceneRuntime::Instance().LoadPOSCARParsedData(task->result);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying FDF data: {}", e.what());
         failureReason = e.what();
@@ -1738,7 +1738,7 @@ void FileLoader::ApplyFDFParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1802,10 +1802,10 @@ void FileLoader::ApplyCIFParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register CIF structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
-        applySuccess = AtomsTemplate::Instance().LoadCIFParsedData(task->result);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
+        applySuccess = AtomsSceneRuntime::Instance().LoadCIFParsedData(task->result);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying CIF data: {}", e.what());
         failureReason = e.what();
@@ -1821,7 +1821,7 @@ void FileLoader::ApplyCIFParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1885,10 +1885,10 @@ void FileLoader::ApplyMOLParseResult(int dummy, const void* data) {
         if (structureId < 0) {
             throw std::runtime_error("Failed to register MOL structure");
         }
-        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
-        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
-        applySuccess = AtomsTemplate::Instance().LoadMOLParsedData(task->result);
+        AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+        AtomsSceneRuntime::Instance().RegisterStructure(structureId, fileNameOnly);
+        AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
+        applySuccess = AtomsSceneRuntime::Instance().LoadMOLParsedData(task->result);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying MOL data: {}", e.what());
         failureReason = e.what();
@@ -1904,7 +1904,7 @@ void FileLoader::ApplyMOLParseResult(int dummy, const void* data) {
         if (loader.m_ReplaceSceneImportTransactionActive) {
             loader.rollbackFailedStructureImport(structureId);
         } else if (structureId >= 0) {
-            AtomsTemplate::Instance().RemoveStructure(structureId);
+            AtomsSceneRuntime::Instance().RemoveStructure(structureId);
             MeshManager::Instance().DeleteXsfStructure(structureId);
         }
         finishWithCleanup();
@@ -1962,10 +1962,10 @@ bool FileLoader::applyXsfGridAtomsPayload(const XsfGridAtomsPayload& payload, bo
         return false;
     }
 
-    AtomsTemplate::Instance().SetCurrentStructureId(structureId);
-    AtomsTemplate::Instance().RegisterStructure(structureId, structureName);
+    AtomsSceneRuntime::Instance().SetCurrentStructureId(structureId);
+    AtomsSceneRuntime::Instance().RegisterStructure(structureId, structureName);
 
-    // XSF grid parser의 atoms/cell payload를 기존 XSF ParseResult 형태로 바꾸어 AtomsTemplate 경로를 재사용한다.
+    // XSF grid parser의 atoms/cell payload를 기존 XSF ParseResult 형태로 바꾸어 AtomsSceneRuntime 경로를 재사용한다.
     atoms::infrastructure::FileIOManager::ParseResult parse;
     parse.success = true;
     if (payload.hasCellVectors) {
@@ -1979,7 +1979,7 @@ bool FileLoader::applyXsfGridAtomsPayload(const XsfGridAtomsPayload& payload, bo
 
     // cell vector 불일치가 있는 경우 호출자가 renderCell=false를 넘겨 atoms만 적용한다.
     try {
-        return AtomsTemplate::Instance().LoadXSFParsedData(parse, renderCell);
+        return AtomsSceneRuntime::Instance().LoadXSFParsedData(parse, renderCell);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying XSF grid atoms: {}", e.what());
         return false;

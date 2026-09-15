@@ -1,8 +1,8 @@
-﻿/**
+/**
  * @file atoms/infrastructure/vtk_renderer.h
  * @brief atoms domain data를 VTK actor/mapper/polydata pipeline으로 변환하는 renderer facade를 선언한다.
  *
- * @details VTKRenderer는 AtomsTemplate과 domain layer에서 계산된 원자, 결합, 유닛 셀 데이터를
+ * @details VTKRenderer는 AtomsSceneRuntime과 domain layer에서 계산된 원자, 결합, 유닛 셀 데이터를
  * VtkViewer에 등록 가능한 VTK actor 집합으로 변환한다. 원자/결합 group은 symbol 또는 bond key 단위로
  * 재사용 가능한 geometry pipeline을 유지하고, 유닛 셀은 structure별 actor 목록으로 수명과 가시성을 관리한다.
  *

@@ -3,7 +3,7 @@
  * @brief FileIOManager의 구조 파일 parser, XSF DATAGRID_3D parser, progress reporting helper를 구현한다.
  *
  * @details FileLoader가 넘긴 파일 경로를 format별 공통 결과로 바꾸는 구현부이다. XSF/POSCAR/CIF/MOL/FDF는
- * AtomsTemplate 적용이 쉬운 ParseResult로 정규화하고, XSF DATAGRID_3D는 high/medium/low 품질 grid와
+ * AtomsSceneRuntime 적용이 쉬운 ParseResult로 정규화하고, XSF DATAGRID_3D는 high/medium/low 품질 grid와
  * optional ATOMS/cell payload를 포함하는 Grid3DParseResult로 변환한다. 이 파일은 파일 선택 UI,
  * background thread 관리, 최종 scene rollback을 담당하지 않고, parser 내부 fallback과 좌표 변환,
  * progress throttling만 다룬다.
@@ -11,11 +11,11 @@
 #include "file_io_manager.h"
 #include "fdf_structure_parser.h"
 #include "poscar_parser.h"
-#include "../atoms_template.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "../../config/log_config.h"
 #include "../domain/element_database.h"
-#include "../domain/atom_manager.h"
-#include "../domain/cell_manager.h"
+#include "atoms/infrastructure/atom_manager.h"
+#include "atoms/infrastructure/cell_manager.h"
 
 #include <fstream>
 #include <sstream>
@@ -398,7 +398,7 @@ const size_t FileIOManager::s_numElements =
 // 생성자/소멸자
 // ============================================================================
 
-FileIOManager::FileIOManager(::AtomsTemplate* parent) 
+FileIOManager::FileIOManager(::AtomsSceneRuntime* parent)
     : m_parent(parent) {
     SPDLOG_DEBUG("FileIOManager initialized");
 }
@@ -506,7 +506,7 @@ bool FileIOManager::saveXSFFile(const std::string& filePath,
     return false;
 }
 
-bool FileIOManager::initializeStructureFromXSF(const std::string& filePath, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+bool FileIOManager::initializeStructureFromXSF(const std::string& filePath, ::AtomsSceneRuntime* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
     // Legacy helper는 XSF parser 결과를 곧바로 initializeStructure()에 넘겨 기존 적용 경로를 재사용한다.
     auto result = loadXSFFile(filePath);
     if (!result.success) {
@@ -516,9 +516,9 @@ bool FileIOManager::initializeStructureFromXSF(const std::string& filePath, ::At
     return initializeStructure(result.cellVectors, result.atoms, parent, errorMessage, outNewAtomIds);
 }
 
-bool FileIOManager::initializeStructure(const float cellVectors[3][3], const std::vector<AtomData>& atomsData, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+bool FileIOManager::initializeStructure(const float cellVectors[3][3], const std::vector<AtomData>& atomsData, ::AtomsSceneRuntime* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
     if (!parent) {
-        errorMessage = "AtomsTemplate parent is null";
+        errorMessage = "AtomsSceneRuntime parent is null";
         return false;
     }
     try {
@@ -1580,7 +1580,7 @@ FileIOManager::ParseResult FileIOManager::parseMOLFile(
         }
     }
 
-    // 5. bond block은 현재 AtomsTemplate 적용 경로에서 사용하지 않으므로 atom 좌표만 검증한다.
+    // 5. bond block은 현재 AtomsSceneRuntime 적용 경로에서 사용하지 않으므로 atom 좌표만 검증한다.
     result.success = !result.atoms.empty();
 
     if (!result.success) {

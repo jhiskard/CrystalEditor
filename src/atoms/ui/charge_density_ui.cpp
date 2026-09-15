@@ -8,13 +8,13 @@
  * RGBA buffer를 생성해 OpenGL texture와 WebAssembly PNG 다운로드에 재사용한다.
  */
 #include "charge_density_ui.h"
-#include "../atoms_template.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "../../mesh/application/volume_display_settings_service.h"
 #include "../../data/infrastructure/charge_density_renderer.h"
 #include "../../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "../../config/log_config.h"
-#include "../domain/atom_manager.h"
-#include "../domain/cell_manager.h"
+#include "atoms/infrastructure/atom_manager.h"
+#include "atoms/infrastructure/cell_manager.h"
 #include "../../data/infrastructure/magnetization_arrow_renderer.h"
 #include "mesh/application/mesh_manager.h"
 #include "mesh/domain/lcrs_tree.h"
@@ -240,8 +240,8 @@ bool nearlyEqual(double a, double b, double relTol = 1e-4, double absTol = 1e-12
 }
 }  // namespace
 
-ChargeDensityUI::ChargeDensityUI(::AtomsTemplate* atomsTemplate)
-    : m_atomsTemplate(atomsTemplate) {
+ChargeDensityUI::ChargeDensityUI(::AtomsSceneRuntime* atomsSceneRuntime)
+    : m_atomsSceneRuntime(atomsSceneRuntime) {
     SPDLOG_DEBUG("ChargeDensityUI initialized");
 }
 
@@ -255,7 +255,7 @@ bool ChargeDensityUI::loadFile(const std::string& filePath) {
     // 1. 파일 직접 로드 경로는 메인 renderer를 기준으로 시작한다.
     if (!m_renderer) {
         m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
-            m_atomsTemplate->vtkRenderer()
+            m_atomsSceneRuntime->vtkRenderer()
         );
     }
 
@@ -319,7 +319,7 @@ bool ChargeDensityUI::loadFile(const std::string& filePath) {
     // 1. renderer가 없으면 생성한다.
     if (!m_renderer) {
         m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
-            m_atomsTemplate->vtkRenderer()
+            m_atomsSceneRuntime->vtkRenderer()
         );
     }
     
@@ -436,7 +436,7 @@ bool ChargeDensityUI::hasData() const {
 
 std::vector<ChargeDensityUI::GridMeshEntry> ChargeDensityUI::collectGridMeshes() const {
     std::vector<GridMeshEntry> entries;
-    if (!m_atomsTemplate) {
+    if (!m_atomsSceneRuntime) {
         return entries;
     }
 
@@ -465,7 +465,7 @@ std::vector<ChargeDensityUI::GridMeshEntry> ChargeDensityUI::collectGridMeshes()
         }
     };
 
-    int32_t structureId = m_atomsTemplate->GetCurrentStructureId();
+    int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
     collectFromStructure(structureId);
 
     if (!entries.empty()) {
@@ -594,9 +594,9 @@ void ChargeDensityUI::renderFileSection() {
     } else if (!gridMeshes.empty()) {
         // 4. renderer data가 없어도 mesh tree의 volume actor가 있으면 이미 로드된 구조 이름을 안내한다.
         std::string structureName = "Grid Data";
-        if (m_atomsTemplate) {
-            int32_t structureId = m_atomsTemplate->GetCurrentStructureId();
-            for (const auto& entry : m_atomsTemplate->GetStructures()) {
+        if (m_atomsSceneRuntime) {
+            int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
+            for (const auto& entry : m_atomsSceneRuntime->GetStructures()) {
                 if (entry.id == structureId) {
                     structureName = entry.name;
                     break;
@@ -1106,9 +1106,9 @@ void ChargeDensityUI::renderIsosurfaceSection(const std::vector<GridMeshEntry>& 
                 ImGui::TextDisabled("No grid data loaded");
             } else {
                 bool structureVisible = true;
-                if (m_atomsTemplate) {
-                    int32_t structureId = m_atomsTemplate->GetCurrentStructureId();
-                    structureVisible = m_atomsTemplate->IsStructureVisible(structureId);
+                if (m_atomsSceneRuntime) {
+                    int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
+                    structureVisible = m_atomsSceneRuntime->IsStructureVisible(structureId);
                 }
 
                 ImGui::BeginDisabled(!structureVisible);
@@ -1530,8 +1530,8 @@ void ChargeDensityUI::renderSlicePreview() {
 
         // 3. 구조 파일명, charge density 파일명, 현재 구조 이름 순서로 다운로드 파일명을 만든다.
         std::string baseName;
-        if (m_atomsTemplate) {
-            const std::string& loadedName = m_atomsTemplate->GetLoadedFileName();
+        if (m_atomsSceneRuntime) {
+            const std::string& loadedName = m_atomsSceneRuntime->GetLoadedFileName();
             if (!loadedName.empty()) {
                 baseName = loadedName;
             }
@@ -1539,9 +1539,9 @@ void ChargeDensityUI::renderSlicePreview() {
         if (baseName.empty()) {
             baseName = m_loadedFileName;
         }
-        if (baseName.empty() && m_atomsTemplate) {
-            int32_t structureId = m_atomsTemplate->GetCurrentStructureId();
-            for (const auto& entry : m_atomsTemplate->GetStructures()) {
+        if (baseName.empty() && m_atomsSceneRuntime) {
+            int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
+            for (const auto& entry : m_atomsSceneRuntime->GetStructures()) {
                 if (entry.id == structureId && !entry.name.empty()) {
                     baseName = entry.name;
                     break;
@@ -2055,10 +2055,10 @@ ChargeDensityUI::getMagnetizationArrowTreeEntries() const {
     std::unordered_map<uint32_t, size_t> groupIndexByOriginalAtomId;
 
     int32_t structureId = -1;
-    if (m_atomsTemplate) {
-        structureId = m_atomsTemplate->GetChargeDensityStructureId();
+    if (m_atomsSceneRuntime) {
+        structureId = m_atomsSceneRuntime->GetChargeDensityStructureId();
         if (structureId < 0) {
-            structureId = m_atomsTemplate->GetCurrentStructureId();
+            structureId = m_atomsSceneRuntime->GetCurrentStructureId();
         }
     }
 
@@ -2673,7 +2673,7 @@ bool ChargeDensityUI::loadFromParseResultInternal(
     // 3. 메인 renderer를 준비하고 새 parse result를 적재한다.
     if (!m_renderer) {
         m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
-            m_atomsTemplate->vtkRenderer()
+            m_atomsSceneRuntime->vtkRenderer()
         );
     }
 
@@ -2764,9 +2764,9 @@ bool ChargeDensityUI::loadFromParseResultInternal(
     }
     markSlicePreviewCachesDirty();
 
-    if (m_atomsTemplate) {
-        // charge density가 참조하는 구조 id를 AtomsTemplate에 기록해 atom/arrow 샘플링 기준을 고정한다.
-        m_atomsTemplate->SetChargeDensityStructureId(m_atomsTemplate->GetCurrentStructureId());
+    if (m_atomsSceneRuntime) {
+        // charge density가 참조하는 구조 id를 AtomsSceneRuntime에 기록해 atom/arrow 샘플링 기준을 고정한다.
+        m_atomsSceneRuntime->SetChargeDensityStructureId(m_atomsSceneRuntime->GetCurrentStructureId());
     }
 
     SPDLOG_INFO("Charge density loaded from result: grid={}x{}x{}, range=[{:.4e}, {:.4e}]",
@@ -2952,15 +2952,15 @@ bool ChargeDensityUI::buildMagnetizationArrowSamples(
     std::vector<data::infrastructure::MagnetizationArrowSample>& samples) const {
     // 1. source data와 현재 charge density 구조 visibility가 유효한지 확인한다.
     samples.clear();
-    if (!m_atomsTemplate || !hasMagnetizationArrowData()) {
+    if (!m_atomsSceneRuntime || !hasMagnetizationArrowData()) {
         return false;
     }
 
-    int32_t structureId = m_atomsTemplate->GetChargeDensityStructureId();
+    int32_t structureId = m_atomsSceneRuntime->GetChargeDensityStructureId();
     if (structureId < 0) {
-        structureId = m_atomsTemplate->GetCurrentStructureId();
+        structureId = m_atomsSceneRuntime->GetCurrentStructureId();
     }
-    if (structureId < 0 || !m_atomsTemplate->IsStructureVisible(structureId)) {
+    if (structureId < 0 || !m_atomsSceneRuntime->IsStructureVisible(structureId)) {
         return false;
     }
 
@@ -3001,10 +3001,10 @@ bool ChargeDensityUI::buildMagnetizationArrowSamples(
         if (atom.id == 0 || atom.structureId != structureId) {
             return;
         }
-        if (!m_atomsTemplate->IsAtomVisibleById(atom.id)) {
+        if (!m_atomsSceneRuntime->IsAtomVisibleById(atom.id)) {
             return;
         }
-        if (!m_atomsTemplate->IsAtomGroupVisible(atom.symbol)) {
+        if (!m_atomsSceneRuntime->IsAtomGroupVisible(atom.symbol)) {
             return;
         }
 
@@ -3336,7 +3336,7 @@ bool ChargeDensityUI::loadFromGridEntryInternal(int index, bool resetIsosurface,
     }
 
     // 4. 현재 메인 renderer의 grid가 계속 visible이어야 하면 보조 renderer로 보존한다.
-    if (m_atomsTemplate && m_loadedFromGrid && m_fileLoaded && !equalsIgnoreCase(m_loadedFileName, gridName)) {
+    if (m_atomsSceneRuntime && m_loadedFromGrid && m_fileLoaded && !equalsIgnoreCase(m_loadedFileName, gridName)) {
         const std::string previousKey = toLowerCopy(m_loadedFileName);
         if (isSimpleGridVisibleByKey(previousKey) && m_auxRenderers.find(previousKey) == m_auxRenderers.end()) {
             const int previousIndex = findGridEntryIndexByName(m_loadedFileName);
@@ -3344,7 +3344,7 @@ bool ChargeDensityUI::loadFromGridEntryInternal(int index, bool resetIsosurface,
                 infrastructure::ChgcarParser::ParseResult previousResult;
                 if (buildParseResultFromGridEntry(previousIndex, previousResult)) {
                     auto previousRenderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
-                        m_atomsTemplate->vtkRenderer());
+                        m_atomsSceneRuntime->vtkRenderer());
                     if (previousRenderer->loadFromParseResult(previousResult)) {
                         m_auxRenderers[previousKey] = std::move(previousRenderer);
                     }
@@ -3447,7 +3447,7 @@ void ChargeDensityUI::storeIsoColorForLoadedGrid() {
 
 bool ChargeDensityUI::ensureAuxRendererForGrid(const std::string& gridName) {
     // 1. 현재 메인 renderer가 이미 해당 grid를 표시 중이면 보조 renderer가 필요 없다.
-    if (!m_atomsTemplate) {
+    if (!m_atomsSceneRuntime) {
         return false;
     }
     int index = findGridEntryIndexByName(gridName);
@@ -3474,7 +3474,7 @@ bool ChargeDensityUI::ensureAuxRendererForGrid(const std::string& gridName) {
     }
 
     auto renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
-        m_atomsTemplate->vtkRenderer());
+        m_atomsSceneRuntime->vtkRenderer());
     if (!renderer->loadFromParseResult(parseResult)) {
         return false;
     }
@@ -3484,7 +3484,7 @@ bool ChargeDensityUI::ensureAuxRendererForGrid(const std::string& gridName) {
 
 void ChargeDensityUI::syncGridMeshVisibility(const std::string& selectedName) {
     // 1. mesh tree에 volume actor가 없으면 동기화할 외부 actor도 없다.
-    if (!m_atomsTemplate) {
+    if (!m_atomsSceneRuntime) {
         return;
     }
 

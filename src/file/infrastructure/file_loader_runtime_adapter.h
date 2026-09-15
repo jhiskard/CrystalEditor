@@ -41,7 +41,7 @@ class Mesh;
  * embind 이름과 main runtime thread Apply... callback ownership을 보존한다.
  *
  * @note 포맷별 문법 파싱, atom/bond/cell 생성, VTK primitive 생성의 최종 책임은 각각 parser,
- * AtomsTemplate, MeshManager, VtkViewer에 있다.
+ * AtomsSceneRuntime, MeshManager, VtkViewer에 있다.
  * @warning 새 파일 포맷이나 JS 노출 API를 추가하면 routeStructureFileInBackground(),
  * process...InBackground(), Apply...ParseResult(), bind_function.cpp, TypeScript VtkModule 타입을
  * 함께 맞춰야 한다.
@@ -309,7 +309,7 @@ private:
     std::vector<int32_t> m_PreImportRootMeshIds; ///< replace transaction 전 root mesh id snapshot.
     int32_t m_PreImportCurrentStructureId = -1; ///< replace transaction 전 current structure id.
     int32_t m_PreImportChargeDensityStructureId = -1; ///< replace transaction 전 charge density structure id.
-    std::string m_PreImportLoadedFileName; ///< replace transaction 전 AtomsTemplate loaded file name.
+    std::string m_PreImportLoadedFileName; ///< replace transaction 전 AtomsSceneRuntime loaded file name.
 
     bool m_ShowXsfGridReplacePopup = false; ///< XSF grid ATOMS/cell replacement popup 표시 여부.
     bool m_ShowXsfGridCellWarningPopup = false; ///< XSF grid cell vector warning popup 표시 여부.
@@ -454,7 +454,7 @@ private:
     static void ApplyStructureImportError(int dummy, const void* data);
 
     /**
-     * @brief XSF grid 안의 ATOMS/cell payload를 AtomsTemplate 구조 적용 경로로 반영한다.
+     * @brief XSF grid 안의 ATOMS/cell payload를 AtomsSceneRuntime 구조 적용 경로로 반영한다.
      *
      * @param[in] payload 적용할 ATOMS/cell payload.
      * @param[in] renderCell true이면 payload cell vector로 unit cell도 렌더링한다.

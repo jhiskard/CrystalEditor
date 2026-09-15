@@ -3,11 +3,10 @@
  * @brief BondInfo 전역 container와 2-color bond group 조작을 구현한다.
  *
  * @details bond 생성은 atom pair 후보를 거리 기준으로 판정하고, 각 bond를 두 segment
- * transform으로 나누어 BondGroupInfo에 저장한다. renderer 갱신은 AtomsTemplate을 통해
+ * transform으로 나누어 BondGroupInfo에 저장한다. renderer 갱신은 domain runtime port를 통해
  * BondRenderer 또는 legacy VTKRenderer로 위임된다.
  */
 #include "bond_manager.h"
-#include "../atoms_template.h"
 #include <algorithm>
 #include <cmath>
 #include <cfloat>
@@ -27,39 +26,19 @@ namespace {
 /**
  * @brief bond group renderer pipeline을 생성한다.
  *
- * @details BondRenderer가 있으면 해당 facade를 우선 사용하고, 없으면 AtomsTemplate의
- * legacy VTKRenderer bridge로 fallback한다.
+ * @details runtime port 구현체가 BondRenderer 또는 legacy VTKRenderer bridge로 연결한다.
  */
-void initializeBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey, float radius) {
-    if (!parent) {
-        return;
-    }
-    if (auto* renderer = parent->bondRenderer()) {
-        renderer->initializeBondGroup(bondTypeKey, radius);
-        return;
-    }
-    parent->initializeBondGroupVTK(bondTypeKey, radius);
+void initializeBondGroupRenderer(AtomDomainRuntimePort& runtime, const std::string& bondTypeKey, float radius) {
+    runtime.initializeBondGroupVTK(bondTypeKey, radius);
 }
 
 /**
  * @brief bond group renderer update를 batch 상태에 맞춰 예약하거나 즉시 실행한다.
  */
-void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey) {
-    if (!parent) {
-        return;
-    }
+void updateBondGroupRenderer(AtomDomainRuntimePort& runtime, const std::string& bondTypeKey) {
     // 1) BatchUpdateSystem이 batch mode이면 renderer update를 queue에 넣고 반환한다.
-    if (auto* batch = parent->batchSystem()) {
-        if (batch->isBatchMode()) {
-            batch->scheduleBondGroupUpdate(bondTypeKey);
-            return;
-        }
-    }
-    // 2) parent batch 상태 fallback도 같은 queue 경로로 처리한다.
-    if (parent->isBatchMode()) {
-        if (auto* batch = parent->batchSystem()) {
-            batch->scheduleBondGroupUpdate(bondTypeKey);
-        }
+    if (runtime.isBatchMode()) {
+        runtime.scheduleBondGroupUpdate(bondTypeKey);
         return;
     }
 
@@ -68,27 +47,15 @@ void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeK
         return;
     }
     // 3) batch가 아니면 renderer에 즉시 반영하고 viewer render를 요청한다.
-    if (auto* renderer = parent->bondRenderer()) {
-        renderer->updateBondGroup(bondTypeKey, it->second);
-        parent->RequestViewerRender();
-        return;
-    }
-    parent->updateBondGroupVTK(bondTypeKey);
-    parent->RequestViewerRender();
+    runtime.updateBondGroupVTK(bondTypeKey);
+    runtime.RequestViewerRender();
 }
 
 /**
  * @brief 모든 bond group renderer pipeline을 정리한다.
  */
-void clearAllBondGroupsRenderer(AtomsTemplate* parent) {
-    if (!parent) {
-        return;
-    }
-    if (auto* renderer = parent->bondRenderer()) {
-        renderer->clearAllBondGroups();
-        return;
-    }
-    parent->clearAllBondGroupsVTK();
+void clearAllBondGroupsRenderer(AtomDomainRuntimePort& runtime) {
+    runtime.clearAllBondGroupsVTK();
 }
 } // namespace
 
@@ -405,7 +372,7 @@ bool removeBondFromGroup(const std::string& bondTypeKey, size_t instanceIndex) {
 }
 
 void createBond(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     const atoms::domain::AtomInfo& atom1,
     const atoms::domain::AtomInfo& atom2,
     atoms::domain::BondType bondType,
@@ -414,17 +381,13 @@ void createBond(
 ) {
     (void)bondScalingFactor;
     (void)elementDB;
-    if (!parent) {
-        SPDLOG_ERROR("createBond called with null parent");
-        return;
-    }
 
     // 1) 원소쌍 key와 renderer cylinder radius를 계산하고 group/pipeline을 보장한다.
     std::string bondTypeKey = atoms::domain::generateBondTypeKey(atom1.symbol, atom2.symbol);
     float bondRadius = atoms::domain::calculateBondRadius(atom1, atom2);
 
     atoms::domain::initializeBondGroup(bondTypeKey, bondRadius);
-    initializeBondGroupRenderer(parent, bondTypeKey, bondRadius);
+    initializeBondGroupRenderer(runtime, bondTypeKey, bondRadius);
 
     // 2) 하나의 bond를 endpoint별 색상 segment 두 개로 나누는 transform을 계산한다.
     auto transforms = atoms::domain::calculateBondTransforms2Color(atom1, atom2);
@@ -434,7 +397,7 @@ void createBond(
         return;
     }
 
-    uint32_t bondId = parent->generateUniqueBondId();
+    uint32_t bondId = runtime.generateUniqueBondId();
 
     // 3) surrounding bond는 원본 atom보다 어둡게 표시한다.
     atoms::domain::Color4f adjustedColor1 = atom1.color;
@@ -513,14 +476,14 @@ void createBond(
         surroundingBonds.push_back(bondInfo);
     }
 
-    updateBondGroupRenderer(parent, bondTypeKey);
+    updateBondGroupRenderer(runtime, bondTypeKey);
 
     SPDLOG_DEBUG("Created bond {} between {} and {} in group {} (CPU instancing only)", 
                 bondId, atom1.symbol, atom2.symbol, bondTypeKey);
 }
 
 void createBondsForAtoms(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     const std::vector<uint32_t>& atomIds,
     bool includeOriginal,
     bool includeSurrounding,
@@ -528,23 +491,18 @@ void createBondsForAtoms(
     float bondScalingFactor,
     const atoms::domain::ElementDatabase& elementDB
 ) {
-    if (!parent) {
-        SPDLOG_ERROR("createBondsForAtoms called with null parent");
-        return;
-    }
-
     SPDLOG_INFO("Creating bonds with optimized spatial grid + unified batch system (ID-based)...");
     SPDLOG_INFO("  Original: {}, Surrounding: {}, Clear existing: {}, Target IDs: {}", 
                 includeOriginal, includeSurrounding, clearExisting, atomIds.size());
 
     // 1) full rebuild 요청이면 domain bond state와 renderer group을 먼저 정리한다.
     if (clearExisting) {
-        SPDLOG_DEBUG("Clearing existing bonds in batch mode");
-        if (includeOriginal) {
-            clearAllBondGroups();
-            clearAllBondGroupsRenderer(parent);
-            createdBonds.clear();
-        }
+            SPDLOG_DEBUG("Clearing existing bonds in batch mode");
+            if (includeOriginal) {
+                clearAllBondGroups();
+                clearAllBondGroupsRenderer(runtime);
+                createdBonds.clear();
+            }
 
         if (includeSurrounding && !surroundingBonds.empty()) {
             surroundingBonds.clear();
@@ -572,7 +530,7 @@ void createBondsForAtoms(
         }
     }
 
-    if (includeSurrounding && parent->isSurroundingsVisible()) {
+    if (includeSurrounding && runtime.isSurroundingsVisible()) {
         for (const auto& atom : surroundingAtoms) {
             atomsToProcess.push_back({&atom, false});
         }
@@ -778,7 +736,7 @@ void createBondsForAtoms(
                         atoms::domain::BondType::ORIGINAL : 
                         atoms::domain::BondType::SURROUNDING;
 
-                        createBond(parent, *atom1, *atom2, bondType, bondScalingFactor, elementDB);
+                        createBond(runtime, *atom1, *atom2, bondType, bondScalingFactor, elementDB);
                         newBondsCreated++;
 
                         if (newBondsCreated % 100 == 0) {
@@ -805,10 +763,10 @@ void createBondsForAtoms(
     SPDLOG_INFO("  Pairs skipped (optimization): {}", totalPairsSkipped);
     SPDLOG_INFO("  Spatial computational reduction: {:.1f}%", reductionPercentage);
     SPDLOG_INFO("  Bonds created: {} (all instanced, batch mode: {})", 
-               newBondsCreated, parent->isBatchMode() ? "active" : "individual");
+               newBondsCreated, runtime.isBatchMode() ? "active" : "individual");
 }
 
-void clearAllBonds(AtomsTemplate* parent) {
+void clearAllBonds(AtomDomainRuntimePort& runtime) {
     SPDLOG_INFO("Clearing all bonds with unified batch system...");
     
     try {
@@ -819,7 +777,7 @@ void clearAllBonds(AtomsTemplate* parent) {
         // 2) renderer group을 먼저 비우고 domain group/state를 정리한다.
         SPDLOG_INFO("Clearing bond groups within batch...");
         clearAllBondGroups();
-        clearAllBondGroupsRenderer(parent);
+        clearAllBondGroupsRenderer(runtime);
 
         createdBonds.clear();
         surroundingBonds.clear();
@@ -839,16 +797,11 @@ void clearAllBonds(AtomsTemplate* parent) {
 }
 
 void addBondsToGroups(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     int atomIndex,
     float bondScalingFactor,
     const atoms::domain::ElementDatabase& elementDB
 ) {
-    if (!parent) {
-        SPDLOG_ERROR("addBondsToGroups called with null parent");
-        return;
-    }
-
     if (atomIndex < 0 || atomIndex >= static_cast<int>(createdAtoms.size())) {
         SPDLOG_WARN("Invalid atom index for bond addition: {}", atomIndex);
         return;
@@ -867,16 +820,16 @@ void addBondsToGroups(
             const atoms::domain::AtomInfo& otherAtom = createdAtoms[i];
 
             if (atoms::domain::shouldCreateBond(targetAtom, otherAtom, elementDB, bondScalingFactor)) {
-                createBond(parent, targetAtom, otherAtom, atoms::domain::BondType::ORIGINAL, bondScalingFactor, elementDB);
+                createBond(runtime, targetAtom, otherAtom, atoms::domain::BondType::ORIGINAL, bondScalingFactor, elementDB);
                 newBondsCreated++;
             }
         }
 
         // 2) 주변 atom 표시 중이면 target original atom과 surrounding atom 사이도 검사한다.
-        if (parent->isSurroundingsVisible()) {
+        if (runtime.isSurroundingsVisible()) {
             for (const auto& surroundingAtom : surroundingAtoms) {
                 if (atoms::domain::shouldCreateBond(targetAtom, surroundingAtom, elementDB, bondScalingFactor)) {
-                    createBond(parent, targetAtom, surroundingAtom, atoms::domain::BondType::SURROUNDING, bondScalingFactor, elementDB);
+                    createBond(runtime, targetAtom, surroundingAtom, atoms::domain::BondType::SURROUNDING, bondScalingFactor, elementDB);
                     newBondsCreated++;
                 }
             }
@@ -884,7 +837,7 @@ void addBondsToGroups(
 
         SPDLOG_DEBUG("Added {} new bonds for atom {} with unified indexing (batch mode: {})", 
                     newBondsCreated, atomIndex, 
-                    parent->isBatchMode() ? "scheduled" : "immediate");
+                    runtime.isBatchMode() ? "scheduled" : "immediate");
 
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error adding bonds for atom {}: {}", atomIndex, e.what());
@@ -892,45 +845,25 @@ void addBondsToGroups(
     }
 }
 
-void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness) {
-    if (!parent) {
-        SPDLOG_ERROR("updateAllBondGroupThickness called with null parent");
-        return;
-    }
-
+void updateAllBondGroupThickness(AtomDomainRuntimePort& runtime, float thickness) {
     // 1) renderer property를 즉시 갱신한다.
-    auto* renderer = parent->vtkRenderer();
-    if (renderer) {
-        renderer->updateAllBondGroupThickness(thickness);
-    }
+    runtime.applyBondGroupThickness(thickness);
 
     // 2) 모든 bond group을 batch update 대상으로 예약해 instancing buffer와 표시 상태를 맞춘다.
-    if (auto* batch = parent->batchSystem()) {
-        for (const auto& [bondTypeKey, group] : bondGroups) {
-            (void)group;
-            batch->scheduleBondGroupUpdate(bondTypeKey);
-        }
+    for (const auto& [bondTypeKey, group] : bondGroups) {
+        (void)group;
+        runtime.scheduleBondGroupUpdate(bondTypeKey);
     }
 }
 
-void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity) {
-    if (!parent) {
-        SPDLOG_ERROR("updateAllBondGroupOpacity called with null parent");
-        return;
-    }
-
+void updateAllBondGroupOpacity(AtomDomainRuntimePort& runtime, float opacity) {
     // 1) renderer property를 즉시 갱신한다.
-    auto* renderer = parent->vtkRenderer();
-    if (renderer) {
-        renderer->updateAllBondGroupOpacity(opacity);
-    }
+    runtime.applyBondGroupOpacity(opacity);
 
     // 2) 모든 bond group을 batch update 대상으로 예약해 instancing buffer와 표시 상태를 맞춘다.
-    if (auto* batch = parent->batchSystem()) {
-        for (const auto& [bondTypeKey, group] : bondGroups) {
-            (void)group;
-            batch->scheduleBondGroupUpdate(bondTypeKey);
-        }
+    for (const auto& [bondTypeKey, group] : bondGroups) {
+        (void)group;
+        runtime.scheduleBondGroupUpdate(bondTypeKey);
     }
 }
 

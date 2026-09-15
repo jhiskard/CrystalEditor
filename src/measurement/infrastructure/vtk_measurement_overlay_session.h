@@ -2,7 +2,7 @@
  * @file vtk_measurement_overlay_session.h
  * @brief Measurement overlay actor 세션을 선언한다.
  *
- * @details Phase 10-1 책임 분리: AtomsTemplate에 남아 있던 measurement actor lifecycle을
+ * @details Phase 10-1 책임 분리: AtomsSceneRuntime에 남아 있던 measurement actor lifecycle을
  * id 기반 세션으로 옮겨, 측정 도메인 상태와 VTK actor 소유권을 분리한다.
  */
 #pragma once
@@ -10,7 +10,7 @@
 #include "../domain/measurement_geometry.h"
 #include "../domain/measurement_style.h"
 #include "../domain/measurement_type.h"
-#include "../../atoms/domain/atom_manager.h"
+#include "../../atoms/infrastructure/atom_manager.h"
 
 #include <cstdint>
 #include <string>

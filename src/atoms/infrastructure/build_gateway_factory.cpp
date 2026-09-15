@@ -1,21 +1,21 @@
 /**
  * @file build_gateway_factory.cpp
- * @brief Connects Build application ports to the legacy AtomsTemplate adapter.
+ * @brief Connects Build application ports to the legacy AtomsSceneRuntime adapter.
  */
 #include "../../build/application/build_gateway_factory.h"
 
-#include "legacy_atoms_template_build_gateway.h"
+#include "atoms_scene_build_gateway.h"
 
 namespace build::application {
 
 BuildAtomsGateway& DefaultBuildAtomsGateway() {
-    static atoms::infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+    static atoms::infrastructure::AtomsSceneBuildGateway gateway;
     return gateway;
 }
 
-std::unique_ptr<BuildAtomsGateway> MakeBuildAtomsGateway(AtomsTemplate* atomsTemplate) {
-    return std::make_unique<atoms::infrastructure::LegacyAtomsTemplateBuildGateway>(
-        atomsTemplate);
+std::unique_ptr<BuildAtomsGateway> MakeBuildAtomsGateway(AtomsSceneRuntime* atomsSceneRuntime) {
+    return std::make_unique<atoms::infrastructure::AtomsSceneBuildGateway>(
+        atomsSceneRuntime);
 }
 
 } // namespace build::application

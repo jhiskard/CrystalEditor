@@ -31,9 +31,9 @@
 #include "windows/application/layout_preset_service.h"
 #include "windows/application/window_visibility_store.h"
 
-// Add AtomsTemplate
-// #include "atoms_template.h"
-#include "atoms/atoms_template.h"
+// Add AtomsSceneRuntime
+// #include "atoms_scene_runtime.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 
 // ImGui
 #include <imgui.h>
@@ -347,8 +347,8 @@ void App::InitImGuiWindows() {
     MeshDetail& meshDetail = MeshDetail::Instance();
     MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
 
-    // Add AtomsTemplate
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+    // Add AtomsSceneRuntime
+    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
 }
 
 void App::Render() {
@@ -446,10 +446,10 @@ void App::renderDockSpaceAndMenu() {
     };
 
     actions.getNodeTooltipEnabled = []() {
-        return AtomsTemplate::Instance().IsNodeInfoEnabled();
+        return AtomsSceneRuntime::Instance().IsNodeInfoEnabled();
     };
     actions.setNodeTooltipEnabled = [](bool enabled) {
-        AtomsTemplate::Instance().SetNodeInfoEnabled(enabled);
+        AtomsSceneRuntime::Instance().SetNodeInfoEnabled(enabled);
     };
     actions.getViewerFpsOverlayEnabled = []() {
         return VtkViewer::Instance().IsPerformanceOverlayEnabled();
@@ -506,14 +506,14 @@ void App::renderImGuiWindows() {
                 positionOf(resetLayout.viewer),
                 sizeOf(resetLayout.viewer));
 
-            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-            atomsTemplate.RequestForcedBuilderWindowLayout(
+            AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+            atomsSceneRuntime.RequestForcedBuilderWindowLayout(
                 positionOf(resetLayout.crystalBuilder),
                 sizeOf(resetLayout.panel));
-            atomsTemplate.RequestForcedEditorWindowLayout(
+            atomsSceneRuntime.RequestForcedEditorWindowLayout(
                 positionOf(resetLayout.crystalEditor),
                 sizeOf(resetLayout.panel));
-            atomsTemplate.RequestForcedAdvancedWindowLayout(
+            atomsSceneRuntime.RequestForcedAdvancedWindowLayout(
                 positionOf(resetLayout.advancedView),
                 sizeOf(resetLayout.panel));
         }

@@ -45,25 +45,25 @@ void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
     BuildWindowController::RenderCrystalTemplates(gateway, openWindow);
 }
 
-bool BuildActions::HasUnitCell(AtomsTemplate* atomsTemplate) {
-    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+bool BuildActions::HasUnitCell(AtomsSceneRuntime* atomsSceneRuntime) {
+    auto gateway = MakeBuildAtomsGateway(atomsSceneRuntime);
     return gateway->HasUnitCell();
 }
 
 build::domain::BuildResult BuildActions::CreateAtom(
-    AtomsTemplate* atomsTemplate,
+    AtomsSceneRuntime* atomsSceneRuntime,
     const char* symbol,
     const atoms::domain::Color4f& color,
     float radius,
     const float position[3]) {
-    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+    auto gateway = MakeBuildAtomsGateway(atomsSceneRuntime);
     return BuildService::CreateAtom(*gateway, symbol, color, radius, position);
 }
 
 build::domain::BuildResult BuildActions::ApplyBravaisLattice(
-    AtomsTemplate* atomsTemplate,
+    AtomsSceneRuntime* atomsSceneRuntime,
     const build::domain::BravaisLatticeCommand& command) {
-    auto gateway = MakeBuildAtomsGateway(atomsTemplate);
+    auto gateway = MakeBuildAtomsGateway(atomsSceneRuntime);
     return BuildService::ApplyBravaisLattice(*gateway, command);
 }
 

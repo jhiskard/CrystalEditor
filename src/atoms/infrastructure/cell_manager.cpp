@@ -3,13 +3,13 @@
  * @brief CellInfo 전역 상태 조작, inverse matrix 계산, cell 변경 적용 흐름을 구현한다.
  *
  * @details 이 구현 파일은 domain cell matrix를 기준으로 Cartesian/Fractional 좌표 변환을 제공한다.
- * applyCellChanges()는 AtomsTemplate facade를 통해 unit cell actor 재생성과 surrounding atom
+ * applyCellChanges()는 runtime port를 통해 unit cell actor 재생성과 surrounding atom
  * 재생성을 요청하므로 순수 domain 상태와 renderer 동기화 경계가 함께 존재한다.
  */
 #include "cell_manager.h"
-#include "../../config/log_config.h"
-#include "../atoms_template.h"
 #include "atom_manager.h"
+
+#include "config/log_config.h"
 
 
 // atoms 기능이 공유하는 현재 unit cell 상태와 legacy renderer actor 목록.
@@ -67,20 +67,14 @@ bool isCellModified() {
     return cellInfo.modified;
 }
 
-void applyCellChanges(::AtomsTemplate* parent) {
-    // 1) Renderer와 surrounding atom 갱신은 parent facade가 필요하므로 null 입력은 중단한다.
-    if (!parent) {
-        SPDLOG_ERROR("applyCellChanges called with null parent");
-        return;
-    }
-
+void applyCellChanges(AtomDomainRuntimePort& runtime) {
     // 2) UI가 직접 수정한 matrix를 기준으로 Cartesian -> fractional 변환용 inverse를 갱신한다.
     SPDLOG_DEBUG("Recalculating inverse matrix and fractional coordinates");
     calculateInverseMatrix(cellInfo.matrix, cellInfo.invmatrix);
 
     // 3) 기존 unit cell actor를 제거한 뒤 새 matrix로 edge actor를 다시 만든다.
-    parent->clearUnitCell();
-    parent->createUnitCell(cellInfo.matrix);
+    runtime.clearUnitCell();
+    runtime.createUnitCell(cellInfo.matrix);
 
     // 4) 원본 atom의 현재 좌표와 편집 중 임시 좌표를 새 fractional 기준으로 맞춘다.
     for (auto& atom : createdAtoms) {
@@ -95,10 +89,10 @@ void applyCellChanges(::AtomsTemplate* parent) {
     }
 
     // 6) surrounding 표시가 켜져 있으면 translation vector가 바뀌었으므로 전체 이미지를 재생성한다.
-    if (parent->isSurroundingsVisible()) {
+    if (runtime.isSurroundingsVisible()) {
         SPDLOG_DEBUG("Regenerating surrounding atoms due to cell change");
-        parent->hideSurroundingAtoms();
-        parent->createSurroundingAtoms();
+        runtime.hideSurroundingAtoms();
+        runtime.createSurroundingAtoms();
     }
 
     SPDLOG_INFO("Cell matrix update completed within batch");

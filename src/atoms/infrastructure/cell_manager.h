@@ -3,22 +3,22 @@
  * @brief Atoms domain의 unit cell 상태와 Cartesian/Fractional 좌표 변환 API를 선언한다.
  *
  * @details CellInfo는 현재 lattice matrix, inverse matrix, 편집/존재 flag를 보관한다.
- * cell matrix는 CellInfoUI, structure parser, AtomsTemplate의 unit cell 생성 흐름에서 공유되며,
+ * cell matrix는 CellInfoUI, structure parser, runtime port의 unit cell 생성 흐름에서 공유되며,
  * 좌표 변환 함수는 atom 생성, atom 편집, surrounding atom 생성, BZ plot 계산에서 공통으로 사용된다.
  *
  * @note CellInfo와 관련 전역 변수는 기존 호출부 호환성을 위해 전역 namespace에 남아 있고,
  * 조작 함수만 atoms::domain namespace에 둔다.
- * @warning cell matrix 저장 방식이나 좌표 변환 규칙을 바꾸면 AtomsTemplate::createUnitCell(),
+ * @warning cell matrix 저장 방식이나 좌표 변환 규칙을 바꾸면 runtime port createUnitCell(),
  * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZ controller, file I/O parser 경로를
  * 함께 확인해야 한다.
  */
 #pragma once
 
+#include "atoms/domain/atom_domain_runtime_port.h"
+
 #include <vector>
 #include <vtkSmartPointer.h>
 #include <vtkActor.h>
-
-class AtomsTemplate;
 
 /**
  * @brief 현재 unit cell의 lattice matrix와 파생 inverse matrix 상태를 보관한다.
@@ -28,7 +28,7 @@ class AtomsTemplate;
  * 갱신될 때 calculateInverseMatrix()로 다시 계산해야 한다.
  *
  * @note modified는 CellInfoUI 편집 적용 여부를 추적한다. hasCell은 유효한 unit cell actor와
- * cell matrix가 있는지 나타내며, setCellMatrix()가 아니라 AtomsTemplate의 create/clear
+ * cell matrix가 있는지 나타내며, setCellMatrix()가 아니라 runtime port의 create/clear
  * unit cell 경로에서 주로 갱신된다.
  */
 struct CellInfo {
@@ -88,7 +88,7 @@ bool hasUnitCell();
  * @post cellInfo.matrix와 cellInfo.invmatrix가 갱신된다.
  *
  * @note 이 함수는 hasCell, modified, unit cell actor를 직접 변경하지 않는다. 화면 반영은
- * AtomsTemplate::createUnitCell() 또는 applyCellChanges() 경로에서 수행한다.
+ * runtime port의 createUnitCell() 또는 applyCellChanges() 경로에서 수행한다.
  */
 void setCellMatrix(const float matrix[3][3]);
 
@@ -123,17 +123,16 @@ bool isCellModified();
 /**
  * @brief 수정된 cell matrix를 inverse matrix, atom fractional 좌표, unit cell renderer에 반영한다.
  *
- * @param[in,out] parent unit cell actor와 surrounding atom 재생성을 위임할 AtomsTemplate facade.
+ * @param[in,out] runtime unit cell actor와 surrounding atom 재생성을 위임할 runtime port.
  *
  * @details CellInfoUI가 edit mode 종료 시 호출하는 적용 경로이다. inverse matrix를 재계산하고
  * 기존 unit cell actor를 제거한 뒤 새 matrix로 다시 생성한다. 이후 createdAtoms와
  * surroundingAtoms의 현재/임시 fractional 좌표를 새 inverse matrix 기준으로 동기화한다.
  *
- * @pre parent는 유효해야 한다.
- * @post parent가 batch guard를 통해 호출한 경우 renderer 갱신이 batch에 포함된다.
- * @warning parent가 nullptr이면 로그만 남기고 아무 상태도 변경하지 않는다.
+ * @pre runtime은 유효해야 한다.
+ * @post runtime이 batch guard를 통해 호출한 경우 renderer 갱신이 batch에 포함된다.
  */
-void applyCellChanges(::AtomsTemplate* parent);
+void applyCellChanges(AtomDomainRuntimePort& runtime);
 
 /**
  * @brief 3x3 cell matrix의 inverse matrix를 계산한다.

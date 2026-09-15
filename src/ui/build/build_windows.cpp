@@ -15,10 +15,10 @@ namespace {
 /**
  * @brief Periodic Table UI instance를 ui/build 경계에서 지연 생성한다.
  */
-PeriodicTableUI& PeriodicTable(AtomsTemplate& atomsTemplate) {
+PeriodicTableUI& PeriodicTable(AtomsSceneRuntime& atomsSceneRuntime) {
     static std::unique_ptr<PeriodicTableUI> ui;
     if (!ui) {
-        ui = std::make_unique<PeriodicTableUI>(&atomsTemplate);
+        ui = std::make_unique<PeriodicTableUI>(&atomsSceneRuntime);
     }
     return *ui;
 }
@@ -26,22 +26,22 @@ PeriodicTableUI& PeriodicTable(AtomsTemplate& atomsTemplate) {
 /**
  * @brief Bravais lattice UI instance를 ui/build 경계에서 지연 생성한다.
  */
-BravaisLatticeUI& BravaisLattice(AtomsTemplate& atomsTemplate) {
+BravaisLatticeUI& BravaisLattice(AtomsSceneRuntime& atomsSceneRuntime) {
     static std::unique_ptr<BravaisLatticeUI> ui;
     if (!ui) {
-        ui = std::make_unique<BravaisLatticeUI>(&atomsTemplate);
+        ui = std::make_unique<BravaisLatticeUI>(&atomsSceneRuntime);
     }
     return *ui;
 }
 
 } // namespace
 
-void BuildWindows::RenderPeriodicTableContent(AtomsTemplate& atomsTemplate) {
-    PeriodicTable(atomsTemplate).render();
+void BuildWindows::RenderPeriodicTableContent(AtomsSceneRuntime& atomsSceneRuntime) {
+    PeriodicTable(atomsSceneRuntime).render();
 }
 
-void BuildWindows::RenderCrystalTemplatesContent(AtomsTemplate& atomsTemplate) {
-    BravaisLattice(atomsTemplate).render();
+void BuildWindows::RenderCrystalTemplatesContent(AtomsSceneRuntime& atomsSceneRuntime) {
+    BravaisLattice(atomsSceneRuntime).render();
 }
 
 } // namespace ui::build

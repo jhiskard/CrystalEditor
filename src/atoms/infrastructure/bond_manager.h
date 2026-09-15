@@ -6,15 +6,16 @@
  * 관리한다. BondGroupInfo의 transform/color/id 배열은 BondRenderer/VTKRenderer가
  * 2-color cylinder pipeline을 갱신할 때 사용하는 입력 계약이다.
  *
- * @warning BondGroupInfo 배열 구조나 bond 생성 조건을 바꾸면 AtomsTemplate,
+ * @warning BondGroupInfo 배열 구조나 bond 생성 조건을 바꾸면 runtime port 구현체,
  * BatchUpdateSystem, BondRenderer, VTKRenderer, BondUI의 동기화 경로를 함께 확인해야 한다.
  */
 #pragma once
 
 #include "../../config/log_config.h"
+#include "atoms/domain/atom_domain_runtime_port.h"
 #include "atom_manager.h"
-#include "element_database.h"
-#include "color.h"
+#include "atoms/domain/element_database.h"
+#include "atoms/domain/color.h"
 
 #include <string>
 #include <vector>
@@ -27,8 +28,6 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkAppendPolyData.h>
 #include <vtkMatrix4x4.h>
-
-class AtomsTemplate;
 
 namespace atoms {
 namespace domain {
@@ -147,7 +146,7 @@ void clearAllBondGroups();
 const std::map<std::string, BondGroupInfo>& getBondGroups();
 
 /// 모든 bond state와 renderer group을 정리한다.
-void clearAllBonds(AtomsTemplate* parent);
+void clearAllBonds(AtomDomainRuntimePort& runtime);
 
 /// 원소쌍을 정렬해 안정적인 bond type key를 만든다.
 std::string generateBondTypeKey(const std::string& element1, const std::string& element2);
@@ -189,7 +188,7 @@ bool removeBondFromGroup(const std::string& bondTypeKey, size_t instanceIndex);
  * @brief 두 atom 사이의 bond state와 2-color renderer 입력을 생성한다.
  */
 void createBond(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     const AtomInfo& atom1,
     const AtomInfo& atom2,
     BondType bondType,
@@ -204,7 +203,7 @@ void createBond(
  * 기존 bond group/state를 먼저 정리한다.
  */
 void createBondsForAtoms(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     const std::vector<uint32_t>& atomIds,
     bool includeOriginal,
     bool includeSurrounding,
@@ -215,17 +214,17 @@ void createBondsForAtoms(
 
 /// 특정 created atom 기준으로 original/surrounding atom과의 bond를 추가한다.
 void addBondsToGroups(
-    AtomsTemplate* parent,
+    AtomDomainRuntimePort& runtime,
     int atomIndex,
     float bondScalingFactor,
     const ElementDatabase& elementDB
 );
 
 /// 모든 bond group actor의 thickness를 갱신하고 group update를 예약한다.
-void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness);
+void updateAllBondGroupThickness(AtomDomainRuntimePort& runtime, float thickness);
 
 /// 모든 bond group actor의 opacity를 갱신하고 group update를 예약한다.
-void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity);
+void updateAllBondGroupOpacity(AtomDomainRuntimePort& runtime, float opacity);
 
 /**
  * @brief 두 원자 사이에 결합을 생성할지 판단 (도메인 로직)

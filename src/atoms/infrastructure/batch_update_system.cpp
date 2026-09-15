@@ -3,14 +3,14 @@
  * @brief BatchUpdateSystem의 atom/bond renderer update batching 구현.
  */
 #include "batch_update_system.h"
-#include "../atoms_template.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "vtk_viewer_runtime_adapter.h"
 #include <spdlog/spdlog.h>
 
 namespace atoms {
 namespace infrastructure {
 
-BatchUpdateSystem::BatchUpdateSystem(AtomsTemplate* parent)
+BatchUpdateSystem::BatchUpdateSystem(AtomsSceneRuntime* parent)
     : parent(parent)
     , batchMode(false) {
     SPDLOG_DEBUG("BatchUpdateSystem initialized");
@@ -49,7 +49,7 @@ void BatchUpdateSystem::endBatch() {
             SPDLOG_DEBUG("Updated unified atom group: {}", symbol);
         }
 
-        // 2. Bond group update는 AtomsTemplate가 제공하는 wrapper를 통해 처리한다.
+        // 2. Bond group update는 AtomsSceneRuntime가 제공하는 wrapper를 통해 처리한다.
         for (const std::string& bondKey : pendingBondGroups) {
             if (parent) {
                 parent->updateBondGroupVTK(bondKey);

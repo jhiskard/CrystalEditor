@@ -4,30 +4,28 @@
  */
 #include "surrounding_atom_manager.h"
 
-#include "../atoms_template.h"
-#include "atom_manager.h"
-#include "bond_manager.h"
-#include "cell_manager.h"
-#include "element_database.h"
-#include "../infrastructure/batch_update_system.h"
-#include "../../config/log_config.h"
+#include "atoms/infrastructure/atom_manager.h"
+#include "atoms/infrastructure/bond_manager.h"
+#include "atoms/infrastructure/cell_manager.h"
+#include "atoms/domain/element_database.h"
+#include "config/log_config.h"
 
 #include <algorithm>
 
 namespace atoms::domain {
 
-SurroundingAtomManager::SurroundingAtomManager(::AtomsTemplate* parent)
-    : m_parent(parent) {}
+SurroundingAtomManager::SurroundingAtomManager(AtomDomainRuntimePort* runtime)
+    : m_runtime(runtime) {}
 
 void SurroundingAtomManager::createSurroundingAtoms() {
-    if (!m_parent) {
+    if (!m_runtime) {
         return;
     }
 
     SPDLOG_INFO("Creating surrounding atoms with unified rendering system...");
 
     // 1. 이미 boundary 표시가 켜져 있으면 기존 surrounding atom/bond 상태를 먼저 제거한다.
-    if (m_parent->isSurroundingsVisible()) {
+    if (m_runtime->isSurroundingsVisible()) {
         for (auto& [symbol, group] : atomGroups) {
             auto& transforms = group.transforms;
             auto& colors = group.colors;
@@ -58,8 +56,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
     }
 
     // 3. 대량 atom/bond group 변경이 한 번에 renderer로 반영되도록 batch scope를 연다.
-    atoms::infrastructure::BatchUpdateSystem::BatchGuard guard(
-        m_parent ? m_parent->batchSystem() : nullptr);
+    ScopedAtomDomainBatch guard(*m_runtime);
 
     try {
         // 4. Fractional 좌표가 cell boundary에서 threshold 이내인 original atom만 처리한다.
@@ -265,7 +262,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
                 float radius = originalAtom.modified ? originalAtom.tempRadius : originalAtom.radius;
                 radius = std::max(radius, 0.001f);
 
-                m_parent->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
+                m_runtime->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
 
                 // createAtomSphere가 surroundingAtoms에 추가한 마지막 atom에 원본 추적 정보를 기록한다.
                 if (!surroundingAtoms.empty()) {
@@ -285,7 +282,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
         }
 
         // 12. Atom 생성이 끝난 뒤 표시 flag를 켜고 기존 surrounding bond를 정리한다.
-        m_parent->setSurroundingsVisible(true);
+        m_runtime->setSurroundingsVisible(true);
 
         SPDLOG_INFO("Created {} surrounding atoms from {} boundary atoms (processed {}/{} original atoms)",
                     surroundingAtomsCreated,
@@ -300,9 +297,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
             for (const auto& bond : surroundingBonds) {
                 if (bond.isInstanced && bond.instanceIndex != SIZE_MAX) {
                     if (atoms::domain::removeBondFromGroup(bond.bondGroupKey, bond.instanceIndex)) {
-                        if (auto* batch = m_parent->batchSystem()) {
-                            batch->scheduleBondGroupUpdate(bond.bondGroupKey);
-                        }
+                        m_runtime->scheduleBondGroupUpdate(bond.bondGroupKey);
                     }
                 }
             }
@@ -312,7 +307,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
         SPDLOG_DEBUG("Creating bonds between original and surrounding atoms...");
 
         // 13. Original-surrounding 조합을 포함해 bond graph를 다시 생성한다.
-        m_parent->createBondsForAtoms({}, true, true, false);
+        m_runtime->createBondsForAtoms({}, true, true, false);
 
         SPDLOG_INFO("Created surrounding bonds (all instanced)");
 
@@ -327,7 +322,7 @@ void SurroundingAtomManager::createSurroundingAtoms() {
         }
         surroundingAtoms.clear();
         surroundingBonds.clear();
-        m_parent->setSurroundingsVisible(false);
+        m_runtime->setSurroundingsVisible(false);
 
         throw;
     }
@@ -336,15 +331,14 @@ void SurroundingAtomManager::createSurroundingAtoms() {
 }
 
 void SurroundingAtomManager::hideSurroundingAtoms() {
-    if (!m_parent) {
+    if (!m_runtime) {
         return;
     }
 
     SPDLOG_INFO("Hiding surrounding atoms with unified rendering system...");
 
     // Surrounding atom/bond 제거도 대량 group 변경이므로 batch scope에서 수행한다.
-    atoms::infrastructure::BatchUpdateSystem::BatchGuard guard(
-        m_parent ? m_parent->batchSystem() : nullptr);
+    ScopedAtomDomainBatch guard(*m_runtime);
 
     try {
         // 1. Original/surrounding bond가 섞인 group을 모두 비우고 bond ID를 초기화한다.
@@ -356,7 +350,7 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
         clearAllBondGroups();
         createdBonds.clear();
         surroundingBonds.clear();
-        m_parent->resetBondIdCounter(1);
+        m_runtime->resetBondIdCounter(1);
 
         SPDLOG_INFO("Cleared all bonds: {} original + {} surrounding (all were instanced)",
                    originalBondsCount, surroundingBondsCount);
@@ -368,23 +362,21 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
         for (const auto& atom : surroundingAtoms) {
             if (atom.id != 0) {
                 if (atoms::domain::removeAtomFromGroup(atom.symbol, atom.id)) {
-                    if (auto* batch = m_parent->batchSystem()) {
-                        batch->scheduleAtomGroupUpdate(atom.symbol);
-                    }
+                    m_runtime->scheduleAtomGroupUpdate(atom.symbol);
                 }
                 atomsRemoved++;
             }
         }
 
         surroundingAtoms.clear();
-        m_parent->setSurroundingsVisible(false);
+        m_runtime->setSurroundingsVisible(false);
 
         SPDLOG_INFO("Removed {} surrounding atoms (all were instanced)", atomsRemoved);
 
         SPDLOG_DEBUG("Recreating original bonds within batch...");
 
         // 3. Boundary 표시가 꺼진 상태의 original atom bond graph만 다시 만든다.
-        m_parent->createBondsForAtoms({}, true, false, false);
+        m_runtime->createBondsForAtoms({}, true, false, false);
 
         SPDLOG_INFO("Recreated bonds for original atoms only (all instanced)");
 
@@ -394,7 +386,7 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
         // Cleanup 실패 후에도 표시 flag와 container는 비워 재진입 시 stale 상태를 줄인다.
         surroundingAtoms.clear();
         surroundingBonds.clear();
-        m_parent->setSurroundingsVisible(false);
+        m_runtime->setSurroundingsVisible(false);
 
         throw;
     }
@@ -403,14 +395,14 @@ void SurroundingAtomManager::hideSurroundingAtoms() {
 }
 
 bool SurroundingAtomManager::isVisible() const {
-    return m_parent ? m_parent->isSurroundingsVisible() : false;
+    return m_runtime ? m_runtime->isSurroundingsVisible() : false;
 }
 
 void SurroundingAtomManager::setVisible(bool visible) {
-    if (!m_parent) {
+    if (!m_runtime) {
         return;
     }
-    m_parent->setSurroundingsVisible(visible);
+    m_runtime->setSurroundingsVisible(visible);
 }
 
 } // namespace atoms::domain

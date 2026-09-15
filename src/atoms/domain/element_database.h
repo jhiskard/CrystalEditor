@@ -3,7 +3,7 @@
  * @brief 원소 기본 물성, Jmol 색상, 주기율표 metadata lookup API를 선언한다.
  *
  * @details ElementDatabase는 atoms 기능에서 atom radius/color/name/mass/period/group 값을
- * 조회하는 기준 singleton이다. AtomsTemplate의 atom 생성, bond 거리 판정, surrounding atom 생성,
+ * 조회하는 기준 singleton이다. AtomsSceneRuntime의 atom 생성, bond 거리 판정, surrounding atom 생성,
  * periodic table UI가 이 API를 통해 원소 기본값을 얻는다.
  *
  * @note 이 파일은 domain 계층에 있으므로 ImGui 타입을 직접 노출하지 않는다. 색상은 Color4f로

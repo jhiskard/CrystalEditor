@@ -186,8 +186,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/measurement/application/measurement_service.h
   webassembly/src/measurement/application/measurement_actions.cpp
   webassembly/src/measurement/application/measurement_actions.h
-  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp
-  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.h
+  webassembly/src/measurement/infrastructure/atoms_scene_measurement_gateway.cpp
+  webassembly/src/measurement/infrastructure/atoms_scene_measurement_gateway.h
   webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.cpp
   webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.h
   webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp
@@ -220,8 +220,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/data/application/data_actions.cpp
   webassembly/src/data/application/data_actions.h
   webassembly/src/data/infrastructure/data_gateway_factory.cpp
-  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.cpp
-  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.h
+  webassembly/src/data/infrastructure/atoms_scene_data_gateway.cpp
+  webassembly/src/data/infrastructure/atoms_scene_data_gateway.h
   webassembly/src/data/infrastructure/charge_density_renderer.cpp
   webassembly/src/data/infrastructure/charge_density_renderer.h
   webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
@@ -255,8 +255,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/utilities/application/utilities_gateway_factory.h
   webassembly/src/utilities/application/utilities_actions.cpp
   webassembly/src/utilities/application/utilities_actions.h
-  webassembly/src/utilities/brillouin_zone/legacy_atoms_template_utilities_gateway.cpp
-  webassembly/src/utilities/brillouin_zone/legacy_atoms_template_utilities_gateway.h
+  webassembly/src/utilities/brillouin_zone/atoms_scene_utilities_gateway.cpp
+  webassembly/src/utilities/brillouin_zone/atoms_scene_utilities_gateway.h
   webassembly/src/utilities/brillouin_zone/utilities_gateway_factory.cpp
   webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.cpp
   webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.h
@@ -319,30 +319,33 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
 
   # Atoms
-  webassembly/src/atoms/atoms_template.cpp 
-  webassembly/src/atoms/atoms_template.h 
+  webassembly/src/atoms/infrastructure/atoms_scene_runtime.cpp
+  webassembly/src/atoms/infrastructure/atoms_scene_runtime.h
   webassembly/src/atoms/infrastructure/batch_update_system.cpp 
   webassembly/src/atoms/infrastructure/batch_update_system.h 
   webassembly/src/atoms/infrastructure/bond_renderer.cpp
   webassembly/src/atoms/infrastructure/bond_renderer.h
   webassembly/src/atoms/infrastructure/build_gateway_factory.cpp
   webassembly/src/atoms/infrastructure/edit_gateway_factory.cpp
-  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.cpp
-  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.h
-  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.cpp
-  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.h
+  webassembly/src/atoms/infrastructure/atoms_scene_build_gateway.cpp
+  webassembly/src/atoms/infrastructure/atoms_scene_build_gateway.h
+  webassembly/src/atoms/infrastructure/atoms_scene_edit_gateway.cpp
+  webassembly/src/atoms/infrastructure/atoms_scene_edit_gateway.h
   webassembly/src/atoms/infrastructure/vtk_renderer.cpp 
   webassembly/src/atoms/infrastructure/vtk_renderer.h 
   webassembly/src/atoms/infrastructure/file_io_manager.cpp 
   webassembly/src/atoms/infrastructure/file_io_manager.h 
-  webassembly/src/atoms/domain/atom_manager.cpp 
-  webassembly/src/atoms/domain/atom_manager.h 
-  webassembly/src/atoms/domain/bond_manager.cpp 
-  webassembly/src/atoms/domain/bond_manager.h 
-  webassembly/src/atoms/domain/cell_manager.cpp 
-  webassembly/src/atoms/domain/cell_manager.h 
+  webassembly/src/atoms/infrastructure/atom_manager.cpp
+  webassembly/src/atoms/infrastructure/atom_manager.h
+  webassembly/src/atoms/domain/atom_domain_runtime_port.h
+  webassembly/src/atoms/infrastructure/bond_manager.cpp
+  webassembly/src/atoms/infrastructure/bond_manager.h
+  webassembly/src/atoms/infrastructure/cell_manager.cpp
+  webassembly/src/atoms/infrastructure/cell_manager.h
   webassembly/src/atoms/domain/element_database.cpp 
   webassembly/src/atoms/domain/element_database.h 
+  webassembly/src/atoms/domain/structure_registry.cpp
+  webassembly/src/atoms/domain/structure_registry.h
   webassembly/src/atoms/domain/surrounding_atom_manager.cpp
   webassembly/src/atoms/domain/surrounding_atom_manager.h
   webassembly/src/atoms/domain/crystal_system.cpp

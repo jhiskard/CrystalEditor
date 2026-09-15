@@ -5,9 +5,9 @@
 #include "legacy_structure_export_scene_gateway.h"
 
 #include "../application/structure_export_formatter.h"
-#include "../../atoms/atoms_template.h"
-#include "../../atoms/domain/atom_manager.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/atom_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../config/log_config.h"
 
 #include <utility>
@@ -16,8 +16,8 @@ namespace file::infrastructure {
 
 bool LegacyStructureExportSceneGateway::ResolveSingleStructure(
     file::application::StructureSelection& out) const {
-    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    const int32_t id = atomsTemplate.GetCurrentStructureId();
+    const AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+    const int32_t id = atomsSceneRuntime.GetCurrentStructureId();
 
     if (id < 0) {
         SPDLOG_WARN("ExportStructure: no current structure id");
@@ -25,7 +25,7 @@ bool LegacyStructureExportSceneGateway::ResolveSingleStructure(
     }
 
     out.id = id;
-    out.name = atomsTemplate.GetLoadedFileName();
+    out.name = atomsSceneRuntime.GetLoadedFileName();
     return true;
 }
 

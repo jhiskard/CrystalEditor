@@ -4,7 +4,7 @@
  */
 #include "structure_export_formatter.h"
 
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../atoms/domain/element_database.h"
 
 #include <algorithm>

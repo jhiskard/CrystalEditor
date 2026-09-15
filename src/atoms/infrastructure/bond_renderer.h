@@ -25,7 +25,7 @@ class VTKRenderer;
 /**
  * @brief 결합 group rendering 요청을 VTKRenderer로 전달하는 facade.
  *
- * @details AtomsTemplate/domain 계층은 BondRenderer를 통해 결합 group key와 BondGroupInfo만 전달하고,
+ * @details AtomsSceneRuntime/domain 계층은 BondRenderer를 통해 결합 group key와 BondGroupInfo만 전달하고,
  * 실제 두 색상 cylinder actor 구성, mapper/appender 갱신, VtkViewer actor 등록은 VTKRenderer가 수행한다.
  * 이 클래스는 renderer 소유권을 갖지 않으며 pointer binding과 null guard만 담당한다.
  *

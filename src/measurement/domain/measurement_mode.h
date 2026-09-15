@@ -2,7 +2,7 @@
  * @file measurement_mode.h
  * @brief Measurement picking mode domain type을 선언한다.
  *
- * @details Phase 7 책임 분리: AtomsTemplate에 있던 mode enum과 mode별 pick 규칙을
+ * @details Phase 7 책임 분리: AtomsSceneRuntime에 있던 mode enum과 mode별 pick 규칙을
  * measurement domain 경계로 이동한다. UI label과 기존 menu 동작 계약은 변경하지 않는다.
  */
 #pragma once

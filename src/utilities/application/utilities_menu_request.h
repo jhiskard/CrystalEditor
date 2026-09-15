@@ -9,7 +9,7 @@ namespace utilities::domain {
 /**
  * @brief MainMenuBar와 Utilities application facade 사이의 menu request 계약.
  *
- * @details Phase 9 책임 분리: 상위 UI는 Brillouin Zone concrete window나 AtomsTemplate section enum을
+ * @details Phase 9 책임 분리: 상위 UI는 Brillouin Zone concrete window나 AtomsSceneRuntime section enum을
  * 직접 알지 않고 이 enum을 통해 Utilities feature 진입만 요청한다.
  */
 enum class UtilitiesMenuRequest {

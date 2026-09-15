@@ -11,7 +11,7 @@
 #include <string>
 #include <chrono>
 
-class AtomsTemplate; // Forward declaration for renderer update callback owner.
+class AtomsSceneRuntime; // Forward declaration for renderer update callback owner.
 
 namespace atoms {
 namespace infrastructure {
@@ -27,12 +27,12 @@ class BatchUpdateSystem {
 public:
     /**
      * @brief batch update system을 생성한다.
-     * @param parent atom/bond renderer 갱신과 성능 통계 기록을 수행할 상위 AtomsTemplate 객체.
+     * @param parent atom/bond renderer 갱신과 성능 통계 기록을 수행할 상위 AtomsSceneRuntime 객체.
      *
      * `parent`는 updatePerformanceStats()와 bond group 갱신에서 사용되므로 정상 경로에서는
      * nullptr가 아니어야 한다.
      */
-    explicit BatchUpdateSystem(AtomsTemplate* parent);
+    explicit BatchUpdateSystem(AtomsSceneRuntime* parent);
 
     // ========================================================================
     // Batch mode 제어
@@ -144,7 +144,7 @@ public:
 
 private:
     /// renderer update와 성능 통계 callback을 제공하는 상위 객체. 정상 경로에서는 non-null.
-    AtomsTemplate* parent;
+    AtomsSceneRuntime* parent;
 
     /// 현재 batch mode 활성 여부.
     bool batchMode;

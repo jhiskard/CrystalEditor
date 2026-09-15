@@ -2,7 +2,7 @@
  * @file data_menu_request.h
  * @brief Data menu에서 실행할 표시 workflow 요청 DTO를 선언한다.
  *
- * @details Phase 8 책임 분리: App/Menu/ModelTree는 legacy AtomsTemplate enum 대신
+ * @details Phase 8 책임 분리: App/Menu/ModelTree는 legacy AtomsSceneRuntime enum 대신
  * 이 domain 값을 사용한다. 문자열 label과 ImGui 렌더링은 UI 경계가 담당하고,
  * legacy enum 변환은 data/infrastructure gateway가 담당한다.
  */

@@ -1,11 +1,11 @@
 /**
- * @file legacy_atoms_template_utilities_gateway.cpp
- * @brief Utilities legacy AtomsTemplate gateway 구현.
+ * @file atoms_scene_utilities_gateway.cpp
+ * @brief Utilities legacy AtomsSceneRuntime gateway 구현.
  */
-#include "legacy_atoms_template_utilities_gateway.h"
+#include "atoms_scene_utilities_gateway.h"
 
-#include "../../atoms/atoms_template.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "vtk_viewer_runtime_adapter.h"
 #include "vtk_brillouin_zone_plot_session.h"
 
@@ -26,40 +26,40 @@ VtkBrillouinZonePlotSession& PlotSession() {
 
 } // namespace
 
-LegacyAtomsTemplateUtilitiesGateway::LegacyAtomsTemplateUtilitiesGateway(
-    AtomsTemplate* atomsTemplate)
-    : m_atomsTemplate(atomsTemplate) {}
+AtomsSceneUtilitiesGateway::AtomsSceneUtilitiesGateway(
+    AtomsSceneRuntime* atomsSceneRuntime)
+    : m_atomsSceneRuntime(atomsSceneRuntime) {}
 
-AtomsTemplate& LegacyAtomsTemplateUtilitiesGateway::atomsTemplate() const {
-    return m_atomsTemplate != nullptr ? *m_atomsTemplate : AtomsTemplate::Instance();
+AtomsSceneRuntime& AtomsSceneUtilitiesGateway::atomsSceneRuntime() const {
+    return m_atomsSceneRuntime != nullptr ? *m_atomsSceneRuntime : AtomsSceneRuntime::Instance();
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::RequestBrillouinZoneSection() {
-    atomsTemplate().RequestBuilderSection(
-        AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+void AtomsSceneUtilitiesGateway::RequestBrillouinZoneSection() {
+    atomsSceneRuntime().RequestBuilderSection(
+        AtomsSceneRuntime::BuilderSectionRequest::BrillouinZone);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::RenderBrillouinZonePlotWindow(bool* openWindow) {
-    atomsTemplate().RenderBrillouinZonePlotWindow(openWindow);
+void AtomsSceneUtilitiesGateway::RenderBrillouinZonePlotWindow(bool* openWindow) {
+    atomsSceneRuntime().RenderBrillouinZonePlotWindow(openWindow);
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::EnterBrillouinZoneSceneMode(
+bool AtomsSceneUtilitiesGateway::EnterBrillouinZoneSceneMode(
     const utilities::brillouin_zone::BrillouinZoneOptions& options,
     std::string& outErrorMessage) {
     // Phase 10 계약 보존: facade/service 호출 순서는 유지하고 BZ scene/camera side effect만
-    // controller port로 위임한다. AtomsTemplate은 더 이상 BZ scene controller를 소유하지 않는다.
+    // controller port로 위임한다. AtomsSceneRuntime은 더 이상 BZ scene controller를 소유하지 않는다.
     return Controller().EnterSceneMode(*this, options, outErrorMessage);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::ExitBrillouinZoneSceneMode() {
+void AtomsSceneUtilitiesGateway::ExitBrillouinZoneSceneMode() {
     Controller().ExitSceneMode(*this);
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::IsBrillouinZoneModeActive() const {
-    return atomsTemplate().IsBZPlotMode();
+bool AtomsSceneUtilitiesGateway::IsBrillouinZoneModeActive() const {
+    return atomsSceneRuntime().IsBZPlotMode();
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::GetCurrentCellMatrix(double outCell[3][3]) const {
+bool AtomsSceneUtilitiesGateway::GetCurrentCellMatrix(double outCell[3][3]) const {
     float cell[3][3] {};
     atoms::domain::getCellMatrix(cell);
     for (int i = 0; i < 3; ++i) {
@@ -70,17 +70,17 @@ bool LegacyAtomsTemplateUtilitiesGateway::GetCurrentCellMatrix(double outCell[3]
     return true;
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::ResetViewAfterVisibleDataSuppression() {
+void AtomsSceneUtilitiesGateway::ResetViewAfterVisibleDataSuppression() {
     VtkViewer::Instance().ResetView();
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::GetCurrentCellInfo(
+bool AtomsSceneUtilitiesGateway::GetCurrentCellInfo(
     utilities::brillouin_zone::BrillouinZoneCellInfo& outCellInfo) const {
     if (!::cellInfo.hasCell) {
         return false;
     }
 
-    // Phase 10 계약 보존: domain controller에는 VTK/AtomsTemplate concrete를 넘기지 않고,
+    // Phase 10 계약 보존: domain controller에는 VTK/AtomsSceneRuntime concrete를 넘기지 않고,
     // 현재 legacy cell snapshot만 값 객체로 복사한다.
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
@@ -92,12 +92,12 @@ bool LegacyAtomsTemplateUtilitiesGateway::GetCurrentCellInfo(
     return true;
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::IsUnitCellVisible() const {
+bool AtomsSceneUtilitiesGateway::IsUnitCellVisible() const {
     return atoms::domain::isCellVisible();
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::SetAtomAndBondGroupsVisible(bool visible) {
-    AtomsTemplate& atoms = atomsTemplate();
+void AtomsSceneUtilitiesGateway::SetAtomAndBondGroupsVisible(bool visible) {
+    AtomsSceneRuntime& atoms = atomsSceneRuntime();
     if (!atoms.m_vtkRenderer) {
         return;
     }
@@ -105,14 +105,14 @@ void LegacyAtomsTemplateUtilitiesGateway::SetAtomAndBondGroupsVisible(bool visib
     atoms.m_vtkRenderer->setAllBondGroupsVisible(visible);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::SetUnitCellVisible(bool visible) {
-    AtomsTemplate& atoms = atomsTemplate();
+void AtomsSceneUtilitiesGateway::SetUnitCellVisible(bool visible) {
+    AtomsSceneRuntime& atoms = atomsSceneRuntime();
     if (atoms.m_vtkRenderer) {
         atoms.m_vtkRenderer->setUnitCellVisible(visible);
     }
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::CaptureCameraState(
+bool AtomsSceneUtilitiesGateway::CaptureCameraState(
     viewer::domain::CameraState& outState) const {
     vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
     if (camera == nullptr) {
@@ -139,7 +139,7 @@ bool LegacyAtomsTemplateUtilitiesGateway::CaptureCameraState(
     return true;
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::RestoreCameraState(
+void AtomsSceneUtilitiesGateway::RestoreCameraState(
     const viewer::domain::CameraState& state) {
     if (!state.valid) {
         return;
@@ -158,7 +158,7 @@ void LegacyAtomsTemplateUtilitiesGateway::RestoreCameraState(
     camera->SetParallelProjection(state.parallelProjection ? 1 : 0);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::CreateBrillouinZonePlot(
+void AtomsSceneUtilitiesGateway::CreateBrillouinZonePlot(
     const utilities::brillouin_zone::BZVerticesResult& bzData,
     const utilities::brillouin_zone::BrillouinZoneCellInfo& cellInfo,
     const std::string& path,
@@ -168,43 +168,43 @@ void LegacyAtomsTemplateUtilitiesGateway::CreateBrillouinZonePlot(
     PlotSession().CreateComplete(bzData, cellInfo, path, npoints, showVectors, showLabels);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::SetBrillouinZonePlotVisible(bool visible) {
+void AtomsSceneUtilitiesGateway::SetBrillouinZonePlotVisible(bool visible) {
     PlotSession().SetVisible(visible);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::ClearBrillouinZonePlot() {
+void AtomsSceneUtilitiesGateway::ClearBrillouinZonePlot() {
     PlotSession().Clear();
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::FitViewToVisibleProps() {
+void AtomsSceneUtilitiesGateway::FitViewToVisibleProps() {
     VtkViewer::Instance().FitViewToVisibleProps();
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::RequestRender() {
+void AtomsSceneUtilitiesGateway::RequestRender() {
     VtkViewer::Instance().RequestRender();
 }
 
-int32_t LegacyAtomsTemplateUtilitiesGateway::TargetStructureIdForBrillouinZoneSuppression() const {
-    const AtomsTemplate& atoms = atomsTemplate();
+int32_t AtomsSceneUtilitiesGateway::TargetStructureIdForBrillouinZoneSuppression() const {
+    const AtomsSceneRuntime& atoms = atomsSceneRuntime();
     return atoms.m_ChargeDensityStructureId >= 0
         ? atoms.m_ChargeDensityStructureId
         : atoms.m_CurrentStructureId;
 }
 
-bool LegacyAtomsTemplateUtilitiesGateway::IsChargeDensityGridDataVisibleForStructure(
+bool AtomsSceneUtilitiesGateway::IsChargeDensityGridDataVisibleForStructure(
     int32_t structureId) const {
-    return atomsTemplate().isChargeDensityGridDataVisibleForStructure(structureId);
+    return atomsSceneRuntime().isChargeDensityGridDataVisibleForStructure(structureId);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::SetChargeDensityGridDataSuppressedForBZ(
+void AtomsSceneUtilitiesGateway::SetChargeDensityGridDataSuppressedForBZ(
     int32_t structureId,
     bool suppressed) {
-    atomsTemplate().setChargeDensityGridDataSuppressedForBZ(structureId, suppressed);
+    atomsSceneRuntime().setChargeDensityGridDataSuppressedForBZ(structureId, suppressed);
 }
 
-void LegacyAtomsTemplateUtilitiesGateway::SetMeasurementVisibilitySuppressedForBZ(
+void AtomsSceneUtilitiesGateway::SetMeasurementVisibilitySuppressedForBZ(
     bool suppressed) {
-    atomsTemplate().setMeasurementVisibilitySuppressedByBZ(suppressed);
+    atomsSceneRuntime().setMeasurementVisibilitySuppressedByBZ(suppressed);
 }
 
 } // namespace utilities::infrastructure

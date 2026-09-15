@@ -13,7 +13,7 @@
 
 #include <imgui.h>
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace ui::edit {
 
@@ -27,11 +27,11 @@ namespace ui::edit {
 class CellInfoUI {
 public:
     /**
-     * @brief parent AtomsTemplate에 연결된 cell information UI를 생성한다.
+     * @brief parent AtomsSceneRuntime에 연결된 cell information UI를 생성한다.
      *
      * @param[in] parent cell 변경 적용과 renderer/batch update API를 제공하는 상위 객체.
      */
-    explicit CellInfoUI(AtomsTemplate* parent);
+    explicit CellInfoUI(AtomsSceneRuntime* parent);
 
     /**
      * @brief "Cell Information" 섹션 전체를 렌더링한다.
@@ -44,7 +44,7 @@ public:
 private:
     /// @name Parent bridge
     /// @{
-    AtomsTemplate* m_parent;  ///< cell 변경 적용을 위임할 parent AtomsTemplate.
+    AtomsSceneRuntime* m_parent;  ///< cell 변경 적용을 위임할 parent AtomsSceneRuntime.
     /// @}
 
     /// @name Edit mode state
@@ -56,7 +56,7 @@ private:
     /**
      * @brief edit mode가 종료될 때 cell matrix 변경사항을 parent에 적용한다.
      *
-     * @details EditService는 legacy AtomsTemplate apply 경로를 호출하며, 그 경로는 BatchGuard를 사용해 inverse matrix, unit cell,
+     * @details EditService는 legacy AtomsSceneRuntime apply 경로를 호출하며, 그 경로는 BatchGuard를 사용해 inverse matrix, unit cell,
      * atom fractional 좌표, surrounding atom 상태를 한 번에 갱신한다.
      */
     void applyCellChangesOnEditEnd();

@@ -3,13 +3,13 @@
  * @brief ModelTree singleton의 ImGui table 렌더링과 mesh/structure 선택 UI를 구현한다.
  *
  * @details App frame loop에서 호출되는 Model Tree 창의 구현부이다. 일반 Mesh 영역은
- * MeshManager의 LCRS tree를 표시하고, Crystal Structure 영역은 AtomsTemplate과
+ * MeshManager의 LCRS tree를 표시하고, Crystal Structure 영역은 AtomsSceneRuntime과
  * ChargeDensityUI가 가진 structure, atom, bond, measurement, grid 상태를 table row로
  * 재구성한다. 이 파일은 Mesh/Atoms/VTK 리소스를 소유하지 않고, 사용자 입력을 해당
  * manager 또는 viewer focus API로 위임한다.
  *
  * @warning renderXsfStructureTable()은 여러 domain 전역 컨테이너와 charge density UI 상태를
- * 같은 frame에서 읽고 쓴다. row 종류나 visibility 흐름을 바꿀 때는 AtomsTemplate,
+ * 같은 frame에서 읽고 쓴다. row 종류나 visibility 흐름을 바꿀 때는 AtomsSceneRuntime,
  * ChargeDensityUI, MeshManager, App focus 호출이 같은 structure id를 기준으로 동기화되는지
  * 함께 확인해야 한다.
  */
@@ -29,9 +29,9 @@
 
 // ImGui
 #include <imgui.h>
-#include "atoms/atoms_template.h"
-#include "atoms/domain/bond_manager.h"
-#include "atoms/domain/atom_manager.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
+#include "atoms/infrastructure/bond_manager.h"
+#include "atoms/infrastructure/atom_manager.h"
 using atoms::domain::bondGroups;
 using atoms::domain::createdAtoms;
 using atoms::domain::createdBonds;
@@ -164,7 +164,7 @@ void ModelTree::renderDeleteConfirmPopup() {
                     if (s_SelectedMeshId == s_PendingDeleteMeshId) {
                         s_SelectedMeshId = -1;
                     }
-                    AtomsTemplate::Instance().RemoveStructure(s_PendingDeleteMeshId);
+                    AtomsSceneRuntime::Instance().RemoveStructure(s_PendingDeleteMeshId);
                     MeshManager::Instance().DeleteXsfStructure(s_PendingDeleteMeshId);
                 } else {
                     if (s_SelectedMeshId == s_PendingDeleteMeshId) {
@@ -232,8 +232,8 @@ void ModelTree::renderClearMeasurementsConfirmPopup() {
 }
 
 void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-    auto structures = atomsTemplate.GetStructures();
+    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+    auto structures = atomsSceneRuntime.GetStructures();
 
     if (structures.empty() && !DataActions::HasChargeDensity()) {
         return;
@@ -324,7 +324,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
             ImGui::TableNextRow();
 
             ImGui::TableSetColumnIndex(0);
-            bool structureVisible = atomsTemplate.IsStructureVisible(entry.id);
+            bool structureVisible = atomsSceneRuntime.IsStructureVisible(entry.id);
             ImGuiTreeNodeFlags rootFlags = ImGuiTreeNodeFlags_OpenOnArrow |
                                            ImGuiTreeNodeFlags_OpenOnDoubleClick |
                                            ImGuiTreeNodeFlags_DefaultOpen |
@@ -338,7 +338,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
             if (structureVisible) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                    atomsTemplate.SetStructureVisible(entry.id, false);
+                    atomsSceneRuntime.SetStructureVisible(entry.id, false);
                     MeshManager::Instance().HideMesh(entry.id);
                     if (DataActions::HasChargeDensityForStructure(entry.id)) {
                         hasChargeDensityVisibilityChange = true;
@@ -347,7 +347,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
             } else {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                    atomsTemplate.SetStructureVisible(entry.id, true);
+                    atomsSceneRuntime.SetStructureVisible(entry.id, true);
                     mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
                     mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                         volumeGateway,
@@ -364,7 +364,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
             ImGui::TextDisabled("--");
 
             ImGui::TableSetColumnIndex(3);
-            size_t totalAtoms = atomsTemplate.GetAtomCountForStructure(entry.id);
+            size_t totalAtoms = atomsSceneRuntime.GetAtomCountForStructure(entry.id);
             TextCenteredSizeT(totalAtoms);
 
             ImGui::TableSetColumnIndex(4);
@@ -439,7 +439,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool anyAtomVisible = false;
                     bool allAtomVisible = true;
                     for (uint32_t atomId : structureAtomIds) {
-                        const bool visible = atomsTemplate.IsAtomVisibleById(atomId);
+                        const bool visible = atomsSceneRuntime.IsAtomVisibleById(atomId);
                         anyAtomVisible = anyAtomVisible || visible;
                         allAtomVisible = allAtomVisible && visible;
                     }
@@ -448,17 +448,17 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     if (allAtomVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetAtomVisibilityForIds(structureAtomIds, false);
+                            atomsSceneRuntime.SetAtomVisibilityForIds(structureAtomIds, false);
                         }
                     } else if (anyAtomVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetAtomVisibilityForIds(structureAtomIds, true);
+                            atomsSceneRuntime.SetAtomVisibilityForIds(structureAtomIds, true);
                         }
                     } else {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetAtomVisibilityForIds(structureAtomIds, true);
+                            atomsSceneRuntime.SetAtomVisibilityForIds(structureAtomIds, true);
                         }
                     }
 
@@ -466,12 +466,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool anyAtomLabelVisible = false;
                     bool allAtomLabelVisible = !structureAtomIds.empty();
                     for (uint32_t atomId : structureAtomIds) {
-                        const bool labelVisible = atomsTemplate.IsAtomLabelVisibleById(atomId);
+                        const bool labelVisible = atomsSceneRuntime.IsAtomLabelVisibleById(atomId);
                         anyAtomLabelVisible = anyAtomLabelVisible || labelVisible;
                         allAtomLabelVisible = allAtomLabelVisible && labelVisible;
                     }
                     renderLabelState(allAtomLabelVisible, anyAtomLabelVisible, [&](bool visible) {
-                        atomsTemplate.SetAtomLabelVisibilityForIds(structureAtomIds, visible);
+                        atomsSceneRuntime.SetAtomLabelVisibilityForIds(structureAtomIds, visible);
                     });
 
                     ImGui::TableSetColumnIndex(3);
@@ -502,7 +502,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     continue;
                                 }
                                 symbolAtomIds.push_back(atomEntry.atom->id);
-                                const bool visible = atomsTemplate.IsAtomVisibleById(atomEntry.atom->id);
+                                const bool visible = atomsSceneRuntime.IsAtomVisibleById(atomEntry.atom->id);
                                 anySymbolVisible = anySymbolVisible || visible;
                                 allSymbolVisible = allSymbolVisible && visible;
 
@@ -511,7 +511,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         continue;
                                     }
                                     symbolAtomIds.push_back(surroundingChild->id);
-                                    const bool childVisible = atomsTemplate.IsAtomVisibleById(surroundingChild->id);
+                                    const bool childVisible = atomsSceneRuntime.IsAtomVisibleById(surroundingChild->id);
                                     anySymbolVisible = anySymbolVisible || childVisible;
                                     allSymbolVisible = allSymbolVisible && childVisible;
                                 }
@@ -521,17 +521,17 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                             if (allSymbolVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetAtomVisibilityForIds(symbolAtomIds, false);
+                                    atomsSceneRuntime.SetAtomVisibilityForIds(symbolAtomIds, false);
                                 }
                             } else if (anySymbolVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetAtomVisibilityForIds(symbolAtomIds, true);
+                                    atomsSceneRuntime.SetAtomVisibilityForIds(symbolAtomIds, true);
                                 }
                             } else {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetAtomVisibilityForIds(symbolAtomIds, true);
+                                    atomsSceneRuntime.SetAtomVisibilityForIds(symbolAtomIds, true);
                                 }
                             }
 
@@ -539,12 +539,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                             bool anySymbolLabelVisible = false;
                             bool allSymbolLabelVisible = !symbolAtomIds.empty();
                             for (uint32_t atomId : symbolAtomIds) {
-                                const bool labelVisible = atomsTemplate.IsAtomLabelVisibleById(atomId);
+                                const bool labelVisible = atomsSceneRuntime.IsAtomLabelVisibleById(atomId);
                                 anySymbolLabelVisible = anySymbolLabelVisible || labelVisible;
                                 allSymbolLabelVisible = allSymbolLabelVisible && labelVisible;
                             }
                             renderLabelState(allSymbolLabelVisible, anySymbolLabelVisible, [&](bool visible) {
-                                atomsTemplate.SetAtomLabelVisibilityForIds(symbolAtomIds, visible);
+                                atomsSceneRuntime.SetAtomLabelVisibilityForIds(symbolAtomIds, visible);
                             });
 
                             ImGui::TableSetColumnIndex(3);
@@ -578,34 +578,34 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                         atomLabel.c_str());
 
                                     ImGui::TableSetColumnIndex(1);
-                                    const bool atomVisible = atomsTemplate.IsAtomVisibleById(atomEntry.atom->id);
+                                    const bool atomVisible = atomsSceneRuntime.IsAtomVisibleById(atomEntry.atom->id);
                                     if (atomVisible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                             ICON_FA6_EYE);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetAtomVisibleById(atomEntry.atom->id, false);
+                                            atomsSceneRuntime.SetAtomVisibleById(atomEntry.atom->id, false);
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetAtomVisibleById(atomEntry.atom->id, true);
+                                            atomsSceneRuntime.SetAtomVisibleById(atomEntry.atom->id, true);
                                         }
                                     }
 
                                     ImGui::TableSetColumnIndex(2);
-                                    const bool atomLabelVisible = atomsTemplate.IsAtomLabelVisibleById(atomEntry.atom->id);
+                                    const bool atomLabelVisible = atomsSceneRuntime.IsAtomLabelVisibleById(atomEntry.atom->id);
                                     if (atomLabelVisible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                             ICON_FA6_EYE);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetAtomLabelVisibleById(atomEntry.atom->id, false);
+                                            atomsSceneRuntime.SetAtomLabelVisibleById(atomEntry.atom->id, false);
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetAtomLabelVisibleById(atomEntry.atom->id, true);
+                                            atomsSceneRuntime.SetAtomLabelVisibleById(atomEntry.atom->id, true);
                                         }
                                     }
 
@@ -655,35 +655,35 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
                                             ImGui::TableSetColumnIndex(1);
                                             const bool surroundingVisible =
-                                                atomsTemplate.IsAtomVisibleById(surroundingChild->id);
+                                                atomsSceneRuntime.IsAtomVisibleById(surroundingChild->id);
                                             if (surroundingVisible) {
                                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                                     ICON_FA6_EYE);
                                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                                    atomsTemplate.SetAtomVisibleById(surroundingChild->id, false);
+                                                    atomsSceneRuntime.SetAtomVisibleById(surroundingChild->id, false);
                                                 }
                                             } else {
                                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                                     ICON_FA6_EYE_SLASH);
                                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                                    atomsTemplate.SetAtomVisibleById(surroundingChild->id, true);
+                                                    atomsSceneRuntime.SetAtomVisibleById(surroundingChild->id, true);
                                                 }
                                             }
 
                                             ImGui::TableSetColumnIndex(2);
                                             const bool surroundingLabelVisible =
-                                                atomsTemplate.IsAtomLabelVisibleById(surroundingChild->id);
+                                                atomsSceneRuntime.IsAtomLabelVisibleById(surroundingChild->id);
                                             if (surroundingLabelVisible) {
                                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                                     ICON_FA6_EYE);
                                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                                    atomsTemplate.SetAtomLabelVisibleById(surroundingChild->id, false);
+                                                    atomsSceneRuntime.SetAtomLabelVisibleById(surroundingChild->id, false);
                                                 }
                                             } else {
                                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                                     ICON_FA6_EYE_SLASH);
                                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                                    atomsTemplate.SetAtomLabelVisibleById(surroundingChild->id, true);
+                                                    atomsSceneRuntime.SetAtomLabelVisibleById(surroundingChild->id, true);
                                                 }
                                             }
 
@@ -799,11 +799,11 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     const bool bondsOpen = ImGui::TreeNodeEx(
                         bondsRootId.c_str(), bondFlags, ICON_FA6_LINK"  Bonds");
 
-                    const bool bondsStructureEnabled = atomsTemplate.IsBondsVisible(entry.id);
+                    const bool bondsStructureEnabled = atomsSceneRuntime.IsBondsVisible(entry.id);
                     bool anyBondVisible = false;
                     bool allBondVisible = true;
                     for (uint32_t bondId : structureBondIds) {
-                        const bool visible = bondsStructureEnabled && atomsTemplate.IsBondVisibleById(bondId);
+                        const bool visible = bondsStructureEnabled && atomsSceneRuntime.IsBondVisibleById(bondId);
                         anyBondVisible = anyBondVisible || visible;
                         allBondVisible = allBondVisible && visible;
                     }
@@ -812,19 +812,19 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     if (allBondVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetBondVisibilityForIds(structureBondIds, false);
+                            atomsSceneRuntime.SetBondVisibilityForIds(structureBondIds, false);
                         }
                     } else if (anyBondVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetBondsVisible(entry.id, true);
-                            atomsTemplate.SetBondVisibilityForIds(structureBondIds, true);
+                            atomsSceneRuntime.SetBondsVisible(entry.id, true);
+                            atomsSceneRuntime.SetBondVisibilityForIds(structureBondIds, true);
                         }
                     } else {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetBondsVisible(entry.id, true);
-                            atomsTemplate.SetBondVisibilityForIds(structureBondIds, true);
+                            atomsSceneRuntime.SetBondsVisible(entry.id, true);
+                            atomsSceneRuntime.SetBondVisibilityForIds(structureBondIds, true);
                         }
                     }
 
@@ -832,12 +832,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     bool anyBondLabelVisible = false;
                     bool allBondLabelVisible = !structureBondIds.empty();
                     for (uint32_t bondId : structureBondIds) {
-                        const bool labelVisible = atomsTemplate.IsBondLabelVisibleById(bondId);
+                        const bool labelVisible = atomsSceneRuntime.IsBondLabelVisibleById(bondId);
                         anyBondLabelVisible = anyBondLabelVisible || labelVisible;
                         allBondLabelVisible = allBondLabelVisible && labelVisible;
                     }
                     renderLabelState(allBondLabelVisible, anyBondLabelVisible, [&](bool visible) {
-                        atomsTemplate.SetBondLabelVisibilityForIds(structureBondIds, visible);
+                        atomsSceneRuntime.SetBondLabelVisibilityForIds(structureBondIds, visible);
                     });
 
                     ImGui::TableSetColumnIndex(3);
@@ -864,8 +864,8 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                     continue;
                                 }
                                 bondIdsByType.push_back(bond->id);
-                                const bool visible = atomsTemplate.IsBondsVisible(entry.id) &&
-                                                     atomsTemplate.IsBondVisibleById(bond->id);
+                                const bool visible = atomsSceneRuntime.IsBondsVisible(entry.id) &&
+                                                     atomsSceneRuntime.IsBondVisibleById(bond->id);
                                 anyTypeVisible = anyTypeVisible || visible;
                                 allTypeVisible = allTypeVisible && visible;
                             }
@@ -874,19 +874,19 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                             if (allTypeVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetBondVisibilityForIds(bondIdsByType, false);
+                                    atomsSceneRuntime.SetBondVisibilityForIds(bondIdsByType, false);
                                 }
                             } else if (anyTypeVisible) {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.65f), ICON_FA6_EYE);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetBondsVisible(entry.id, true);
-                                    atomsTemplate.SetBondVisibilityForIds(bondIdsByType, true);
+                                    atomsSceneRuntime.SetBondsVisible(entry.id, true);
+                                    atomsSceneRuntime.SetBondVisibilityForIds(bondIdsByType, true);
                                 }
                             } else {
                                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                    atomsTemplate.SetBondsVisible(entry.id, true);
-                                    atomsTemplate.SetBondVisibilityForIds(bondIdsByType, true);
+                                    atomsSceneRuntime.SetBondsVisible(entry.id, true);
+                                    atomsSceneRuntime.SetBondVisibilityForIds(bondIdsByType, true);
                                 }
                             }
 
@@ -894,12 +894,12 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                             bool anyTypeLabelVisible = false;
                             bool allTypeLabelVisible = !bondIdsByType.empty();
                             for (uint32_t bondId : bondIdsByType) {
-                                const bool labelVisible = atomsTemplate.IsBondLabelVisibleById(bondId);
+                                const bool labelVisible = atomsSceneRuntime.IsBondLabelVisibleById(bondId);
                                 anyTypeLabelVisible = anyTypeLabelVisible || labelVisible;
                                 allTypeLabelVisible = allTypeLabelVisible && labelVisible;
                             }
                             renderLabelState(allTypeLabelVisible, anyTypeLabelVisible, [&](bool visible) {
-                                atomsTemplate.SetBondLabelVisibilityForIds(bondIdsByType, visible);
+                                atomsSceneRuntime.SetBondLabelVisibilityForIds(bondIdsByType, visible);
                             });
 
                             ImGui::TableSetColumnIndex(3);
@@ -973,36 +973,36 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                                                       bondLabel.c_str());
 
                                     ImGui::TableSetColumnIndex(1);
-                                    const bool bondVisible = atomsTemplate.IsBondsVisible(entry.id) &&
-                                                             atomsTemplate.IsBondVisibleById(bond->id);
+                                    const bool bondVisible = atomsSceneRuntime.IsBondsVisible(entry.id) &&
+                                                             atomsSceneRuntime.IsBondVisibleById(bond->id);
                                     if (bondVisible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                             ICON_FA6_EYE);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetBondVisibleById(bond->id, false);
+                                            atomsSceneRuntime.SetBondVisibleById(bond->id, false);
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetBondsVisible(entry.id, true);
-                                            atomsTemplate.SetBondVisibleById(bond->id, true);
+                                            atomsSceneRuntime.SetBondsVisible(entry.id, true);
+                                            atomsSceneRuntime.SetBondVisibleById(bond->id, true);
                                         }
                                     }
 
                                     ImGui::TableSetColumnIndex(2);
-                                    const bool bondLabelVisible = atomsTemplate.IsBondLabelVisibleById(bond->id);
+                                    const bool bondLabelVisible = atomsSceneRuntime.IsBondLabelVisibleById(bond->id);
                                     if (bondLabelVisible) {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f),
                                                             ICON_FA6_EYE);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetBondLabelVisibleById(bond->id, false);
+                                            atomsSceneRuntime.SetBondLabelVisibleById(bond->id, false);
                                         }
                                     } else {
                                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f),
                                                             ICON_FA6_EYE_SLASH);
                                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                                            atomsTemplate.SetBondLabelVisibleById(bond->id, true);
+                                            atomsSceneRuntime.SetBondLabelVisibleById(bond->id, true);
                                         }
                                     }
 
@@ -1016,7 +1016,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     }
                 }
 
-                if (atomsTemplate.HasUnitCell(entry.id)) {
+                if (atomsSceneRuntime.HasUnitCell(entry.id)) {
                     ImGui::TableNextRow();
                     ImGui::TableSetColumnIndex(0);
                     ImGuiTreeNodeFlags cellFlags = ImGuiTreeNodeFlags_Leaf |
@@ -1026,16 +1026,16 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
                     ImGui::TreeNodeEx(("##UnitCell" + std::to_string(entry.id)).c_str(), cellFlags, ICON_FA6_CUBE"  Unit Cell");
                     
                     ImGui::TableSetColumnIndex(1);
-                    bool cellVisible = atomsTemplate.IsUnitCellVisible(entry.id);
+                    bool cellVisible = atomsSceneRuntime.IsUnitCellVisible(entry.id);
                     if (cellVisible) {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetUnitCellVisible(entry.id, false);
+                            atomsSceneRuntime.SetUnitCellVisible(entry.id, false);
                         }
                     } else {
                         TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                         if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                            atomsTemplate.SetUnitCellVisible(entry.id, true);
+                            atomsSceneRuntime.SetUnitCellVisible(entry.id, true);
                         }
                     }
                     
@@ -1569,7 +1569,7 @@ void ModelTree::renderXsfStructureTable(ImGuiTableFlags tableFlags) {
 
                         if (!gridNodes.empty()) {
                             // Surface와 Volume은 같은 grid mesh 목록을 공유하지만 renderer mode가 다르다.
-                            // volumeMode가 AtomsTemplate visibility key와 DataMenuRequest를 함께 결정한다.
+                            // volumeMode가 AtomsSceneRuntime visibility key와 DataMenuRequest를 함께 결정한다.
                             auto renderAdvancedGridGroup = [&](const char* groupLabel,
                                                                const char* groupSuffix,
                                                                bool volumeMode,
@@ -2298,19 +2298,19 @@ void ModelTree::renderMeshTree(TreeNode* node) {
         ImVec4 curColor = ImGui::GetStyleColorVec4(ImGuiCol_Text);
         
         if (isXsfStructure) {
-            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
-            bool isVisible = atomsTemplate.IsStructureVisible(node->GetId());
+            AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+            bool isVisible = atomsSceneRuntime.IsStructureVisible(node->GetId());
             
             if (isVisible) {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 1.0f), ICON_FA6_EYE);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                    atomsTemplate.SetStructureVisible(node->GetId(), false);
+                    atomsSceneRuntime.SetStructureVisible(node->GetId(), false);
                     meshManager.HideMesh(node->GetId());
                 }
             } else {
                 TextColoredCentered(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                    atomsTemplate.SetStructureVisible(node->GetId(), true);
+                    atomsSceneRuntime.SetStructureVisible(node->GetId(), true);
                     mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
                     mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
                         volumeGateway,

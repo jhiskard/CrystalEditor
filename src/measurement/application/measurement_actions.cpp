@@ -5,13 +5,13 @@
 #include "measurement_actions.h"
 
 #include "measurement_service.h"
-#include "../infrastructure/legacy_atoms_template_measurement_gateway.h"
+#include "../infrastructure/atoms_scene_measurement_gateway.h"
 
 namespace measurement::application {
 namespace {
 
-measurement::infrastructure::LegacyAtomsTemplateMeasurementGateway MakeGateway() {
-    return measurement::infrastructure::LegacyAtomsTemplateMeasurementGateway {};
+measurement::infrastructure::AtomsSceneMeasurementGateway MakeGateway() {
+    return measurement::infrastructure::AtomsSceneMeasurementGateway {};
 }
 
 } // namespace

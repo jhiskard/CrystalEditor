@@ -8,7 +8,7 @@
 
 #include <memory>
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace build::application {
 
@@ -18,8 +18,8 @@ namespace build::application {
 BuildAtomsGateway& DefaultBuildAtomsGateway();
 
 /**
- * @brief Creates a Build atoms gateway bound to a specific legacy AtomsTemplate instance.
+ * @brief Creates a Build atoms gateway bound to a specific legacy AtomsSceneRuntime instance.
  */
-std::unique_ptr<BuildAtomsGateway> MakeBuildAtomsGateway(AtomsTemplate* atomsTemplate);
+std::unique_ptr<BuildAtomsGateway> MakeBuildAtomsGateway(AtomsSceneRuntime* atomsSceneRuntime);
 
 } // namespace build::application

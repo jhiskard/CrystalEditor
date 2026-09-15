@@ -1,6 +1,6 @@
 /**
- * @file legacy_atoms_template_utilities_gateway.h
- * @brief Utilities application port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+ * @file atoms_scene_utilities_gateway.h
+ * @brief Utilities application port를 legacy AtomsSceneRuntime singleton에 연결하는 adapter를 선언한다.
  */
 #pragma once
 
@@ -10,22 +10,22 @@
 
 #include <cstdint>
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace utilities::infrastructure {
 
 /**
- * @brief Phase 9 Utilities feature와 AtomsTemplate 사이의 compatibility gateway.
+ * @brief Phase 9 Utilities feature와 AtomsSceneRuntime 사이의 compatibility gateway.
  *
- * @details App/Menu/Toolbar/BZ UI는 UtilitiesActions만 호출하고, 기존 AtomsTemplate section,
+ * @details App/Menu/Toolbar/BZ UI는 UtilitiesActions만 호출하고, 기존 AtomsSceneRuntime section,
  * BZ controller, Data/Measurement suppression state 접근은 이 infrastructure adapter가 보존한다.
  */
-class LegacyAtomsTemplateUtilitiesGateway final
+class AtomsSceneUtilitiesGateway final
     : public utilities::application::BrillouinZoneSceneGateway,
       public utilities::application::BrillouinZoneVisibilityGateway,
       public utilities::application::BrillouinZoneRenderGateway {
 public:
-    explicit LegacyAtomsTemplateUtilitiesGateway(AtomsTemplate* atomsTemplate = nullptr);
+    explicit AtomsSceneUtilitiesGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     void RequestBrillouinZoneSection() override;
     void RenderBrillouinZonePlotWindow(bool* openWindow) override;
@@ -64,9 +64,9 @@ public:
     void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) override;
 
 private:
-    AtomsTemplate& atomsTemplate() const;
+    AtomsSceneRuntime& atomsSceneRuntime() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr; ///< 테스트나 window-local 호출이 주입할 수 있는 optional legacy instance.
+    AtomsSceneRuntime* m_atomsSceneRuntime = nullptr; ///< 테스트나 window-local 호출이 주입할 수 있는 optional legacy instance.
 };
 
 } // namespace utilities::infrastructure

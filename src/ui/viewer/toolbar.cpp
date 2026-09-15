@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file toolbar.cpp
  * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
  *
@@ -14,7 +14,7 @@
 #include "toolbar.h"
 #include "../../config/log_config.h"
 #include "ui/app_shell/app_runtime.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../data/application/data_actions.h"
 #include "../../utilities/application/utilities_actions.h"
 #include "mesh/application/mesh_manager.h"

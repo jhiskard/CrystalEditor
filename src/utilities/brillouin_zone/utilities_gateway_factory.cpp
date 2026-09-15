@@ -4,13 +4,13 @@
  */
 #include "../application/utilities_gateway_factory.h"
 
-#include "legacy_atoms_template_utilities_gateway.h"
+#include "atoms_scene_utilities_gateway.h"
 
 namespace utilities::application {
 namespace {
 
-utilities::infrastructure::LegacyAtomsTemplateUtilitiesGateway& DefaultLegacyGateway() {
-    static utilities::infrastructure::LegacyAtomsTemplateUtilitiesGateway gateway;
+utilities::infrastructure::AtomsSceneUtilitiesGateway& DefaultLegacyGateway() {
+    static utilities::infrastructure::AtomsSceneUtilitiesGateway gateway;
     return gateway;
 }
 

@@ -1,6 +1,6 @@
 /**
- * @file atoms_template.cpp
- * @brief AtomsTemplate singleton의 UI orchestration, domain 적용, renderer 동기화를 구현한다.
+ * @file atoms_scene_runtime.cpp
+ * @brief AtomsSceneRuntime singleton의 UI orchestration, domain 적용, renderer 동기화를 구현한다.
  *
  * @details App frame loop와 FileLoader, VtkViewer picking 경로에서 들어온 요청을 받아
  * atoms::domain 전역 atom/bond/cell 상태, VTKRenderer/BondRenderer actor, MeshManager grid Mesh,
@@ -8,24 +8,24 @@
  * 이 파일에는 CHGCAR dataset 변환, measurement geometry, structure 삭제/정리처럼 구현 순서가
  * 중요한 흐름을 블록 단위 주석으로 보강한다.
  */
-#include "atoms_template.h"
+#include "atoms_scene_runtime.h"
 #include "ui/app_shell/app_runtime.h"
-#include "vtk_viewer_runtime_adapter.h"
+#include "viewer/infrastructure/vtk_viewer_runtime_adapter.h"
 #include "ui/windows/model_tree_window.h"
 #include "mesh/application/mesh_manager.h"
-#include "../config/log_config.h"
-#include "../mesh/application/volume_display_settings_service.h"
-#include "../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
-#include "../ui/build/build_windows.h"
-#include "../ui/edit/edit_windows.h"
-#include "../measurement/domain/measurement_calculator.h"
-#include "../measurement/infrastructure/vtk_measurement_overlay_renderer.h"
-#include "../measurement/infrastructure/vtk_measurement_overlay_session.h"
-#include "../ui/measurement/measurement_overlay_panel.h"
-#include "../ui/utilities/bz_plot_ui.h"
-#include "../utilities/application/utilities_actions.h"
+#include "config/log_config.h"
+#include "mesh/application/volume_display_settings_service.h"
+#include "mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+#include "ui/build/build_windows.h"
+#include "ui/edit/edit_windows.h"
+#include "measurement/domain/measurement_calculator.h"
+#include "measurement/infrastructure/vtk_measurement_overlay_renderer.h"
+#include "measurement/infrastructure/vtk_measurement_overlay_session.h"
+#include "ui/measurement/measurement_overlay_panel.h"
+#include "ui/utilities/bz_plot_ui.h"
+#include "utilities/application/utilities_actions.h"
 
-#include "infrastructure/bond_renderer.h"
+#include "atoms/infrastructure/bond_renderer.h"
 
 // Standard library
 #include <algorithm>
@@ -49,8 +49,8 @@
 #include <vtkPointData.h>
 #include <vtkResampleToImage.h>
 
-#include "ui/charge_density_ui.h"
-#include "infrastructure/chgcar_parser.h"
+#include "atoms/ui/charge_density_ui.h"
+#include "atoms/infrastructure/chgcar_parser.h"
 
 
 // ============================================================================
@@ -533,7 +533,7 @@ using atoms::domain::surroundingAtoms;
 using atoms::domain::atomGroups;
 
 /**
- * @brief domain atom group을 보장하고 AtomsTemplate renderer pipeline을 초기화한다.
+ * @brief domain atom group을 보장하고 AtomsSceneRuntime renderer pipeline을 초기화한다.
  *
  * @details domain 생성 로직은 atom_manager에 두고, singleton facade가 보유한
  * VTKRenderer 접근만 이 wrapper에서 연결한다.
@@ -543,14 +543,14 @@ void initializeAtomGroup(const std::string& symbol, float radius) {
     atoms::domain::initializeAtomGroup(symbol, radius);
 
     // 2) renderer pipeline 초기화는 facade가 소유한 VTKRenderer로 위임한다.
-    AtomsTemplate::Instance().initializeUnifiedAtomGroupVTK(symbol, radius);
+    AtomsSceneRuntime::Instance().initializeUnifiedAtomGroupVTK(symbol, radius);
 }
 
 /**
  * @brief BatchUpdateSystem이 symbol별 atom group renderer 갱신을 요청하는 wrapper.
  */
 void updateUnifiedAtomGroupVTK(const std::string& symbol) {
-    AtomsTemplate::Instance().updateUnifiedAtomGroupVTK(symbol);
+    AtomsSceneRuntime::Instance().updateUnifiedAtomGroupVTK(symbol);
 }
 
 /**
@@ -562,7 +562,7 @@ void removeAtomFromGroup(const std::string& symbol, uint32_t atomId) {
 
     // 2) 제거가 발생한 group만 renderer 갱신 대상으로 예약한다.
     if (removed) {
-        if (auto* batch = AtomsTemplate::Instance().batchSystem()) {
+        if (auto* batch = AtomsSceneRuntime::Instance().batchSystem()) {
             batch->scheduleAtomGroupUpdate(symbol);
         }
     }
@@ -598,7 +598,7 @@ void initializeBondGroup(const std::string& key, float radius) {
     atoms::domain::initializeBondGroup(key, radius);
 
     // 2) renderer pipeline 초기화는 facade가 소유한 renderer로 위임한다.
-    AtomsTemplate::Instance().initializeBondGroupVTK(key, radius);
+    AtomsSceneRuntime::Instance().initializeBondGroupVTK(key, radius);
 }
 
 /**
@@ -609,7 +609,7 @@ void clearAllBondGroups() {
     
     try {
         // 1) renderer pipeline을 먼저 비워 화면 actor 참조를 제거한다.
-        AtomsTemplate::Instance().clearAllBondGroupsVTK();
+        AtomsSceneRuntime::Instance().clearAllBondGroupsVTK();
         
         // 2) CPU/domain group container를 비운다.
         atoms::domain::clearAllBondGroups();
@@ -625,7 +625,13 @@ void clearAllBondGroups() {
 // Construction and teardown
 // ============================================================================
 
-AtomsTemplate::AtomsTemplate() {
+AtomsSceneRuntime::AtomsSceneRuntime()
+    : m_LoadedFileName(m_StructureRegistry.loadedFileName),
+      m_StructureVisible(m_StructureRegistry.structureVisible),
+      m_CurrentStructureId(m_StructureRegistry.currentStructureId),
+      m_Structures(m_StructureRegistry.structures),
+      m_UnitCells(m_StructureRegistry.unitCells),
+      m_StructureBondsVisible(m_StructureRegistry.structureBondsVisible) {
     surroundingsVisible = false;
 
     // 1) Domain singleton/cache와 기본 cell matrix를 초기화한다.
@@ -639,7 +645,7 @@ AtomsTemplate::AtomsTemplate() {
     atoms::domain::setCellMatrix(identity);
     atoms::domain::setCellModified(false);
     
-    // 2) Rendering infrastructure는 AtomsTemplate이 소유하고 하위 UI/도메인에 전달한다.
+    // 2) Rendering infrastructure는 AtomsSceneRuntime이 소유하고 하위 UI/도메인에 전달한다.
     m_batchSystem = std::make_unique<atoms::infrastructure::BatchUpdateSystem>(this);
     m_vtkRenderer = std::make_unique<atoms::infrastructure::VTKRenderer>();
     m_bondRenderer = std::make_unique<atoms::infrastructure::BondRenderer>(m_vtkRenderer.get());
@@ -651,15 +657,15 @@ AtomsTemplate::AtomsTemplate() {
     m_bzPlotUI = std::make_unique<ui::utilities::BZPlotUI>();
     m_surroundingAtomManager = std::make_unique<atoms::domain::SurroundingAtomManager>(this);
 
-    SPDLOG_DEBUG("AtomsTemplate initialized with clean state");
+    SPDLOG_DEBUG("AtomsSceneRuntime initialized with clean state");
 
     // 4) Charge density UI는 structure/grid state를 참조하므로 마지막에 준비한다.
     m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
-    SPDLOG_DEBUG("AtomsTemplate initialized with ChargeDensityUI");    
+    SPDLOG_DEBUG("AtomsSceneRuntime initialized with ChargeDensityUI");    
 }
 
-AtomsTemplate::~AtomsTemplate() {
-    SPDLOG_INFO("AtomsTemplate destructor called - starting cleanup");
+AtomsSceneRuntime::~AtomsSceneRuntime() {
+    SPDLOG_INFO("AtomsSceneRuntime destructor called - starting cleanup");
     
     try {
         // 1) Viewer에 등록된 selection/measurement overlay resource를 먼저 제거한다.
@@ -686,16 +692,16 @@ AtomsTemplate::~AtomsTemplate() {
         surroundingsVisible = false;
         atoms::domain::setCellVisible(false);
         
-        SPDLOG_INFO("AtomsTemplate destructor completed successfully");
+        SPDLOG_INFO("AtomsSceneRuntime destructor completed successfully");
     
         // Existing teardown path keeps this reset for compatibility with previous lifecycle behavior.
         m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
     } catch (const std::exception& e) {
-        SPDLOG_ERROR("Critical exception in AtomsTemplate destructor: {}", e.what());
+        SPDLOG_ERROR("Critical exception in AtomsSceneRuntime destructor: {}", e.what());
     }
 }
 
-void AtomsTemplate::setCellVisible(bool visible) {
+void AtomsSceneRuntime::setCellVisible(bool visible) {
     for (auto& [id, entry] : m_UnitCells) {
         (void)id;
         entry.visible = visible;
@@ -707,7 +713,7 @@ void AtomsTemplate::setCellVisible(bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetStructureVisible(bool visible) {
+void AtomsSceneRuntime::SetStructureVisible(bool visible) {
     m_StructureVisible = visible;
 
     for (auto& [id, entry] : m_Structures) {
@@ -742,7 +748,7 @@ void AtomsTemplate::SetStructureVisible(bool visible) {
 }
 
 
-void AtomsTemplate::SetAtomGroupVisible(const std::string& symbol, bool visible) {
+void AtomsSceneRuntime::SetAtomGroupVisible(const std::string& symbol, bool visible) {
     m_AtomGroupVisibility[symbol] = visible;
     
     if (m_vtkRenderer) {
@@ -755,7 +761,7 @@ void AtomsTemplate::SetAtomGroupVisible(const std::string& symbol, bool visible)
 }
 
 
-bool AtomsTemplate::IsAtomGroupVisible(const std::string& symbol) const {
+bool AtomsSceneRuntime::IsAtomGroupVisible(const std::string& symbol) const {
     auto it = m_AtomGroupVisibility.find(symbol);
     if (it != m_AtomGroupVisibility.end()) {
         return it->second;
@@ -764,7 +770,7 @@ bool AtomsTemplate::IsAtomGroupVisible(const std::string& symbol) const {
     return m_StructureVisible;
 }
 
-bool AtomsTemplate::IsAtomVisibleById(uint32_t atomId) const {
+bool AtomsSceneRuntime::IsAtomVisibleById(uint32_t atomId) const {
     auto it = m_AtomVisibilityById.find(atomId);
     if (it != m_AtomVisibilityById.end()) {
         return it->second;
@@ -772,7 +778,7 @@ bool AtomsTemplate::IsAtomVisibleById(uint32_t atomId) const {
     return true;
 }
 
-void AtomsTemplate::SetAtomVisibleById(uint32_t atomId, bool visible) {
+void AtomsSceneRuntime::SetAtomVisibleById(uint32_t atomId, bool visible) {
     if (atomId == 0) {
         return;
     }
@@ -781,7 +787,7 @@ void AtomsTemplate::SetAtomVisibleById(uint32_t atomId, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetAtomVisibilityForIds(const std::vector<uint32_t>& atomIds, bool visible) {
+void AtomsSceneRuntime::SetAtomVisibilityForIds(const std::vector<uint32_t>& atomIds, bool visible) {
     bool changed = false;
     for (uint32_t atomId : atomIds) {
         if (atomId == 0) {
@@ -800,7 +806,7 @@ void AtomsTemplate::SetAtomVisibilityForIds(const std::vector<uint32_t>& atomIds
     VtkViewer::Instance().RequestRender();
 }
 
-bool AtomsTemplate::IsAtomLabelVisibleById(uint32_t atomId) const {
+bool AtomsSceneRuntime::IsAtomLabelVisibleById(uint32_t atomId) const {
     auto it = m_AtomLabelVisibilityById.find(atomId);
     if (it != m_AtomLabelVisibilityById.end()) {
         return it->second;
@@ -808,7 +814,7 @@ bool AtomsTemplate::IsAtomLabelVisibleById(uint32_t atomId) const {
     return false;
 }
 
-void AtomsTemplate::SetAtomLabelVisibleById(uint32_t atomId, bool visible) {
+void AtomsSceneRuntime::SetAtomLabelVisibleById(uint32_t atomId, bool visible) {
     if (atomId == 0) {
         return;
     }
@@ -821,7 +827,7 @@ void AtomsTemplate::SetAtomLabelVisibleById(uint32_t atomId, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetAtomLabelVisibilityForIds(const std::vector<uint32_t>& atomIds, bool visible) {
+void AtomsSceneRuntime::SetAtomLabelVisibilityForIds(const std::vector<uint32_t>& atomIds, bool visible) {
     bool changed = false;
     for (uint32_t atomId : atomIds) {
         if (atomId == 0) {
@@ -840,7 +846,7 @@ void AtomsTemplate::SetAtomLabelVisibilityForIds(const std::vector<uint32_t>& at
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetBondsVisible(bool visible) {
+void AtomsSceneRuntime::SetBondsVisible(bool visible) {
     m_BondsVisible = visible;
     for (const auto& [id, entry] : m_Structures) {
         (void)entry;
@@ -850,7 +856,7 @@ void AtomsTemplate::SetBondsVisible(bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetBondsVisible(int32_t id, bool visible) {
+void AtomsSceneRuntime::SetBondsVisible(int32_t id, bool visible) {
     if (id < 0) {
         SetBondsVisible(visible);
         return;
@@ -860,7 +866,7 @@ void AtomsTemplate::SetBondsVisible(int32_t id, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-bool AtomsTemplate::IsBondsVisible(int32_t id) const {
+bool AtomsSceneRuntime::IsBondsVisible(int32_t id) const {
     if (id < 0) {
         return m_BondsVisible;
     }
@@ -871,7 +877,7 @@ bool AtomsTemplate::IsBondsVisible(int32_t id) const {
     return m_BondsVisible;
 }
 
-bool AtomsTemplate::IsBondVisibleById(uint32_t bondId) const {
+bool AtomsSceneRuntime::IsBondVisibleById(uint32_t bondId) const {
     auto it = m_BondVisibilityById.find(bondId);
     if (it != m_BondVisibilityById.end()) {
         return it->second;
@@ -879,7 +885,7 @@ bool AtomsTemplate::IsBondVisibleById(uint32_t bondId) const {
     return true;
 }
 
-void AtomsTemplate::SetBondVisibleById(uint32_t bondId, bool visible) {
+void AtomsSceneRuntime::SetBondVisibleById(uint32_t bondId, bool visible) {
     if (bondId == 0) {
         return;
     }
@@ -888,7 +894,7 @@ void AtomsTemplate::SetBondVisibleById(uint32_t bondId, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetBondVisibilityForIds(const std::vector<uint32_t>& bondIds, bool visible) {
+void AtomsSceneRuntime::SetBondVisibilityForIds(const std::vector<uint32_t>& bondIds, bool visible) {
     bool changed = false;
     for (uint32_t bondId : bondIds) {
         if (bondId == 0) {
@@ -907,7 +913,7 @@ void AtomsTemplate::SetBondVisibilityForIds(const std::vector<uint32_t>& bondIds
     VtkViewer::Instance().RequestRender();
 }
 
-bool AtomsTemplate::IsBondLabelVisibleById(uint32_t bondId) const {
+bool AtomsSceneRuntime::IsBondLabelVisibleById(uint32_t bondId) const {
     auto it = m_BondLabelVisibilityById.find(bondId);
     if (it != m_BondLabelVisibilityById.end()) {
         return it->second;
@@ -915,7 +921,7 @@ bool AtomsTemplate::IsBondLabelVisibleById(uint32_t bondId) const {
     return false;
 }
 
-void AtomsTemplate::SetBondLabelVisibleById(uint32_t bondId, bool visible) {
+void AtomsSceneRuntime::SetBondLabelVisibleById(uint32_t bondId, bool visible) {
     if (bondId == 0) {
         return;
     }
@@ -928,7 +934,7 @@ void AtomsTemplate::SetBondLabelVisibleById(uint32_t bondId, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SetBondLabelVisibilityForIds(const std::vector<uint32_t>& bondIds, bool visible) {
+void AtomsSceneRuntime::SetBondLabelVisibilityForIds(const std::vector<uint32_t>& bondIds, bool visible) {
     bool changed = false;
     for (uint32_t bondId : bondIds) {
         if (bondId == 0) {
@@ -947,7 +953,7 @@ void AtomsTemplate::SetBondLabelVisibilityForIds(const std::vector<uint32_t>& bo
     VtkViewer::Instance().RequestRender();
 }
 
-std::vector<std::pair<std::string, size_t>> AtomsTemplate::GetAtomGroupSummary() const {
+std::vector<std::pair<std::string, size_t>> AtomsSceneRuntime::GetAtomGroupSummary() const {
     std::vector<std::pair<std::string, size_t>> summary;
     for (const auto& [symbol, group] : atomGroups) {
         // createdAtoms에서 해당 symbol의 개수 카운트
@@ -964,7 +970,7 @@ std::vector<std::pair<std::string, size_t>> AtomsTemplate::GetAtomGroupSummary()
     return summary;
 }
 
-void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+void AtomsSceneRuntime::RequestBuilderSection(BuilderSectionRequest section) {
     switch (section) {
     case BuilderSectionRequest::BravaisLatticeTemplates:
         m_PendingBuilderSection = PendingBuilderSection::BravaisLatticeTemplates;
@@ -978,7 +984,7 @@ void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
     }
 }
 
-void AtomsTemplate::RequestEditorSection(EditorSectionRequest section) {
+void AtomsSceneRuntime::RequestEditorSection(EditorSectionRequest section) {
     switch (section) {
     case EditorSectionRequest::Atoms:
         m_PendingEditorSection = PendingEditorSection::Atoms;
@@ -992,8 +998,8 @@ void AtomsTemplate::RequestEditorSection(EditorSectionRequest section) {
     }
 }
 
-AtomsTemplate::ChargeDensityAdvancedGridVisibilityState&
-AtomsTemplate::ensureChargeDensityAdvancedGridVisibilityState(int32_t meshId) {
+AtomsSceneRuntime::ChargeDensityAdvancedGridVisibilityState&
+AtomsSceneRuntime::ensureChargeDensityAdvancedGridVisibilityState(int32_t meshId) {
     auto it = m_ChargeDensityAdvancedGridVisibility.find(meshId);
     if (it != m_ChargeDensityAdvancedGridVisibility.end()) {
         return it->second;
@@ -1010,12 +1016,12 @@ AtomsTemplate::ensureChargeDensityAdvancedGridVisibilityState(int32_t meshId) {
     return inserted.first->second;
 }
 
-bool AtomsTemplate::getChargeDensityAdvancedGridVisibilityValue(
+bool AtomsSceneRuntime::getChargeDensityAdvancedGridVisibilityValue(
     const ChargeDensityAdvancedGridVisibilityState& state, bool volumeMode) {
     return volumeMode ? state.volumeVisible : state.surfaceVisible;
 }
 
-void AtomsTemplate::setChargeDensityAdvancedGridVisibilityValue(
+void AtomsSceneRuntime::setChargeDensityAdvancedGridVisibilityValue(
     ChargeDensityAdvancedGridVisibilityState& state, bool volumeMode, bool visible) {
     if (volumeMode) {
         state.volumeVisible = visible;
@@ -1024,7 +1030,7 @@ void AtomsTemplate::setChargeDensityAdvancedGridVisibilityValue(
     }
 }
 
-void AtomsTemplate::captureChargeDensityAdvancedGridVisibilityFromMesh(int32_t meshId, Mesh* mesh) {
+void AtomsSceneRuntime::captureChargeDensityAdvancedGridVisibilityFromMesh(int32_t meshId, Mesh* mesh) {
     if (!mesh || !mesh->GetVolumeMeshActor()) {
         return;
     }
@@ -1040,7 +1046,7 @@ void AtomsTemplate::captureChargeDensityAdvancedGridVisibilityFromMesh(int32_t m
     state.volumeVisible = mesh->GetVolumeRenderVisibility();
 }
 
-void AtomsTemplate::setChargeDensityGridMeshVisibilityImmediate(
+void AtomsSceneRuntime::setChargeDensityGridMeshVisibilityImmediate(
     int32_t meshId, bool surfaceVisible, bool volumeVisible) {
     MeshManager& meshManager = MeshManager::Instance();
     Mesh* mesh = meshManager.GetMeshByIdMutable(meshId);
@@ -1071,7 +1077,7 @@ void AtomsTemplate::setChargeDensityGridMeshVisibilityImmediate(
     MeshManager::SetParentIconState(node);
 }
 
-void AtomsTemplate::applyChargeDensityAdvancedGridVisibilityToMesh(int32_t meshId, Mesh* mesh) {
+void AtomsSceneRuntime::applyChargeDensityAdvancedGridVisibilityToMesh(int32_t meshId, Mesh* mesh) {
     if (!mesh || !mesh->GetVolumeMeshActor()) {
         return;
     }
@@ -1091,7 +1097,7 @@ void AtomsTemplate::applyChargeDensityAdvancedGridVisibilityToMesh(int32_t meshI
     setChargeDensityGridMeshVisibilityImmediate(meshId, surfaceVisible, volumeVisible);
 }
 
-bool AtomsTemplate::IsChargeDensityAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+bool AtomsSceneRuntime::IsChargeDensityAdvancedGridVisible(int32_t meshId, bool volumeMode) {
     if (meshId < 0) {
         return false;
     }
@@ -1100,7 +1106,7 @@ bool AtomsTemplate::IsChargeDensityAdvancedGridVisible(int32_t meshId, bool volu
     return getChargeDensityAdvancedGridVisibilityValue(state, volumeMode);
 }
 
-void AtomsTemplate::SetChargeDensityAdvancedGridVisible(
+void AtomsSceneRuntime::SetChargeDensityAdvancedGridVisible(
     int32_t meshId, bool volumeMode, bool visible) {
     if (meshId < 0) {
         return;
@@ -1117,7 +1123,7 @@ void AtomsTemplate::SetChargeDensityAdvancedGridVisible(
     applyChargeDensityAdvancedGridVisibilityToMesh(meshId, mesh);
 }
 
-void AtomsTemplate::SetAllChargeDensityAdvancedGridVisible(
+void AtomsSceneRuntime::SetAllChargeDensityAdvancedGridVisible(
     int32_t structureId, bool volumeMode, bool visible) {
     if (structureId < 0) {
         return;
@@ -1139,7 +1145,7 @@ void AtomsTemplate::SetAllChargeDensityAdvancedGridVisible(
     }
 }
 
-void AtomsTemplate::HideChargeDensityGridDataForStructure(int32_t structureId) {
+void AtomsSceneRuntime::HideChargeDensityGridDataForStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -1153,7 +1159,7 @@ void AtomsTemplate::HideChargeDensityGridDataForStructure(int32_t structureId) {
     SetAllChargeDensityAdvancedGridVisible(structureId, true, false);
 }
 
-void AtomsTemplate::ApplyChargeDensityAdvancedGridVisibilityForStructure(int32_t structureId) {
+void AtomsSceneRuntime::ApplyChargeDensityAdvancedGridVisibilityForStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -1174,7 +1180,7 @@ void AtomsTemplate::ApplyChargeDensityAdvancedGridVisibilityForStructure(int32_t
     }
 }
 
-void AtomsTemplate::setCurrentStructureGridRenderMode(bool volumeMode) {
+void AtomsSceneRuntime::setCurrentStructureGridRenderMode(bool volumeMode) {
     int32_t targetStructureId = m_CurrentStructureId;
     if (targetStructureId < 0) {
         targetStructureId = m_ChargeDensityStructureId;
@@ -1210,7 +1216,7 @@ void AtomsTemplate::setCurrentStructureGridRenderMode(bool volumeMode) {
     });
 }
 
-void AtomsTemplate::syncChargeDensityUiToAdvancedMesh(int32_t meshId) {
+void AtomsSceneRuntime::syncChargeDensityUiToAdvancedMesh(int32_t meshId) {
     if (!m_chargeDensityUI || meshId < 0) {
         return;
     }
@@ -1236,7 +1242,7 @@ void AtomsTemplate::syncChargeDensityUiToAdvancedMesh(int32_t meshId) {
         dataMax);
 }
 
-void AtomsTemplate::RequestDataMenu(DataMenuRequest request) {
+void AtomsSceneRuntime::RequestDataMenu(DataMenuRequest request) {
     switch (request) {
     case DataMenuRequest::Isosurface:
         m_ChargeDensityViewType = ChargeDensityViewType::Simple;
@@ -1274,28 +1280,28 @@ void AtomsTemplate::RequestDataMenu(DataMenuRequest request) {
     }
 }
 
-void AtomsTemplate::RequestForcedBuilderWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
+void AtomsSceneRuntime::RequestForcedBuilderWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
     m_BuilderWindowLayoutRequest.enabled = true;
     m_BuilderWindowLayoutRequest.pos = pos;
     m_BuilderWindowLayoutRequest.size = size;
     m_BuilderWindowLayoutRequest.framesRemaining = std::max(frames, 1);
 }
 
-void AtomsTemplate::RequestForcedEditorWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
+void AtomsSceneRuntime::RequestForcedEditorWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
     m_EditorWindowLayoutRequest.enabled = true;
     m_EditorWindowLayoutRequest.pos = pos;
     m_EditorWindowLayoutRequest.size = size;
     m_EditorWindowLayoutRequest.framesRemaining = std::max(frames, 1);
 }
 
-void AtomsTemplate::RequestForcedAdvancedWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
+void AtomsSceneRuntime::RequestForcedAdvancedWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
     m_AdvancedWindowLayoutRequest.enabled = true;
     m_AdvancedWindowLayoutRequest.pos = pos;
     m_AdvancedWindowLayoutRequest.size = size;
     m_AdvancedWindowLayoutRequest.framesRemaining = std::max(frames, 1);
 }
 
-void AtomsTemplate::applyForcedWindowLayout(WindowLayoutRequest& request) {
+void AtomsSceneRuntime::applyForcedWindowLayout(WindowLayoutRequest& request) {
     if (!request.enabled || request.framesRemaining <= 0) {
         return;
     }
@@ -1310,7 +1316,7 @@ void AtomsTemplate::applyForcedWindowLayout(WindowLayoutRequest& request) {
     }
 }
 
-void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderCrystalTemplatesWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1328,7 +1334,7 @@ void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderPeriodicTableWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1346,7 +1352,7 @@ void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderBrillouinZonePlotWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderBrillouinZonePlotWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1365,7 +1371,7 @@ void AtomsTemplate::RenderBrillouinZonePlotWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderCreatedAtomsWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1383,7 +1389,7 @@ void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderBondsManagementWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1401,7 +1407,7 @@ void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderCellInformationWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1419,7 +1425,7 @@ void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::renderChargeDensityViewerContent() {
+void AtomsSceneRuntime::renderChargeDensityViewerContent() {
     // 1) menu/request 경로에서 열린 section 요청을 소비한다.
     if (m_PendingAdvancedSection == PendingAdvancedSection::ChargeDensity) {
         m_PendingAdvancedSection = PendingAdvancedSection::None;
@@ -1529,7 +1535,7 @@ void AtomsTemplate::renderChargeDensityViewerContent() {
     syncChargeDensityUiToAdvancedMesh(activeMeshId);
 }
 
-void AtomsTemplate::renderSliceViewerContent() {
+void AtomsSceneRuntime::renderSliceViewerContent() {
     if (m_PendingAdvancedSection == PendingAdvancedSection::SliceViewer) {
         m_PendingAdvancedSection = PendingAdvancedSection::None;
     }
@@ -1560,7 +1566,7 @@ void AtomsTemplate::renderSliceViewerContent() {
     }
 }
 
-void AtomsTemplate::renderMagnetizationArrowViewerContent() {
+void AtomsSceneRuntime::renderMagnetizationArrowViewerContent() {
     if (m_chargeDensityUI) {
         m_chargeDensityUI->renderMagnetizationArrowViewer();
     } else {
@@ -1568,7 +1574,7 @@ void AtomsTemplate::renderMagnetizationArrowViewerContent() {
     }
 }
 
-void AtomsTemplate::RenderChargeDensityViewerWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderChargeDensityViewerWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1590,7 +1596,7 @@ void AtomsTemplate::RenderChargeDensityViewerWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderSliceViewerWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderSliceViewerWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1603,7 +1609,7 @@ void AtomsTemplate::RenderSliceViewerWindow(bool* openWindow) {
     ImGui::End();
 }
 
-void AtomsTemplate::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+void AtomsSceneRuntime::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
     if (openWindow != nullptr && !*openWindow) {
         return;
     }
@@ -1620,7 +1626,7 @@ void AtomsTemplate::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
 
 
 
-void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
+void AtomsSceneRuntime::Render(bool* openBuilder, bool* openEditor) {
     // 1) App에서 전달한 강제 layout 요청은 제한된 frame 동안만 ImGui next-window state로 적용한다.
     auto applyForcedWindowLayout = [](WindowLayoutRequest& request) {
         if (!request.enabled || request.framesRemaining <= 0) {
@@ -1737,7 +1743,7 @@ void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
     }
 }
 
-void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
+void AtomsSceneRuntime::RenderAdvancedView(bool* openAdvanced) {
     // 1) Advanced window layout 요청은 별도 state로 관리한다.
     auto applyForcedWindowLayout = [&](WindowLayoutRequest& request) {
         if (!request.enabled || request.framesRemaining <= 0) {
@@ -1878,7 +1884,7 @@ void AtomsTemplate::RenderAdvancedView(bool* openAdvanced) {
     }
 }
 
-void AtomsTemplate::applyChargeDensityViewType() {
+void AtomsSceneRuntime::applyChargeDensityViewType() {
     if (!m_ChargeDensityViewTypeInitialized) {
         m_ChargeDensityViewTypeInitialized = true;
     }
@@ -1890,7 +1896,7 @@ void AtomsTemplate::applyChargeDensityViewType() {
     m_LastChargeDensityViewType = m_ChargeDensityViewType;
 }
 
-void AtomsTemplate::setChargeDensityVolumeSuppressed(bool suppressed) {
+void AtomsSceneRuntime::setChargeDensityVolumeSuppressed(bool suppressed) {
     if (m_ChargeDensityVolumeMeshId < 0) {
         return;
     }
@@ -1902,7 +1908,7 @@ void AtomsTemplate::setChargeDensityVolumeSuppressed(bool suppressed) {
     mesh->SetVolumeMeshSuppressed(suppressed);
 }
 
-void AtomsTemplate::setGridChargeDensitySuppressed(bool suppressed) {
+void AtomsSceneRuntime::setGridChargeDensitySuppressed(bool suppressed) {
     MeshManager& meshManager = MeshManager::Instance();
     meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
         if (!node) {
@@ -1931,7 +1937,7 @@ void AtomsTemplate::setGridChargeDensitySuppressed(bool suppressed) {
     });
 }
 
-bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structureId) {
+bool AtomsSceneRuntime::isChargeDensityGridDataVisibleForStructure(int32_t structureId) {
     // 1) Simple/Slice view는 ChargeDensityUI 내부 grid visibility를 먼저 확인한다.
     if (m_chargeDensityUI &&
         (structureId < 0 || m_ChargeDensityStructureId == structureId)) {
@@ -1988,7 +1994,7 @@ bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structure
     return anyVisible;
 }
 
-void AtomsTemplate::setChargeDensityGridDataSuppressedForBZ(
+void AtomsSceneRuntime::setChargeDensityGridDataSuppressedForBZ(
     int32_t structureId, bool suppressed) {
     m_ChargeDensityGridDataSuppressedByBZ = suppressed;
 
@@ -2004,7 +2010,7 @@ void AtomsTemplate::setChargeDensityGridDataSuppressedForBZ(
     }
 }
 
-void AtomsTemplate::LoadXSFFile(const std::string& filePath) {
+void AtomsSceneRuntime::LoadXSFFile(const std::string& filePath) {
     SPDLOG_INFO("Loading XSF file with FileIOManager: {}", filePath);
 
     if (m_bzPlotUI && m_bzPlotUI->IsShowingBZ()) {
@@ -2035,7 +2041,7 @@ void AtomsTemplate::LoadXSFFile(const std::string& filePath) {
     SPDLOG_DEBUG("XSF loading completed");
 }
 
-void AtomsTemplate::ParseXSFFileWithManager(const std::string& filePath) {
+void AtomsSceneRuntime::ParseXSFFileWithManager(const std::string& filePath) {
     if (!m_fileIOManager) {
         SPDLOG_ERROR("FileIOManager not initialized");
         throw std::runtime_error("FileIOManager not initialized");
@@ -2061,7 +2067,7 @@ void AtomsTemplate::ParseXSFFileWithManager(const std::string& filePath) {
     SPDLOG_INFO("XSF file parsed and initialized successfully: {} atoms", result.atoms.size());
 }
 
-bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
+bool AtomsSceneRuntime::LoadXSFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
     // 1) BZ plot mode는 cell/renderer state를 점유하므로 import 적용 전에 종료한다.
     if (m_bzPlotUI && m_bzPlotUI->IsShowingBZ()) {
         exitBZPlotMode();
@@ -2112,23 +2118,23 @@ bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager
     }
 }
 
-bool AtomsTemplate::LoadPOSCARParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
+bool AtomsSceneRuntime::LoadPOSCARParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
     return LoadXSFParsedData(result, renderCell);
 }
 
-bool AtomsTemplate::LoadCIFParsedData(
+bool AtomsSceneRuntime::LoadCIFParsedData(
     const atoms::infrastructure::FileIOManager::ParseResult& result) {
 
     return LoadPOSCARParsedData(result);
 }
 
-bool AtomsTemplate::LoadMOLParsedData(
+bool AtomsSceneRuntime::LoadMOLParsedData(
     const atoms::infrastructure::FileIOManager::ParseResult& result) {
 
     return LoadPOSCARParsedData(result);
 }
 
-void AtomsTemplate::clearAllUnifiedAtomGroups() {
+void AtomsSceneRuntime::clearAllUnifiedAtomGroups() {
     SPDLOG_INFO("Clearing all unified atom groups...");
     try {
         // 1) renderer pipeline과 label actor를 먼저 제거한다.
@@ -2146,7 +2152,7 @@ void AtomsTemplate::clearAllUnifiedAtomGroups() {
     }
 }
 
-void AtomsTemplate::resetStructure() {
+void AtomsSceneRuntime::resetStructure() {
     // 1) measurement/selection overlay resource는 atom container를 비우기 전에 먼저 제거한다.
     clearAllCenterMeasurements();
     clearAllDihedralMeasurements();
@@ -2179,23 +2185,23 @@ void AtomsTemplate::resetStructure() {
 
 // CellInfo storage is owned by atoms::domain::cell_manager.
 
-bool AtomsTemplate::isCellVisible() const {
+bool AtomsSceneRuntime::isCellVisible() const {
     return atoms::domain::isCellVisible();
 }
 
-bool AtomsTemplate::hasUnitCell() const {
+bool AtomsSceneRuntime::hasUnitCell() const {
     return atoms::domain::hasUnitCell();
 }
 
-bool AtomsTemplate::isSurroundingsVisible() const {
+bool AtomsSceneRuntime::isSurroundingsVisible() const {
     return surroundingsVisible;
 }
 
-void AtomsTemplate::setSurroundingsVisible(bool visible) {
+void AtomsSceneRuntime::setSurroundingsVisible(bool visible) {
     surroundingsVisible = visible;
 }
 
-void AtomsTemplate::SetBoundaryAtomsEnabled(bool enabled) {
+void AtomsSceneRuntime::SetBoundaryAtomsEnabled(bool enabled) {
     if (enabled == isSurroundingsVisible()) {
         return;
     }
@@ -2209,11 +2215,11 @@ void AtomsTemplate::SetBoundaryAtomsEnabled(bool enabled) {
     VtkViewer::Instance().RequestRender();
 }
 
-bool AtomsTemplate::IsBZPlotMode() const {
+bool AtomsSceneRuntime::IsBZPlotMode() const {
     return m_bzPlotUI && m_bzPlotUI->IsShowingBZ();
 }
 
-void AtomsTemplate::setBravaisLattice(
+void AtomsSceneRuntime::setBravaisLattice(
     atoms::domain::BravaisLatticeType type,
     const atoms::domain::BravaisParameters& params,
     bool preserveExistingAtoms
@@ -2334,7 +2340,7 @@ void AtomsTemplate::setBravaisLattice(
     }
 }
 
-bool AtomsTemplate::enterBZPlotMode(
+bool AtomsSceneRuntime::enterBZPlotMode(
     const std::string& path,
     int npoints,
     bool showVectors,
@@ -2351,11 +2357,11 @@ bool AtomsTemplate::enterBZPlotMode(
         outErrorMessage);
 }
 
-void AtomsTemplate::exitBZPlotMode() {
+void AtomsSceneRuntime::exitBZPlotMode() {
     utilities::application::UtilitiesActions::ExitBrillouinZoneMode();
 }
 
-bool AtomsTemplate::EnterBrillouinZoneSceneMode(
+bool AtomsSceneRuntime::EnterBrillouinZoneSceneMode(
     const utilities::brillouin_zone::BrillouinZoneOptions& options,
     std::string& outErrorMessage) {
     // Phase 10 계약 보존: legacy public helper 이름은 유지하되 실제 scene 진입은
@@ -2365,7 +2371,7 @@ bool AtomsTemplate::EnterBrillouinZoneSceneMode(
         outErrorMessage);
 }
 
-void AtomsTemplate::ExitBrillouinZoneSceneMode() {
+void AtomsSceneRuntime::ExitBrillouinZoneSceneMode() {
     // Phase 10 계약 보존: legacy public helper 이름은 유지하되 controller ownership은
     // Utilities infrastructure gateway가 담당한다.
     utilities::application::UtilitiesActions::ExitBrillouinZoneMode();
@@ -2375,13 +2381,13 @@ void AtomsTemplate::ExitBrillouinZoneSceneMode() {
 // Atom/Bond renderer interface
 // ============================================================================
 
-void AtomsTemplate::initializeUnifiedAtomGroupVTK(const std::string& symbol, float radius) {
+void AtomsSceneRuntime::initializeUnifiedAtomGroupVTK(const std::string& symbol, float radius) {
     if (m_vtkRenderer) {
         m_vtkRenderer->initializeAtomGroupVTK(symbol, radius);
     }
 }
 
-void AtomsTemplate::updateUnifiedAtomGroupVTK(const std::string& symbol) {
+void AtomsSceneRuntime::updateUnifiedAtomGroupVTK(const std::string& symbol) {
     if (atomGroups.find(symbol) == atomGroups.end()) {
         SPDLOG_ERROR("Unified atom group not found for symbol: {}", symbol);
         return;
@@ -2412,7 +2418,7 @@ void AtomsTemplate::updateUnifiedAtomGroupVTK(const std::string& symbol) {
     }
 }
 
-void AtomsTemplate::initializeBondGroupVTK(const std::string& bondTypeKey, float radius) {
+void AtomsSceneRuntime::initializeBondGroupVTK(const std::string& bondTypeKey, float radius) {
     if (m_bondRenderer) {
         m_bondRenderer->initializeBondGroup(bondTypeKey, radius);
         return;
@@ -2422,7 +2428,7 @@ void AtomsTemplate::initializeBondGroupVTK(const std::string& bondTypeKey, float
     }
 }
 
-void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
+void AtomsSceneRuntime::updateBondGroupVTK(const std::string& bondTypeKey) {
     if (bondGroups.find(bondTypeKey) == bondGroups.end()) {
         SPDLOG_ERROR("Bond group info not found for key: {}", bondTypeKey);
         return;
@@ -2475,11 +2481,11 @@ void AtomsTemplate::updateBondGroupVTK(const std::string& bondTypeKey) {
     }
 }
 
-void AtomsTemplate::RequestViewerRender() {
+void AtomsSceneRuntime::RequestViewerRender() {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::clearAllBondGroupsVTK() {
+void AtomsSceneRuntime::clearAllBondGroupsVTK() {
     if (m_bondRenderer) {
         m_bondRenderer->clearAllBondGroups();
         return;
@@ -2497,12 +2503,12 @@ void AtomsTemplate::clearAllBondGroupsVTK() {
  * @param[in] includeSurrounding surrounding atom 포함 여부.
  * @param[in] clearExisting 기존 bond를 먼저 제거할지 여부.
  */
-void AtomsTemplate::createBondsForAtoms(
+void AtomsSceneRuntime::createBondsForAtoms(
     const std::vector<uint32_t>& atomIds,
     bool includeOriginal, bool includeSurrounding, bool clearExisting
 ) {
     atoms::domain::createBondsForAtoms(
-        this,
+        *this,
         atomIds,
         includeOriginal,
         includeSurrounding,
@@ -2515,7 +2521,7 @@ void AtomsTemplate::createBondsForAtoms(
 /**
  * @brief original/surrounding 전체 bond를 full rebuild한다.
  */
-void AtomsTemplate::createAllBonds() {
+void AtomsSceneRuntime::createAllBonds() {
     // Full rebuild path: restart bond serial numbering.
     resetBondIdCounter();
     createBondsForAtoms({}, true, true, true);
@@ -2524,8 +2530,8 @@ void AtomsTemplate::createAllBonds() {
 /**
  * @brief 모든 bond domain group, id visibility override, label actor를 정리한다.
  */
-void AtomsTemplate::clearAllBonds() {
-    atoms::domain::clearAllBonds(this);
+void AtomsSceneRuntime::clearAllBonds() {
+    atoms::domain::clearAllBonds(*this);
     resetBondIdCounter();
     m_BondVisibilityById.clear();
     m_BondLabelVisibilityById.clear();
@@ -2537,23 +2543,23 @@ void AtomsTemplate::clearAllBonds() {
 /**
  * @brief 두 AtomInfo 사이의 bond 생성을 domain layer에 위임한다.
  */
-void AtomsTemplate::createBond(
+void AtomsSceneRuntime::createBond(
     const atoms::domain::AtomInfo& atom1, 
     const atoms::domain::AtomInfo& atom2, 
     atoms::domain::BondType bondType
 ) {
-    atoms::domain::createBond(this, atom1, atom2, bondType, bondScalingFactor, *m_elementDB);
+    atoms::domain::createBond(*this, atom1, atom2, bondType, bondScalingFactor, *m_elementDB);
 }
 
-uint32_t AtomsTemplate::generateUniqueBondId() {
+uint32_t AtomsSceneRuntime::generateUniqueBondId() {
     return nextBondId++;
 }
 
-void AtomsTemplate::resetBondIdCounter(uint32_t startId) {
+void AtomsSceneRuntime::resetBondIdCounter(uint32_t startId) {
     nextBondId = startId;
 }
 
-int AtomsTemplate::getTotalBondCount() {
+int AtomsSceneRuntime::getTotalBondCount() {
     int totalCount = 0;
     
     for (const auto& [bondTypeKey, group] : bondGroups) {
@@ -2571,53 +2577,65 @@ int AtomsTemplate::getTotalBondCount() {
     return totalCount;
 }
 
-void AtomsTemplate::addBondsToGroups(int atomIndex) {
-    atoms::domain::addBondsToGroups(this, atomIndex, bondScalingFactor, *m_elementDB);
+void AtomsSceneRuntime::addBondsToGroups(int atomIndex) {
+    atoms::domain::addBondsToGroups(*this, atomIndex, bondScalingFactor, *m_elementDB);
 }
 
-void AtomsTemplate::updateAllBondGroupThickness() {
+void AtomsSceneRuntime::updateAllBondGroupThickness() {
     SPDLOG_DEBUG("Updating bond thickness for all groups to {:.1f}", bondThickness);
-    atoms::domain::updateAllBondGroupThickness(this, bondThickness);
+    atoms::domain::updateAllBondGroupThickness(*this, bondThickness);
 }
 
-void AtomsTemplate::updateAllBondGroupOpacity() {
+void AtomsSceneRuntime::applyBondGroupThickness(float thickness) {
+    if (m_vtkRenderer) {
+        m_vtkRenderer->updateAllBondGroupThickness(thickness);
+    }
+}
+
+void AtomsSceneRuntime::updateAllBondGroupOpacity() {
     SPDLOG_DEBUG("Updating bond opacity for all groups to {:.1f}", bondOpacity);
-    atoms::domain::updateAllBondGroupOpacity(this, bondOpacity);
+    atoms::domain::updateAllBondGroupOpacity(*this, bondOpacity);
 }
 
-float AtomsTemplate::getBondThickness() const {
+void AtomsSceneRuntime::applyBondGroupOpacity(float opacity) {
+    if (m_vtkRenderer) {
+        m_vtkRenderer->updateAllBondGroupOpacity(opacity);
+    }
+}
+
+float AtomsSceneRuntime::getBondThickness() const {
     return bondThickness;
 }
 
-void AtomsTemplate::setBondThickness(float value) {
+void AtomsSceneRuntime::setBondThickness(float value) {
     bondThickness = value;
 }
 
-float AtomsTemplate::getBondOpacity() const {
+float AtomsSceneRuntime::getBondOpacity() const {
     return bondOpacity;
 }
 
-void AtomsTemplate::setBondOpacity(float value) {
+void AtomsSceneRuntime::setBondOpacity(float value) {
     bondOpacity = value;
 }
 
-float AtomsTemplate::getBondScalingFactor() const {
+float AtomsSceneRuntime::getBondScalingFactor() const {
     return bondScalingFactor;
 }
 
-void AtomsTemplate::setBondScalingFactor(float value) {
+void AtomsSceneRuntime::setBondScalingFactor(float value) {
     bondScalingFactor = value;
 }
 
-float AtomsTemplate::getBondToleranceFactor() const {
+float AtomsSceneRuntime::getBondToleranceFactor() const {
     return bondToleranceFactor;
 }
 
-void AtomsTemplate::setBondToleranceFactor(float value) {
+void AtomsSceneRuntime::setBondToleranceFactor(float value) {
     bondToleranceFactor = value;
 }
 
-AtomsTemplate::BondPerfStats AtomsTemplate::getBondPerformanceStats() const {
+AtomsSceneRuntime::BondPerfStats AtomsSceneRuntime::getBondPerformanceStats() const {
     BondPerfStats stats;
     stats.lastUpdateTime   = g_performanceStats.lastUpdateTime;
     stats.averageUpdateTime = g_performanceStats.averageUpdateTime;
@@ -2631,7 +2649,7 @@ AtomsTemplate::BondPerfStats AtomsTemplate::getBondPerformanceStats() const {
  * @details renderer 개별 actor를 만들지 않고, atomGroups instancing 데이터에 transform/color를
  * 추가한 뒤 BatchUpdateSystem에 symbol별 update를 예약한다.
  */
-void AtomsTemplate::createAtomSphere(
+void AtomsSceneRuntime::createAtomSphere(
     const char* symbol, 
     // const ImVec4& color, 
     const atoms::domain::Color4f& color, 
@@ -2716,7 +2734,7 @@ void AtomsTemplate::createAtomSphere(
                 atomType == AtomType::ORIGINAL ? "ORIGINAL" : "SURROUNDING");
 }
 
-void AtomsTemplate::clearUnitCell() {
+void AtomsSceneRuntime::clearUnitCell() {
     int32_t structureId = m_CurrentStructureId;
     if (m_vtkRenderer) {
         if (structureId >= 0) {
@@ -2737,7 +2755,7 @@ void AtomsTemplate::clearUnitCell() {
     cellInfo.hasCell = false;
 }
 
-void AtomsTemplate::createUnitCell(const float matrix[3][3]) {
+void AtomsSceneRuntime::createUnitCell(const float matrix[3][3]) {
     atoms::domain::setCellMatrix(matrix);
 
     int32_t structureId = m_CurrentStructureId;
@@ -2764,7 +2782,7 @@ void AtomsTemplate::createUnitCell(const float matrix[3][3]) {
     cellInfo.hasCell = true;
 }
 
-void AtomsTemplate::createSurroundingAtoms() {
+void AtomsSceneRuntime::createSurroundingAtoms() {
     if (m_surroundingAtomManager) {
         m_surroundingAtomManager->createSurroundingAtoms();
     }
@@ -2773,7 +2791,7 @@ void AtomsTemplate::createSurroundingAtoms() {
 /**
  * @brief surrounding atom과 관련 bond를 manager에 위임해 숨긴다.
  */
-void AtomsTemplate::hideSurroundingAtoms() {
+void AtomsSceneRuntime::hideSurroundingAtoms() {
     if (m_surroundingAtomManager) {
         m_surroundingAtomManager->hideSurroundingAtoms();
     }
@@ -2782,14 +2800,14 @@ void AtomsTemplate::hideSurroundingAtoms() {
 /**
  * @brief AtomEditorUI의 atom 변경분을 domain에 적용하고 renderer/bond를 batch로 갱신한다.
  */
-void AtomsTemplate::applyAtomChanges() {
+void AtomsSceneRuntime::applyAtomChanges() {
     SPDLOG_INFO("Applying atom changes (bond rebuild only for symbol/position changes)...");
     
     // 전체 atom/bond 재구성 가능성이 있으므로 batch scope 안에서 처리한다.
     BatchGuard guard = createBatchGuard();
     
     try {
-        atoms::domain::applyAtomChanges(this, bondScalingFactor, *m_elementDB);
+        atoms::domain::applyAtomChanges(*this, bondScalingFactor, *m_elementDB);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error during applyAtomChanges: {}", e.what());
         
@@ -2803,14 +2821,14 @@ void AtomsTemplate::applyAtomChanges() {
     SPDLOG_INFO("Successfully applied atom changes");
 }
 
-void AtomsTemplate::applyCellChanges() {
+void AtomsSceneRuntime::applyCellChanges() {
     SPDLOG_INFO("Cell matrix edit mode ended - applying changes with batch system");
     
     // cell 변경은 atom 위치와 bond geometry에 영향을 주므로 batch scope 안에서 적용한다.
     BatchGuard guard = createBatchGuard();
     
     try {
-        atoms::domain::applyCellChanges(this);
+        atoms::domain::applyCellChanges(*this);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error applying cell matrix changes: {}", e.what());
     }
@@ -2823,7 +2841,7 @@ void AtomsTemplate::applyCellChanges() {
  * @param[in] atomGroupCount 처리된 atom group 수.
  * @param[in] bondGroupCount 처리된 bond group 수.
  */
-void AtomsTemplate::updatePerformanceStatsInternal(float duration, 
+void AtomsSceneRuntime::updatePerformanceStatsInternal(float duration, 
                                                    size_t atomGroupCount, 
                                                    size_t bondGroupCount) {
     g_performanceStats.lastUpdateTime = duration;
@@ -2861,7 +2879,7 @@ void AtomsTemplate::updatePerformanceStatsInternal(float duration,
  *
  * @param[in] duration batch 실행 시간(ms).
  */
-void AtomsTemplate::updatePerformanceStats(float duration) {
+void AtomsSceneRuntime::updatePerformanceStats(float duration) {
     // 1) BatchUpdateSystem에서 현재 대기 중인 group 수를 조회한다.
     size_t atomGroupCount = 0;
     size_t bondGroupCount = 0;
@@ -2875,7 +2893,7 @@ void AtomsTemplate::updatePerformanceStats(float duration) {
     updatePerformanceStatsInternal(duration, atomGroupCount, bondGroupCount);
 }
 
-const atoms::domain::AtomInfo* AtomsTemplate::findAtomById(uint32_t atomId) const {
+const atoms::domain::AtomInfo* AtomsSceneRuntime::findAtomById(uint32_t atomId) const {
     if (atomId == 0) {
         return nullptr;
     }
@@ -2892,7 +2910,7 @@ const atoms::domain::AtomInfo* AtomsTemplate::findAtomById(uint32_t atomId) cons
     return nullptr;
 }
 
-bool AtomsTemplate::resolvePickedAtom(
+bool AtomsSceneRuntime::resolvePickedAtom(
     vtkActor* actor,
     const double pickPos[3],
     uint32_t& atomId,
@@ -2957,7 +2975,7 @@ bool AtomsTemplate::resolvePickedAtom(
     return true;
 }
 
-std::string AtomsTemplate::GetSymbolByActor(vtkActor* actor) const {
+std::string AtomsSceneRuntime::GetSymbolByActor(vtkActor* actor) const {
     if (!actor || !m_vtkRenderer) {
         return "";
     }
@@ -2972,7 +2990,7 @@ std::string AtomsTemplate::GetSymbolByActor(vtkActor* actor) const {
     return "";
 }
 
-void AtomsTemplate::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]) {
+void AtomsSceneRuntime::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]) {
     m_HoveredAtom.isHovered = false;
     m_HoveredAtom.displayLabel.clear();
     
@@ -3083,12 +3101,12 @@ void AtomsTemplate::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]
     //}
 }
 
-void AtomsTemplate::ClearHover() {
+void AtomsSceneRuntime::ClearHover() {
     m_HoveredAtom.isHovered = false;
     m_HoveredAtom.displayLabel.clear();
 }
 
-void AtomsTemplate::RenderAtomTooltip(float mouseX, float mouseY)
+void AtomsSceneRuntime::RenderAtomTooltip(float mouseX, float mouseY)
 {
     // Node Info 설정이 꺼져 있거나 hover 대상이 없으면 tooltip을 그리지 않는다.
     if (!m_NodeInfoEnabled)
@@ -3127,7 +3145,7 @@ void AtomsTemplate::RenderAtomTooltip(float mouseX, float mouseY)
     ImGui::End();
 }
 
-void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
+void AtomsSceneRuntime::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
     // 1) picked actor/position을 실제 atom id로 변환한다.
     uint32_t atomId = 0;
     int32_t structureId = -1;
@@ -3184,7 +3202,7 @@ void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickPos[3]) {
+void AtomsSceneRuntime::SelectSameElementAtomsByPicker(vtkActor* actor, double pickPos[3]) {
     // 1) 기준 atom을 해석하고 같은 symbol의 visible created atom만 selection 대상으로 삼는다.
     uint32_t atomId = 0;
     int32_t structureId = -1;
@@ -3241,7 +3259,7 @@ void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickP
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::ClearCreatedAtomSelection() {
+void AtomsSceneRuntime::ClearCreatedAtomSelection() {
     bool changed = false;
     for (auto& atom : createdAtoms) {
         if (!atom.selected) {
@@ -3258,20 +3276,20 @@ void AtomsTemplate::ClearCreatedAtomSelection() {
     }
 }
 
-void AtomsTemplate::SyncCreatedAtomSelectionVisualsFromState() {
+void AtomsSceneRuntime::SyncCreatedAtomSelectionVisualsFromState() {
     syncCreatedAtomSelectionVisuals();
     VtkViewer::Instance().RequestRender();
 }
 
-bool AtomsTemplate::isCenterMeasurementMode() const {
+bool AtomsSceneRuntime::isCenterMeasurementMode() const {
     return measurement::domain::IsCenterMeasurementMode(m_MeasurementMode);
 }
 
-bool AtomsTemplate::IsMeasurementDragSelectionEnabled() const {
+bool AtomsSceneRuntime::IsMeasurementDragSelectionEnabled() const {
     return measurement::domain::IsMeasurementDragSelectionEnabled(m_MeasurementMode);
 }
 
-void AtomsTemplate::ClearSelection() {
+void AtomsSceneRuntime::ClearSelection() {
     if (m_SelectedActor) {
         m_SelectedActor->GetProperty()->SetEdgeVisibility(false);
         m_SelectedActor = nullptr;
@@ -3280,7 +3298,7 @@ void AtomsTemplate::ClearSelection() {
     m_SelectedAtom.symbol = "";
 }
 
-void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
+void AtomsSceneRuntime::EnterMeasurementMode(MeasurementMode mode) {
     if (mode == MeasurementMode::None) {
         ExitMeasurementMode();
         return;
@@ -3301,7 +3319,7 @@ void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::ExitMeasurementMode() {
+void AtomsSceneRuntime::ExitMeasurementMode() {
     if (m_MeasurementMode == MeasurementMode::None && m_MeasurementPickedAtomIds.empty()) {
         return;
     }
@@ -3313,7 +3331,7 @@ void AtomsTemplate::ExitMeasurementMode() {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::HandleMeasurementEmptyClick() {
+void AtomsSceneRuntime::HandleMeasurementEmptyClick() {
     if (!m_MeasurementPickedAtomIds.empty()) {
         m_MeasurementPickedAtomIds.clear();
         clearPendingMeasurementPickOverlay();
@@ -3321,7 +3339,7 @@ void AtomsTemplate::HandleMeasurementEmptyClick() {
     }
 }
 
-void AtomsTemplate::HandleDragSelectionInScreenRect(
+void AtomsSceneRuntime::HandleDragSelectionInScreenRect(
     int x0,
     int y0,
     int x1,
@@ -3357,7 +3375,7 @@ void AtomsTemplate::HandleDragSelectionInScreenRect(
     }
 }
 
-std::vector<uint32_t> AtomsTemplate::collectAtomIdsInScreenRect(
+std::vector<uint32_t> AtomsSceneRuntime::collectAtomIdsInScreenRect(
     int x0,
     int y0,
     int x1,
@@ -3438,7 +3456,7 @@ std::vector<uint32_t> AtomsTemplate::collectAtomIdsInScreenRect(
     return atomIds;
 }
 
-void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>& atomIds, bool additive) {
+void AtomsSceneRuntime::applyDragSelectionToMeasurement(const std::vector<uint32_t>& atomIds, bool additive) {
     if (!IsMeasurementModeActive()) {
         return;
     }
@@ -3499,7 +3517,7 @@ void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>&
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::applyDragSelectionToCreatedAtoms(const std::vector<uint32_t>& atomIds, bool additive) {
+void AtomsSceneRuntime::applyDragSelectionToCreatedAtoms(const std::vector<uint32_t>& atomIds, bool additive) {
     if (IsMeasurementModeActive()) {
         return;
     }
@@ -3529,7 +3547,7 @@ void AtomsTemplate::applyDragSelectionToCreatedAtoms(const std::vector<uint32_t>
     }
 }
 
-void AtomsTemplate::clearCreatedAtomSelectionVisuals() {
+void AtomsSceneRuntime::clearCreatedAtomSelectionVisuals() {
     for (auto& visual : m_CreatedAtomSelectionVisuals) {
         if (visual.shellActor) {
             VtkViewer::Instance().RemoveActor(visual.shellActor);
@@ -3539,7 +3557,7 @@ void AtomsTemplate::clearCreatedAtomSelectionVisuals() {
     m_CreatedAtomSelectionVisuals.clear();
 }
 
-void AtomsTemplate::syncCreatedAtomSelectionVisuals() {
+void AtomsSceneRuntime::syncCreatedAtomSelectionVisuals() {
     // 1) 기존 shell actor를 모두 제거하고 domain selected flag에서 다시 만든다.
     clearCreatedAtomSelectionVisuals();
     if (IsMeasurementModeActive()) {
@@ -3565,13 +3583,13 @@ void AtomsTemplate::syncCreatedAtomSelectionVisuals() {
     }
 }
 
-void AtomsTemplate::clearPendingMeasurementPickOverlay() {
+void AtomsSceneRuntime::clearPendingMeasurementPickOverlay() {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->ClearPickVisuals();
     }
 }
 
-void AtomsTemplate::syncPendingMeasurementPickOverlay() {
+void AtomsSceneRuntime::syncPendingMeasurementPickOverlay() {
     // 1) pending pick visual overlay를 모두 제거하고 현재 pick 목록 기준으로 재생성한다.
     if (!IsMeasurementModeActive()) {
         clearPendingMeasurementPickOverlay();
@@ -3610,11 +3628,11 @@ void AtomsTemplate::syncPendingMeasurementPickOverlay() {
     }
 }
 
-size_t AtomsTemplate::measurementTargetPickCount() const {
+size_t AtomsSceneRuntime::measurementTargetPickCount() const {
     return measurement::domain::MeasurementTargetPickCount(m_MeasurementMode);
 }
 
-void AtomsTemplate::createMeasurementFromPickedAtoms() {
+void AtomsSceneRuntime::createMeasurementFromPickedAtoms() {
     switch (m_MeasurementMode) {
     case MeasurementMode::Distance:
         if (m_MeasurementPickedAtomIds.size() == 2) {
@@ -3647,7 +3665,7 @@ void AtomsTemplate::createMeasurementFromPickedAtoms() {
     }
 }
 
-void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]) {
+void AtomsSceneRuntime::HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]) {
     if (!IsMeasurementModeActive()) {
         return;
     }
@@ -3721,7 +3739,7 @@ void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickP
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::RenderMeasurementModeOverlay() {
+void AtomsSceneRuntime::RenderMeasurementModeOverlay() {
     if (!IsMeasurementModeActive()) {
         return;
     }
@@ -3751,7 +3769,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
     }
 
     // Phase 7 책임 분리: overlay ImGui layout은 ui/measurement가 렌더링하고
-    // AtomsTemplate은 legacy state와 overlay 갱신 callback만 제공한다.
+    // AtomsSceneRuntime은 legacy state와 overlay 갱신 callback만 제공한다.
     ui::measurement::MeasurementOverlayPanelState state {
         m_MeasurementMode,
         m_MeasurementPickedAtomIds.size(),
@@ -3771,7 +3789,7 @@ void AtomsTemplate::RenderMeasurementModeOverlay() {
     ui::measurement::MeasurementOverlayPanel::RenderModeOverlay(state, actions);
 }
 
-void AtomsTemplate::clampMeasurementStyles() {
+void AtomsSceneRuntime::clampMeasurementStyles() {
     // 1) ImGui slider/color edit에서 들어온 값을 renderer가 허용하는 범위로 제한한다.
     auto clampColor = [](std::array<float, 3>& color) {
         for (float& channel : color) {
@@ -3844,19 +3862,19 @@ void AtomsTemplate::clampMeasurementStyles() {
     clampCenterStyle(m_CenterOfMassStyle);
 }
 
-void AtomsTemplate::applyDistanceStyleToMeasurement(DistanceMeasurement& measurement) {
+void AtomsSceneRuntime::applyDistanceStyleToMeasurement(DistanceMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->ApplyDistanceStyle(measurement.id, m_DistanceStyle);
     }
 }
 
-void AtomsTemplate::applyAngleStyleToMeasurement(AngleMeasurement& measurement) {
+void AtomsSceneRuntime::applyAngleStyleToMeasurement(AngleMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->ApplyAngleStyle(measurement.id, m_AngleStyle);
     }
 }
 
-void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measurement) {
+void AtomsSceneRuntime::applyDihedralStyleToMeasurement(DihedralMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->ApplyDihedralStyle(measurement.id, m_DihedralStyle);
     }
@@ -3865,7 +3883,7 @@ void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measure
     // 1) 세 base segment는 동일한 line style을 공유한다.
     // 2) helper plane은 별도 색상/투명도 설정을 유지한다.
     // 3) value label scale은 overlay session이 보유한 text resource에 적용한다.
-void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement) {
+void AtomsSceneRuntime::applyCenterStyleToMeasurement(CenterMeasurement& measurement) {
     const CenterStyle& activeStyle =
         measurement.type == MeasurementType::CenterOfMass
         ? m_CenterOfMassStyle
@@ -3879,7 +3897,7 @@ void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement
     // 3) coordinate label은 center marker와 별도 scale을 사용한다.
 }
 
-bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measurement) {
+bool AtomsSceneRuntime::rebuildAngleMeasurementGeometry(AngleMeasurement& measurement) {
     // 1) 저장된 atom id가 아직 같은 structure를 가리키는지 확인한다.
     const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
     const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
@@ -3918,14 +3936,14 @@ bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measuremen
     return true;
 }
 
-void AtomsTemplate::applyDistanceStyleToAllMeasurements() {
+void AtomsSceneRuntime::applyDistanceStyleToAllMeasurements() {
     for (auto& measurement : m_DistanceMeasurements) {
         applyDistanceStyleToMeasurement(measurement);
         applyDistanceMeasurementVisibility(measurement);
     }
 }
 
-void AtomsTemplate::applyAngleStyleToAllMeasurements(bool rebuildGeometry) {
+void AtomsSceneRuntime::applyAngleStyleToAllMeasurements(bool rebuildGeometry) {
     for (auto& measurement : m_AngleMeasurements) {
         if (rebuildGeometry) {
             rebuildAngleMeasurementGeometry(measurement);
@@ -3935,21 +3953,21 @@ void AtomsTemplate::applyAngleStyleToAllMeasurements(bool rebuildGeometry) {
     }
 }
 
-void AtomsTemplate::applyDihedralStyleToAllMeasurements() {
+void AtomsSceneRuntime::applyDihedralStyleToAllMeasurements() {
     for (auto& measurement : m_DihedralMeasurements) {
         applyDihedralStyleToMeasurement(measurement);
         applyDihedralMeasurementVisibility(measurement);
     }
 }
 
-void AtomsTemplate::applyCenterStyleToAllMeasurements() {
+void AtomsSceneRuntime::applyCenterStyleToAllMeasurements() {
     for (auto& measurement : m_CenterMeasurements) {
         applyCenterStyleToMeasurement(measurement);
         applyCenterMeasurementVisibility(measurement);
     }
 }
 
-void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
+void AtomsSceneRuntime::renderMeasurementStyleOptionsOverlay() {
     ui::measurement::MeasurementStyleBounds bounds {};
     bounds.minLineWidth = kMinMeasurementLineWidth;
     bounds.maxLineWidth = kMaxMeasurementLineWidth;
@@ -3961,7 +3979,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
     bounds.maxDihedralPlaneOpacity = kMaxDihedralPlaneOpacity;
 
     // Phase 7 책임 분리: style ImGui controls는 ui/measurement에서 렌더링하고
-    // AtomsTemplate은 style 값 보정과 legacy overlay 반영 계약만 유지한다.
+    // AtomsSceneRuntime은 style 값 보정과 legacy overlay 반영 계약만 유지한다.
     const auto result = ui::measurement::MeasurementOverlayPanel::RenderStyleControls({
         m_MeasurementMode,
         m_DistanceStyle,
@@ -3997,7 +4015,7 @@ void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-std::string AtomsTemplate::buildMeasurementAtomLabel(const atoms::domain::AtomInfo* atom) const {
+std::string AtomsSceneRuntime::buildMeasurementAtomLabel(const atoms::domain::AtomInfo* atom) const {
     if (!atom) {
         return "?#?";
     }
@@ -4020,7 +4038,7 @@ std::string AtomsTemplate::buildMeasurementAtomLabel(const atoms::domain::AtomIn
     return atom->symbol + "(#" + findOriginalSerial(atom->originalAtomId) + ")";
 }
 
-std::string AtomsTemplate::buildCenterMeasurementDisplayName(
+std::string AtomsSceneRuntime::buildCenterMeasurementDisplayName(
     MeasurementType type,
     const std::vector<uint32_t>& atomIds) const {
     const char* prefix = "Center";
@@ -4052,15 +4070,15 @@ std::string AtomsTemplate::buildCenterMeasurementDisplayName(
     return oss.str();
 }
 
-bool AtomsTemplate::createGeometricCenterMeasurement(const std::vector<uint32_t>& atomIds) {
+bool AtomsSceneRuntime::createGeometricCenterMeasurement(const std::vector<uint32_t>& atomIds) {
     return createCenterMeasurement(MeasurementType::GeometricCenter, atomIds);
 }
 
-bool AtomsTemplate::createCenterOfMassMeasurement(const std::vector<uint32_t>& atomIds) {
+bool AtomsSceneRuntime::createCenterOfMassMeasurement(const std::vector<uint32_t>& atomIds) {
     return createCenterMeasurement(MeasurementType::CenterOfMass, atomIds);
 }
 
-bool AtomsTemplate::createCenterMeasurement(
+bool AtomsSceneRuntime::createCenterMeasurement(
     MeasurementType type,
     const std::vector<uint32_t>& atomIds) {
     if (atomIds.size() < 2) {
@@ -4192,7 +4210,7 @@ bool AtomsTemplate::createCenterMeasurement(
     return true;
 }
 
-bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
+bool AtomsSceneRuntime::commitCenterMeasurementFromPickedAtoms() {
     if (!isCenterMeasurementMode()) {
         return false;
     }
@@ -4245,7 +4263,7 @@ bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
     return true;
 }
 
-void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2) {
+void AtomsSceneRuntime::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2) {
     // 1) 두 endpoint id가 서로 다르고 같은 structure에 속하는지 검증한다.
     if (atomId1 == 0 || atomId2 == 0 || atomId1 == atomId2) {
         return;
@@ -4285,7 +4303,7 @@ void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2
     m_DistanceMeasurements.push_back(std::move(measurement));
 }
 
-void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3) {
+void AtomsSceneRuntime::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3) {
     // 1) 세 endpoint id가 모두 유효하고 같은 structure에 속하는지 검증한다.
     if (atomId1 == 0 || atomId2 == 0 || atomId3 == 0) {
         return;
@@ -4346,7 +4364,7 @@ void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, u
     m_AngleMeasurements.push_back(std::move(measurement));
 }
 
-void AtomsTemplate::createDihedralMeasurement(
+void AtomsSceneRuntime::createDihedralMeasurement(
     uint32_t atomId1,
     uint32_t atomId2,
     uint32_t atomId3,
@@ -4418,7 +4436,7 @@ void AtomsTemplate::createDihedralMeasurement(
     m_DihedralMeasurements.push_back(std::move(measurement));
 }
 
-void AtomsTemplate::applyDistanceMeasurementVisibility(DistanceMeasurement& measurement) {
+void AtomsSceneRuntime::applyDistanceMeasurementVisibility(DistanceMeasurement& measurement) {
     const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
         measurement.visible &&
         IsStructureVisible(measurement.structureId);
@@ -4427,7 +4445,7 @@ void AtomsTemplate::applyDistanceMeasurementVisibility(DistanceMeasurement& meas
     }
 }
 
-void AtomsTemplate::applyAngleMeasurementVisibility(AngleMeasurement& measurement) {
+void AtomsSceneRuntime::applyAngleMeasurementVisibility(AngleMeasurement& measurement) {
     const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
         measurement.visible &&
         IsStructureVisible(measurement.structureId);
@@ -4436,7 +4454,7 @@ void AtomsTemplate::applyAngleMeasurementVisibility(AngleMeasurement& measuremen
     }
 }
 
-void AtomsTemplate::applyDihedralMeasurementVisibility(DihedralMeasurement& measurement) {
+void AtomsSceneRuntime::applyDihedralMeasurementVisibility(DihedralMeasurement& measurement) {
     const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
         measurement.visible &&
         IsStructureVisible(measurement.structureId);
@@ -4445,7 +4463,7 @@ void AtomsTemplate::applyDihedralMeasurementVisibility(DihedralMeasurement& meas
     }
 }
 
-void AtomsTemplate::applyCenterMeasurementVisibility(CenterMeasurement& measurement) {
+void AtomsSceneRuntime::applyCenterMeasurementVisibility(CenterMeasurement& measurement) {
     const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
         measurement.visible &&
         IsStructureVisible(measurement.structureId);
@@ -4454,7 +4472,7 @@ void AtomsTemplate::applyCenterMeasurementVisibility(CenterMeasurement& measurem
     }
 }
 
-void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
+void AtomsSceneRuntime::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
     if (m_MeasurementVisibilitySuppressedByBZ == suppressed) {
         return;
     }
@@ -4475,31 +4493,31 @@ void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::removeDistanceOverlay(DistanceMeasurement& measurement) {
+void AtomsSceneRuntime::removeDistanceOverlay(DistanceMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->RemoveDistance(measurement.id);
     }
 }
 
-void AtomsTemplate::removeAngleOverlay(AngleMeasurement& measurement) {
+void AtomsSceneRuntime::removeAngleOverlay(AngleMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->RemoveAngle(measurement.id);
     }
 }
 
-void AtomsTemplate::removeDihedralOverlay(DihedralMeasurement& measurement) {
+void AtomsSceneRuntime::removeDihedralOverlay(DihedralMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->RemoveDihedral(measurement.id);
     }
 }
 
-void AtomsTemplate::removeCenterOverlay(CenterMeasurement& measurement) {
+void AtomsSceneRuntime::removeCenterOverlay(CenterMeasurement& measurement) {
     if (m_measurementSceneSession) {
         m_measurementSceneSession->RemoveCenter(measurement.id);
     }
 }
 
-void AtomsTemplate::clearAllDistanceMeasurements() {
+void AtomsSceneRuntime::clearAllDistanceMeasurements() {
     for (auto& measurement : m_DistanceMeasurements) {
         removeDistanceOverlay(measurement);
     }
@@ -4514,7 +4532,7 @@ void AtomsTemplate::clearAllDistanceMeasurements() {
     }
 }
 
-void AtomsTemplate::clearAllAngleMeasurements() {
+void AtomsSceneRuntime::clearAllAngleMeasurements() {
     for (auto& measurement : m_AngleMeasurements) {
         removeAngleOverlay(measurement);
     }
@@ -4529,7 +4547,7 @@ void AtomsTemplate::clearAllAngleMeasurements() {
     }
 }
 
-void AtomsTemplate::clearAllDihedralMeasurements() {
+void AtomsSceneRuntime::clearAllDihedralMeasurements() {
     for (auto& measurement : m_DihedralMeasurements) {
         removeDihedralOverlay(measurement);
     }
@@ -4544,7 +4562,7 @@ void AtomsTemplate::clearAllDihedralMeasurements() {
     }
 }
 
-void AtomsTemplate::clearAllCenterMeasurements() {
+void AtomsSceneRuntime::clearAllCenterMeasurements() {
     for (auto& measurement : m_CenterMeasurements) {
         removeCenterOverlay(measurement);
     }
@@ -4559,7 +4577,7 @@ void AtomsTemplate::clearAllCenterMeasurements() {
     }
 }
 
-void AtomsTemplate::removeDistanceMeasurementsByStructure(int32_t structureId) {
+void AtomsSceneRuntime::removeDistanceMeasurementsByStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -4577,7 +4595,7 @@ void AtomsTemplate::removeDistanceMeasurementsByStructure(int32_t structureId) {
         m_DistanceMeasurements.end());
 }
 
-void AtomsTemplate::removeAngleMeasurementsByStructure(int32_t structureId) {
+void AtomsSceneRuntime::removeAngleMeasurementsByStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -4595,7 +4613,7 @@ void AtomsTemplate::removeAngleMeasurementsByStructure(int32_t structureId) {
         m_AngleMeasurements.end());
 }
 
-void AtomsTemplate::removeDihedralMeasurementsByStructure(int32_t structureId) {
+void AtomsSceneRuntime::removeDihedralMeasurementsByStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -4613,7 +4631,7 @@ void AtomsTemplate::removeDihedralMeasurementsByStructure(int32_t structureId) {
         m_DihedralMeasurements.end());
 }
 
-void AtomsTemplate::removeCenterMeasurementsByStructure(int32_t structureId) {
+void AtomsSceneRuntime::removeCenterMeasurementsByStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -4631,7 +4649,7 @@ void AtomsTemplate::removeCenterMeasurementsByStructure(int32_t structureId) {
         m_CenterMeasurements.end());
 }
 
-void AtomsTemplate::pruneInvalidDistanceMeasurements() {
+void AtomsSceneRuntime::pruneInvalidDistanceMeasurements() {
     // 1) pending pick이 삭제된 atom을 참조하면 pick 목록을 비운다.
     if (!m_MeasurementPickedAtomIds.empty()) {
         bool allPickedValid = true;
@@ -4667,7 +4685,7 @@ void AtomsTemplate::pruneInvalidDistanceMeasurements() {
         m_DistanceMeasurements.end());
 }
 
-void AtomsTemplate::pruneInvalidAngleMeasurements() {
+void AtomsSceneRuntime::pruneInvalidAngleMeasurements() {
     m_AngleMeasurements.erase(
         std::remove_if(
             m_AngleMeasurements.begin(),
@@ -4689,7 +4707,7 @@ void AtomsTemplate::pruneInvalidAngleMeasurements() {
         m_AngleMeasurements.end());
 }
 
-void AtomsTemplate::pruneInvalidDihedralMeasurements() {
+void AtomsSceneRuntime::pruneInvalidDihedralMeasurements() {
     m_DihedralMeasurements.erase(
         std::remove_if(
             m_DihedralMeasurements.begin(),
@@ -4713,7 +4731,7 @@ void AtomsTemplate::pruneInvalidDihedralMeasurements() {
         m_DihedralMeasurements.end());
 }
 
-void AtomsTemplate::pruneInvalidCenterMeasurements() {
+void AtomsSceneRuntime::pruneInvalidCenterMeasurements() {
     // center measurement는 2개 이상의 atom과 동일 structure 조건을 유지해야 한다.
     m_CenterMeasurements.erase(
         std::remove_if(
@@ -4737,8 +4755,8 @@ void AtomsTemplate::pruneInvalidCenterMeasurements() {
         m_CenterMeasurements.end());
 }
 
-std::vector<AtomsTemplate::MeasurementListItem>
-AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
+std::vector<AtomsSceneRuntime::MeasurementListItem>
+AtomsSceneRuntime::GetMeasurementsForStructure(int32_t structureId) {
     // 1) list를 만들기 전에 삭제된 atom을 참조하는 measurement를 제거한다.
     pruneInvalidDistanceMeasurements();
     pruneInvalidAngleMeasurements();
@@ -4805,7 +4823,7 @@ AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
     return items;
 }
 
-void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) {
+void AtomsSceneRuntime::SetMeasurementVisible(uint32_t measurementId, bool visible) {
     for (auto& measurement : m_DistanceMeasurements) {
         if (measurement.id != measurementId) {
             continue;
@@ -4844,7 +4862,7 @@ void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) 
     }
 }
 
-void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
+void AtomsSceneRuntime::RemoveMeasurement(uint32_t measurementId) {
     // 1) distance measurement는 가장 먼저 검색하고 overlay 제거 후 container에서 삭제한다.
     auto distanceIt = std::find_if(
         m_DistanceMeasurements.begin(),
@@ -4901,7 +4919,7 @@ void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
+void AtomsSceneRuntime::RemoveMeasurementsByStructure(int32_t structureId) {
     if (structureId < 0) {
         return;
     }
@@ -4923,8 +4941,8 @@ void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
     MeasurementOverlayRenderer::RequestRender();
 }
 
-std::vector<AtomsTemplate::DistanceMeasurementListItem>
-AtomsTemplate::GetDistanceMeasurementsForStructure(int32_t structureId) {
+std::vector<AtomsSceneRuntime::DistanceMeasurementListItem>
+AtomsSceneRuntime::GetDistanceMeasurementsForStructure(int32_t structureId) {
     pruneInvalidDistanceMeasurements();
 
     std::vector<DistanceMeasurementListItem> items;
@@ -4941,23 +4959,23 @@ AtomsTemplate::GetDistanceMeasurementsForStructure(int32_t structureId) {
     return items;
 }
 
-void AtomsTemplate::SetDistanceMeasurementVisible(uint32_t measurementId, bool visible) {
+void AtomsSceneRuntime::SetDistanceMeasurementVisible(uint32_t measurementId, bool visible) {
     SetMeasurementVisible(measurementId, visible);
 }
 
-void AtomsTemplate::RemoveDistanceMeasurement(uint32_t measurementId) {
+void AtomsSceneRuntime::RemoveDistanceMeasurement(uint32_t measurementId) {
     RemoveMeasurement(measurementId);
 }
 
 
-bool AtomsTemplate::LoadChgcarFile(const std::string& filePath) {
+bool AtomsSceneRuntime::LoadChgcarFile(const std::string& filePath) {
     SPDLOG_INFO("Loading CHGCAR file: {}", filePath);
 
     auto result = atoms::infrastructure::ChgcarParser::parse(filePath);
     return LoadChgcarParsedData(result);
 }
 
-bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarParser::ParseResult& result) {
+bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::ChgcarParser::ParseResult& result) {
     if (!result.success) {
         SPDLOG_ERROR("Failed to parse CHGCAR: {}", result.errorMessage);
         return false;
@@ -5157,7 +5175,7 @@ bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarPars
     return true;
 }
 
-void AtomsTemplate::ClearChargeDensity() {
+void AtomsSceneRuntime::ClearChargeDensity() {
     // 1) UI 내부 simple/slice grid state를 먼저 비운다.
     if (m_chargeDensityUI) {
         m_chargeDensityUI->clear();
@@ -5196,16 +5214,16 @@ void AtomsTemplate::ClearChargeDensity() {
     m_ChargeDensityStructureId = -1;
 }
 
-bool AtomsTemplate::HasChargeDensity() const {
+bool AtomsSceneRuntime::HasChargeDensity() const {
     return m_chargeDensityUI && m_chargeDensityUI->hasData();
 }
 
-bool AtomsTemplate::IsChargeDensityVisible() const {
+bool AtomsSceneRuntime::IsChargeDensityVisible() const {
     if (!m_chargeDensityUI) return false;
     return m_chargeDensityUI->isAnyIsosurfaceVisible();
 }
 
-void AtomsTemplate::SetChargeDensityVisible(bool visible) {
+void AtomsSceneRuntime::SetChargeDensityVisible(bool visible) {
     if (m_chargeDensityUI) {
         if (visible) {
             m_chargeDensityUI->setAllSimpleGridVisible(true);
@@ -5219,15 +5237,15 @@ void AtomsTemplate::SetChargeDensityVisible(bool visible) {
     }
 }
 
-bool AtomsTemplate::IsChargeDensitySimpleViewActive() const {
+bool AtomsSceneRuntime::IsChargeDensitySimpleViewActive() const {
     return m_ChargeDensityViewType == ChargeDensityViewType::Simple;
 }
 
-void AtomsTemplate::SyncChargeDensityViewTypeState() {
+void AtomsSceneRuntime::SyncChargeDensityViewTypeState() {
     applyChargeDensityViewType();
 }
 
-void AtomsTemplate::SetChargeDensityStructureId(int32_t id) {
+void AtomsSceneRuntime::SetChargeDensityStructureId(int32_t id) {
     if (id < 0) {
         m_ChargeDensityStructureId = -1;
         return;
@@ -5239,7 +5257,7 @@ void AtomsTemplate::SetChargeDensityStructureId(int32_t id) {
     applyChargeDensityViewType();
 }
 
-void AtomsTemplate::RegisterStructure(int32_t id, const std::string& name) {
+void AtomsSceneRuntime::RegisterStructure(int32_t id, const std::string& name) {
     if (id < 0) {
         return;
     }
@@ -5252,7 +5270,7 @@ void AtomsTemplate::RegisterStructure(int32_t id, const std::string& name) {
     m_CurrentStructureId = id;
 }
 
-void AtomsTemplate::RemoveStructure(int32_t id) {
+void AtomsSceneRuntime::RemoveStructure(int32_t id) {
     auto it = m_Structures.find(id);
     if (it == m_Structures.end()) {
         return;
@@ -5484,7 +5502,7 @@ void AtomsTemplate::RemoveStructure(int32_t id) {
     refreshRenderedGroups();
 }
 
-void AtomsTemplate::RemoveUnassignedData() {
+void AtomsSceneRuntime::RemoveUnassignedData() {
     // 1) structure id가 아직 붙지 않은 import residue를 제거 대상으로 수집한다.
     std::vector<atoms::domain::AtomInfo> oldCreated = createdAtoms;
     std::vector<atoms::domain::AtomInfo> oldSurrounding = surroundingAtoms;
@@ -5708,7 +5726,7 @@ void AtomsTemplate::RemoveUnassignedData() {
     refreshRenderedGroups();
 }
 
-bool AtomsTemplate::IsStructureVisible(int32_t id) const {
+bool AtomsSceneRuntime::IsStructureVisible(int32_t id) const {
     if (id < 0) {
         return m_StructureVisible;
     }
@@ -5719,7 +5737,7 @@ bool AtomsTemplate::IsStructureVisible(int32_t id) const {
     return it->second.visible;
 }
 
-void AtomsTemplate::SetStructureVisible(int32_t id, bool visible) {
+void AtomsSceneRuntime::SetStructureVisible(int32_t id, bool visible) {
     if (id < 0) {
         SetStructureVisible(visible);
         return;
@@ -5750,7 +5768,7 @@ void AtomsTemplate::SetStructureVisible(int32_t id, bool visible) {
     refreshRenderedGroups();
 }
 
-std::vector<AtomsTemplate::StructureEntry> AtomsTemplate::GetStructures() const {
+std::vector<AtomsSceneRuntime::StructureEntry> AtomsSceneRuntime::GetStructures() const {
     std::vector<StructureEntry> structures;
     structures.reserve(m_Structures.size());
     for (const auto& [id, entry] : m_Structures) {
@@ -5762,7 +5780,7 @@ std::vector<AtomsTemplate::StructureEntry> AtomsTemplate::GetStructures() const 
     return structures;
 }
 
-size_t AtomsTemplate::GetAtomCountForStructure(int32_t id) const {
+size_t AtomsSceneRuntime::GetAtomCountForStructure(int32_t id) const {
     size_t count = 0;
     for (const auto& atom : createdAtoms) {
         if (atom.structureId == id) {
@@ -5772,7 +5790,7 @@ size_t AtomsTemplate::GetAtomCountForStructure(int32_t id) const {
     return count;
 }
 
-bool AtomsTemplate::HasUnitCell(int32_t id) const {
+bool AtomsSceneRuntime::HasUnitCell(int32_t id) const {
     auto it = m_UnitCells.find(id);
     if (it == m_UnitCells.end()) {
         return false;
@@ -5780,7 +5798,7 @@ bool AtomsTemplate::HasUnitCell(int32_t id) const {
     return it->second.hasCell;
 }
 
-bool AtomsTemplate::IsUnitCellVisible(int32_t id) const {
+bool AtomsSceneRuntime::IsUnitCellVisible(int32_t id) const {
     auto it = m_UnitCells.find(id);
     if (it == m_UnitCells.end()) {
         return false;
@@ -5788,7 +5806,7 @@ bool AtomsTemplate::IsUnitCellVisible(int32_t id) const {
     return it->second.visible;
 }
 
-void AtomsTemplate::SetUnitCellVisible(int32_t id, bool visible) {
+void AtomsSceneRuntime::SetUnitCellVisible(int32_t id, bool visible) {
     if (id < 0) {
         setCellVisible(visible);
         return;
@@ -5809,7 +5827,7 @@ void AtomsTemplate::SetUnitCellVisible(int32_t id, bool visible) {
     VtkViewer::Instance().RequestRender();
 }
 
-void AtomsTemplate::refreshRenderedGroups() {
+void AtomsSceneRuntime::refreshRenderedGroups() {
     // 1) atom reference가 사라진 measurement를 제거해 stale overlay 갱신을 막는다.
     pruneInvalidCenterMeasurements();
     pruneInvalidDihedralMeasurements();
@@ -5847,7 +5865,7 @@ void AtomsTemplate::refreshRenderedGroups() {
     }
 }
 
-void AtomsTemplate::refreshLabelActors() {
+void AtomsSceneRuntime::refreshLabelActors() {
     if (!m_vtkRenderer) {
         return;
     }
@@ -5965,11 +5983,11 @@ void AtomsTemplate::refreshLabelActors() {
     m_vtkRenderer->syncBondLabelActors(bondLabels);
 }
 
-std::string AtomsTemplate::makeStructureKey(const std::string& baseKey, int32_t structureId) {
+std::string AtomsSceneRuntime::makeStructureKey(const std::string& baseKey, int32_t structureId) {
     return baseKey + "#" + std::to_string(structureId);
 }
 
-bool AtomsTemplate::getAtomStructureId(uint32_t atomId, int32_t& structureId) {
+bool AtomsSceneRuntime::getAtomStructureId(uint32_t atomId, int32_t& structureId) {
     for (const auto& atom : createdAtoms) {
         if (atom.id == atomId) {
             structureId = atom.structureId;
@@ -5985,7 +6003,7 @@ bool AtomsTemplate::getAtomStructureId(uint32_t atomId, int32_t& structureId) {
     return false;
 }
 
-bool AtomsTemplate::getBondStructureId(uint32_t bondId, int32_t& structureId) {
+bool AtomsSceneRuntime::getBondStructureId(uint32_t bondId, int32_t& structureId) {
     for (const auto& bond : createdBonds) {
         if (bond.id == bondId) {
             structureId = bond.structureId;

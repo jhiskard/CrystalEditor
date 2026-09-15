@@ -7,13 +7,14 @@
  * 정의한다. 현재 구현에서는 domain 객체가 VTK transform smart pointer를 함께 보관하므로,
  * 순수 데이터 모델과 renderer 입력 계약이 섞여 있는 경계 파일로 취급해야 한다.
  *
- * @warning AtomInfo 또는 AtomGroupInfo의 필드를 바꾸면 AtomsTemplate, AtomEditorUI,
+ * @warning AtomInfo 또는 AtomGroupInfo의 필드를 바꾸면 runtime port 구현체, AtomEditorUI,
  * SurroundingAtomManager, BatchUpdateSystem, VTKRenderer의 동기화 경로를 함께 확인해야 한다.
  */
 #pragma once
 
 #include "../../config/log_config.h"
-#include "color.h"
+#include "atoms/domain/atom_domain_runtime_port.h"
+#include "atoms/domain/color.h"
 
 #include <string>
 #include <vector>
@@ -25,8 +26,6 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkActor.h>
 
-
-class AtomsTemplate;
 
 namespace atoms {
 namespace domain {
@@ -281,7 +280,7 @@ void setSurroundingsVisible(bool visible);
 /**
  * @brief AtomEditorUI의 temp 편집값을 createdAtoms와 atomGroups에 적용한다.
  *
- * @param[in,out] parent renderer/batch/bond 재생성 API를 제공하는 AtomsTemplate facade.
+ * @param[in,out] runtime renderer/batch/bond 재생성 API를 제공하는 domain runtime port.
  * @param[in] bondScalingFactor 현재 구현에서는 유지 호환용으로만 전달된다.
  * @param[in] elementDB symbol 변경 시 기본 색상/반지름/mass 조회에 사용할 element database.
  *
@@ -289,7 +288,7 @@ void setSurroundingsVisible(bool visible);
  * position 변경은 transform과 fractional 좌표를 갱신한다. position/symbol 변경처럼 bond에
  * 영향을 주는 변경이 있으면 surrounding atom을 임시 제거하고 bond를 full rebuild한다.
  */
-void applyAtomChanges(::AtomsTemplate* parent,
+void applyAtomChanges(AtomDomainRuntimePort& runtime,
                       float bondScalingFactor,
                       const ElementDatabase& elementDB);
 

@@ -4,11 +4,11 @@
  *
  * @details ChgcarParser는 POSCAR/CONTCAR와 같은 VASP 구조 header를 먼저 읽고, 이어지는 charge
  * density, spin density, non-collinear magnetization block을 volumetric field로 정규화한다.
- * FileLoader는 이 결과를 AtomsTemplate와 ChargeDensityUI 적용 단계로 넘기며, 이 parser는 파일
+ * FileLoader는 이 결과를 AtomsSceneRuntime와 ChargeDensityUI 적용 단계로 넘기며, 이 parser는 파일
  * 선택 UI나 VTK dataset 생성을 담당하지 않는다.
  *
  * @warning CHGCAR block 순서나 normalization 정책을 바꾸면 FileLoader::ApplyChgcarParseResult(),
- * AtomsTemplate::LoadChgcarParsedData(), ChargeDensityUI grid entry 생성, magnetization arrow
+ * AtomsSceneRuntime::LoadChgcarParsedData(), ChargeDensityUI grid entry 생성, magnetization arrow
  * renderer의 component 이름 규칙을 함께 확인해야 한다.
  */
 #pragma once

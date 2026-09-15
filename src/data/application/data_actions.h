@@ -20,7 +20,7 @@ namespace data::application {
 /**
  * @brief Data menu, viewer window, tree action, toolbar action facade.
  *
- * @details Phase 8 책임 분리: 상위 UI는 legacy AtomsTemplate/ChargeDensityUI의 concrete
+ * @details Phase 8 책임 분리: 상위 UI는 legacy AtomsSceneRuntime/ChargeDensityUI의 concrete
  * enum이나 pointer를 직접 사용하지 않고 이 facade를 통한다. 내부 gateway가 기존 Data 동작 계약을 보존한다.
  */
 class DataActions {

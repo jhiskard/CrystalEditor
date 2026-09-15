@@ -5,16 +5,16 @@
  * @details 이 구현은 createdAtoms와 선택적으로 surroundingAtoms를 한 table에 표시한다.
  * ORIGINAL atom은 직접 선택/편집할 수 있고, SURROUNDING atom은 boundary 시각화 결과로만 표시한다.
  * 좌표 입력은 Cartesian/Fractional 양쪽 임시 좌표를 즉시 동기화하고, edit mode 종료 또는 bulk
- * 적용 버튼에서 AtomsTemplate를 통해 renderer와 bond 상태를 갱신한다.
+ * 적용 버튼에서 AtomsSceneRuntime를 통해 renderer와 bond 상태를 갱신한다.
  *
  * @warning 삭제/복원과 bulk 편집은 createdAtoms, atomGroups, surroundingAtoms, createdBonds를 함께
- * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
+ * 바꾸므로 parent AtomsSceneRuntime의 batch guard와 selection visual sync 경로를 유지해야 한다.
  */
 #include "atom_editor_ui.h"
-#include "../../atoms/atoms_template.h"
-#include "../../atoms/domain/atom_manager.h"
-#include "../../atoms/domain/bond_manager.h"
-#include "../../atoms/domain/cell_manager.h"
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/atom_manager.h"
+#include "../../atoms/infrastructure/bond_manager.h"
+#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../edit/application/edit_actions.h"
 #include "../widgets/ui_color_utils.h"
 #include "../../config/log_config.h"
@@ -29,7 +29,7 @@ using atoms::domain::createdBonds;
 using atoms::domain::surroundingBonds;
 using atoms::domain::atomGroups;
 
-AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
+AtomEditorUI::AtomEditorUI(AtomsSceneRuntime* parent)
     : m_parent(parent) {
     SPDLOG_DEBUG("AtomEditorUI initialized");
 }
@@ -585,7 +585,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 m_parent->hideSurroundingAtoms();
             }
 
-            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+            AtomsSceneRuntime::BatchGuard guard = m_parent->createBatchGuard();
 
             for (const auto& atom : createdAtoms) {
                 if (atom.selected && atom.id != 0) {
@@ -638,7 +638,7 @@ bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
                 m_parent->hideSurroundingAtoms();
             }
 
-            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+            AtomsSceneRuntime::BatchGuard guard = m_parent->createBatchGuard();
 
             for (const auto& atom : lastDeletedAtoms) {
                 m_parent->createAtomSphere(

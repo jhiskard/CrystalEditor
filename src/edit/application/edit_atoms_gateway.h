@@ -11,7 +11,7 @@ namespace edit::application {
 /**
  * @brief Edit feature가 필요로 하는 legacy scene/editor 작업 port.
  *
- * @details Phase 6 책임 분리: Edit application/service는 AtomsTemplate singleton과 concrete UI를
+ * @details Phase 6 책임 분리: Edit application/service는 AtomsSceneRuntime singleton과 concrete UI를
  * 직접 include하지 않고 이 gateway만 통해 section request, window render, apply 작업을 위임한다.
  */
 class EditAtomsGateway {

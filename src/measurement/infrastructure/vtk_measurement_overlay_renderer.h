@@ -17,7 +17,7 @@ namespace measurement::infrastructure {
 /**
  * @brief Measurement overlay actor를 Viewer gateway에 등록/삭제하는 infrastructure adapter.
  *
- * @details Phase 7 책임 분리: AtomsTemplate measurement workflow가 VtkViewer singleton을
+ * @details Phase 7 책임 분리: AtomsSceneRuntime measurement workflow가 VtkViewer singleton을
  * 직접 호출하지 않도록 actor layer 선택과 render request를 이 adapter로 모은다.
  */
 class VtkMeasurementOverlayRenderer {

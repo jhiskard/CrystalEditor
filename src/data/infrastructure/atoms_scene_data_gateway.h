@@ -1,24 +1,24 @@
 /**
- * @file legacy_atoms_template_data_gateway.h
- * @brief Data feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+ * @file atoms_scene_data_gateway.h
+ * @brief Data feature port를 legacy AtomsSceneRuntime singleton에 연결하는 adapter를 선언한다.
  */
 #pragma once
 
 #include "../application/data_atoms_gateway.h"
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace data::infrastructure {
 
 /**
- * @brief Phase 8 Data feature와 AtomsTemplate 사이의 compatibility gateway.
+ * @brief Phase 8 Data feature와 AtomsSceneRuntime 사이의 compatibility gateway.
  *
  * @details legacy enum 변환, ChargeDensityUI pointer 접근, viewer window render wrapper 호출을
  * 이 infrastructure 경계에 모아 App/ModelTree/Toolbar가 legacy concrete API를 직접 알지 않도록 한다.
  */
-class LegacyAtomsTemplateDataGateway final : public data::application::DataAtomsGateway {
+class AtomsSceneDataGateway final : public data::application::DataAtomsGateway {
 public:
-    explicit LegacyAtomsTemplateDataGateway(AtomsTemplate* atomsTemplate = nullptr);
+    explicit AtomsSceneDataGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     void RequestDataMenu(data::domain::DataMenuRequest request) override;
     void RenderChargeDensityViewerWindow(bool* openWindow) override;
@@ -60,9 +60,9 @@ public:
     void SetSimpleLevelPercent(float percent, bool stopAnimation) override;
 
 private:
-    AtomsTemplate& atomsTemplate() const;
+    AtomsSceneRuntime& atomsSceneRuntime() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr; ///< 테스트/지역 gateway가 사용할 optional legacy instance.
+    AtomsSceneRuntime* m_atomsSceneRuntime = nullptr; ///< 테스트/지역 gateway가 사용할 optional legacy instance.
 };
 
 } // namespace data::infrastructure

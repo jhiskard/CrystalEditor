@@ -3,7 +3,7 @@
  * @brief Mesh 객체 소유권, Mesh tree, shared volume 표시 설정을 관리하는 MeshManager singleton을 선언한다.
  *
  * @details MeshManager는 전체 Mesh 객체의 유일 소유자이며 id map과 LCRS tree를 함께 유지한다.
- * FileLoader와 AtomsTemplate은 일반 VTK/VTU/UNV mesh 또는 XSF/CHGCAR grid mesh를 InsertMesh()
+ * FileLoader와 AtomsSceneRuntime은 일반 VTK/VTU/UNV mesh 또는 XSF/CHGCAR grid mesh를 InsertMesh()
  * 경로로 등록하고, ModelTree/Toolbar/MeshDetail은 이 singleton을 통해 표시, 삭제, display mode,
  * shared volume 설정을 변경한다. 개별 VTK dataset, mapper, actor, volume pipeline은 Mesh가
  * 소유하고, 실제 render window 관리는 VtkViewer로 위임한다.
@@ -244,7 +244,7 @@ public:
      *
      * @param[in] id RegisterXsfStructure()로 만든 structure Mesh id.
      * @post subtree Mesh 객체와 tree node가 삭제되고 m_XsfStructureIds에서 id가 제거된다.
-     * @warning AtomsTemplate, ChargeDensityUI, renderer cache가 이 structure id와 별도 상태를 갖는 경우
+     * @warning AtomsSceneRuntime, ChargeDensityUI, renderer cache가 이 structure id와 별도 상태를 갖는 경우
      * 호출 순서를 함께 맞추어야 한다.
      */
     void DeleteXsfStructure(int32_t id);

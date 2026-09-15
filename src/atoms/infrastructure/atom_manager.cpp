@@ -2,16 +2,16 @@
  * @file atom_manager.cpp
  * @brief AtomInfo 전역 container와 symbol별 atom group 조작을 구현한다.
  *
- * @details AtomsTemplate에서 생성한 atom은 createdAtoms/surroundingAtoms에 저장되고,
+ * @details runtime port 구현체에서 생성한 atom은 createdAtoms/surroundingAtoms에 저장되고,
  * renderer update 입력은 atomGroups의 transform/color/id 병렬 배열에 저장된다.
  * AtomEditorUI의 temp 편집값 적용 시에는 AtomInfo, atomGroups, surrounding atom, bond
  * 재생성 여부를 함께 동기화한다.
  */
 #include "atom_manager.h"
-#include "../atoms_template.h"
 #include "bond_manager.h"
-#include "element_database.h"
 #include "cell_manager.h"
+
+#include "atoms/domain/element_database.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,15 +40,10 @@ uint32_t generateUniqueAtomId() {
     return nextAtomId++;
 }
 
-void applyAtomChanges(::AtomsTemplate* parent,
+void applyAtomChanges(AtomDomainRuntimePort& runtime,
                       float bondScalingFactor,
                       const ElementDatabase& elementDB) {
     (void)bondScalingFactor;
-    if (!parent) {
-        SPDLOG_ERROR("applyAtomChanges called with null parent");
-        return;
-    }
-
     std::vector<size_t> modifiedAtomIndices;
     int changesApplied = 0;
     bool hasModifications = false;
@@ -94,9 +89,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             std::string oldSymbol = atom.symbol;
             if (atom.id != 0) {
                 removeAtomFromGroup(oldSymbol, atom.id);
-                if (auto* batch = parent->batchSystem()) {
-                    batch->scheduleAtomGroupUpdate(oldSymbol);
-                }
+                runtime.scheduleAtomGroupUpdate(oldSymbol);
             }
 
             atom.symbol = atom.tempSymbol;
@@ -123,7 +116,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
             // 4-C) 새 symbol group과 renderer pipeline을 준비한다.
             initializeAtomGroup(atom.symbol, atom.radius);
-            parent->initializeUnifiedAtomGroupVTK(atom.symbol, atom.radius);
+            runtime.initializeUnifiedAtomGroupVTK(atom.symbol, atom.radius);
 
             // 4-D) 현재 atom 위치/반지름으로 instancing transform을 다시 만든다.
             float adjustedRadius = atom.radius * 0.5f;
@@ -135,9 +128,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             transform->Scale(scaleFactor, scaleFactor, scaleFactor);
 
             atoms::domain::addAtomToGroup(atom.symbol, transform, atom.color, atom.id, atom.atomType, idx);
-            if (auto* batch = parent->batchSystem()) {
-                batch->scheduleAtomGroupUpdate(atom.symbol);
-            }
+            runtime.scheduleAtomGroupUpdate(atom.symbol);
 
             SPDLOG_DEBUG("Migrated atom {} from group {} to group {} (ID: {})",
                         idx + 1, oldSymbol, atom.symbol, atom.id);
@@ -185,9 +176,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
                             float scaleFactor = adjustedRadius / 0.5f;
                             existingTransform->Scale(scaleFactor, scaleFactor, scaleFactor);
 
-                            if (auto* batch = parent->batchSystem()) {
-                                batch->scheduleAtomGroupUpdate(atom.symbol);
-                            }
+                            runtime.scheduleAtomGroupUpdate(atom.symbol);
 
                             SPDLOG_DEBUG("Updated existing transform for atom {} (ID: {}, instance: {})",
                                        idx + 1, atom.id, instanceIndex);
@@ -197,7 +186,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
             }
 
             // 5-D) 주변 atom 표시 중이면 원본 atom에서 파생된 SURROUNDING atom도 같은 delta로 갱신한다.
-            if (parent->isSurroundingsVisible() && atom.id != 0 && (hasPositionChange || radiusChanged)) {
+            if (runtime.isSurroundingsVisible() && atom.id != 0 && (hasPositionChange || radiusChanged)) {
                 SPDLOG_DEBUG("Updating SURROUNDING atoms derived from original atom {} (ID: {}, positionChanged: {}, radiusChanged: {})",
                            idx + 1, atom.id, hasPositionChange, radiusChanged);
 
@@ -293,9 +282,7 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
                 // 5-H) 수정된 surrounding group만 batch update 대상으로 예약한다.
                 for (const std::string& groupSymbol : updatedSurroundingGroups) {
-                    if (auto* batch = parent->batchSystem()) {
-                        batch->scheduleAtomGroupUpdate(groupSymbol);
-                    }
+                    runtime.scheduleAtomGroupUpdate(groupSymbol);
                 }
 
                 if (updatedSurroundingAtoms > 0) {
@@ -335,22 +322,22 @@ void applyAtomChanges(::AtomsTemplate* parent,
 
     SPDLOG_INFO("Regenerating ALL bonds due to bond-affecting atom modifications...");
 
-    bool wasSurroundingsVisible = parent->isSurroundingsVisible();
+    bool wasSurroundingsVisible = runtime.isSurroundingsVisible();
     if (wasSurroundingsVisible) {
         // 8) bond를 깨끗하게 재생성하기 위해 surrounding atom/bond를 임시 제거한다.
         SPDLOG_DEBUG("Temporarily disabling surrounding atoms for clean bond regeneration");
-        parent->hideSurroundingAtoms();
+        runtime.hideSurroundingAtoms();
     }
 
     // 9) original atom 기준 bond를 full rebuild한다.
     SPDLOG_DEBUG("Creating all bonds from scratch");
-    parent->createAllBonds();
+    runtime.createAllBonds();
     SPDLOG_DEBUG("All bonds recreated successfully");
 
     if (wasSurroundingsVisible) {
         // 10) 기존에 주변 atom 표시 중이었다면 새 atom/bond 상태 기준으로 다시 생성한다.
         SPDLOG_DEBUG("Re-enabling surrounding atoms with updated bonds");
-        parent->createSurroundingAtoms();
+        runtime.createSurroundingAtoms();
     }
 
     SPDLOG_INFO("Completed full bond regeneration for {} modified atoms", changesApplied);

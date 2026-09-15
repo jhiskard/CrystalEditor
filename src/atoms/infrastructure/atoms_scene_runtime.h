@@ -1,8 +1,8 @@
 /**
- * @file atoms_template.h
+ * @file atoms_scene_runtime.h
  * @brief Atoms 기능의 UI, domain 상태, renderer bridge를 조율하는 최상위 파사드를 선언한다.
  *
- * @details AtomsTemplate은 App 메뉴와 개별 ImGui 창에서 들어오는 명령을 받아
+ * @details AtomsSceneRuntime은 App 메뉴와 개별 ImGui 창에서 들어오는 명령을 받아
  * atoms::domain 전역 상태, infrastructure renderer, 파일 I/O, ModelTree 표시 상태를
  * 함께 동기화한다. 구조 파일 parser의 세부 문법, VTK pipeline의 저수준 구현, 개별 UI
  * widget 배치는 하위 domain/infrastructure/ui 계층에 위임한다.
@@ -13,25 +13,26 @@
  */
 #pragma once
 
-#include "../macro/singleton_macro.h"
-#include "../config/log_config.h"
-#include "../measurement/domain/measurement_item.h"
-#include "../measurement/domain/measurement_mode.h"
-#include "../measurement/domain/measurement_style.h"
-#include "../measurement/domain/measurement_type.h"
+#include "macro/singleton_macro.h"
+#include "config/log_config.h"
+#include "measurement/domain/measurement_item.h"
+#include "measurement/domain/measurement_mode.h"
+#include "measurement/domain/measurement_style.h"
+#include "measurement/domain/measurement_type.h"
 
-#include "infrastructure/batch_update_system.h"
-#include "infrastructure/bond_renderer.h"
-#include "infrastructure/vtk_renderer.h"
-#include "infrastructure/file_io_manager.h"
-#include "infrastructure/chgcar_parser.h"
+#include "atoms/infrastructure/batch_update_system.h"
+#include "atoms/infrastructure/bond_renderer.h"
+#include "atoms/infrastructure/vtk_renderer.h"
+#include "atoms/infrastructure/file_io_manager.h"
+#include "atoms/infrastructure/chgcar_parser.h"
 
-#include "domain/atom_manager.h"
-#include "domain/bond_manager.h"
-#include "domain/cell_manager.h"
-#include "domain/crystal_structure.h" 
-#include "domain/element_database.h"
-#include "domain/surrounding_atom_manager.h"
+#include "atoms/infrastructure/atom_manager.h"
+#include "atoms/infrastructure/bond_manager.h"
+#include "atoms/infrastructure/cell_manager.h"
+#include "atoms/domain/crystal_structure.h" 
+#include "atoms/domain/element_database.h"
+#include "atoms/domain/structure_registry.h"
+#include "atoms/domain/surrounding_atom_manager.h"
 
 // ImGui
 #include <imgui.h>
@@ -60,7 +61,7 @@ namespace utilities {
         struct BrillouinZoneOptions;
     } // namespace brillouin_zone
     namespace infrastructure {
-        class LegacyAtomsTemplateUtilitiesGateway;
+        class AtomsSceneUtilitiesGateway;
     } // namespace infrastructure
 } // namespace utilities
 
@@ -70,8 +71,8 @@ namespace atoms {
         struct BravaisParameters;
     } // namespace domain
     namespace infrastructure {
-        class LegacyAtomsTemplateBuildGateway;
-        class LegacyAtomsTemplateEditGateway;
+        class AtomsSceneBuildGateway;
+        class AtomsSceneEditGateway;
     } // namespace infrastructure
 } // namespace atoms
 
@@ -101,7 +102,7 @@ namespace ui::edit {
  * @param[in] radius group actor를 만들 때 사용할 기준 원자 반지름.
  *
  * @details domain의 atomGroups 생성은 atoms::domain::initializeAtomGroup()에 위임하고,
- * renderer pipeline 생성은 AtomsTemplate singleton의 VTKRenderer로 이어 준다.
+ * renderer pipeline 생성은 AtomsSceneRuntime singleton의 VTKRenderer로 이어 준다.
  *
  * @post atoms::domain::atomGroups에 symbol group이 보장되고, m_vtkRenderer에 해당 group
  * actor/mapper pipeline이 준비된다.
@@ -114,7 +115,7 @@ void initializeAtomGroup(const std::string& symbol, float radius);
  * @param[in] symbol 갱신할 atom group의 원소 기호.
  *
  * @details BatchUpdateSystem이 batch 종료 시 호출하는 전역 bridge이다. 실제 필터링과
- * renderer 갱신은 AtomsTemplate::updateUnifiedAtomGroupVTK()가 수행한다.
+ * renderer 갱신은 AtomsSceneRuntime::updateUnifiedAtomGroupVTK()가 수행한다.
  *
  * @post structure visibility와 atom visibility가 반영된 인스턴스만 VTKRenderer에 남는다.
  */
@@ -151,19 +152,19 @@ class ChargeDensityRenderer;
 /**
  * @brief Crystal Builder/Editor 기능의 최상위 singleton facade.
  *
- * @details App은 창 표시 flag와 메뉴 진입을 관리하고, AtomsTemplate은 실제 atoms UI 내용,
+ * @details App은 창 표시 flag와 메뉴 진입을 관리하고, AtomsSceneRuntime은 실제 atoms UI 내용,
  * 파일 parse 결과 적용, structure registry, atom/bond/cell visibility, measurement overlay state,
  * charge density bridge를 조율한다. 실제 atom/bond/cell 계산은 atoms::domain에, VTK pipeline
  * 구성은 atoms::infrastructure에, 개별 ImGui control은 atoms::ui에 위임한다.
  *
- * @note AtomsTemplate은 domain 전역 container를 직접 읽고 쓰기 때문에 renderer 상태와 domain
+ * @note AtomsSceneRuntime은 domain 전역 container를 직접 읽고 쓰기 때문에 renderer 상태와 domain
  * 상태를 동시에 갱신해야 한다.
  * @warning structure id가 정해진 import 경로에서는 SetCurrentStructureId(),
  * RegisterStructure(), SetLoadedFileName(), Load...ParsedData() 호출 순서가 어긋나면
  * ModelTree와 visibility 상태가 맞지 않을 수 있다.
  */
-class AtomsTemplate {
-    DECLARE_SINGLETON(AtomsTemplate)
+class AtomsSceneRuntime : public atoms::domain::AtomDomainRuntimePort {
+    DECLARE_SINGLETON(AtomsSceneRuntime)
 
 public:
     // ========================================================================
@@ -369,7 +370,7 @@ public:
     /// ChargeDensityUI 상태와 연결된 grid Mesh를 제거한다.
     void ClearChargeDensity();
 
-    /// ChargeDensityUI pointer를 반환한다. 소유권은 AtomsTemplate에 남는다.
+    /// ChargeDensityUI pointer를 반환한다. 소유권은 AtomsSceneRuntime에 남는다.
     atoms::ui::ChargeDensityUI* chargeDensityUI() { return m_chargeDensityUI.get(); }
 
     // ========================================================================
@@ -411,23 +412,11 @@ public:
     
     // ========================================================================
 
-    /**
-     * @brief ModelTree에 표시할 atomistic structure 요약 상태.
-     */
-    struct StructureEntry {
-        int32_t id = -1; ///< MeshManager structure placeholder id와 같은 id.
-        std::string name; ///< 파일명 또는 UI 표시용 structure 이름.
-        bool visible = true; ///< structure 전체 visibility.
-    };
+    /// ModelTree에 표시할 atomistic structure 요약 상태.
+    using StructureEntry = atoms::domain::StructureEntry;
 
-    /**
-     * @brief structure id별 unit cell matrix와 표시 상태.
-     */
-    struct UnitCellEntry {
-        std::array<std::array<float, 3>, 3> matrix{}; ///< 3x3 cell vector matrix.
-        bool hasCell = false; ///< 해당 structure에 unit cell이 정의되어 있으면 true.
-        bool visible = true; ///< 사용자가 토글한 unit cell visibility.
-    };
+    /// structure id별 unit cell matrix와 표시 상태.
+    using UnitCellEntry = atoms::domain::UnitCellEntry;
 
     /// 이후 생성되는 atom/cell/bond가 귀속될 structure id를 설정한다.
     void SetCurrentStructureId(int32_t id) { m_CurrentStructureId = id; }
@@ -573,7 +562,7 @@ public:
      * @brief legacy gateway가 Data menu 요청을 내부 view state로 변환할 때 사용하는 값.
      *
      * @details Phase 8 계약 보존: App/Menu/ModelTree는 data::domain::DataMenuRequest를 사용하고,
-     * 이 enum은 data/infrastructure legacy gateway와 AtomsTemplate 내부 호환 경로에만 남긴다.
+     * 이 enum은 data/infrastructure legacy gateway와 AtomsSceneRuntime 내부 호환 경로에만 남긴다.
      */
     enum class DataMenuRequest {
         Isosurface = 0,
@@ -726,7 +715,7 @@ public:
      *
      * @return surrounding atom이 표시 중이면 true.
      *
-     * @note 현재 값은 atoms_template.cpp의 file-static surroundingsVisible에 저장된다.
+     * @note 현재 값은 atoms_scene_runtime.cpp의 file-static surroundingsVisible에 저장된다.
      */
     bool isSurroundingsVisible() const;
 
@@ -839,7 +828,7 @@ public:
      * @param[in] clearExisting 기존 bond를 먼저 제거할지 여부.
      *
      * @details 실제 거리 판정과 BondInfo 생성은 atoms::domain::createBondsForAtoms()에 위임한다.
-     * AtomsTemplate은 bond scaling factor와 ElementDatabase를 넘기고 renderer 갱신 경로를 제공한다.
+     * AtomsSceneRuntime은 bond scaling factor와 ElementDatabase를 넘기고 renderer 갱신 경로를 제공한다.
      */
     void createBondsForAtoms(
         const std::vector<uint32_t>& atomIds,
@@ -904,10 +893,16 @@ public:
      */
     void updateAllBondGroupThickness();
 
+    /// runtime port 경로에서 전달한 thickness를 renderer에 적용한다.
+    void applyBondGroupThickness(float thickness);
+
     /**
      * @brief 모든 bond group actor에 현재 bondOpacity를 적용한다.
      */
     void updateAllBondGroupOpacity();
+
+    /// runtime port 경로에서 전달한 opacity를 renderer에 적용한다.
+    void applyBondGroupOpacity(float opacity);
 
     /**
      * @brief bond renderer batch update 성능 통계.
@@ -1026,7 +1021,7 @@ public:
     /**
      * @brief VTKRenderer 접근자를 반환한다.
      *
-     * @return VTKRenderer pointer. 소유권은 AtomsTemplate에 남는다.
+     * @return VTKRenderer pointer. 소유권은 AtomsSceneRuntime에 남는다.
      */
     atoms::infrastructure::VTKRenderer* vtkRenderer() noexcept {
         return m_vtkRenderer.get();
@@ -1042,7 +1037,7 @@ public:
     /**
      * @brief BondRenderer 접근자를 반환한다.
      *
-     * @return BondRenderer pointer. 소유권은 AtomsTemplate에 남는다.
+     * @return BondRenderer pointer. 소유권은 AtomsSceneRuntime에 남는다.
      */
     atoms::infrastructure::BondRenderer* bondRenderer() noexcept {
         return m_bondRenderer.get();
@@ -1058,7 +1053,7 @@ public:
     /**
      * @brief BatchUpdateSystem 접근자를 반환한다.
      *
-     * @return BatchUpdateSystem pointer. 소유권은 AtomsTemplate에 남는다.
+     * @return BatchUpdateSystem pointer. 소유권은 AtomsSceneRuntime에 남는다.
      */
     atoms::infrastructure::BatchUpdateSystem* batchSystem() noexcept {
         return m_batchSystem.get();
@@ -1076,8 +1071,9 @@ private:
     // Structure, visibility, and file state
     // ========================================================================
 
-    std::string m_LoadedFileName; ///< 현재 로드된 structure 파일 이름.
-    bool m_StructureVisible = true; ///< legacy 전체 structure visibility fallback.
+    atoms::domain::StructureRegistry m_StructureRegistry; ///< structure/file/unit-cell registry 저장소.
+    std::string& m_LoadedFileName; ///< 현재 로드된 structure 파일 이름.
+    bool& m_StructureVisible; ///< legacy 전체 structure visibility fallback.
     std::map<std::string, bool> m_AtomGroupVisibility; ///< symbol별 atom group visibility fallback.
     std::unordered_map<uint32_t, bool> m_AtomVisibilityById; ///< atom id별 sphere visibility override.
     std::unordered_map<uint32_t, bool> m_AtomLabelVisibilityById; ///< atom id별 label visibility override.
@@ -1085,13 +1081,13 @@ private:
     std::unordered_map<uint32_t, bool> m_BondVisibilityById; ///< bond id별 geometry visibility override.
     std::unordered_map<uint32_t, bool> m_BondLabelVisibilityById; ///< bond id별 label visibility override.
 
-    int32_t m_CurrentStructureId = -1; ///< 새 atom/cell/bond가 귀속될 현재 structure id.
-    std::unordered_map<int32_t, StructureEntry> m_Structures; ///< structure id별 registry와 표시 상태.
+    int32_t& m_CurrentStructureId; ///< 새 atom/cell/bond가 귀속될 현재 structure id.
+    std::unordered_map<int32_t, StructureEntry>& m_Structures; ///< structure id별 registry와 표시 상태.
     std::unordered_map<std::string, std::unordered_set<int32_t>> m_RenderedAtomGroupIds; ///< symbol별 렌더링된 structure id cache 후보.
     std::unordered_map<std::string, std::unordered_set<int32_t>> m_RenderedBondGroupIds; ///< bond group별 렌더링된 structure id cache 후보.
     int32_t m_ChargeDensityStructureId = -1; ///< charge density가 귀속된 structure id.
-    std::unordered_map<int32_t, UnitCellEntry> m_UnitCells; ///< structure id별 unit cell 상태.
-    std::unordered_map<int32_t, bool> m_StructureBondsVisible; ///< structure id별 bond visibility.
+    std::unordered_map<int32_t, UnitCellEntry>& m_UnitCells; ///< structure id별 unit cell 상태.
+    std::unordered_map<int32_t, bool>& m_StructureBondsVisible; ///< structure id별 bond visibility.
 
     // ========================================================================
     // Hover / selection state
@@ -1207,7 +1203,7 @@ private:
 
     // Charge density UI and view state
     // Phase 8 계약 보존: CHGCAR/XSF grid import, BZ suppression, slice preview cache의
-    // 기존 동작을 유지하기 위해 Data state host는 AtomsTemplate에 남긴다.
+    // 기존 동작을 유지하기 위해 Data state host는 AtomsSceneRuntime에 남긴다.
     // 상위 호출자는 data/application facade를 사용하고, 이 상태는 Phase 11에서 축소한다.
     std::unique_ptr<atoms::ui::ChargeDensityUI> m_chargeDensityUI; ///< charge density/slice/magnetization UI 소유.
     enum class PendingBuilderSection {
@@ -1646,12 +1642,12 @@ private:
     friend class atoms::infrastructure::BatchUpdateSystem;
     friend class atoms::infrastructure::VTKRenderer;
     friend class atoms::infrastructure::FileIOManager;  ///< FileIOManager가 structure 초기화 helper에 접근한다.
-    friend class atoms::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Build gateway가 legacy 적용 API를 위임한다.
-    friend class atoms::infrastructure::LegacyAtomsTemplateEditGateway; ///< Edit gateway가 legacy apply API를 위임한다.
+    friend class atoms::infrastructure::AtomsSceneBuildGateway; ///< Build gateway가 legacy 적용 API를 위임한다.
+    friend class atoms::infrastructure::AtomsSceneEditGateway; ///< Edit gateway가 legacy apply API를 위임한다.
     friend class ui::build::PeriodicTableUI;
     friend class ui::build::BravaisLatticeUI;
     friend class ui::edit::AtomEditorUI;
     friend class ui::edit::BondUI;
     friend class ui::edit::CellInfoUI;
-    friend class utilities::infrastructure::LegacyAtomsTemplateUtilitiesGateway;
+    friend class utilities::infrastructure::AtomsSceneUtilitiesGateway;
 };

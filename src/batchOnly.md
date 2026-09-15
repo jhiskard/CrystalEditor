@@ -1,4 +1,4 @@
-# AtomsTemplate 레거시 모드 제거 계획
+# AtomsSceneRuntime 레거시 모드 제거 계획
 
 ## 1. 전체 개요
 
@@ -114,7 +114,7 @@ struct BondInfo {
 
 #### 3.4 원자 렌더링 시스템 통합
 ```cpp
-// atoms_template.cpp에서 제거할 전역 변수들
+// atoms_scene_runtime.cpp에서 제거할 전역 변수들
 static std::map<std::string, vtkSmartPointer<vtkPolyData>> elementBaseGeometries; // ❌
 static std::map<std::string, vtkSmartPointer<vtkActor>> elementGroupActors; // ❌
 static std::map<std::string, vtkSmartPointer<vtkPolyDataMapper>> elementGroupMappers; // ❌
@@ -129,7 +129,7 @@ static std::map<std::string, AtomGroupInfo> atomGroups; // ✅
 
 #### 3.5 createAtomSphere() 함수 간소화
 ```cpp
-void AtomsTemplate::createAtomSphere(const char* symbol, const ImVec4& color, float radius, 
+void AtomsSceneRuntime::createAtomSphere(const char* symbol, const ImVec4& color, float radius,
     const float position[3], AtomType atomType) {
 
     // 🔧 간소화: 레거시 elementTransforms 제거
@@ -152,7 +152,7 @@ void AtomsTemplate::createAtomSphere(const char* symbol, const ImVec4& color, fl
 
 #### 3.6 createBond() 함수 간소화
 ```cpp
-void AtomsTemplate::createBond(const AtomInfo& atom1, const AtomInfo& atom2, BondType bondType) {
+void AtomsSceneRuntime::createBond(const AtomInfo& atom1, const AtomInfo& atom2, BondType bondType) {
     // ✅ 통합 시스템만 사용
     addBondToGroup2Color(bondTypeKey, transforms.first, transforms.second, 
                         adjustedColor1, adjustedColor2, bondId);
@@ -167,7 +167,7 @@ void AtomsTemplate::createBond(const AtomInfo& atom1, const AtomInfo& atom2, Bon
 
 ### 🎯 Phase 3: 코드 클린업 (Low Priority)
 
-#### 3.7 헤더 파일 정리 (atoms_template.h)
+#### 3.7 헤더 파일 정리 (atoms_scene_runtime.h)
 ```cpp
 // 제거할 deprecated 함수들
 void beginAtomUpdates() ❌
@@ -205,7 +205,7 @@ void updateAtomGroup(const std::string& symbol) {
 }
 
 // clearAllBonds() - 개별 액터 제거 로직 제거  
-void AtomsTemplate::clearAllBonds() {
+void AtomsSceneRuntime::clearAllBonds() {
     // ❌ 제거: 개별 액터 제거 루프
     // for (const BondInfo& bond : createdBonds) {
     //     if (bond.actor1) VtkViewer::Instance().RemoveActor(bond.actor1);
@@ -219,7 +219,7 @@ void AtomsTemplate::clearAllBonds() {
 }
 
 // hideSurroundingAtoms() - 개별 액터 제거 로직 제거
-void AtomsTemplate::hideSurroundingAtoms() {
+void AtomsSceneRuntime::hideSurroundingAtoms() {
     // ❌ 제거: 개별 액터 제거
     // if (atom.actor) { VtkViewer::Instance().RemoveActor(atom.actor); }
     
@@ -239,7 +239,7 @@ void AtomsTemplate::hideSurroundingAtoms() {
    - 생성자에서 VTK 객체 초기화 제거
 
 2. **deprecated 함수들 제거**
-   - `atoms_template.h`에서 deprecated 섹션 완전 삭제
+   - `atoms_scene_runtime.h`에서 deprecated 섹션 완전 삭제
    - 컴파일 에러 발생 시 호출 부분 수정
 
 ### 단계 2: 렌더링 시스템 통합 (2-3일)
@@ -308,4 +308,4 @@ void AtomsTemplate::hideSurroundingAtoms() {
 - [ ] 메모리 사용량 30% 이상 감소
 - [ ] 코드 라인 수 500+ 라인 감소
 
-이 계획을 통해 AtomsTemplate을 **현대적이고 유지보수 가능한** 단일 시스템으로 진화시킬 수 있습니다.
+이 계획을 통해 AtomsSceneRuntime을 **현대적이고 유지보수 가능한** 단일 시스템으로 진화시킬 수 있습니다.

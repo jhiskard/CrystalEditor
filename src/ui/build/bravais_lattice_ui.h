@@ -18,7 +18,7 @@
 #include <string>
 
 // Forward declaration
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace ui::build {
 
@@ -27,18 +27,18 @@ namespace ui::build {
  *
  * @details render()는 결정계 filter, lattice table, 선택 lattice 설명, overlap warning popup을
  * 순서대로 렌더링한다. 이 class는 UI 선택 상태와 lattice parameter preset만 보관하며, 실제 unit
- * cell 생성, atom 재배치, bond 재생성, renderer 갱신은 parent AtomsTemplate에 위임한다.
+ * cell 생성, atom 재배치, bond 재생성, renderer 갱신은 parent AtomsSceneRuntime에 위임한다.
  */
 class BravaisLatticeUI {
 public:
     /**
-     * @brief parent AtomsTemplate에 연결된 Bravais lattice UI를 생성한다.
+     * @brief parent AtomsSceneRuntime에 연결된 Bravais lattice UI를 생성한다.
      *
      * @param[in] parent unit cell, atom, bond, renderer 갱신 API를 제공하는 상위 객체.
      *
      * @post 14개 Bravais lattice의 기본 parameter가 초기화되고, filter는 Cubic만 표시하도록 시작한다.
      */
-    explicit BravaisLatticeUI(AtomsTemplate* parent);
+    explicit BravaisLatticeUI(AtomsSceneRuntime* parent);
     
     /**
      * @brief 기본 소멸자.
@@ -188,7 +188,7 @@ private:
     // 멤버 변수
     // ========================================================================
     
-    AtomsTemplate* m_parent;  ///< unit cell/atom/bond 적용을 위임할 parent AtomsTemplate.
+    AtomsSceneRuntime* m_parent;  ///< unit cell/atom/bond 적용을 위임할 parent AtomsSceneRuntime.
     
     // UI State
     int m_selectedLatticeType;  ///< 현재 선택된 lattice index. -1이면 선택 없음.

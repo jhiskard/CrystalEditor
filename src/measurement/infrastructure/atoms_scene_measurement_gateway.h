@@ -1,22 +1,22 @@
 /**
- * @file legacy_atoms_template_measurement_gateway.h
- * @brief Measurement application port를 legacy AtomsTemplate singleton에 연결한다.
+ * @file atoms_scene_measurement_gateway.h
+ * @brief Measurement application port를 legacy AtomsSceneRuntime singleton에 연결한다.
  */
 #pragma once
 
 #include "../application/measurement_scene_gateway.h"
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace measurement::infrastructure {
 
 /**
- * @brief Phase 7 Measurement feature와 AtomsTemplate 사이의 compatibility gateway.
+ * @brief Phase 7 Measurement feature와 AtomsSceneRuntime 사이의 compatibility gateway.
  */
-class LegacyAtomsTemplateMeasurementGateway final
+class AtomsSceneMeasurementGateway final
     : public measurement::application::MeasurementSceneGateway {
 public:
-    explicit LegacyAtomsTemplateMeasurementGateway(AtomsTemplate* atomsTemplate = nullptr);
+    explicit AtomsSceneMeasurementGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     domain::MeasurementMode GetMode() const override;
     bool IsModeActive() const override;
@@ -33,9 +33,9 @@ public:
     void RemoveMeasurementsByStructure(int32_t structureId) override;
 
 private:
-    AtomsTemplate& atomsTemplate() const;
+    AtomsSceneRuntime& atomsSceneRuntime() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr; ///< 테스트/호환 호출이 주입할 수 있는 optional legacy instance.
+    AtomsSceneRuntime* m_atomsSceneRuntime = nullptr; ///< 테스트/호환 호출이 주입할 수 있는 optional legacy instance.
 };
 
 } // namespace measurement::infrastructure

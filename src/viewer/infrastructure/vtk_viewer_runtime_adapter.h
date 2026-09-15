@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file vtk_viewer_runtime_adapter.h
  * @brief ImGui Viewer 창과 VTK/WebAssembly 렌더 surface를 관리하는 VtkViewer singleton을 선언한다.
  *
@@ -68,7 +68,7 @@ public:
      * performance overlay도 처리한다.
      *
      * @pre ImGui::NewFrame() 이후이고 WebGL context와 VTK render window가 초기화되어 있어야 한다.
-     * @post 필요 시 m_RenderDirty가 false가 되고, hover/selection/viewer UI 상호작용이 AtomsTemplate
+     * @post 필요 시 m_RenderDirty가 false가 되고, hover/selection/viewer UI 상호작용이 AtomsSceneRuntime
      * 또는 MeshManager 쪽 상태 변경으로 이어질 수 있다.
      */
     void Render(bool* openWindow = nullptr);

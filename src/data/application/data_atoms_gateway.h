@@ -2,7 +2,7 @@
  * @file data_atoms_gateway.h
  * @brief Data application layer가 legacy atom/grid scene에 접근하기 위한 port를 선언한다.
  *
- * @details Phase 8 책임 분리: App, ModelTree, Toolbar는 AtomsTemplate와 ChargeDensityUI를
+ * @details Phase 8 책임 분리: App, ModelTree, Toolbar는 AtomsSceneRuntime와 ChargeDensityUI를
  * 직접 include하지 않고 DataActions facade를 호출한다. 이 port는 기존 동작 계약을 보존하기 위해
  * legacy state host에 남아 있는 Data 작업을 infrastructure gateway로 위임한다.
  */

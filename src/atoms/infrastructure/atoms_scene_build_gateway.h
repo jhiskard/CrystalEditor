@@ -1,21 +1,21 @@
 /**
- * @file legacy_atoms_template_build_gateway.h
- * @brief Declares the Build port adapter for legacy AtomsTemplate.
+ * @file atoms_scene_build_gateway.h
+ * @brief Declares the Build port adapter for legacy AtomsSceneRuntime.
  */
 #pragma once
 
 #include "../../build/application/build_atoms_gateway.h"
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace atoms::infrastructure {
 
 /**
- * @brief Compatibility gateway between the Build feature and AtomsTemplate.
+ * @brief Compatibility gateway between the Build feature and AtomsSceneRuntime.
  */
-class LegacyAtomsTemplateBuildGateway final : public build::application::BuildAtomsGateway {
+class AtomsSceneBuildGateway final : public build::application::BuildAtomsGateway {
 public:
-    explicit LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate = nullptr);
+    explicit AtomsSceneBuildGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     void RequestSection(build::domain::BuildSection section) override;
     void RenderPeriodicTableWindow(bool* openWindow) override;
@@ -29,9 +29,9 @@ public:
     void ApplyBravaisLattice(const build::domain::BravaisLatticeCommand& command) override;
 
 private:
-    AtomsTemplate& atomsTemplate() const;
+    AtomsSceneRuntime& atomsSceneRuntime() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr;
+    AtomsSceneRuntime* m_atomsSceneRuntime = nullptr;
 };
 
 } // namespace atoms::infrastructure

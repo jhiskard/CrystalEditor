@@ -1,21 +1,21 @@
 /**
- * @file legacy_atoms_template_edit_gateway.h
- * @brief Declares the Edit port adapter for legacy AtomsTemplate.
+ * @file atoms_scene_edit_gateway.h
+ * @brief Declares the Edit port adapter for legacy AtomsSceneRuntime.
  */
 #pragma once
 
 #include "../../edit/application/edit_atoms_gateway.h"
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace atoms::infrastructure {
 
 /**
- * @brief Compatibility gateway between the Edit feature and AtomsTemplate.
+ * @brief Compatibility gateway between the Edit feature and AtomsSceneRuntime.
  */
-class LegacyAtomsTemplateEditGateway final : public edit::application::EditAtomsGateway {
+class AtomsSceneEditGateway final : public edit::application::EditAtomsGateway {
 public:
-    explicit LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate = nullptr);
+    explicit AtomsSceneEditGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     void RequestSection(edit::domain::EditSection section) override;
     void RenderCreatedAtomsWindow(bool* openWindow) override;
@@ -25,9 +25,9 @@ public:
     void ApplyCellChanges() override;
 
 private:
-    AtomsTemplate& atomsTemplate() const;
+    AtomsSceneRuntime& atomsSceneRuntime() const;
 
-    AtomsTemplate* m_atomsTemplate = nullptr;
+    AtomsSceneRuntime* m_atomsSceneRuntime = nullptr;
 };
 
 } // namespace atoms::infrastructure

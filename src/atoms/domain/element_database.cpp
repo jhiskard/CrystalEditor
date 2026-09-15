@@ -193,7 +193,7 @@ void ElementDatabase::addElement(const std::string& symbol, const std::string& n
                                           group, period, groupNumber, classification));
 }
 void ElementDatabase::initializeDatabase() {
-    // 1) 기존 atoms_template 계층에 흩어져 있던 원소별 기호/이름/물성 배열을 한 곳에 둔다.
+    // 1) 기존 atoms scene runtime 계층에 흩어져 있던 원소별 기호/이름/물성 배열을 한 곳에 둔다.
     // 배열 index는 원자 번호와 일치하며 0번 항목은 sentinel이다.
     static const char* chemical_symbols[] = {
         "", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",

@@ -3,11 +3,11 @@
  * @brief Edit feature ImGui content renderer를 선언한다.
  *
  * @details Phase 6 책임 분리로 Created Atoms, Bonds Management, Cell Information UI instance
- * 소유권은 AtomsTemplate에서 ui/edit 경계로 이동한다.
+ * 소유권은 AtomsSceneRuntime에서 ui/edit 경계로 이동한다.
  */
 #pragma once
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace ui::edit {
 
@@ -16,9 +16,9 @@ namespace ui::edit {
  */
 class EditWindows {
 public:
-    static void RenderCreatedAtomsContent(AtomsTemplate& atomsTemplate);
-    static void RenderBondsManagementContent(AtomsTemplate& atomsTemplate);
-    static void RenderCellInformationContent(AtomsTemplate& atomsTemplate);
+    static void RenderCreatedAtomsContent(AtomsSceneRuntime& atomsSceneRuntime);
+    static void RenderBondsManagementContent(AtomsSceneRuntime& atomsSceneRuntime);
+    static void RenderCellInformationContent(AtomsSceneRuntime& atomsSceneRuntime);
 };
 
 } // namespace ui::edit

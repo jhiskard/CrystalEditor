@@ -17,7 +17,7 @@ namespace measurement::application {
 /**
  * @brief Measurement workflow와 legacy scene owner 사이의 application port.
  *
- * @details Phase 7 책임 분리: application 계층은 AtomsTemplate singleton을 직접 알지 않고
+ * @details Phase 7 책임 분리: application 계층은 AtomsSceneRuntime singleton을 직접 알지 않고
  * 이 gateway를 통해 mode, picking, list, overlay 계약을 위임한다.
  */
 class MeasurementSceneGateway {

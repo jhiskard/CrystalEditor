@@ -16,7 +16,7 @@
 #include <vector>
 
 // Forward declarations
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace atoms {
 
@@ -38,13 +38,13 @@ namespace ui::build {
 class PeriodicTableUI {
 public:
     /**
-     * @brief parent AtomsTemplate에 연결된 Periodic Table UI를 생성한다.
+     * @brief parent AtomsSceneRuntime에 연결된 Periodic Table UI를 생성한다.
      *
      * @param[in] parent atom 생성과 unit cell 상태 조회 API를 제공하는 상위 객체.
      *
      * @pre renderSelectedElementDetails()는 parent가 non-null이라고 가정한다.
      */
-    explicit PeriodicTableUI(AtomsTemplate* parent);
+    explicit PeriodicTableUI(AtomsSceneRuntime* parent);
     
     /**
      * @brief 기본 소멸자.
@@ -54,7 +54,7 @@ public:
     /**
      * @brief Periodic Table UI 전체를 렌더링한다.
      *
-     * @details AtomsTemplate의 Crystal Builder section 또는 main window UI에서 호출된다. 선택된 원소가
+     * @details AtomsSceneRuntime의 Crystal Builder section 또는 main window UI에서 호출된다. 선택된 원소가
      * 있을 때만 atom position 입력과 Add button을 표시한다.
      */
     void render();
@@ -157,7 +157,7 @@ private:
     // 멤버 변수
     // ========================================================================
     
-    AtomsTemplate* m_parent;                      ///< atom 생성과 unit cell 상태 조회를 위임할 parent.
+    AtomsSceneRuntime* m_parent;                      ///< atom 생성과 unit cell 상태 조회를 위임할 parent.
     atoms::domain::ElementDatabase* m_elementDB;  ///< 원소 metadata와 table 위치 정보를 제공하는 singleton database.
     
     // UI 상태 변수

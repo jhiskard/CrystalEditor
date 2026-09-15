@@ -2,7 +2,7 @@
  * @file bond_ui.cpp
  * @brief BondUI의 결합 생성/삭제, style, 거리 parameter, 성능 통계 ImGui section을 구현한다.
  *
- * @details 이 구현은 UI 입력을 직접 bond domain container에 쓰지 않고 AtomsTemplate API로 위임한다.
+ * @details 이 구현은 UI 입력을 직접 bond domain container에 쓰지 않고 AtomsSceneRuntime API로 위임한다.
  * 결합 생성/삭제와 거리 parameter 변경은 batch guard 안에서 bondGroups, createdBonds,
  * surroundingBonds, VTK bond group pipeline을 갱신한다. 두께와 opacity는 기존 bond group의
  * renderer property 갱신 경로를 사용한다.
@@ -11,13 +11,13 @@
  * 전체 bond rebuild가 발생한다.
  */
 #include "bond_ui.h"
-#include "../../atoms/atoms_template.h"
-#include "../../atoms/domain/bond_manager.h"
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/bond_manager.h"
 #include "../../config/log_config.h"
 
 namespace ui::edit {
 
-BondUI::BondUI(AtomsTemplate* parent)
+BondUI::BondUI(AtomsSceneRuntime* parent)
     : m_parent(parent) {
     SPDLOG_DEBUG("BondUI initialized");
 }
@@ -27,7 +27,7 @@ void BondUI::render() {
     if (!m_parent) {
         ImGui::TextColored(
             ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
-            "Bond UI is not connected to AtomsTemplate."
+            "Bond UI is not connected to AtomsSceneRuntime."
         );
         return;
     }

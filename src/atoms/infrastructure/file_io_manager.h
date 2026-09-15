@@ -4,11 +4,11 @@
  *
  * @details FileIOManager는 FileLoader의 format별 parser 호출을 받아 XSF, POSCAR/CONTCAR,
  * CIF, MOL, FDF 구조 파일을 공통 ParseResult로 정규화하고, XSF DATAGRID_3D block은
- * Grid3DParseResult로 변환한다. 구조 결과는 AtomsTemplate의 atom/cell 생성 경로로 전달되고,
+ * Grid3DParseResult로 변환한다. 구조 결과는 AtomsSceneRuntime의 atom/cell 생성 경로로 전달되고,
  * grid 결과는 FileLoader/ChargeDensityUI가 mesh와 charge density entry로 적용한다.
  *
  * @warning 새 파일 포맷이나 grid 좌표 convention을 추가하면 FileLoader의 routing/apply callback,
- * AtomsTemplate 적용 함수, ChargeDensityUI grid entry 생성 경로를 함께 확인해야 한다.
+ * AtomsSceneRuntime 적용 함수, ChargeDensityUI grid entry 생성 경로를 함께 확인해야 한다.
  */
 #pragma once
 
@@ -22,18 +22,18 @@
 #include <string>
 #include <vector>
 
-class AtomsTemplate;
+class AtomsSceneRuntime;
 
 namespace atoms {
 namespace infrastructure {
 
 /**
- * @brief 구조 파일 parser 결과를 AtomsTemplate가 소비할 수 있는 공통 형태로 정규화하는 manager.
+ * @brief 구조 파일 parser 결과를 AtomsSceneRuntime가 소비할 수 있는 공통 형태로 정규화하는 manager.
  *
  * @details 이 클래스는 파일 선택, background thread 생성, viewer actor 등록을 담당하지 않는다.
  * FileLoader가 선택한 파일 경로를 넘기면, FileIOManager는 format별 세부 문법을 읽어 cell vector와
  * Cartesian atom 목록 또는 volumetric grid 묶음을 반환한다. 일부 legacy helper는 ParseResult를
- * 곧바로 AtomsTemplate에 적용하는 초기화 경로도 제공한다.
+ * 곧바로 AtomsSceneRuntime에 적용하는 초기화 경로도 제공한다.
  *
  * @note CHGCAR처럼 구조와 field가 함께 있는 포맷은 ChgcarParser가 별도로 담당한다.
  */
@@ -61,7 +61,7 @@ public:
      * @brief XSF/POSCAR/CIF/MOL/FDF 구조 import가 공유하는 parser 결과.
      *
      * @details cellVectors는 parser가 명시 cell을 찾지 못하는 포맷에서 identity로 시작한다.
-     * atoms는 AtomsTemplate가 그대로 atom sphere 생성에 사용할 Cartesian 좌표 목록이다.
+     * atoms는 AtomsSceneRuntime가 그대로 atom sphere 생성에 사용할 Cartesian 좌표 목록이다.
      */
     struct ParseResult {
         bool success; ///< true이면 cellVectors와 atoms를 적용할 수 있다.
@@ -137,9 +137,9 @@ public:
     /**
      * @brief FileIOManager를 생성한다.
      *
-     * @param[in] parent legacy initializeStructure* helper에서 사용할 AtomsTemplate 포인터.
+     * @param[in] parent legacy initializeStructure* helper에서 사용할 AtomsSceneRuntime 포인터.
      */
-    explicit FileIOManager(::AtomsTemplate* parent);
+    explicit FileIOManager(::AtomsSceneRuntime* parent);
 
     /**
      * @brief FileIOManager 수명 종료 로그를 남긴다.
@@ -182,10 +182,10 @@ public:
     Grid3DParseResult load3DGridXSFFile(const std::string& filePath);
 
     /**
-     * @brief XSF 파일을 읽고 결과를 즉시 AtomsTemplate 구조 상태에 적용한다.
+     * @brief XSF 파일을 읽고 결과를 즉시 AtomsSceneRuntime 구조 상태에 적용한다.
      *
      * @param[in] filePath 읽을 XSF 파일 경로.
-     * @param[in] parent 적용 대상 AtomsTemplate.
+     * @param[in] parent 적용 대상 AtomsSceneRuntime.
      * @param[out] errorMessage 실패 시 원인 메시지.
      * @param[out] outNewAtomIds 생성된 atom id 목록을 받을 선택 포인터.
      * @return 적용 성공 여부.
@@ -194,16 +194,16 @@ public:
      */
     bool initializeStructureFromXSF(
         const std::string& filePath,
-        ::AtomsTemplate* parent,
+        ::AtomsSceneRuntime* parent,
         std::string& errorMessage,
         std::vector<uint32_t>* outNewAtomIds = nullptr);
 
     /**
-     * @brief 이미 정규화된 cell/atom 데이터를 AtomsTemplate domain/render 상태에 적용한다.
+     * @brief 이미 정규화된 cell/atom 데이터를 AtomsSceneRuntime domain/render 상태에 적용한다.
      *
      * @param[in] cellVectors 적용할 real-space cell vector.
      * @param[in] atomsData 생성할 atom 목록.
-     * @param[in] parent 적용 대상 AtomsTemplate.
+     * @param[in] parent 적용 대상 AtomsSceneRuntime.
      * @param[out] errorMessage 실패 시 원인 메시지.
      * @param[out] outNewAtomIds 생성된 atom id 목록을 받을 선택 포인터.
      * @return 적용 성공 여부.
@@ -213,7 +213,7 @@ public:
     bool initializeStructure(
         const float cellVectors[3][3],
         const std::vector<AtomData>& atomsData,
-        ::AtomsTemplate* parent,
+        ::AtomsSceneRuntime* parent,
         std::string& errorMessage,
         std::vector<uint32_t>* outNewAtomIds = nullptr);
 
@@ -253,7 +253,7 @@ public:
 private:
     /// @name Apply target and progress state
     /// @{
-    ::AtomsTemplate* m_parent; ///< legacy initializeStructure* helper의 기본 parent. 소유하지 않는다.
+    ::AtomsSceneRuntime* m_parent; ///< legacy initializeStructure* helper의 기본 parent. 소유하지 않는다.
     std::function<void(float)> m_progressCallback; ///< 긴 parser가 FileLoader/App에 progress를 보고하는 callback.
     float m_lastProgress { -1.0f }; ///< 마지막으로 callback에 보낸 progress 값.
     std::chrono::steady_clock::time_point m_lastProgressTime { }; ///< progress throttle 기준 시각.

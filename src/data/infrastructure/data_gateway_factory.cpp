@@ -4,12 +4,12 @@
  */
 #include "../application/data_gateway_factory.h"
 
-#include "legacy_atoms_template_data_gateway.h"
+#include "atoms_scene_data_gateway.h"
 
 namespace data::application {
 
 DataAtomsGateway& DefaultDataAtomsGateway() {
-    static data::infrastructure::LegacyAtomsTemplateDataGateway gateway;
+    static data::infrastructure::AtomsSceneDataGateway gateway;
     return gateway;
 }
 

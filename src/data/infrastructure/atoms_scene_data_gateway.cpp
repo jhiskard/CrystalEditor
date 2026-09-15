@@ -1,0 +1,319 @@
+/**
+ * @file atoms_scene_data_gateway.cpp
+ * @brief Data feature legacy AtomsSceneRuntime adapter 구현.
+ */
+#include "atoms_scene_data_gateway.h"
+
+#include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/ui/charge_density_ui.h"
+
+#include <utility>
+
+namespace data::infrastructure {
+namespace {
+
+AtomsSceneRuntime::DataMenuRequest ToLegacyRequest(data::domain::DataMenuRequest request) {
+    using data::domain::DataMenuRequest;
+    switch (request) {
+    case DataMenuRequest::Isosurface:
+        return AtomsSceneRuntime::DataMenuRequest::Isosurface;
+    case DataMenuRequest::Surface:
+        return AtomsSceneRuntime::DataMenuRequest::Surface;
+    case DataMenuRequest::Volumetric:
+        return AtomsSceneRuntime::DataMenuRequest::Volumetric;
+    case DataMenuRequest::Plane:
+        return AtomsSceneRuntime::DataMenuRequest::Plane;
+    case DataMenuRequest::MagnetizationArrow:
+        return AtomsSceneRuntime::DataMenuRequest::MagnetizationArrow;
+    }
+    return AtomsSceneRuntime::DataMenuRequest::Isosurface;
+}
+
+data::domain::GridVisibilityEntry ToDomainGridEntry(
+    const atoms::ui::ChargeDensityUI::SimpleGridEntry& entry) {
+    return {entry.name, entry.visible};
+}
+
+data::domain::GridVisibilityEntry ToDomainGridEntry(
+    const atoms::ui::ChargeDensityUI::SliceGridEntry& entry) {
+    return {entry.name, entry.visible};
+}
+
+data::domain::MagnetizationArrowEntry ToDomainArrowEntry(
+    const atoms::ui::ChargeDensityUI::MagnetizationArrowEntry& entry) {
+    data::domain::MagnetizationArrowEntry result;
+    result.atomId = entry.atomId;
+    result.element = entry.element;
+    result.label = entry.label;
+    result.visible = entry.visible;
+    result.isSurrounding = entry.isSurrounding;
+    result.originalAtomId = entry.originalAtomId;
+    return result;
+}
+
+data::domain::MagnetizationArrowTreeEntry ToDomainArrowTreeEntry(
+    const atoms::ui::ChargeDensityUI::MagnetizationArrowTreeEntry& entry) {
+    data::domain::MagnetizationArrowTreeEntry result;
+    result.original = ToDomainArrowEntry(entry.original);
+    result.hasOriginalArrow = entry.hasOriginalArrow;
+    result.surrounding.reserve(entry.surrounding.size());
+    for (const auto& surrounding : entry.surrounding) {
+        result.surrounding.push_back(ToDomainArrowEntry(surrounding));
+    }
+    return result;
+}
+
+} // namespace
+
+AtomsSceneDataGateway::AtomsSceneDataGateway(AtomsSceneRuntime* atomsSceneRuntime)
+    : m_atomsSceneRuntime(atomsSceneRuntime) {
+}
+
+AtomsSceneRuntime& AtomsSceneDataGateway::atomsSceneRuntime() const {
+    return m_atomsSceneRuntime ? *m_atomsSceneRuntime : AtomsSceneRuntime::Instance();
+}
+
+void AtomsSceneDataGateway::RequestDataMenu(data::domain::DataMenuRequest request) {
+    atomsSceneRuntime().RequestDataMenu(ToLegacyRequest(request));
+}
+
+void AtomsSceneDataGateway::RenderChargeDensityViewerWindow(bool* openWindow) {
+    atomsSceneRuntime().RenderChargeDensityViewerWindow(openWindow);
+}
+
+void AtomsSceneDataGateway::RenderSliceViewerWindow(bool* openWindow) {
+    atomsSceneRuntime().RenderSliceViewerWindow(openWindow);
+}
+
+void AtomsSceneDataGateway::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+    atomsSceneRuntime().RenderMagnetizationArrowViewerWindow(openWindow);
+}
+
+void AtomsSceneDataGateway::SetStructureContext(int32_t structureId) {
+    AtomsSceneRuntime& owner = atomsSceneRuntime();
+    owner.SetCurrentStructureId(structureId);
+    owner.SetChargeDensityStructureId(structureId);
+}
+
+bool AtomsSceneDataGateway::HasChargeDensity() const {
+    return atomsSceneRuntime().HasChargeDensity();
+}
+
+bool AtomsSceneDataGateway::HasChargeDensityForStructure(int32_t structureId) const {
+    AtomsSceneRuntime& owner = atomsSceneRuntime();
+    return owner.HasChargeDensity() && owner.GetChargeDensityStructureId() == structureId;
+}
+
+bool AtomsSceneDataGateway::IsSimpleViewActive() const {
+    return atomsSceneRuntime().IsChargeDensitySimpleViewActive();
+}
+
+int32_t AtomsSceneDataGateway::GetChargeDensityStructureId() const {
+    return atomsSceneRuntime().GetChargeDensityStructureId();
+}
+
+bool AtomsSceneDataGateway::IsChargeDensityVisible() const {
+    return atomsSceneRuntime().IsChargeDensityVisible();
+}
+
+void AtomsSceneDataGateway::SetChargeDensityVisible(bool visible) {
+    atomsSceneRuntime().SetChargeDensityVisible(visible);
+}
+
+void AtomsSceneDataGateway::SyncViewTypeState() {
+    atomsSceneRuntime().SyncChargeDensityViewTypeState();
+}
+
+bool AtomsSceneDataGateway::IsAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+    return atomsSceneRuntime().IsChargeDensityAdvancedGridVisible(meshId, volumeMode);
+}
+
+void AtomsSceneDataGateway::SetAdvancedGridVisible(
+    int32_t meshId,
+    bool volumeMode,
+    bool visible) {
+    atomsSceneRuntime().SetChargeDensityAdvancedGridVisible(meshId, volumeMode, visible);
+}
+
+void AtomsSceneDataGateway::SetAllAdvancedGridVisible(
+    int32_t structureId,
+    bool volumeMode,
+    bool visible) {
+    atomsSceneRuntime().SetAllChargeDensityAdvancedGridVisible(structureId, volumeMode, visible);
+}
+
+void AtomsSceneDataGateway::HideGridDataForStructure(int32_t structureId) {
+    atomsSceneRuntime().HideChargeDensityGridDataForStructure(structureId);
+}
+
+std::vector<data::domain::GridVisibilityEntry>
+AtomsSceneDataGateway::GetSimpleGridEntries() const {
+    std::vector<data::domain::GridVisibilityEntry> result;
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    if (!chargeDensityUI) {
+        return result;
+    }
+    const auto entries = chargeDensityUI->getSimpleGridEntries();
+    result.reserve(entries.size());
+    for (const auto& entry : entries) {
+        result.push_back(ToDomainGridEntry(entry));
+    }
+    return result;
+}
+
+std::vector<data::domain::GridVisibilityEntry>
+AtomsSceneDataGateway::GetSliceGridEntries() const {
+    std::vector<data::domain::GridVisibilityEntry> result;
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    if (!chargeDensityUI) {
+        return result;
+    }
+    const auto entries = chargeDensityUI->getSliceGridEntries();
+    result.reserve(entries.size());
+    for (const auto& entry : entries) {
+        result.push_back(ToDomainGridEntry(entry));
+    }
+    return result;
+}
+
+bool AtomsSceneDataGateway::SetSimpleGridVisible(
+    const std::string& gridName,
+    bool visible) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->setSimpleGridVisible(gridName, visible);
+}
+
+bool AtomsSceneDataGateway::SetSliceGridVisible(
+    const std::string& gridName,
+    bool visible) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->setSliceGridVisible(gridName, visible);
+}
+
+void AtomsSceneDataGateway::SetAllSimpleGridVisible(bool visible) {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->setAllSimpleGridVisible(visible);
+    }
+}
+
+void AtomsSceneDataGateway::SetAllSliceGridVisible(bool visible) {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->setAllSliceGridVisible(visible);
+    }
+}
+
+bool AtomsSceneDataGateway::IsSliceVisible() const {
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->isSliceVisible();
+}
+
+bool AtomsSceneDataGateway::ActivateIsosurfaceGridByName(const std::string& gridName) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->activateIsosurfaceGridByName(gridName);
+}
+
+bool AtomsSceneDataGateway::ActivateSliceGridByName(const std::string& gridName) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->activateSliceGridByName(gridName);
+}
+
+bool AtomsSceneDataGateway::HasMagnetizationArrowData() const {
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->hasMagnetizationArrowData();
+}
+
+void AtomsSceneDataGateway::SetMagnetizationArrowGroupVisible(bool visible) {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->setMagnetizationArrowGroupVisible(visible);
+    }
+}
+
+bool AtomsSceneDataGateway::SetMagnetizationArrowEntriesVisible(
+    const std::vector<uint32_t>& atomIds,
+    bool visible) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->setMagnetizationArrowEntriesVisible(atomIds, visible);
+}
+
+bool AtomsSceneDataGateway::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+    auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    return chargeDensityUI && chargeDensityUI->setMagnetizationArrowEntryVisible(atomId, visible);
+}
+
+std::vector<data::domain::MagnetizationArrowEntry>
+AtomsSceneDataGateway::GetMagnetizationArrowEntries() const {
+    std::vector<data::domain::MagnetizationArrowEntry> result;
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    if (!chargeDensityUI) {
+        return result;
+    }
+    const auto entries = chargeDensityUI->getMagnetizationArrowEntries();
+    result.reserve(entries.size());
+    for (const auto& entry : entries) {
+        result.push_back(ToDomainArrowEntry(entry));
+    }
+    return result;
+}
+
+std::vector<data::domain::MagnetizationArrowElementGroupEntry>
+AtomsSceneDataGateway::GetMagnetizationArrowElementGroups() const {
+    std::vector<data::domain::MagnetizationArrowElementGroupEntry> result;
+    const auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI();
+    if (!chargeDensityUI) {
+        return result;
+    }
+    const auto groups = chargeDensityUI->getMagnetizationArrowElementGroups();
+    result.reserve(groups.size());
+    for (const auto& group : groups) {
+        data::domain::MagnetizationArrowElementGroupEntry converted;
+        converted.element = group.element;
+        converted.atoms.reserve(group.atoms.size());
+        for (const auto& atomEntry : group.atoms) {
+            converted.atoms.push_back(ToDomainArrowTreeEntry(atomEntry));
+        }
+        result.push_back(std::move(converted));
+    }
+    return result;
+}
+
+data::domain::SimpleChargeDensityToolbarState
+AtomsSceneDataGateway::GetSimpleToolbarState() const {
+    data::domain::SimpleChargeDensityToolbarState state;
+    AtomsSceneRuntime& owner = atomsSceneRuntime();
+    state.available = owner.HasChargeDensity() && owner.IsChargeDensitySimpleViewActive();
+    const auto* chargeDensityUI = owner.chargeDensityUI();
+    if (!state.available || !chargeDensityUI || !chargeDensityUI->hasData()) {
+        state.available = false;
+        return state;
+    }
+
+    state.playing = chargeDensityUI->isPlaying();
+    state.levelPercent = chargeDensityUI->getLevelPercent();
+    return state;
+}
+
+void AtomsSceneDataGateway::UpdateSimpleAnimation() {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->updateAnimation();
+    }
+}
+
+void AtomsSceneDataGateway::StartSimpleAnimation(float durationSeconds) {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->startAnimation(durationSeconds);
+    }
+}
+
+void AtomsSceneDataGateway::StopSimpleAnimation() {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->stopAnimation();
+    }
+}
+
+void AtomsSceneDataGateway::SetSimpleLevelPercent(float percent, bool stopAnimation) {
+    if (auto* chargeDensityUI = atomsSceneRuntime().chargeDensityUI()) {
+        chargeDensityUI->setLevelPercent(percent, stopAnimation);
+    }
+}
+
+} // namespace data::infrastructure

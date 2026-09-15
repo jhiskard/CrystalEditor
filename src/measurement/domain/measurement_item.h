@@ -15,7 +15,7 @@ namespace measurement::domain {
  * @brief ModelTree와 measurement list UI에 전달하는 measurement 요약 정보.
  */
 struct MeasurementListItem {
-    uint32_t id = 0; ///< measurement id. AtomsTemplate 생명주기 동안 증가한다.
+    uint32_t id = 0; ///< measurement id. AtomsSceneRuntime 생명주기 동안 증가한다.
     MeasurementType type = MeasurementType::Distance; ///< 삭제/표시 분기에 사용할 measurement 종류.
     std::string displayName; ///< UI에 표시할 atom label 기반 이름.
     bool visible = true; ///< 사용자가 선택한 표시 상태.

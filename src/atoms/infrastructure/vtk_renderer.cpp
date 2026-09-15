@@ -1,8 +1,8 @@
-﻿/**
+/**
  * @file atoms/infrastructure/vtk_renderer.cpp
  * @brief 원자, 결합, 유닛 셀 domain data를 VTK actor로 변환해 VtkViewer에 등록한다.
  *
- * @details 이 파일은 AtomsTemplate에서 분리된 VTK rendering infrastructure 구현부다. 원자/결합 group은
+ * @details 이 파일은 AtomsSceneRuntime에서 분리된 VTK rendering infrastructure 구현부다. 원자/결합 group은
  * vtkAppendPolyData 기반 pipeline으로 갱신하고, 유닛 셀은 actor 목록을 보관하면서 clear와
  * visibility 제어를 수행한다. 실제 scene 등록/제거는 VtkViewer::Instance() 호출을 통해 이루어진다.
  *

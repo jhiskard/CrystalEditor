@@ -4,7 +4,7 @@
  *
  * @details CrystalStructureGenerator는 BravaisLatticeUI에서 선택한 lattice type과
  * BravaisParameters를 cell matrix와 기본 fractional atom position으로 변환한다. 실제 unit cell actor
- * 생성과 atom 등록은 AtomsTemplate이 담당하며, 이 파일은 결정학 metadata와 수학 변환만 제공한다.
+ * 생성과 atom 등록은 AtomsSceneRuntime이 담당하며, 이 파일은 결정학 metadata와 수학 변환만 제공한다.
  *
  * @warning BravaisLatticeType의 값 순서는 BravaisLatticeUI의 parameter 배열 index와 직접 연결된다.
  * type을 추가하거나 순서를 바꾸면 CrystalSystemMapper, BravaisLatticeUI, special point/default path
@@ -93,7 +93,7 @@ public:
      * @return fractional atom position 목록.
      *
      * @details 현재 구현은 centered lattice도 primitive vector로 변환하므로 원점 하나만 반환한다.
-     * conventional cell 원자 basis를 표시하려면 이 정책과 AtomsTemplate::setBravaisLattice() 흐름을
+     * conventional cell 원자 basis를 표시하려면 이 정책과 AtomsSceneRuntime::setBravaisLattice() 흐름을
      * 함께 바꿔야 한다.
      */
     static std::vector<std::array<float, 3>> generateAtomPositions(

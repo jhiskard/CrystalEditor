@@ -45,7 +45,7 @@ DECLARE_PTR(Mesh)
  * volume rendering이 가능한 vtkImageData/vtkRectilinearGrid 입력은 vtkSmartVolumeMapper,
  * vtkVolumeProperty, vtkVolume로 별도 pipeline을 구성한다.
  *
- * @note 파일 parsing, tree 계층 관리, ImGui detail table 렌더링은 각각 FileLoader/AtomsTemplate,
+ * @note 파일 parsing, tree 계층 관리, ImGui detail table 렌더링은 각각 FileLoader/AtomsSceneRuntime,
  * MeshManager, MeshDetail에 위임한다.
  * @warning Mesh 소멸자는 VtkViewer singleton에서 actor와 volume을 제거한다. MeshManager 삭제 순서와
  * VtkViewer 수명, MeshGroup actor 제거 정책을 함께 점검해야 한다.

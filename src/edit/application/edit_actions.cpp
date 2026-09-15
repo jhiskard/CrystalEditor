@@ -69,13 +69,13 @@ void EditActions::RenderCellInformationWindow(bool* openWindow) {
     EditWindowController::RenderCellInformation(gateway, openWindow);
 }
 
-edit::domain::EditResult EditActions::ApplyAtomChanges(AtomsTemplate* atomsTemplate) {
-    auto gateway = MakeEditAtomsGateway(atomsTemplate);
+edit::domain::EditResult EditActions::ApplyAtomChanges(AtomsSceneRuntime* atomsSceneRuntime) {
+    auto gateway = MakeEditAtomsGateway(atomsSceneRuntime);
     return AtomEditService::Apply(*gateway);
 }
 
-edit::domain::EditResult EditActions::ApplyCellChanges(AtomsTemplate* atomsTemplate) {
-    auto gateway = MakeEditAtomsGateway(atomsTemplate);
+edit::domain::EditResult EditActions::ApplyCellChanges(AtomsSceneRuntime* atomsSceneRuntime) {
+    auto gateway = MakeEditAtomsGateway(atomsSceneRuntime);
     return CellEditService::Apply(*gateway);
 }
 

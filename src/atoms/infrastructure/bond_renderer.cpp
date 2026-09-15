@@ -9,7 +9,7 @@
 #include "bond_renderer.h"
 
 #include "vtk_renderer.h"
-#include "../domain/bond_manager.h"
+#include "atoms/infrastructure/bond_manager.h"
 
 namespace atoms {
 namespace infrastructure {

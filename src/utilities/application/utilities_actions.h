@@ -17,7 +17,7 @@ namespace utilities::application {
 /**
  * @brief Utilities menu, window, BZ mode action facade.
  *
- * @details Phase 9 책임 분리: App/Menu/Toolbar/BZ UI는 legacy AtomsTemplate section,
+ * @details Phase 9 책임 분리: App/Menu/Toolbar/BZ UI는 legacy AtomsSceneRuntime section,
  * BZ controller, renderer concrete API를 직접 호출하지 않고 이 facade만 사용한다.
  */
 class UtilitiesActions {

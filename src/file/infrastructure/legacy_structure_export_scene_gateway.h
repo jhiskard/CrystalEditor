@@ -9,7 +9,7 @@
 namespace file::infrastructure {
 
 /**
- * @brief 현재 AtomsTemplate/atoms domain 상태를 export snapshot으로 복사하는 adapter.
+ * @brief 현재 AtomsSceneRuntime/atoms domain 상태를 export snapshot으로 복사하는 adapter.
  */
 class LegacyStructureExportSceneGateway final
     : public file::application::StructureExportSceneGateway {

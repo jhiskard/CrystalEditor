@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file vtk_viewer_runtime_adapter.cpp
  * @brief VtkViewer singleton의 VTK/WebGL framebuffer, ImGui Viewer window, camera/input 처리를 구현한다.
  *
@@ -9,7 +9,7 @@
  */
 #include "vtk_viewer_runtime_adapter.h"
 #include "ui/app_shell/app_runtime.h"
-#include "atoms/domain/cell_manager.h"
+#include "atoms/infrastructure/cell_manager.h"
 #include "ui/fonts/font_manager.h"
 #include "ui/viewer/toolbar.h"
 #include "ui/viewer/viewer_window.h"
@@ -47,7 +47,7 @@
 #include <vtkCameraOrientationRepresentation.h>
 #include <vtkCamera.h>
 #include <vtkCommand.h>
-#include "atoms/atoms_template.h"
+#include "atoms/infrastructure/atoms_scene_runtime.h"
 
 namespace {
 constexpr int kInteractionSampleDistanceIndex = 5;
@@ -1322,7 +1322,7 @@ void VtkViewer::processEvents() {
     static bool leftPressForwardedToInteractor = false;
     static bool pendingFeaturePick = false;
     bool requestRender = false;
-    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
     const bool featurePickModeActive =
         viewer::application::ViewerInputDispatcher::IsFeaturePickModeActive();
     const bool featureDragSelectionEnabled =
@@ -1440,7 +1440,7 @@ void VtkViewer::processEvents() {
                             m_Height,
                             m_Renderer.GetPointer()));
                 } else {
-                    atomsTemplate.HandleDragSelectionInScreenRect(
+                    atomsSceneRuntime.HandleDragSelectionInScreenRect(
                         dragX0,
                         dragY0,
                         dragX1,
@@ -1468,12 +1468,12 @@ void VtkViewer::processEvents() {
                         vtkActor* pickedActor = m_Picker->GetActor();
                         double* pickPos = m_Picker->GetPickPosition();
                         if (m_DragSelection.sameElementSelectAtStart) {
-                            atomsTemplate.SelectSameElementAtomsByPicker(pickedActor, pickPos);
+                            atomsSceneRuntime.SelectSameElementAtomsByPicker(pickedActor, pickPos);
                         } else {
-                            atomsTemplate.SelectAtomByPicker(pickedActor, pickPos);
+                            atomsSceneRuntime.SelectAtomByPicker(pickedActor, pickPos);
                         }
                     } else {
-                        atomsTemplate.ClearCreatedAtomSelection();
+                        atomsSceneRuntime.ClearCreatedAtomSelection();
                     }
                 }
             }
@@ -1496,7 +1496,7 @@ void VtkViewer::processEvents() {
                 int pickX = static_cast<int>(relX);
                 int pickY = static_cast<int>(m_Height - relY);
                 if (!m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
-                    atomsTemplate.ClearCreatedAtomSelection();
+                    atomsSceneRuntime.ClearCreatedAtomSelection();
                 }
             }
         }
@@ -1856,7 +1856,7 @@ void VtkViewer::Render(bool* openWindow) {
     if (!m_RenderPaused) {
         processEvents();
 
-        const bool nodeInfoEnabled = AtomsTemplate::Instance().IsNodeInfoEnabled();
+        const bool nodeInfoEnabled = AtomsSceneRuntime::Instance().IsNodeInfoEnabled();
         const bool isDragging = io.MouseDown[ImGuiMouseButton_Left] ||
             io.MouseDown[ImGuiMouseButton_Right] ||
             io.MouseDown[ImGuiMouseButton_Middle];
@@ -1890,9 +1890,9 @@ void VtkViewer::Render(bool* openWindow) {
                 if (m_Picker->Pick(pickX, pickY, 0, m_Renderer)) {
                     vtkActor* pickedActor = m_Picker->GetActor();
                     double* pickPos = m_Picker->GetPickPosition();
-                    AtomsTemplate::Instance().UpdateHoveredAtomByPicker(pickedActor, pickPos);
+                    AtomsSceneRuntime::Instance().UpdateHoveredAtomByPicker(pickedActor, pickPos);
                 } else {
-                    AtomsTemplate::Instance().ClearHover();
+                    AtomsSceneRuntime::Instance().ClearHover();
                 }
                 lastHoverPickX = pickX;
                 lastHoverPickY = pickY;
@@ -1900,10 +1900,10 @@ void VtkViewer::Render(bool* openWindow) {
                 hasLastHoverPickPos = true;
             }
         } else {
-            AtomsTemplate::Instance().ClearHover();
+            AtomsSceneRuntime::Instance().ClearHover();
         }
     } else {
-        AtomsTemplate::Instance().ClearHover();
+        AtomsSceneRuntime::Instance().ClearHover();
     }
 
     renderDragSelectionOverlay(windowPos, viewportPos);
@@ -1919,7 +1919,7 @@ void VtkViewer::Render(bool* openWindow) {
     ui::viewer::EndViewerWindow();
     
     // ========== 툴팁 렌더링 (윈도우 외부에서) ==========
-    AtomsTemplate::Instance().RenderAtomTooltip(tooltipMouseX, tooltipMouseY);
+    AtomsSceneRuntime::Instance().RenderAtomTooltip(tooltipMouseX, tooltipMouseY);
 }
 
 void VtkViewer::SetRenderPaused(bool paused) {

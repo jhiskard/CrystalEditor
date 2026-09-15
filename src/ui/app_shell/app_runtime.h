@@ -20,7 +20,7 @@
  * @brief CrystalViewer의 ImGui UI 흐름을 총괄하는 singleton 오케스트레이터.
  *
  * @details main.cpp에서 초기화된 뒤 매 프레임 Render()를 통해 DockSpace/Menu를 구성하고,
- * WindowState flag에 따라 VtkViewer, ModelTree, MeshDetail, AtomsTemplate, FileLoader로
+ * WindowState flag에 따라 VtkViewer, ModelTree, MeshDetail, AtomsSceneRuntime, FileLoader로
  * 렌더링을 위임한다.
  *
  * @note 도메인 계산, 파일 파싱, VTK actor 생성은 App의 책임이 아니다.
@@ -144,7 +144,7 @@ public:
      * @brief App이 매 프레임 렌더링할 주요 window singleton을 초기화한다.
      *
      * @details VtkViewer, ModelTree, MeshDetail, MeshGroupDetail,
-     * FileLoader, AtomsTemplate singleton 생성을 보장한다.
+     * FileLoader, AtomsSceneRuntime singleton 생성을 보장한다.
      *
      * @pre ImGui context와 backend가 초기화되어 있어야 한다.
      */
@@ -166,7 +166,7 @@ public:
     /**
      * @brief WindowState flag에 따라 실제 ImGui window 렌더링을 각 모듈로 위임한다.
      *
-     * @details VtkViewer, ModelTree, AtomsTemplate, MeshDetail, MeshGroupDetail,
+     * @details VtkViewer, ModelTree, AtomsSceneRuntime, MeshDetail, MeshGroupDetail,
      * FileLoader popup 등을 호출하고 pending focus request를 처리한다.
      *
      * @note FileLoader에서 호출 가능하도록 public으로 열려 있다.
@@ -306,7 +306,7 @@ public:
      * @param[in] show 표시 여부.
      * @note 기존 외부 호출과의 호환성을 위한 wrapper이다.
      */
-    static void ShowAtomsTemplateWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
+    static void ShowAtomsSceneRuntimeWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
 
     /**
      * @brief 기본 floating layout preset 적용을 요청한다.
