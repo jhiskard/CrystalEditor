@@ -17,7 +17,8 @@
 #include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "atoms/infrastructure/file_io_manager.h"
 #include "atoms/infrastructure/atom_manager.h"
-#include "atoms/ui/charge_density_ui.h"
+#include "data/domain/grid_data_entry.h"
+#include "ui/data/charge_density_window.h"
 #include "file/application/structure_export_coordinator.h"
 #include "file/application/structure_import_coordinator.h"
 #include "file/infrastructure/host_import_bridge.h"
@@ -213,6 +214,22 @@ double normalizedGridSpacing(
         return 1.0 / static_cast<double>(safeDim - 1);
     }
     return 1.0 / static_cast<double>(safeDim);
+}
+
+data::domain::GridCoordinateConvention toDomainGridCoordinateConvention(
+    atoms::infrastructure::GridCoordinateConvention convention) {
+    using ParserConvention = atoms::infrastructure::GridCoordinateConvention;
+    using DomainConvention = data::domain::GridCoordinateConvention;
+
+    switch (convention) {
+    case ParserConvention::EndpointPoint:
+        return DomainConvention::EndpointPoint;
+    case ParserConvention::CellCentered:
+        return DomainConvention::CellCentered;
+    case ParserConvention::PeriodicPoint:
+    default:
+        return DomainConvention::PeriodicPoint;
+    }
 }
 
 /**
@@ -603,7 +620,7 @@ void FileLoader::OpenXSFFileBrowser() {
 }
 
 void FileLoader::OpenXSFGridFileBrowser() {
-    // DATAGRID_3D 전용 entry는 XSF 구조 import와 달리 grid mesh와 ChargeDensityUI entry 생성을
+    // DATAGRID_3D 전용 entry는 XSF 구조 import와 달리 grid mesh와 ChargeDensityWindow entry 생성을
     // 우선하는 ApplyXSFGridParseResult() 경로로 보낸다.
     file::infrastructure::OpenBrowserXsfGridFileDialog();
 }
@@ -1335,7 +1352,7 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
         AtomsSceneRuntime::Instance().SetLoadedFileName(fileNameOnly);
 
         MeshManager& meshManager = MeshManager::Instance();
-        std::vector<atoms::ui::ChargeDensityUI::GridDataEntry> gridEntries;
+        std::vector<data::domain::GridDataEntry> gridEntries;
         int gridIndex = 1;
         for (auto& gridSet : task->result.grids) {
             // high/medium/low grid 중 UI entry로 넘길 원본 값을 고른다. 고해상도 값이 비어 있으면
@@ -1402,13 +1419,13 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
                 applySuccess = false;
                 break;
             }
-            // Mesh tree의 surface/volume 품질 데이터와 ChargeDensityUI의 raw grid entry는 서로 다른
+            // Mesh tree의 surface/volume 품질 데이터와 ChargeDensityWindow의 raw grid entry는 서로 다른
             // 소비자를 갖기 때문에 둘 다 같은 import 단계에서 구성한다.
             mesh->SetVolumeQualityDataSets(highDataSet, mediumDataSet, lowDataSet,
                 highVolumeDataSet, mediumVolumeDataSet, lowVolumeDataSet);
             mesh->SetVolumeMeshVisibility(true);
             if (simpleSource && !simpleSource->values.empty()) {
-                atoms::ui::ChargeDensityUI::GridDataEntry entry;
+                data::domain::GridDataEntry entry;
                 entry.name = simpleSource->label;
                 entry.dims = { simpleSource->dims[0], simpleSource->dims[1], simpleSource->dims[2] };
                 entry.origin[0] = simpleSource->origin[0];
@@ -1419,17 +1436,18 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
                         entry.vectors[i][j] = simpleSource->vectors[i][j];
                     }
                 }
-                entry.coordinateConvention = simpleSource->coordinateConvention;
+                entry.coordinateConvention =
+                    toDomainGridCoordinateConvention(simpleSource->coordinateConvention);
                 entry.values = std::move(simpleSource->values);
                 gridEntries.push_back(std::move(entry));
             }
             ++gridIndex;
         }
 
-        // ChargeDensityUI에는 grid raw values를 넘기고, ModelTree advanced surface/volume visibility는
+        // ChargeDensityWindow에는 grid raw values를 넘기고, ModelTree advanced surface/volume visibility는
         // import 직후 모두 숨김으로 초기화한다.
         if (!gridEntries.empty()) {
-            if (auto* cdUI = AtomsSceneRuntime::Instance().chargeDensityUI()) {
+            if (auto* cdUI = AtomsSceneRuntime::Instance().chargeDensityWindow()) {
                 cdUI->setGridDataEntries(std::move(gridEntries));
             }
 

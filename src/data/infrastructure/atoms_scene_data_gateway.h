@@ -13,7 +13,7 @@ namespace data::infrastructure {
 /**
  * @brief Phase 8 Data feature와 AtomsSceneRuntime 사이의 compatibility gateway.
  *
- * @details legacy enum 변환, ChargeDensityUI pointer 접근, viewer window render wrapper 호출을
+ * @details legacy enum 변환, ChargeDensityWindow pointer 접근, viewer window render wrapper 호출을
  * 이 infrastructure 경계에 모아 App/ModelTree/Toolbar가 legacy concrete API를 직접 알지 않도록 한다.
  */
 class AtomsSceneDataGateway final : public data::application::DataAtomsGateway {

@@ -25,7 +25,7 @@ enum class GridCoordinateConvention {
 /**
  * @brief renderer/UI에 전달 가능한 scalar grid data.
  *
- * @details Phase 8에서는 legacy ChargeDensityUI::GridDataEntry와 호환되는 형태를
+ * @details Phase 8에서는 legacy charge density grid entry와 호환되는 형태를
  * domain boundary에도 둔다. 실제 대량 전달 경로는 회귀 위험을 줄이기 위해 legacy DTO를
  * 유지하며, 후속 Phase에서 이 타입으로 완전히 대체한다.
  */

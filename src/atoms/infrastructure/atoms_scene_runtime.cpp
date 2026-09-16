@@ -4,7 +4,7 @@
  *
  * @details App frame loop와 FileLoader, VtkViewer picking 경로에서 들어온 요청을 받아
  * atoms::domain 전역 atom/bond/cell 상태, VTKRenderer/BondRenderer actor, MeshManager grid Mesh,
- * ChargeDensityUI, measurement overlay session 상태를 함께 맞춘다. 헤더에는 API 계약을 두고,
+ * ChargeDensityWindow, measurement overlay session 상태를 함께 맞춘다. 헤더에는 API 계약을 두고,
  * 이 파일에는 CHGCAR dataset 변환, measurement geometry, structure 삭제/정리처럼 구현 순서가
  * 중요한 흐름을 블록 단위 주석으로 보강한다.
  */
@@ -49,7 +49,8 @@
 #include <vtkPointData.h>
 #include <vtkResampleToImage.h>
 
-#include "atoms/ui/charge_density_ui.h"
+#include "ui/data/charge_density_window.h"
+#include "data/domain/grid_data_entry.h"
 #include "atoms/infrastructure/chgcar_parser.h"
 
 
@@ -367,12 +368,12 @@ bool createChgcarDataSets(const atoms::infrastructure::ChgcarParser::ParseResult
 }
 
 /**
- * @brief ChargeDensityUI가 직접 읽는 GridDataEntry로 CHGCAR density를 복사한다.
+ * @brief ChargeDensityWindow가 직접 읽는 GridDataEntry로 CHGCAR density를 복사한다.
  */
-atoms::ui::ChargeDensityUI::GridDataEntry createChgcarGridDataEntry(
+data::domain::GridDataEntry createChgcarGridDataEntry(
     const atoms::infrastructure::ChgcarParser::ParseResult& result,
     const std::string& name) {
-    atoms::ui::ChargeDensityUI::GridDataEntry entry;
+    data::domain::GridDataEntry entry;
     entry.name = name;
     entry.dims = result.gridShape;
     for (int i = 0; i < 3; ++i) {
@@ -381,8 +382,7 @@ atoms::ui::ChargeDensityUI::GridDataEntry createChgcarGridDataEntry(
             entry.vectors[i][j] = result.lattice[i][j];
         }
     }
-    entry.coordinateConvention =
-        atoms::infrastructure::GridCoordinateConvention::PeriodicPoint;
+    entry.coordinateConvention = data::domain::GridCoordinateConvention::PeriodicPoint;
 
     const int nx = result.gridShape[0];
     const int ny = result.gridShape[1];
@@ -660,8 +660,8 @@ AtomsSceneRuntime::AtomsSceneRuntime()
     SPDLOG_DEBUG("AtomsSceneRuntime initialized with clean state");
 
     // 4) Charge density UI는 structure/grid state를 참조하므로 마지막에 준비한다.
-    m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
-    SPDLOG_DEBUG("AtomsSceneRuntime initialized with ChargeDensityUI");    
+    m_chargeDensityWindow = std::make_unique<ui::data::ChargeDensityWindow>(this);
+    SPDLOG_DEBUG("AtomsSceneRuntime initialized with ChargeDensityWindow");
 }
 
 AtomsSceneRuntime::~AtomsSceneRuntime() {
@@ -695,7 +695,7 @@ AtomsSceneRuntime::~AtomsSceneRuntime() {
         SPDLOG_INFO("AtomsSceneRuntime destructor completed successfully");
     
         // Existing teardown path keeps this reset for compatibility with previous lifecycle behavior.
-        m_chargeDensityUI = std::make_unique<atoms::ui::ChargeDensityUI>(this);
+        m_chargeDensityWindow = std::make_unique<ui::data::ChargeDensityWindow>(this);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Critical exception in AtomsSceneRuntime destructor: {}", e.what());
     }
@@ -737,11 +737,11 @@ void AtomsSceneRuntime::SetStructureVisible(bool visible) {
         vis = visible;
     }
     m_BondsVisible = visible;
-    if (m_chargeDensityUI && m_chargeDensityUI->hasData()) {
-        m_chargeDensityUI->setIsosurfaceVisible(visible);
+    if (m_chargeDensityWindow && m_chargeDensityWindow->hasData()) {
+        m_chargeDensityWindow->setIsosurfaceVisible(visible);
     }
-    if (m_chargeDensityUI && m_ChargeDensityStructureId >= 0) {
-        m_chargeDensityUI->setStructureVisible(visible);
+    if (m_chargeDensityWindow && m_ChargeDensityStructureId >= 0) {
+        m_chargeDensityWindow->setStructureVisible(visible);
     }
 
     refreshRenderedGroups();
@@ -754,8 +754,8 @@ void AtomsSceneRuntime::SetAtomGroupVisible(const std::string& symbol, bool visi
     if (m_vtkRenderer) {
         m_vtkRenderer->setAtomGroupVisible(symbol, visible);
     }
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->refreshMagnetizationArrowSamples();
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->refreshMagnetizationArrowSamples();
     }
     VtkViewer::Instance().RequestRender();
 }
@@ -1150,10 +1150,10 @@ void AtomsSceneRuntime::HideChargeDensityGridDataForStructure(int32_t structureI
         return;
     }
 
-    if (m_chargeDensityUI && m_ChargeDensityStructureId == structureId) {
-        m_chargeDensityUI->setAllSimpleGridVisible(false);
-        m_chargeDensityUI->setAllSliceGridVisible(false);
-        m_chargeDensityUI->setMagnetizationArrowVisible(false);
+    if (m_chargeDensityWindow && m_ChargeDensityStructureId == structureId) {
+        m_chargeDensityWindow->setAllSimpleGridVisible(false);
+        m_chargeDensityWindow->setAllSliceGridVisible(false);
+        m_chargeDensityWindow->setMagnetizationArrowVisible(false);
     }
     SetAllChargeDensityAdvancedGridVisible(structureId, false, false);
     SetAllChargeDensityAdvancedGridVisible(structureId, true, false);
@@ -1217,7 +1217,7 @@ void AtomsSceneRuntime::setCurrentStructureGridRenderMode(bool volumeMode) {
 }
 
 void AtomsSceneRuntime::syncChargeDensityUiToAdvancedMesh(int32_t meshId) {
-    if (!m_chargeDensityUI || meshId < 0) {
+    if (!m_chargeDensityWindow || meshId < 0) {
         return;
     }
 
@@ -1227,12 +1227,12 @@ void AtomsSceneRuntime::syncChargeDensityUiToAdvancedMesh(int32_t meshId) {
     }
 
     const std::string meshName = mesh->GetName();
-    m_chargeDensityUI->selectGridDataForInformationByName(meshName);
+    m_chargeDensityWindow->selectGridDataForInformationByName(meshName);
 
     const double* range = mesh->GetVolumeDataRange();
     const double dataMin = (range != nullptr) ? range[0] : 0.0;
     const double dataMax = (range != nullptr) ? range[1] : 1.0;
-    m_chargeDensityUI->syncSliceDisplayFromVolume(
+    m_chargeDensityWindow->syncSliceDisplayFromVolume(
         meshName,
         mesh->GetVolumeWindow(),
         mesh->GetVolumeLevel(),
@@ -1264,16 +1264,16 @@ void AtomsSceneRuntime::RequestDataMenu(DataMenuRequest request) {
     case DataMenuRequest::Plane:
         m_ChargeDensityViewType = ChargeDensityViewType::Advanced;
         applyChargeDensityViewType();
-        if (m_chargeDensityUI) {
-            m_chargeDensityUI->setSliceVisible(true);
+        if (m_chargeDensityWindow) {
+            m_chargeDensityWindow->setSliceVisible(true);
         }
         m_PendingAdvancedSection = PendingAdvancedSection::SliceViewer;
         break;
     case DataMenuRequest::MagnetizationArrow:
         m_ChargeDensityViewType = ChargeDensityViewType::Simple;
         applyChargeDensityViewType();
-        if (m_chargeDensityUI) {
-            m_chargeDensityUI->selectMagnetizationArrow();
+        if (m_chargeDensityWindow) {
+            m_chargeDensityWindow->selectMagnetizationArrow();
         }
         m_PendingAdvancedSection = PendingAdvancedSection::None;
         break;
@@ -1431,16 +1431,16 @@ void AtomsSceneRuntime::renderChargeDensityViewerContent() {
         m_PendingAdvancedSection = PendingAdvancedSection::None;
     }
 
-    // 2) Simple view는 ChargeDensityUI가 자체 grid/isosurface control을 모두 렌더링한다.
+    // 2) Simple view는 ChargeDensityWindow가 자체 grid/isosurface control을 모두 렌더링한다.
     applyChargeDensityViewType();
     ImGui::Spacing();
 
     if (m_ChargeDensityViewType == ChargeDensityViewType::Simple) {
         m_ActiveChargeDensityGridMeshId = -1;
-        if (m_chargeDensityUI) {
-            m_chargeDensityUI->renderDataInformation();
+        if (m_chargeDensityWindow) {
+            m_chargeDensityWindow->renderDataInformation();
             ImGui::Spacing();
-            m_chargeDensityUI->render();
+            m_chargeDensityWindow->render();
         }
         return;
     }
@@ -1476,8 +1476,8 @@ void AtomsSceneRuntime::renderChargeDensityViewerContent() {
 
     if (volumeMeshIds.empty()) {
         m_ActiveChargeDensityGridMeshId = -1;
-        if (m_chargeDensityUI) {
-            m_chargeDensityUI->renderDataInformation();
+        if (m_chargeDensityWindow) {
+            m_chargeDensityWindow->renderDataInformation();
             ImGui::Spacing();
         }
         ImGui::TextDisabled("No grid volume data loaded");
@@ -1519,10 +1519,10 @@ void AtomsSceneRuntime::renderChargeDensityViewerContent() {
     int32_t activeMeshId = volumeMeshIds[selectedIndex];
     m_ActiveChargeDensityGridMeshId = activeMeshId;
 
-    // 5) active mesh의 volume 설정을 ChargeDensityUI data panel과 MeshDetail control에 반영한다.
+    // 5) active mesh의 volume 설정을 ChargeDensityWindow data panel과 MeshDetail control에 반영한다.
     syncChargeDensityUiToAdvancedMesh(activeMeshId);
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->renderDataInformation();
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->renderDataInformation();
         ImGui::Spacing();
     }
 
@@ -1540,7 +1540,7 @@ void AtomsSceneRuntime::renderSliceViewerContent() {
         m_PendingAdvancedSection = PendingAdvancedSection::None;
     }
 
-    if (m_chargeDensityUI) {
+    if (m_chargeDensityWindow) {
         if (m_ActiveChargeDensityGridMeshId > 0) {
             const Mesh* activeMesh =
                 MeshManager::Instance().GetMeshById(m_ActiveChargeDensityGridMeshId);
@@ -1548,7 +1548,7 @@ void AtomsSceneRuntime::renderSliceViewerContent() {
                 const double* range = activeMesh->GetVolumeDataRange();
                 const double dataMin = (range != nullptr) ? range[0] : 0.0;
                 const double dataMax = (range != nullptr) ? range[1] : 1.0;
-                m_chargeDensityUI->syncSliceDisplayFromVolume(
+                m_chargeDensityWindow->syncSliceDisplayFromVolume(
                     activeMesh->GetName(),
                     activeMesh->GetVolumeWindow(),
                     activeMesh->GetVolumeLevel(),
@@ -1560,15 +1560,15 @@ void AtomsSceneRuntime::renderSliceViewerContent() {
                 m_ActiveChargeDensityGridMeshId = -1;
             }
         }
-        m_chargeDensityUI->renderSliceViewer();
+        m_chargeDensityWindow->renderSliceViewer();
     } else {
         ImGui::TextDisabled("No charge density data loaded");
     }
 }
 
 void AtomsSceneRuntime::renderMagnetizationArrowViewerContent() {
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->renderMagnetizationArrowViewer();
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->renderMagnetizationArrowViewer();
     } else {
         ImGui::TextDisabled("No magnetization arrow data");
     }
@@ -1769,14 +1769,14 @@ void AtomsSceneRuntime::RenderAdvancedView(bool* openAdvanced) {
         if (ImGui::CollapsingHeader("Charge Density Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
             applyChargeDensityViewType();
             ImGui::Spacing();
-            if (m_chargeDensityUI) {
-                m_chargeDensityUI->renderDataInformation();
+            if (m_chargeDensityWindow) {
+                m_chargeDensityWindow->renderDataInformation();
                 ImGui::Spacing();
             }
 
             if (m_ChargeDensityViewType == ChargeDensityViewType::Simple) {
-                if (m_chargeDensityUI) {
-                    m_chargeDensityUI->render();
+                if (m_chargeDensityWindow) {
+                    m_chargeDensityWindow->render();
                 }
             } else {
                 MeshManager& meshManager = MeshManager::Instance();
@@ -1856,8 +1856,8 @@ void AtomsSceneRuntime::RenderAdvancedView(bool* openAdvanced) {
             m_PendingAdvancedSection = PendingAdvancedSection::None;
         }
         if (ImGui::CollapsingHeader("2D Slice Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
-            if (m_chargeDensityUI) {
-                m_chargeDensityUI->renderSliceViewer();
+            if (m_chargeDensityWindow) {
+                m_chargeDensityWindow->renderSliceViewer();
             } else {
                 ImGui::TextDisabled("No charge density data loaded");
             }
@@ -1938,11 +1938,11 @@ void AtomsSceneRuntime::setGridChargeDensitySuppressed(bool suppressed) {
 }
 
 bool AtomsSceneRuntime::isChargeDensityGridDataVisibleForStructure(int32_t structureId) {
-    // 1) Simple/Slice view는 ChargeDensityUI 내부 grid visibility를 먼저 확인한다.
-    if (m_chargeDensityUI &&
+    // 1) Simple/Slice view는 ChargeDensityWindow 내부 grid visibility를 먼저 확인한다.
+    if (m_chargeDensityWindow &&
         (structureId < 0 || m_ChargeDensityStructureId == structureId)) {
-        if (m_chargeDensityUI->isAnySimpleGridVisible() ||
-            m_chargeDensityUI->isAnySliceGridVisible()) {
+        if (m_chargeDensityWindow->isAnySimpleGridVisible() ||
+            m_chargeDensityWindow->isAnySliceGridVisible()) {
             return true;
         }
     }
@@ -2001,12 +2001,12 @@ void AtomsSceneRuntime::setChargeDensityGridDataSuppressedForBZ(
     setChargeDensityVolumeSuppressed(suppressed);
     setGridChargeDensitySuppressed(suppressed);
 
-    if (m_chargeDensityUI &&
+    if (m_chargeDensityWindow &&
         (structureId < 0 || m_ChargeDensityStructureId == structureId)) {
         const bool structureVisible = structureId < 0
             ? m_StructureVisible
             : IsStructureVisible(structureId);
-        m_chargeDensityUI->setStructureVisible(suppressed ? false : structureVisible);
+        m_chargeDensityWindow->setStructureVisible(suppressed ? false : structureVisible);
     }
 }
 
@@ -5072,7 +5072,7 @@ bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::Chgcar
 
         MeshManager& meshManager = MeshManager::Instance();
         const int32_t parentId = m_CurrentStructureId >= 0 ? m_CurrentStructureId : 0;
-        std::vector<atoms::ui::ChargeDensityUI::GridDataEntry> gridEntries;
+        std::vector<data::domain::GridDataEntry> gridEntries;
         bool createdAnyGridMesh = false;
         std::string firstGridName;
 
@@ -5149,13 +5149,13 @@ bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::Chgcar
             return false;
         }
 
-        // 11) ChargeDensityUI를 첫 grid로 초기화하고 structure visibility와 연결한다.
-        if (m_chargeDensityUI) {
-            m_chargeDensityUI->setGridDataEntries(std::move(gridEntries));
+        // 11) ChargeDensityWindow를 첫 grid로 초기화하고 structure visibility와 연결한다.
+        if (m_chargeDensityWindow) {
+            m_chargeDensityWindow->setGridDataEntries(std::move(gridEntries));
             if (!firstGridName.empty() &&
-                (!m_chargeDensityUI->isLoadedFromGrid() ||
-                 m_chargeDensityUI->getLoadedDataName() != firstGridName)) {
-                if (!m_chargeDensityUI->selectSimpleGridByName(firstGridName)) {
+                (!m_chargeDensityWindow->isLoadedFromGrid() ||
+                 m_chargeDensityWindow->getLoadedDataName() != firstGridName)) {
+                if (!m_chargeDensityWindow->selectSimpleGridByName(firstGridName)) {
                     SPDLOG_ERROR("Failed to load CHGCAR grid data entry '{}'", firstGridName);
                     return false;
                 }
@@ -5163,7 +5163,7 @@ bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::Chgcar
 
             SetChargeDensityStructureId(m_CurrentStructureId);
             const bool structureVisible = IsStructureVisible(m_CurrentStructureId);
-            m_chargeDensityUI->setStructureVisible(structureVisible);
+            m_chargeDensityWindow->setStructureVisible(structureVisible);
         }
     }
 
@@ -5177,8 +5177,8 @@ bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::Chgcar
 
 void AtomsSceneRuntime::ClearChargeDensity() {
     // 1) UI 내부 simple/slice grid state를 먼저 비운다.
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->clear();
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->clear();
     }
     m_ActiveChargeDensityGridMeshId = -1;
 
@@ -5215,24 +5215,24 @@ void AtomsSceneRuntime::ClearChargeDensity() {
 }
 
 bool AtomsSceneRuntime::HasChargeDensity() const {
-    return m_chargeDensityUI && m_chargeDensityUI->hasData();
+    return m_chargeDensityWindow && m_chargeDensityWindow->hasData();
 }
 
 bool AtomsSceneRuntime::IsChargeDensityVisible() const {
-    if (!m_chargeDensityUI) return false;
-    return m_chargeDensityUI->isAnyIsosurfaceVisible();
+    if (!m_chargeDensityWindow) return false;
+    return m_chargeDensityWindow->isAnyIsosurfaceVisible();
 }
 
 void AtomsSceneRuntime::SetChargeDensityVisible(bool visible) {
-    if (m_chargeDensityUI) {
+    if (m_chargeDensityWindow) {
         if (visible) {
-            m_chargeDensityUI->setAllSimpleGridVisible(true);
-            m_chargeDensityUI->setIsosurfaceVisible(true);
-            m_chargeDensityUI->setMultipleIsosurfacesVisible(false);
+            m_chargeDensityWindow->setAllSimpleGridVisible(true);
+            m_chargeDensityWindow->setIsosurfaceVisible(true);
+            m_chargeDensityWindow->setMultipleIsosurfacesVisible(false);
         } else {
-            m_chargeDensityUI->setAllSimpleGridVisible(false);
-            m_chargeDensityUI->setIsosurfaceVisible(false);
-            m_chargeDensityUI->setMultipleIsosurfacesVisible(false);
+            m_chargeDensityWindow->setAllSimpleGridVisible(false);
+            m_chargeDensityWindow->setIsosurfaceVisible(false);
+            m_chargeDensityWindow->setMultipleIsosurfacesVisible(false);
         }
     }
 }
@@ -5251,8 +5251,8 @@ void AtomsSceneRuntime::SetChargeDensityStructureId(int32_t id) {
         return;
     }
     m_ChargeDensityStructureId = id;
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->setStructureVisible(IsStructureVisible(id));
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->setStructureVisible(IsStructureVisible(id));
     }
     applyChargeDensityViewType();
 }
@@ -5759,8 +5759,8 @@ void AtomsSceneRuntime::SetStructureVisible(int32_t id, bool visible) {
         }
         atoms::domain::setCellVisible(cellVisible);
     }
-    if (m_chargeDensityUI && m_ChargeDensityStructureId == id) {
-        m_chargeDensityUI->setStructureVisible(visible);
+    if (m_chargeDensityWindow && m_ChargeDensityStructureId == id) {
+        m_chargeDensityWindow->setStructureVisible(visible);
     }
     if (!visible) {
         ApplyChargeDensityAdvancedGridVisibilityForStructure(id);
@@ -5860,8 +5860,8 @@ void AtomsSceneRuntime::refreshRenderedGroups() {
     }
     syncPendingMeasurementPickOverlay();
     syncCreatedAtomSelectionVisuals();
-    if (m_chargeDensityUI) {
-        m_chargeDensityUI->refreshMagnetizationArrowSamples();
+    if (m_chargeDensityWindow) {
+        m_chargeDensityWindow->refreshMagnetizationArrowSamples();
     }
 }
 

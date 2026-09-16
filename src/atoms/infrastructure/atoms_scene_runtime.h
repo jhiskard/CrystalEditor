@@ -136,13 +136,12 @@ void removeAtomFromGroup(const std::string& symbol, uint32_t atomId);
 
 
 // Charge density UI/renderer는 pointer로만 보관하므로 여기서는 전방 선언한다.
-namespace atoms {
-namespace ui {
-class ChargeDensityUI;
+namespace ui::data {
+class ChargeDensityWindow;
 }
-namespace infrastructure {
+
+namespace atoms::infrastructure {
 class ChargeDensityRenderer;
-}
 }
 
 // ============================================================================
@@ -362,16 +361,16 @@ public:
      * @param[in] result ChgcarParser가 만든 parsing 결과.
      * @return 적용에 성공하면 true.
      *
-     * @post unit cell, createdAtoms, bond group, grid Mesh, ChargeDensityUI가 갱신된다.
+     * @post unit cell, createdAtoms, bond group, grid Mesh, ChargeDensityWindow가 갱신된다.
      * @warning 중간 실패 시 이미 생성된 atom/cell/grid 상태를 함께 확인해야 한다.
      */
     bool LoadChgcarParsedData(const atoms::infrastructure::ChgcarParser::ParseResult& result);
 
-    /// ChargeDensityUI 상태와 연결된 grid Mesh를 제거한다.
+    /// ChargeDensityWindow 상태와 연결된 grid Mesh를 제거한다.
     void ClearChargeDensity();
 
-    /// ChargeDensityUI pointer를 반환한다. 소유권은 AtomsSceneRuntime에 남는다.
-    atoms::ui::ChargeDensityUI* chargeDensityUI() { return m_chargeDensityUI.get(); }
+    /// ChargeDensityWindow pointer를 반환한다. 소유권은 AtomsSceneRuntime에 남는다.
+    ui::data::ChargeDensityWindow* chargeDensityWindow() { return m_chargeDensityWindow.get(); }
 
     // ========================================================================
     // Charge Density Visibility
@@ -1205,7 +1204,7 @@ private:
     // Phase 8 계약 보존: CHGCAR/XSF grid import, BZ suppression, slice preview cache의
     // 기존 동작을 유지하기 위해 Data state host는 AtomsSceneRuntime에 남긴다.
     // 상위 호출자는 data/application facade를 사용하고, 이 상태는 Phase 11에서 축소한다.
-    std::unique_ptr<atoms::ui::ChargeDensityUI> m_chargeDensityUI; ///< charge density/slice/magnetization UI 소유.
+    std::unique_ptr<ui::data::ChargeDensityWindow> m_chargeDensityWindow; ///< charge density/slice/magnetization UI 소유.
     enum class PendingBuilderSection {
         None = 0,
         BravaisLatticeTemplates = 1,
@@ -1305,7 +1304,7 @@ private:
     /// 현재 structure에 속한 grid Mesh의 render mode를 surface 또는 volume 기준으로 맞춘다.
     void setCurrentStructureGridRenderMode(bool volumeMode);
 
-    /// advanced Mesh 선택 상태를 ChargeDensityUI slice/data control에 동기화한다.
+    /// advanced Mesh 선택 상태를 ChargeDensityWindow slice/data control에 동기화한다.
     void syncChargeDensityUiToAdvancedMesh(int32_t meshId);
 
     /// charge density view type과 BZ suppression 상태를 반영한다.

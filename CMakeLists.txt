@@ -224,12 +224,16 @@ add_executable(${PROJECT_NAME}
   webassembly/src/data/infrastructure/atoms_scene_data_gateway.h
   webassembly/src/data/infrastructure/charge_density_renderer.cpp
   webassembly/src/data/infrastructure/charge_density_renderer.h
+  webassembly/src/data/infrastructure/slice_png_export_bridge.cpp
+  webassembly/src/data/infrastructure/slice_png_export_bridge.h
   webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
   webassembly/src/data/infrastructure/magnetization_arrow_renderer.h
   webassembly/src/ui/data/data_menu_mapper.cpp
   webassembly/src/ui/data/data_menu_mapper.h
   webassembly/src/ui/data/charge_density_toolbar_panel.cpp
   webassembly/src/ui/data/charge_density_toolbar_panel.h
+  webassembly/src/ui/data/charge_density_window.cpp
+  webassembly/src/ui/data/charge_density_window.h
   webassembly/src/mesh/application/mesh_volume_settings_gateway.h
   webassembly/src/mesh/application/volume_display_settings_service.cpp
   webassembly/src/mesh/application/volume_display_settings_service.h
@@ -365,7 +369,6 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/edit/cell_info_ui.cpp
   webassembly/src/ui/edit/cell_info_ui.h
   # Charge Density 관련 파일 추가
-  webassembly/src/atoms/ui/charge_density_ui.cpp
   webassembly/src/atoms/infrastructure/chgcar_parser.cpp
   webassembly/src/atoms/domain/charge_density.cpp
   # Charge Density 관련 파일 추가 v2 260617
