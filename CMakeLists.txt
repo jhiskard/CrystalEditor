@@ -153,6 +153,7 @@ add_executable(${PROJECT_NAME}
   webassembly/src/build/application/build_window_controller.h
   webassembly/src/build/application/build_actions.cpp
   webassembly/src/build/application/build_actions.h
+  webassembly/src/build/application/build_atoms_view_model.h
   webassembly/src/edit/domain/edit_section.h
   webassembly/src/edit/domain/edit_result.h
   webassembly/src/edit/domain/atom_edit_command.h
@@ -170,6 +171,9 @@ add_executable(${PROJECT_NAME}
   webassembly/src/edit/application/edit_window_controller.h
   webassembly/src/edit/application/edit_actions.cpp
   webassembly/src/edit/application/edit_actions.h
+  webassembly/src/edit/application/atom_edit_view_model.h
+  webassembly/src/edit/application/bond_edit_view_model.h
+  webassembly/src/edit/application/cell_edit_view_model.h
 
   # Phase 7 책임 분리: Measurement domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
   webassembly/src/measurement/domain/measurement_mode.cpp
@@ -217,9 +221,11 @@ add_executable(${PROJECT_NAME}
   webassembly/src/data/application/slice_view_service.h
   webassembly/src/data/application/magnetization_arrow_service.cpp
   webassembly/src/data/application/magnetization_arrow_service.h
+  webassembly/src/data/application/charge_density_window_controller.h
   webassembly/src/data/application/data_actions.cpp
   webassembly/src/data/application/data_actions.h
   webassembly/src/data/infrastructure/data_gateway_factory.cpp
+  webassembly/src/data/infrastructure/charge_density_window_controller.cpp
   webassembly/src/data/infrastructure/atoms_scene_data_gateway.cpp
   webassembly/src/data/infrastructure/atoms_scene_data_gateway.h
   webassembly/src/data/infrastructure/charge_density_renderer.cpp
@@ -331,6 +337,10 @@ add_executable(${PROJECT_NAME}
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.cpp
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.h
   webassembly/src/atoms/infrastructure/model_tree_structure_actions.cpp
+  webassembly/src/atoms/infrastructure/build_atoms_view_model.cpp
+  webassembly/src/atoms/infrastructure/atom_edit_view_model.cpp
+  webassembly/src/atoms/infrastructure/bond_edit_view_model.cpp
+  webassembly/src/atoms/infrastructure/cell_edit_view_model.cpp
   webassembly/src/atoms/infrastructure/batch_update_system.cpp 
   webassembly/src/atoms/infrastructure/batch_update_system.h 
   webassembly/src/atoms/infrastructure/bond_renderer.cpp

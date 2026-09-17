@@ -6,7 +6,7 @@
  * button grid로 표시한다. 사용자가 원소와 좌표를 선택하면 BuildService와 legacy gateway를 통해
  * 기존 atom 생성 계약을 보존하며, fractional 좌표 입력은 unit cell이 있을 때만 허용한다.
  *
- * @warning fractional 좌표 입력은 cellInfo.matrix를 Cartesian 좌표로 변환한 뒤 atom을 생성한다.
+ * @warning fractional 좌표 입력은 Build facade의 cell 변환을 거쳐 Cartesian 좌표로 atom을 생성한다.
  * unit cell 생성/변경 경로, atom group 갱신, bond 재생성 정책과 함께 확인해야 한다.
  */
 #pragma once

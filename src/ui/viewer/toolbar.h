@@ -5,8 +5,8 @@
  * @details Toolbar는 Viewer host render path 안에서 호출되는 즉시 실행형 ImGui UI이다.
  * mesh display mode, projection mode, camera reset/alignment, boundary atoms toggle,
  * charge density animation, arrow-key camera rotation step을 버튼/입력 위젯으로 제공한다.
- * 실제 mesh actor property 변경, camera 계산, charge density 데이터 갱신은 MeshManager,
- * ViewerActions, DataActions에 위임한다.
+ * 실제 mesh actor property 변경, camera 계산, charge density 데이터 갱신은 ViewerActions,
+ * DataActions에 위임한다.
  *
  * @warning 버튼을 추가하거나 mode enum을 확장할 때는 icon resource, Texture 생성,
  * tooltip, 고정 버튼 크기, 작은 Viewer 창에서의 겹침 여부, 호출 대상의 RequestRender()
@@ -30,7 +30,7 @@ struct ImVec2;
  *
  * @details Viewer host init에서 singleton 생성이 보장되고, Viewer host render path에서 매 frame
  * Render()가 호출된다. m_MeshDisplayMode와 m_ProjectionMode는 현재 toolbar 선택 상태를 저장하며,
- * 선택 변경 시 각각 MeshManager::SetAllDisplayMode(), ViewerActions::SetProjectionMode()로 즉시 전달된다.
+ * 선택 변경 시 각각 ViewerActions::SetAllMeshDisplayMode(), ViewerActions::SetProjectionMode()로 즉시 전달된다.
  *
  * @note Toolbar는 VTK camera 내부 계산이나 mesh/charge-density 데이터 계산을 직접 수행하지 않는다.
  * @warning icon texture는 OpenGL context가 준비된 뒤 생성되어야 하므로 초기화 시점을 Viewer host와
@@ -50,7 +50,7 @@ public:
      * 상단 main toolbar와 하단 arrow rotation step toolbar를 별도 child window로 그린다.
      *
      * @pre Viewer window 내부에서 호출되어 ImGui current window가 Viewer여야 한다.
-     * @post 버튼 클릭에 따라 MeshManager, ViewerActions, DataActions 상태가
+     * @post 버튼 클릭에 따라 ViewerActions, DataActions 상태가
      * 즉시 변경될 수 있다.
      */
     void Render(const ImVec2& viewerContentSize);
@@ -108,7 +108,7 @@ private:
     /**
      * @brief mesh display mode popup button을 렌더링한다.
      *
-     * @post 선택 변경 시 m_MeshDisplayMode가 갱신되고 MeshManager::SetAllDisplayMode()가 호출된다.
+     * @post 선택 변경 시 m_MeshDisplayMode가 갱신되고 ViewerActions::SetAllMeshDisplayMode()가 호출된다.
      */
     void renderMeshDisplayModeButtons();
 
@@ -129,7 +129,7 @@ private:
     /**
      * @brief unit cell 또는 reciprocal cell 축 방향 camera align button을 렌더링한다.
      *
-     * @pre atoms::domain::hasUnitCell()이 true인 frame에서 호출된다.
+     * @pre ViewerActions::HasUnitCell()이 true인 frame에서 호출된다.
      * @post 클릭 시 ViewerActions::AlignCameraToCellAxis() 또는 AlignCameraToIcellAxis()가 호출된다.
      */
     void renderCellAlignButtons();

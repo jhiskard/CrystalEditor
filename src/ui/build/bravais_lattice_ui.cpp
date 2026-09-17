@@ -12,9 +12,8 @@
 #include "bravais_lattice_ui.h"
 #include "../../atoms/domain/crystal_structure.h"
 #include "../../atoms/domain/crystal_system.h"
-#include "../../atoms/infrastructure/atom_manager.h"
-#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../build/application/build_actions.h"
+#include "../../build/application/build_atoms_view_model.h"
 #include "../../build/domain/bravais_lattice_command.h"
 #include "../widgets/ui_metrics.h"
 #include "../../config/log_config.h"
@@ -551,64 +550,13 @@ bool BravaisLatticeUI::checkPredictedOverlap(
     std::string& outSymbolA,
     std::string& outSymbolB
 ) const {
-    const auto& atoms = atoms::domain::createdAtoms;
-    if (atoms.size() < 2) {
-        return false;
-    }
-
-    // 1. 새 lattice parameter로 cell matrix를 생성하고, 기존 fractional 좌표를 Cartesian으로 예측 변환한다.
-    constexpr float kOverlapThresholdScale = 0.8f;
-
-    float cellMatrix[3][3];
-    atoms::domain::CrystalStructureGenerator::generateLatticeVectors(type, params, cellMatrix);
-
-    std::vector<std::array<float, 3>> positions;
-    std::vector<float> radii;
-    std::vector<std::string> symbols;
-    positions.reserve(atoms.size());
-    radii.reserve(atoms.size());
-    symbols.reserve(atoms.size());
-
-    for (const auto& atom : atoms) {
-        std::array<float, 3> cartPos = {0.0f, 0.0f, 0.0f};
-        atoms::domain::fractionalToCartesian(atom.fracPosition, cartPos.data(), cellMatrix);
-        positions.push_back(cartPos);
-        radii.push_back(atom.modified ? atom.tempRadius : atom.radius);
-        symbols.push_back(atom.modified ? atom.tempSymbol : atom.symbol);
-    }
-
-    // 2. 모든 atom pair의 거리와 radius 기반 threshold를 비교해 가장 위험한 pair를 기록한다.
-    bool overlapFound = false;
-    float worstRatio = 1.0f;
-
-    for (size_t i = 0; i < positions.size(); ++i) {
-        for (size_t j = i + 1; j < positions.size(); ++j) {
-            double dx = positions[j][0] - positions[i][0];
-            double dy = positions[j][1] - positions[i][1];
-            double dz = positions[j][2] - positions[i][2];
-            double distance = std::sqrt(dx * dx + dy * dy + dz * dz);
-            double threshold = (radii[i] + radii[j]) * kOverlapThresholdScale;
-            if (threshold <= 0.0) {
-                continue;
-            }
-
-            double ratio = distance / threshold;
-            if (ratio < worstRatio) {
-                worstRatio = static_cast<float>(ratio);
-                outMinDistance = static_cast<float>(distance);
-                outMinThreshold = static_cast<float>(threshold);
-                outSymbolA = symbols[i];
-                outSymbolB = symbols[j];
-            }
-
-            if (ratio < 1.0f) {
-                overlapFound = true;
-            }
-        }
-    }
-
-    // 3. 하나라도 threshold보다 가까운 pair가 있으면 popup이 필요하다.
-    return overlapFound;
+    const auto result =
+        ::build::application::BuildAtomsViewModel::CheckPredictedOverlap(type, params);
+    outMinDistance = result.minDistance;
+    outMinThreshold = result.minThreshold;
+    outSymbolA = result.symbolA;
+    outSymbolB = result.symbolB;
+    return result.hasOverlap;
 }
 
 // ============================================================================

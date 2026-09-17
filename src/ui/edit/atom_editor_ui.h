@@ -7,7 +7,7 @@
  * 읽기 전용 row로 취급한다. 실제 atom 생성, 삭제, batch update, renderer 동기화는 parent
  * AtomsSceneRuntime와 domain manager 함수로 위임한다.
  *
- * @warning 편집 흐름을 바꿀 때는 createdAtoms, surroundingAtoms, atomGroups, bond 재생성,
+ * @warning 편집 흐름을 바꿀 때는 AtomEditViewModel snapshot/action, bond 재생성,
  * 선택 상태 시각화 동기화가 같은 순서로 갱신되는지 확인해야 한다.
  */
 #pragma once
@@ -66,7 +66,7 @@ private:
      * @param[in] useFractionalCoords true이면 a/b/c 좌표를 표시하고, false이면 X/Y/Z 좌표를 표시한다.
      * @return table 또는 하위 selection panel에서 pending 변경이 발생했으면 true.
      *
-     * @details createdAtoms와 필요한 경우 surroundingAtoms를 하나의 표시 목록으로 결합한다.
+     * @details AtomEditViewModel snapshot rows를 하나의 표시 목록으로 렌더링한다.
      * SURROUNDING atom은 원본 추적 정보를 표시하지만 선택과 편집은 막는다.
      */
     bool renderAtomTable(bool editMode, bool useFractionalCoords);

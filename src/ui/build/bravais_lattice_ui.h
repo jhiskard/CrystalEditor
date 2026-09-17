@@ -147,7 +147,7 @@ private:
      * @param[out] outSymbolB 가장 가까운 atom B의 element symbol.
      * @return warning popup이 필요하면 true.
      *
-     * @details 기존 createdAtoms의 fractional 좌표를 새 lattice matrix로 변환해 모든 atom pair를
+     * @details BuildAtomsViewModel이 기존 atom snapshot의 fractional 좌표를 새 lattice matrix로 변환해 모든 atom pair를
      * 검사한다. 기준 거리는 두 atom radius 합에 내부 scale을 곱해 계산한다.
      */
     bool checkPredictedOverlap(

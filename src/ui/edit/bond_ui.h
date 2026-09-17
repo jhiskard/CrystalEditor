@@ -3,8 +3,8 @@
  * @brief Bonds Management 편집 섹션을 렌더링하는 BondUI를 선언한다.
  *
  * @details BondUI는 AtomsSceneRuntime가 소유한 결합 생성/삭제 API, bond style 값, 거리 판정
- * parameter, batch 성능 통계를 ImGui control로 노출한다. 실제 bondGroups, createdBonds,
- * surroundingBonds, VTK renderer 갱신은 parent AtomsSceneRuntime와 bond domain layer가 수행한다.
+ * parameter, batch 성능 통계를 ImGui control로 노출한다. 실제 bond state와
+ * VTK renderer 갱신은 BondEditViewModel과 Runtime boundary가 수행한다.
  *
  * @warning 거리 판정 parameter 변경은 전체 결합 재생성을 유발한다. boundary atom 표시 상태,
  * batch update 상태, renderer bond group pipeline 갱신 경로를 함께 확인해야 한다.
@@ -54,8 +54,8 @@ private:
     /**
      * @brief 전체 결합 생성/삭제 action section을 렌더링한다.
      *
-     * @details 버튼 action은 AtomsSceneRuntime::createAllBonds() 또는 clearAllBonds()로 위임한다.
-     * 두 작업 모두 bondGroups와 renderer 상태를 크게 바꾸므로 batch guard를 사용한다.
+     * @details 버튼 action은 BondEditViewModel의 rebuild/clear facade로 위임한다.
+     * 두 작업 모두 bond state와 renderer 상태를 크게 바꾸므로 facade가 batch guard를 사용한다.
      */
     void renderBondOperationsSection();
 

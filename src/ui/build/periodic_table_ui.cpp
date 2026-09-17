@@ -6,13 +6,13 @@
  * 구성한다. 원소 선택 후 Cartesian 좌표 또는 unit cell 기반 fractional 좌표를 입력받고,
  * BuildService와 legacy gateway로 atom 생성과 renderer/domain 갱신을 위임한다.
  *
- * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cellInfo.matrix가 바뀌는
+ * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cell matrix가 바뀌는
  * 경로와 atom 생성 좌표 변환 경로를 함께 확인해야 한다.
  */
 #include "periodic_table_ui.h"
 #include "../../atoms/domain/element_database.h"
-#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../build/application/build_actions.h"
+#include "../../build/application/build_atoms_view_model.h"
 #include "../widgets/ui_color_utils.h"
 #include "../../config/log_config.h"
 #include <cstdio>
@@ -380,12 +380,11 @@ void PeriodicTableUI::renderSelectedElementDetails() {
         
         if (ImGui::Button("Add to Structure")) {
             // Fractional 좌표를 Cartesian 좌표로 변환
-            // createAtomSphere()는 Cartesian 좌표를 받으므로 cellInfo.matrix로 먼저 변환한다.
+            // createAtomSphere()는 Cartesian 좌표를 받으므로 Build facade로 먼저 변환한다.
             float cartPosition[3];
-            atoms::domain::fractionalToCartesian(
+            ::build::application::BuildAtomsViewModel::FractionalToCartesian(
                 fracPosition,
-                cartPosition,
-                cellInfo.matrix);
+                cartPosition);
             
             // Phase 6 책임 분리: atom 생성 side effect는 BuildService와 legacy gateway를 거쳐 보존한다.
             ::build::application::BuildActions::CreateAtom(

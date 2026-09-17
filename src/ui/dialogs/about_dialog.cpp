@@ -68,10 +68,10 @@ void AboutDialog::Render(bool& showPopup) {
         const char* phaseStatus = "blocker removal in progress";
         const char* planVersion = "Phase 12 Blocker Removal Code Modification Plan";
         const char* phaseUpdated = "2026-09-17";
-        const char* phaseProgress = "Completed through P12-N";
-        const char* phaseNext = "Next package: P12-O Build/Edit/Toolbar atoms UI boundary";
+        const char* phaseProgress = "Completed through P12-P";
+        const char* phaseNext = "Next package: P12-Q App shell composition boundary";
         const char* phaseSummary =
-            "P12-M closed Mesh application boundary; P12-N closed ModelTree/Mesh UI boundary";
+            "P12-O closed Build/Edit/Toolbar UI boundary; P12-P closed Charge Density/Data UI boundary; remaining UI residual: app_runtime.cpp";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

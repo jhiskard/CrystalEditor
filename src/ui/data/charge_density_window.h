@@ -6,7 +6,7 @@
  * ChargeDensityRenderer 및 MagnetizationArrowRenderer에 연결하는 ImGui 패널이다.
  * 등가면, 다중 등가면, 2D 슬라이스, 히스토그램, PNG 다운로드용 미리보기 캐시,
  * 자기화 벡터 샘플의 UI 상태를 직접 보관한다. 실제 원자/구조 상태, mesh tree,
- * renderer scene 등록은 AtomsSceneRuntime와 MeshManager 계층에 위임한다.
+ * renderer scene 등록은 application controller와 하위 scene gateway에 위임한다.
  *
  * @warning 그리드 visibility, slice window/level, iso value, magnetization arrow 상태는
  * renderer 캐시와 UI 캐시가 함께 움직인다. 새 표시 모드를 추가할 때는 메인 renderer,
@@ -22,27 +22,11 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include "../../atoms/infrastructure/chgcar_parser.h"
+#include "../../data/application/charge_density_window_controller.h"
 #include "../../data/domain/grid_data_entry.h"
-#include "../../data/infrastructure/magnetization_arrow_renderer.h"
 #include "../../common/colormap.h"
 
 class AtomsSceneRuntime;
-
-namespace data {
-namespace infrastructure {
-class ChargeDensityRenderer;
-}
-}
-
-namespace atoms {
-namespace infrastructure {
-class ChgcarParser;
-}
-namespace domain {
-struct AtomInfo;
-}
-} // namespace atoms
 
 namespace ui {
 namespace data {
@@ -163,12 +147,12 @@ public:
     bool hasData() const;
 
     /**
-     * @brief 이미 파싱된 CHGCAR 결과를 메인 charge density 데이터로 적재한다.
+     * @brief application DTO로 변환된 charge density grid를 메인 데이터로 적재한다.
      *
-     * @param[in] result ChgcarParser가 만든 parse 결과.
+     * @param[in] data parser 또는 grid entry 변환 경계가 만든 grid data.
      * @return renderer 적재가 성공하면 true.
      */
-    bool loadFromParseResult(const atoms::infrastructure::ChgcarParser::ParseResult& result);    
+    bool loadFromGridData(const ::data::application::ChargeDensityGridData& data);
 
     /**
      * @brief 외부 구조 로더가 만든 복수 grid data entry를 UI에 등록한다.
@@ -461,9 +445,9 @@ private:
     /// @name Parent and renderer bridge
     /// @{
     ::AtomsSceneRuntime* m_atomsSceneRuntime; ///< 구조/mesh/renderer 접근을 위임하는 상위 객체.
-    std::unique_ptr<::data::infrastructure::ChargeDensityRenderer> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
-    std::unordered_map<std::string, std::unique_ptr<::data::infrastructure::ChargeDensityRenderer>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
-    std::unique_ptr<::data::infrastructure::MagnetizationArrowRenderer> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.
+    std::unique_ptr<::data::application::ChargeDensityRenderSession> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
+    std::unordered_map<std::string, std::unique_ptr<::data::application::ChargeDensityRenderSession>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
+    std::unique_ptr<::data::application::MagnetizationArrowRenderSession> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.
     /// @}
 
     static constexpr int kHistogramBinCount = 256; ///< value distribution graph bin 개수.
@@ -591,11 +575,7 @@ private:
     /// @name UI rendering helpers
     /// @{
     
-    struct GridMeshEntry {
-        int32_t id = -1; ///< MeshManager tree id.
-        std::string name; ///< mesh/grid 표시 이름.
-        bool visible = false; ///< 현재 volume mesh actor visibility.
-    };
+    using GridMeshEntry = ::data::application::ChargeDensityGridMeshEntry;
 
     std::vector<GridMeshEntry> collectGridMeshes() const;
     void renderFileSection();
@@ -613,7 +593,7 @@ private:
     struct SliceRenderTarget {
         std::string key; ///< preview/cache map key.
         std::string label; ///< preview 아래 표시할 UI label.
-        ::data::infrastructure::ChargeDensityRenderer* renderer = nullptr; ///< slice image source renderer.
+        ::data::application::ChargeDensityRenderSession* renderer = nullptr; ///< slice image source renderer.
     };
 
     /**
@@ -656,12 +636,12 @@ private:
     /// @{
 
     /**
-     * @brief ParseResult를 renderer에 적재하고 UI/cache 상태를 새 데이터 기준으로 동기화한다.
+     * @brief grid data DTO를 renderer에 적재하고 UI/cache 상태를 새 데이터 기준으로 동기화한다.
      */
-    bool loadFromParseResultInternal(const atoms::infrastructure::ChgcarParser::ParseResult& result,
-                                     const std::string& name,
-                                     bool loadedFromGrid,
-                                     bool resetIsosurface);
+    bool loadFromGridDataInternal(const ::data::application::ChargeDensityGridData& data,
+                                  const std::string& name,
+                                  bool loadedFromGrid,
+                                  bool resetIsosurface);
 
     /**
      * @brief GridDataEntry index를 기본 옵션으로 로드한다.
@@ -684,12 +664,12 @@ private:
     bool ensureAuxRendererForGrid(const std::string& gridName);
 
     /**
-     * @brief GridDataEntry를 ChgcarParser::ParseResult 형태로 재구성한다.
+     * @brief GridDataEntry를 application grid data 형태로 재구성한다.
      */
-    bool buildParseResultFromGridEntry(int index, atoms::infrastructure::ChgcarParser::ParseResult& result) const;
+    bool buildGridDataFromGridEntry(int index, ::data::application::ChargeDensityGridData& data) const;
 
     /**
-     * @brief grid mesh visibility map을 실제 MeshManager actor visibility와 맞춘다.
+     * @brief grid mesh visibility map을 실제 scene actor visibility와 맞춘다.
      */
     void syncGridMeshVisibility(const std::string& selectedName);
 
@@ -716,14 +696,13 @@ private:
      * @brief 현재 structure atom 위치에서 자기화 vector field를 샘플링한다.
      */
     bool buildMagnetizationArrowSamples(
-        std::vector<::data::infrastructure::MagnetizationArrowSample>& samples) const;
+        std::vector<::data::application::MagnetizationArrowSample>& samples) const;
 
     /**
      * @brief 자기화 arrow tree에서 사용할 atom label을 만든다.
      */
     std::string makeMagnetizationArrowLabel(
-        const atoms::domain::AtomInfo& atom,
-        const std::unordered_map<uint32_t, size_t>& originalSerialByAtomId) const;
+        const ::data::application::ChargeDensityAtomSampleSource& atom) const;
 
     /**
      * @brief 자기화 arrow control 값을 기본값으로 되돌린다.
@@ -813,7 +792,7 @@ private:
      */
     SliceDisplaySettings& ensureSliceDisplaySettingsForKey(
         const std::string& key,
-        const ::data::infrastructure::ChargeDensityRenderer* renderer = nullptr);
+        const ::data::application::ChargeDensityRenderSession* renderer = nullptr);
 
     /**
      * @brief grid key의 slice display settings를 조회한다.
@@ -833,7 +812,7 @@ private:
     /**
      * @brief UI slice plane/range/color curve 설정을 renderer에 적용한다.
      */
-    void syncSliceSettingsForRenderer(::data::infrastructure::ChargeDensityRenderer* renderer,
+    void syncSliceSettingsForRenderer(::data::application::ChargeDensityRenderSession* renderer,
                                       const std::string& key);
 
     /**
@@ -849,7 +828,7 @@ private:
     /**
      * @brief renderer의 slice 값을 RGBA image buffer로 rasterize한다.
      */
-    bool buildSliceImageForRenderer(const ::data::infrastructure::ChargeDensityRenderer* renderer,
+    bool buildSliceImageForRenderer(const ::data::application::ChargeDensityRenderSession* renderer,
                                     const std::string& settingsKey,
                                     int targetWidth,
                                     int targetHeight,

@@ -24,6 +24,8 @@ public:
     static void SetArrowRotateStepDeg(float stepDeg);
     static bool IsBoundaryAtomsEnabled();
     static void SetBoundaryAtomsEnabled(bool enabled);
+    static bool HasUnitCell();
+    static void SetAllMeshDisplayMode(MeshDisplayMode mode);
 };
 
 } // namespace viewer::application

@@ -7,6 +7,8 @@
 #include "viewer_camera_service.h"
 #include "viewer_gateway_factory.h"
 #include "../../atoms/infrastructure/atoms_scene_runtime.h"
+#include "../../atoms/infrastructure/cell_manager.h"
+#include "../../mesh/application/mesh_manager.h"
 
 namespace viewer::application {
 namespace {
@@ -55,6 +57,14 @@ bool ViewerActions::IsBoundaryAtomsEnabled() {
 
 void ViewerActions::SetBoundaryAtomsEnabled(bool enabled) {
     AtomsSceneRuntime::Instance().SetBoundaryAtomsEnabled(enabled);
+}
+
+bool ViewerActions::HasUnitCell() {
+    return atoms::domain::hasUnitCell();
+}
+
+void ViewerActions::SetAllMeshDisplayMode(MeshDisplayMode mode) {
+    MeshManager::Instance().SetAllDisplayMode(mode);
 }
 
 } // namespace viewer::application

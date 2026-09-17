@@ -3,23 +3,12 @@
  * @brief ChargeDensityWindow의 CHGCAR/grid 로드, 등가면, slice preview, 자기화 화살표 UI를 구현한다.
  *
  * @details 구현은 ImGui 입력을 UI 상태에 반영한 뒤 ChargeDensityRenderer,
- * MagnetizationArrowRenderer, MeshManager에 visibility와 표시 parameter를 동기화한다.
+ * renderer session과 scene controller에 visibility와 표시 parameter를 동기화한다.
  * slice preview는 renderer capture를 우선 사용하고 실패 시 CPU rasterize fallback으로
  * RGBA buffer를 생성해 OpenGL texture와 WebAssembly PNG 다운로드에 재사용한다.
  */
 #include "charge_density_window.h"
-#include "atoms/infrastructure/atoms_scene_runtime.h"
-#include "../../mesh/application/volume_display_settings_service.h"
-#include "../../data/infrastructure/charge_density_renderer.h"
-#include "../../data/infrastructure/slice_png_export_bridge.h"
-#include "../../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
 #include "../../config/log_config.h"
-#include "atoms/infrastructure/atom_manager.h"
-#include "atoms/infrastructure/cell_manager.h"
-#include "../../data/infrastructure/magnetization_arrow_renderer.h"
-#include "mesh/application/mesh_manager.h"
-#include "mesh/domain/lcrs_tree.h"
-#include "mesh/infrastructure/mesh.h"
 #include <vtkColorTransferFunction.h>
 #include <vtkSmartPointer.h>
 
@@ -53,22 +42,6 @@ constexpr float kDefaultHeadRadiusFactor = 1.0f;
 constexpr float kDefaultHeadHeightFactor = 1.0f;
 constexpr std::array<int, 3> kDefaultSaxis = {0, 0, 1};
 constexpr std::array<float, 3> kDefaultArrowColor = {0.95f, 0.25f, 0.15f};
-
-atoms::infrastructure::GridCoordinateConvention ToParserGridCoordinateConvention(
-    ::data::domain::GridCoordinateConvention convention) {
-    using DomainConvention = ::data::domain::GridCoordinateConvention;
-    using ParserConvention = atoms::infrastructure::GridCoordinateConvention;
-
-    switch (convention) {
-    case DomainConvention::EndpointPoint:
-        return ParserConvention::EndpointPoint;
-    case DomainConvention::CellCentered:
-        return ParserConvention::CellCentered;
-    case DomainConvention::PeriodicPoint:
-    default:
-        return ParserConvention::PeriodicPoint;
-    }
-}
 
 /**
  * @brief ASCII 기준 대소문자 무시 비교를 위해 문자열 복사본을 소문자로 변환한다.
@@ -184,6 +157,40 @@ bool nearlyEqual(double a, double b, double relTol = 1e-4, double absTol = 1e-12
     const double scale = std::max(std::abs(a), std::abs(b));
     return std::abs(a - b) <= std::max(absTol, relTol * scale);
 }
+
+bool invert3x3(const float matrix[3][3], float inverse[3][3]) {
+    const float det =
+        matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+        matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+        matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+    if (std::abs(det) < 1e-12f) {
+        return false;
+    }
+
+    const float invDet = 1.0f / det;
+    inverse[0][0] =  (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) * invDet;
+    inverse[0][1] = -(matrix[0][1] * matrix[2][2] - matrix[0][2] * matrix[2][1]) * invDet;
+    inverse[0][2] =  (matrix[0][1] * matrix[1][2] - matrix[0][2] * matrix[1][1]) * invDet;
+    inverse[1][0] = -(matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) * invDet;
+    inverse[1][1] =  (matrix[0][0] * matrix[2][2] - matrix[0][2] * matrix[2][0]) * invDet;
+    inverse[1][2] = -(matrix[0][0] * matrix[1][2] - matrix[0][2] * matrix[1][0]) * invDet;
+    inverse[2][0] =  (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]) * invDet;
+    inverse[2][1] = -(matrix[0][0] * matrix[2][1] - matrix[0][1] * matrix[2][0]) * invDet;
+    inverse[2][2] =  (matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]) * invDet;
+    return true;
+}
+
+void cartesianToFractional(
+    const std::array<float, 3>& cartesian,
+    float fractional[3],
+    const float inverse[3][3]) {
+    for (int i = 0; i < 3; ++i) {
+        fractional[i] =
+            inverse[i][0] * cartesian[0] +
+            inverse[i][1] * cartesian[1] +
+            inverse[i][2] * cartesian[2];
+    }
+}
 }  // namespace
 
 ChargeDensityWindow::ChargeDensityWindow(::AtomsSceneRuntime* atomsSceneRuntime)
@@ -200,9 +207,8 @@ bool ChargeDensityWindow::loadFile(const std::string& filePath) {
 
     // 1. 파일 직접 로드 경로는 메인 renderer를 기준으로 시작한다.
     if (!m_renderer) {
-        m_renderer = std::make_unique<::data::infrastructure::ChargeDensityRenderer>(
-            m_atomsSceneRuntime->vtkRenderer()
-        );
+        m_renderer = ::data::application::ChargeDensityWindowController::CreateRenderSession(
+            m_atomsSceneRuntime);
     }
 
     // 2. 이전 grid, slice, magnetization, histogram 상태를 새 파일 기준으로 완전히 초기화한다.
@@ -231,8 +237,8 @@ bool ChargeDensityWindow::loadFile(const std::string& filePath) {
     m_fileLoaded = false;
     m_loadedFromGrid = false;
 
-    // 3. 파일 I/O와 CHGCAR parsing은 infrastructure parser에 위임한다.
-    auto result = atoms::infrastructure::ChgcarParser::parse(filePath);
+    // 3. 파일 I/O와 CHGCAR parsing은 data application boundary에 위임한다.
+    auto result = ::data::application::ChargeDensityWindowController::ParseChargeDensityFile(filePath);
     if (!result.success) {
         SPDLOG_ERROR("Failed to parse charge density file: {}", result.errorMessage);
         m_loadedFileName.clear();
@@ -245,8 +251,8 @@ bool ChargeDensityWindow::loadFile(const std::string& filePath) {
         ? filePath.substr(lastSlash + 1)
         : filePath;
 
-    // 5. parser result 적재 이후의 renderer/cache 동기화는 공통 내부 경로를 사용한다.
-    const bool loaded = loadFromParseResultInternal(result, loadedName, false, true);
+    // 5. grid data 적재 이후의 renderer/cache 동기화는 공통 내부 경로를 사용한다.
+    const bool loaded = loadFromGridDataInternal(result, loadedName, false, true);
     if (!loaded) {
         SPDLOG_ERROR("Failed to load charge density file");
         return false;
@@ -257,72 +263,6 @@ bool ChargeDensityWindow::loadFile(const std::string& filePath) {
                 m_minValue, m_maxValue);
 
     return true;
-
-// 비활성화된 이전 직접 renderer 로드 경로이다. 현재는 parser result를 거치는 공통 경로가
-// grid entry 로드와 같은 상태 초기화/히스토그램/슬라이스 동기화를 보장한다.
-#if 0
-    
-    // 1. renderer가 없으면 생성한다.
-    if (!m_renderer) {
-        m_renderer = std::make_unique<::data::infrastructure::ChargeDensityRenderer>(
-            m_atomsSceneRuntime->vtkRenderer()
-        );
-    }
-    
-    // 2. 이전 renderer와 grid별 상태를 초기화한다.
-    m_renderer->clear();
-    for (auto& [_, renderer] : m_auxRenderers) {
-        if (renderer) {
-            renderer->clear();
-        }
-    }
-    m_auxRenderers.clear();
-    m_simpleGridVisibility.clear();
-    m_sliceGridVisibility.clear();
-    m_simpleGridIsoValues.clear();
-    m_simpleGridIsoColors.clear();
-    m_sliceDisplaySettings.clear();
-    
-    // 3. renderer가 파일을 직접 읽는 legacy 경로이다.
-    if (!m_renderer->loadFromFile(filePath)) {
-        SPDLOG_ERROR("Failed to load charge density file");
-        m_fileLoaded = false;
-        return false;
-    }
-    
-    // 4. 파일명을 UI 표시 이름으로 저장한다.
-    size_t lastSlash = filePath.find_last_of("/\\");
-    m_loadedFileName = (lastSlash != std::string::npos) 
-                       ? filePath.substr(lastSlash + 1) 
-                       : filePath;
-    
-    // 5. renderer에서 grid metadata와 값 범위를 되가져온다.
-    m_gridShape = m_renderer->getGridShape();
-    m_minValue = m_renderer->getMinValue();
-    m_maxValue = m_renderer->getMaxValue();
-    m_fileLoaded = true;
-    m_loadedFromGrid = false;
-    
-    // 6. 기본 등가면 값과 slice 표시 범위를 새 데이터 기준으로 맞춘다.
-    calculateDefaultIsoValue();
-    
-    m_displayMin = m_minValue;
-    m_displayMax = m_maxValue;
-    m_sliceColorMidpoint = 0.5f;
-    m_sliceColorSharpness = 0.0f;
-    m_hasSyncedVolumeDisplaySettings = false;
-    storeSliceDisplaySettingsForLoadedGrid();
-    rebuildMultipleIsosurfaces();
-    
-    SPDLOG_INFO("Charge density loaded: {}, grid={}x{}x{}, range=[{:.4e}, {:.4e}]",
-                m_loadedFileName, m_gridShape[0], m_gridShape[1], m_gridShape[2],
-                m_minValue, m_maxValue);
-    
-    return true;
-}
-
-#endif
-
 }
 
 void ChargeDensityWindow::clear() {
@@ -381,70 +321,8 @@ bool ChargeDensityWindow::hasData() const {
 }
 
 std::vector<ChargeDensityWindow::GridMeshEntry> ChargeDensityWindow::collectGridMeshes() const {
-    std::vector<GridMeshEntry> entries;
-    if (!m_atomsSceneRuntime) {
-        return entries;
-    }
-
-    // 1. MeshManager tree에서 현재 구조 아래의 volume mesh actor를 먼저 수집한다.
-    MeshManager& meshManager = MeshManager::Instance();
-    auto collectFromStructure = [&](int32_t structureId) {
-        if (structureId < 0) {
-            return;
-        }
-        const TreeNode* structureNode = meshManager.GetMeshTree()->GetTreeNodeById(structureId);
-        if (!structureNode) {
-            return;
-        }
-
-        const TreeNode* child = structureNode->GetLeftChild();
-        while (child) {
-            const Mesh* mesh = meshManager.GetMeshById(child->GetId());
-            if (mesh && !mesh->IsXsfStructure() && mesh->GetVolumeMeshActor()) {
-                GridMeshEntry entry;
-                entry.id = child->GetId();
-                entry.name = mesh->GetName();
-                entry.visible = mesh->GetVolumeMeshVisibility();
-                entries.push_back(std::move(entry));
-            }
-            child = child->GetRightSibling();
-        }
-    };
-
-    int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
-    collectFromStructure(structureId);
-
-    if (!entries.empty()) {
-        return entries;
-    }
-
-    // 2. 현재 구조에 grid mesh가 없으면 다른 XSF structure 아래의 grid mesh를 fallback으로 찾는다.
-    std::vector<int32_t> structureIds;
-    meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
-        if (!node) {
-            return;
-        }
-        int32_t id = node->GetId();
-        if (id <= 0) {
-            return;
-        }
-        const Mesh* mesh = meshManager.GetMeshById(id);
-        if (mesh && mesh->IsXsfStructure()) {
-            structureIds.push_back(id);
-        }
-    });
-
-    for (int32_t id : structureIds) {
-        if (id == structureId) {
-            continue;
-        }
-        collectFromStructure(id);
-        if (!entries.empty()) {
-            break;
-        }
-    }
-
-    return entries;
+    return ::data::application::ChargeDensityWindowController::CollectGridMeshes(
+        m_atomsSceneRuntime);
 }
 
 void ChargeDensityWindow::render() {
@@ -541,12 +419,15 @@ void ChargeDensityWindow::renderFileSection() {
         // 4. renderer data가 없어도 mesh tree의 volume actor가 있으면 이미 로드된 구조 이름을 안내한다.
         std::string structureName = "Grid Data";
         if (m_atomsSceneRuntime) {
-            int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
-            for (const auto& entry : m_atomsSceneRuntime->GetStructures()) {
-                if (entry.id == structureId) {
-                    structureName = entry.name;
-                    break;
-                }
+            int32_t structureId =
+                ::data::application::ChargeDensityWindowController::GetCurrentStructureId(
+                    m_atomsSceneRuntime);
+            const std::string resolvedName =
+                ::data::application::ChargeDensityWindowController::GetStructureName(
+                    m_atomsSceneRuntime,
+                    structureId);
+            if (!resolvedName.empty()) {
+                structureName = resolvedName;
             }
         }
         ImGui::TextColored(ImVec4(0.4f, 0.8f, 0.4f, 1.0f), "Loaded: %s (Grid)", structureName.c_str());
@@ -1053,12 +934,16 @@ void ChargeDensityWindow::renderIsosurfaceSection(const std::vector<GridMeshEntr
             } else {
                 bool structureVisible = true;
                 if (m_atomsSceneRuntime) {
-                    int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
-                    structureVisible = m_atomsSceneRuntime->IsStructureVisible(structureId);
+                    int32_t structureId =
+                        ::data::application::ChargeDensityWindowController::GetCurrentStructureId(
+                            m_atomsSceneRuntime);
+                    structureVisible =
+                        ::data::application::ChargeDensityWindowController::IsStructureVisible(
+                            m_atomsSceneRuntime,
+                            structureId);
                 }
 
                 ImGui::BeginDisabled(!structureVisible);
-                MeshManager& meshManager = MeshManager::Instance();
 
                 for (const auto& entry : gridMeshes) {
                     bool visible = entry.visible;
@@ -1068,15 +953,9 @@ void ChargeDensityWindow::renderIsosurfaceSection(const std::vector<GridMeshEntr
                     }
                     std::string label = "Show " + displayName;
                     if (ImGui::Checkbox(label.c_str(), &visible)) {
-                        if (visible) {
-                            mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-                            mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
-                                volumeGateway,
-                                true);
-                            meshManager.ShowMesh(entry.id);
-                        } else {
-                            meshManager.HideMesh(entry.id);
-                        }
+                        ::data::application::ChargeDensityWindowController::SetGridMeshVisible(
+                            entry.id,
+                            visible);
                     }
                 }
 
@@ -1270,7 +1149,7 @@ void ChargeDensityWindow::renderSliceControls() {
     ImGui::Indent();
     
     const int millerPlaneValue =
-        static_cast<int>(::data::infrastructure::ChargeDensityRenderer::SlicePlane::Miller);
+        static_cast<int>(::data::application::ChargeDensitySlicePlane::Miller);
 
     // 3. 기본 결정면 preset 또는 Miller index 직접 정의 모드를 선택한다.
     const char* planeNames[] = {
@@ -1282,7 +1161,7 @@ void ChargeDensityWindow::renderSliceControls() {
     if (ImGui::Combo("Plane", &m_slicePlane, planeNames, 4)) {
         if (m_renderer) {
             m_renderer->setSlicePlane(
-                static_cast<::data::infrastructure::ChargeDensityRenderer::SlicePlane>(m_slicePlane)
+                static_cast<::data::application::ChargeDensitySlicePlane>(m_slicePlane)
             );
             m_renderer->setSliceMillerIndices(m_sliceMillerH, m_sliceMillerK, m_sliceMillerL);
         }
@@ -1440,9 +1319,8 @@ void ChargeDensityWindow::renderSlicePreview() {
     ImGui::SetCursorPosX(rightX);
     ImGui::BeginDisabled(!m_showSlice || !hasSliceTargets);
     if (ImGui::SmallButton("PNG")) {
-#ifdef __EMSCRIPTEN__
         // 2. WebAssembly에서는 popup 대상, visible grid, 첫 target 순서로 다운로드 source renderer를 고른다.
-        ::data::infrastructure::ChargeDensityRenderer* pngRenderer = nullptr;
+        ::data::application::ChargeDensityRenderSession* pngRenderer = nullptr;
         std::string pngKey;
         if (!m_slicePopupKey.empty()) {
             auto popupTargetIt = std::find_if(targets.begin(), targets.end(),
@@ -1477,7 +1355,9 @@ void ChargeDensityWindow::renderSlicePreview() {
         // 3. 구조 파일명, charge density 파일명, 현재 구조 이름 순서로 다운로드 파일명을 만든다.
         std::string baseName;
         if (m_atomsSceneRuntime) {
-            const std::string& loadedName = m_atomsSceneRuntime->GetLoadedFileName();
+            const std::string loadedName =
+                ::data::application::ChargeDensityWindowController::GetLoadedFileName(
+                    m_atomsSceneRuntime);
             if (!loadedName.empty()) {
                 baseName = loadedName;
             }
@@ -1486,12 +1366,15 @@ void ChargeDensityWindow::renderSlicePreview() {
             baseName = m_loadedFileName;
         }
         if (baseName.empty() && m_atomsSceneRuntime) {
-            int32_t structureId = m_atomsSceneRuntime->GetCurrentStructureId();
-            for (const auto& entry : m_atomsSceneRuntime->GetStructures()) {
-                if (entry.id == structureId && !entry.name.empty()) {
-                    baseName = entry.name;
-                    break;
-                }
+            int32_t structureId =
+                ::data::application::ChargeDensityWindowController::GetCurrentStructureId(
+                    m_atomsSceneRuntime);
+            const std::string structureName =
+                ::data::application::ChargeDensityWindowController::GetStructureName(
+                    m_atomsSceneRuntime,
+                    structureId);
+            if (!structureName.empty()) {
+                baseName = structureName;
             }
         }
         if (baseName.empty()) {
@@ -1518,14 +1401,12 @@ void ChargeDensityWindow::renderSlicePreview() {
             }
         }
         if (hasDownloadImage) {
-            ::data::infrastructure::DownloadSlicePng(
+            ::data::application::ChargeDensityWindowController::DownloadSlicePng(
                 m_sliceDownloadPixels.data(),
                 m_sliceDownloadWidth,
                 m_sliceDownloadHeight,
-                m_sliceDownloadName.c_str(),
-                static_cast<int>(m_sliceDownloadName.size()));
+                m_sliceDownloadName);
         }
-#endif
     }
     ImGui::EndDisabled();
 
@@ -1714,7 +1595,7 @@ void ChargeDensityWindow::updateIsosurface() {
     storeIsoColorForLoadedGrid();
 
     // 2. renderer별 visibility, threshold, color를 같은 규칙으로 적용한다.
-    auto applyToRenderer = [&](::data::infrastructure::ChargeDensityRenderer* renderer,
+    auto applyToRenderer = [&](::data::application::ChargeDensityRenderSession* renderer,
                                const std::string& gridKey,
                                bool gridVisible) {
         if (!renderer) {
@@ -1754,7 +1635,7 @@ void ChargeDensityWindow::rebuildMultipleIsosurfaces() {
     if (!m_renderer) return;
 
     // 1. 각 renderer의 기존 다중 등가면 actor를 지운 뒤 현재 +/- 값으로 다시 만든다.
-    auto applyToRenderer = [&](::data::infrastructure::ChargeDensityRenderer* renderer, bool gridVisible) {
+    auto applyToRenderer = [&](::data::application::ChargeDensityRenderSession* renderer, bool gridVisible) {
         if (!renderer) {
             return;
         }
@@ -1806,7 +1687,7 @@ void ChargeDensityWindow::updateSlice() {
     }
 
     // 1. renderer별 slice plane/range/color 설정을 적용한 뒤 실제 visibility를 계산한다.
-    auto applyToRenderer = [&](::data::infrastructure::ChargeDensityRenderer* renderer,
+    auto applyToRenderer = [&](::data::application::ChargeDensityRenderSession* renderer,
                                const std::string& key,
                                bool gridVisible) {
         if (!renderer) {
@@ -1850,11 +1731,11 @@ void ChargeDensityWindow::calculateDefaultIsoValue() {
     SPDLOG_DEBUG("Default iso value: {:.4e}", m_isoValue);
 }
 
-bool ChargeDensityWindow::loadFromParseResult(
-    const atoms::infrastructure::ChgcarParser::ParseResult& result) 
+bool ChargeDensityWindow::loadFromGridData(
+    const ::data::application::ChargeDensityGridData& data)
 {
-    SPDLOG_INFO("Loading charge density from parse result");
-    return loadFromParseResultInternal(result, "CHGCAR", false, true);
+    SPDLOG_INFO("Loading charge density from grid data");
+    return loadFromGridDataInternal(data, "CHGCAR", false, true);
 }
 
 void ChargeDensityWindow::setGridDataEntries(std::vector<GridDataEntry>&& entries) {
@@ -1971,7 +1852,7 @@ void ChargeDensityWindow::setMagnetizationArrowVisible(bool visible) {
 std::vector<ChargeDensityWindow::MagnetizationArrowEntry>
 ChargeDensityWindow::getMagnetizationArrowEntries() const {
     // 1. renderer에 넘기는 sample과 같은 기준으로 현재 atom별 arrow 항목을 생성한다.
-    std::vector<::data::infrastructure::MagnetizationArrowSample> samples;
+    std::vector<::data::application::MagnetizationArrowSample> samples;
     buildMagnetizationArrowSamples(samples);
 
     // 2. UI tree가 필요한 metadata만 public entry 형태로 복사한다.
@@ -2001,49 +1882,20 @@ ChargeDensityWindow::getMagnetizationArrowTreeEntries() const {
     std::vector<MagnetizationArrowTreeEntry> treeEntries;
     std::unordered_map<uint32_t, size_t> groupIndexByOriginalAtomId;
 
-    int32_t structureId = -1;
-    if (m_atomsSceneRuntime) {
-        structureId = m_atomsSceneRuntime->GetChargeDensityStructureId();
-        if (structureId < 0) {
-            structureId = m_atomsSceneRuntime->GetCurrentStructureId();
-        }
-    }
-
-    // 2. 원본 atom label을 안정적으로 만들기 위해 현재 구조의 원본 atom serial을 먼저 수집한다.
-    std::unordered_map<uint32_t, size_t> originalSerialByAtomId;
-    std::unordered_map<uint32_t, const atoms::domain::AtomInfo*> originalAtomById;
-    originalSerialByAtomId.reserve(atoms::domain::createdAtoms.size());
-    originalAtomById.reserve(atoms::domain::createdAtoms.size());
-    for (size_t atomIndex = 0; atomIndex < atoms::domain::createdAtoms.size(); ++atomIndex) {
-        const auto& atom = atoms::domain::createdAtoms[atomIndex];
-        if (atom.id == 0 || (structureId >= 0 && atom.structureId != structureId)) {
-            continue;
-        }
-        originalSerialByAtomId[atom.id] = atomIndex + 1;
-        originalAtomById[atom.id] = &atom;
-    }
-
-    // 3. original arrow가 없는 surrounding-only 항목도 tree root를 만들 수 있도록 fallback label을 제공한다.
-    auto syntheticOriginalLabel = [&](uint32_t originalAtomId) {
-        auto atomIt = originalAtomById.find(originalAtomId);
-        if (atomIt != originalAtomById.end() && atomIt->second) {
-            return makeMagnetizationArrowLabel(*atomIt->second, originalSerialByAtomId);
-        }
-        return std::string("Original #?");
-    };
-
-    auto syntheticOriginalElement = [&](uint32_t originalAtomId, const std::string& fallbackElement) {
-        auto atomIt = originalAtomById.find(originalAtomId);
-        if (atomIt != originalAtomById.end() && atomIt->second) {
-            return atomIt->second->symbol;
-        }
+    // 2. original arrow가 없는 surrounding-only 항목도 tree root를 만들 수 있도록 fallback을 제공한다.
+    auto syntheticOriginalElement = [](const std::string& fallbackElement) {
         return fallbackElement.empty() ? std::string("Unknown") : fallbackElement;
     };
 
-    // 4. 원본 atom id별 tree group을 보장하고, original/surrounding 항목을 각각 배치한다.
+    auto syntheticOriginalLabel = [](const std::string& fallbackLabel) {
+        return fallbackLabel.empty() ? std::string("Original #?") : fallbackLabel;
+    };
+
+    // 3. 원본 atom id별 tree group을 보장하고, original/surrounding 항목을 각각 배치한다.
     auto ensureGroup = [&](uint32_t originalAtomId,
                            uint32_t fallbackGroupKey,
-                           const std::string& fallbackElement) -> MagnetizationArrowTreeEntry& {
+                           const std::string& fallbackElement,
+                           const std::string& fallbackLabel) -> MagnetizationArrowTreeEntry& {
         const uint32_t groupKey = originalAtomId == 0
             ? fallbackGroupKey
             : originalAtomId;
@@ -2057,8 +1909,8 @@ ChargeDensityWindow::getMagnetizationArrowTreeEntries() const {
         treeEntry.original.originalAtomId = originalAtomId;
         treeEntry.original.isSurrounding = false;
         treeEntry.original.visible = false;
-        treeEntry.original.element = syntheticOriginalElement(originalAtomId, fallbackElement);
-        treeEntry.original.label = syntheticOriginalLabel(originalAtomId);
+        treeEntry.original.element = syntheticOriginalElement(fallbackElement);
+        treeEntry.original.label = syntheticOriginalLabel(fallbackLabel);
         groupIndexByOriginalAtomId[groupKey] = treeEntries.size();
         treeEntries.push_back(std::move(treeEntry));
         return treeEntries.back();
@@ -2066,13 +1918,13 @@ ChargeDensityWindow::getMagnetizationArrowTreeEntries() const {
 
     for (const auto& entry : entries) {
         if (!entry.isSurrounding) {
-            auto& treeEntry = ensureGroup(entry.atomId, entry.atomId, entry.element);
+            auto& treeEntry = ensureGroup(entry.atomId, entry.atomId, entry.element, entry.label);
             treeEntry.original = entry;
             treeEntry.hasOriginalArrow = true;
             continue;
         }
 
-        auto& treeEntry = ensureGroup(entry.originalAtomId, entry.atomId, entry.element);
+        auto& treeEntry = ensureGroup(entry.originalAtomId, entry.atomId, entry.element, entry.label);
         treeEntry.surrounding.push_back(entry);
     }
 
@@ -2472,13 +2324,13 @@ bool ChargeDensityWindow::selectGridDataForInformationByName(const std::string& 
 
     // 3. 이미 같은 grid가 활성화되어 있으면 필요한 경우 histogram source만 lazy로 재구성한다.
     if (!m_histogramCache.valid) {
-        atoms::infrastructure::ChgcarParser::ParseResult result;
-        if (!buildParseResultFromGridEntry(index, result)) {
+        ::data::application::ChargeDensityGridData data;
+        if (!buildGridDataFromGridEntry(index, data)) {
             return false;
         }
-        m_histogramSourceValues = std::move(result.density);
-        m_minValue = result.minValue;
-        m_maxValue = result.maxValue;
+        m_histogramSourceValues = std::move(data.density);
+        m_minValue = data.minValue;
+        m_maxValue = data.maxValue;
         invalidateHistogramCache();
         rebuildHistogramCache();
     }
@@ -2597,15 +2449,15 @@ bool ChargeDensityWindow::ensureSliceDataForGrid(const std::string& gridName) {
     return loadFromGridEntryInternal(index, false, false);
 }
 
-bool ChargeDensityWindow::loadFromParseResultInternal(
-    const atoms::infrastructure::ChgcarParser::ParseResult& result,
+bool ChargeDensityWindow::loadFromGridDataInternal(
+    const ::data::application::ChargeDensityGridData& data,
     const std::string& name,
     bool loadedFromGrid,
     bool resetIsosurface)
 {
-    // 1. parse 실패 결과는 renderer에 넘기지 않고 즉시 종료한다.
-    if (!result.success) {
-        SPDLOG_ERROR("Invalid parse result");
+    // 1. 실패 DTO는 renderer에 넘기지 않고 즉시 종료한다.
+    if (!data.success) {
+        SPDLOG_ERROR("Invalid charge density grid data");
         return false;
     }
 
@@ -2617,17 +2469,16 @@ bool ChargeDensityWindow::loadFromParseResultInternal(
         m_magnetizationArrowVisibilityByAtomId.clear();
     }
 
-    // 3. 메인 renderer를 준비하고 새 parse result를 적재한다.
+    // 3. 메인 renderer를 준비하고 새 grid data를 적재한다.
     if (!m_renderer) {
-        m_renderer = std::make_unique<::data::infrastructure::ChargeDensityRenderer>(
-            m_atomsSceneRuntime->vtkRenderer()
-        );
+        m_renderer = ::data::application::ChargeDensityWindowController::CreateRenderSession(
+            m_atomsSceneRuntime);
     }
 
     m_renderer->clear();
 
-    if (!m_renderer->loadFromParseResult(result)) {
-        SPDLOG_ERROR("Failed to load charge density from parse result");
+    if (!m_renderer->loadFromGridData(data)) {
+        SPDLOG_ERROR("Failed to load charge density from grid data");
         m_fileLoaded = false;
         m_loadedFromGrid = false;
         return false;
@@ -2641,7 +2492,7 @@ bool ChargeDensityWindow::loadFromParseResultInternal(
     m_maxValue = m_renderer->getMaxValue();
     m_fileLoaded = true;
     m_loadedFromGrid = loadedFromGrid;
-    m_histogramSourceValues = result.density;
+    m_histogramSourceValues = data.density;
     rebuildHistogramCache();
     std::string activeKey;
 
@@ -2712,11 +2563,12 @@ bool ChargeDensityWindow::loadFromParseResultInternal(
     markSlicePreviewCachesDirty();
 
     if (m_atomsSceneRuntime) {
-        // charge density가 참조하는 구조 id를 AtomsSceneRuntime에 기록해 atom/arrow 샘플링 기준을 고정한다.
-        m_atomsSceneRuntime->SetChargeDensityStructureId(m_atomsSceneRuntime->GetCurrentStructureId());
+        // charge density가 참조하는 구조 id를 기록해 atom/arrow 샘플링 기준을 고정한다.
+        ::data::application::ChargeDensityWindowController::SetChargeDensityStructureIdToCurrent(
+            m_atomsSceneRuntime);
     }
 
-    SPDLOG_INFO("Charge density loaded from result: grid={}x{}x{}, range=[{:.4e}, {:.4e}]",
+    SPDLOG_INFO("Charge density loaded from grid data: grid={}x{}x{}, range=[{:.4e}, {:.4e}]",
                 m_gridShape[0], m_gridShape[1], m_gridShape[2],
                 m_minValue, m_maxValue);
 
@@ -2727,69 +2579,21 @@ bool ChargeDensityWindow::loadFromGridEntry(int index) {
     return loadFromGridEntryInternal(index, true, true);
 }
 
-bool ChargeDensityWindow::buildParseResultFromGridEntry(
+bool ChargeDensityWindow::buildGridDataFromGridEntry(
     int index,
-    atoms::infrastructure::ChgcarParser::ParseResult& result) const
+    ::data::application::ChargeDensityGridData& data) const
 {
     // 1. grid entry index, dimension, value count를 renderer 적재 전에 검증한다.
     if (index < 0 || index >= static_cast<int>(m_gridDataEntries.size())) {
         return false;
     }
 
-    const GridDataEntry& entry = m_gridDataEntries[index];
-    const int nx = entry.dims[0];
-    const int ny = entry.dims[1];
-    const int nz = entry.dims[2];
-    if (nx <= 0 || ny <= 0 || nz <= 0) {
-        SPDLOG_ERROR("Invalid grid dimensions");
-        return false;
+    data = ::data::application::ChargeDensityWindowController::BuildGridData(
+        m_gridDataEntries[index]);
+    if (!data.success) {
+        SPDLOG_ERROR("Failed to build grid data: {}", data.errorMessage);
     }
-
-    const size_t total = static_cast<size_t>(nx) * static_cast<size_t>(ny) * static_cast<size_t>(nz);
-    if (entry.values.size() < total) {
-        SPDLOG_ERROR("Grid values size mismatch");
-        return false;
-    }
-
-    result = {};
-    result.success = true;
-    result.gridShape = { nx, ny, nz };
-
-    // 2. grid origin/vector/coordinate convention을 parser result 형식으로 복사한다.
-    for (int i = 0; i < 3; ++i) {
-        result.gridOrigin[i] = entry.origin[i];
-        for (int j = 0; j < 3; ++j) {
-            result.lattice[i][j] = entry.vectors[i][j];
-        }
-    }
-    result.coordinateConvention = ToParserGridCoordinateConvention(entry.coordinateConvention);
-
-    result.density.resize(total);
-    float minValue = std::numeric_limits<float>::max();
-    float maxValue = std::numeric_limits<float>::lowest();
-
-    // 3. XSF 순서의 values를 ChargeDensityRenderer 내부 z-fastest 순서로 재배열하며 min/max를 계산한다.
-    for (int ix = 0; ix < nx; ++ix) {
-        for (int iy = 0; iy < ny; ++iy) {
-            for (int iz = 0; iz < nz; ++iz) {
-                const size_t xsfIdx = static_cast<size_t>(ix)
-                    + static_cast<size_t>(iy) * static_cast<size_t>(nx)
-                    + static_cast<size_t>(iz) * static_cast<size_t>(nx) * static_cast<size_t>(ny);
-                const size_t internalIdx = static_cast<size_t>(iz)
-                    + static_cast<size_t>(iy) * static_cast<size_t>(nz)
-                    + static_cast<size_t>(ix) * static_cast<size_t>(ny) * static_cast<size_t>(nz);
-
-                const float value = entry.values[xsfIdx];
-                result.density[internalIdx] = value;
-                if (value < minValue) minValue = value;
-                if (value > maxValue) maxValue = value;
-            }
-        }
-    }
-
-    result.minValue = minValue;
-    result.maxValue = maxValue;
-    return true;
+    return data.success;
 }
 
 void ChargeDensityWindow::rebuildMagnetizationArrowData() {
@@ -2847,9 +2651,10 @@ void ChargeDensityWindow::rebuildMagnetizationArrowData() {
             m_magnetizationArrowData.lattice[i][j] = xEntry->vectors[i][j];
         }
     }
-    atoms::domain::calculateInverseMatrix(
-        m_magnetizationArrowData.lattice,
-        m_magnetizationArrowData.inverseLattice);
+    if (!invert3x3(m_magnetizationArrowData.lattice, m_magnetizationArrowData.inverseLattice)) {
+        SPDLOG_WARN("Magnetization grid lattice is singular; arrow rendering disabled");
+        m_magnetizationArrowData = MagnetizationArrowData{};
+    }
 }
 
 bool ChargeDensityWindow::validSaxis() const {
@@ -2878,36 +2683,40 @@ void ChargeDensityWindow::restoreLastValidSaxis() {
 }
 
 std::string ChargeDensityWindow::makeMagnetizationArrowLabel(
-    const atoms::domain::AtomInfo& atom,
-    const std::unordered_map<uint32_t, size_t>& originalSerialByAtomId) const {
-    if (atom.atomType == atoms::domain::AtomType::SURROUNDING) {
-        auto originalSerialIt = originalSerialByAtomId.find(atom.originalAtomId);
-        if (originalSerialIt != originalSerialByAtomId.end()) {
-            return atom.symbol + "(#" + std::to_string(originalSerialIt->second) + ")";
+    const ::data::application::ChargeDensityAtomSampleSource& atom) const {
+    if (atom.isSurrounding) {
+        if (atom.originalSerial > 0) {
+            return atom.symbol + "(#" + std::to_string(atom.originalSerial) + ")";
         }
         return atom.symbol + "(#?)";
     }
 
-    auto serialIt = originalSerialByAtomId.find(atom.id);
-    if (serialIt != originalSerialByAtomId.end()) {
-        return atom.symbol + "#" + std::to_string(serialIt->second);
+    if (atom.originalSerial > 0) {
+        return atom.symbol + "#" + std::to_string(atom.originalSerial);
     }
     return atom.symbol + "#?";
 }
 
 bool ChargeDensityWindow::buildMagnetizationArrowSamples(
-    std::vector<::data::infrastructure::MagnetizationArrowSample>& samples) const {
+    std::vector<::data::application::MagnetizationArrowSample>& samples) const {
     // 1. source data와 현재 charge density 구조 visibility가 유효한지 확인한다.
     samples.clear();
     if (!m_atomsSceneRuntime || !hasMagnetizationArrowData()) {
         return false;
     }
 
-    int32_t structureId = m_atomsSceneRuntime->GetChargeDensityStructureId();
+    int32_t structureId =
+        ::data::application::ChargeDensityWindowController::GetChargeDensityStructureId(
+            m_atomsSceneRuntime);
     if (structureId < 0) {
-        structureId = m_atomsSceneRuntime->GetCurrentStructureId();
+        structureId =
+            ::data::application::ChargeDensityWindowController::GetCurrentStructureId(
+                m_atomsSceneRuntime);
     }
-    if (structureId < 0 || !m_atomsSceneRuntime->IsStructureVisible(structureId)) {
+    if (structureId < 0 ||
+        !::data::application::ChargeDensityWindowController::IsStructureVisible(
+            m_atomsSceneRuntime,
+            structureId)) {
         return false;
     }
 
@@ -2933,30 +2742,19 @@ bool ChargeDensityWindow::buildMagnetizationArrowSamples(
     const double cb = std::cos(beta);
     const double sb = std::sin(beta);
 
-    // 3. UI label을 위해 현재 구조의 원본 atom serial number를 먼저 만든다.
-    std::unordered_map<uint32_t, size_t> originalSerialByAtomId;
-    originalSerialByAtomId.reserve(atoms::domain::createdAtoms.size());
-    for (size_t atomIndex = 0; atomIndex < atoms::domain::createdAtoms.size(); ++atomIndex) {
-        const auto& atom = atoms::domain::createdAtoms[atomIndex];
-        if (atom.id != 0 && atom.structureId == structureId) {
-            originalSerialByAtomId[atom.id] = atomIndex + 1;
-        }
-    }
+    // 3. legacy atom container는 controller snapshot으로만 조회한다.
+    const auto atomSources =
+        ::data::application::ChargeDensityWindowController::GetMagnetizationAtomSources(
+            m_atomsSceneRuntime);
 
     // 4. atom 하나를 grid fractional 좌표로 변환하고 가장 가까운 vector field sample을 arrow로 만든다.
-    auto appendAtomSample = [&](const atoms::domain::AtomInfo& atom) {
-        if (atom.id == 0 || atom.structureId != structureId) {
-            return;
-        }
-        if (!m_atomsSceneRuntime->IsAtomVisibleById(atom.id)) {
-            return;
-        }
-        if (!m_atomsSceneRuntime->IsAtomGroupVisible(atom.symbol)) {
+    auto appendAtomSample = [&](const ::data::application::ChargeDensityAtomSampleSource& atom) {
+        if (atom.id == 0) {
             return;
         }
 
         float fractional[3] = {0.0f, 0.0f, 0.0f};
-        atoms::domain::cartesianToFractional(
+        cartesianToFractional(
             atom.position,
             fractional,
             m_magnetizationArrowData.inverseLattice);
@@ -2982,11 +2780,11 @@ bool ChargeDensityWindow::buildMagnetizationArrowSamples(
         const double ryY = sigmaY;
         const double ryZ = -sb * sigmaX + cb * sigmaZ;
 
-        ::data::infrastructure::MagnetizationArrowSample sample;
+        ::data::application::MagnetizationArrowSample sample;
         sample.atomId = atom.id;
         sample.element = atom.symbol;
-        sample.label = makeMagnetizationArrowLabel(atom, originalSerialByAtomId);
-        sample.isSurrounding = atom.atomType == atoms::domain::AtomType::SURROUNDING;
+        sample.label = makeMagnetizationArrowLabel(atom);
+        sample.isSurrounding = atom.isSurrounding;
         sample.originalAtomId = sample.isSurrounding ? atom.originalAtomId : atom.id;
         auto visibilityIt = m_magnetizationArrowVisibilityByAtomId.find(atom.id);
         sample.visible = visibilityIt == m_magnetizationArrowVisibilityByAtomId.end() ||
@@ -3008,12 +2806,9 @@ bool ChargeDensityWindow::buildMagnetizationArrowSamples(
         samples.push_back(std::move(sample));
     };
 
-    // 5. 원본 atom과 주변 atom을 같은 샘플링 규칙으로 처리한다.
-    samples.reserve(atoms::domain::createdAtoms.size() + atoms::domain::surroundingAtoms.size());
-    for (const auto& atom : atoms::domain::createdAtoms) {
-        appendAtomSample(atom);
-    }
-    for (const auto& atom : atoms::domain::surroundingAtoms) {
+    // 5. 원본 atom과 주변 atom snapshot을 같은 샘플링 규칙으로 처리한다.
+    samples.reserve(atomSources.size());
+    for (const auto& atom : atomSources) {
         appendAtomSample(atom);
     }
 
@@ -3031,11 +2826,11 @@ void ChargeDensityWindow::updateMagnetizationArrowRenderer() {
 
     if (!m_magnetizationArrowRenderer) {
         m_magnetizationArrowRenderer =
-            std::make_unique<::data::infrastructure::MagnetizationArrowRenderer>();
+            ::data::application::ChargeDensityWindowController::CreateMagnetizationArrowSession();
     }
 
     // 2. 현재 atom visibility와 SAXIS 설정으로 sample을 다시 만든 뒤 style 값을 renderer에 전달한다.
-    std::vector<::data::infrastructure::MagnetizationArrowSample> samples;
+    std::vector<::data::application::MagnetizationArrowSample> samples;
     buildMagnetizationArrowSamples(samples);
 
     m_magnetizationArrowRenderer->setSamples(std::move(samples));
@@ -3265,10 +3060,10 @@ bool ChargeDensityWindow::loadFromGridEntryInternal(int index, bool resetIsosurf
     setMagnetizationArrowVisible(false);
     storeIsoColorForLoadedGrid();
     storeSliceDisplaySettingsForLoadedGrid();
-    atoms::infrastructure::ChgcarParser::ParseResult result;
+    ::data::application::ChargeDensityGridData data;
 
-    // 2. 외부 grid entry를 renderer가 이해하는 parser result로 변환한다.
-    if (!buildParseResultFromGridEntry(index, result)) {
+    // 2. 외부 grid entry를 renderer가 이해하는 application grid data로 변환한다.
+    if (!buildGridDataFromGridEntry(index, data)) {
         return false;
     }
 
@@ -3288,11 +3083,12 @@ bool ChargeDensityWindow::loadFromGridEntryInternal(int index, bool resetIsosurf
         if (isSimpleGridVisibleByKey(previousKey) && m_auxRenderers.find(previousKey) == m_auxRenderers.end()) {
             const int previousIndex = findGridEntryIndexByName(m_loadedFileName);
             if (previousIndex >= 0) {
-                atoms::infrastructure::ChgcarParser::ParseResult previousResult;
-                if (buildParseResultFromGridEntry(previousIndex, previousResult)) {
-                    auto previousRenderer = std::make_unique<::data::infrastructure::ChargeDensityRenderer>(
-                        m_atomsSceneRuntime->vtkRenderer());
-                    if (previousRenderer->loadFromParseResult(previousResult)) {
+                ::data::application::ChargeDensityGridData previousData;
+                if (buildGridDataFromGridEntry(previousIndex, previousData)) {
+                    auto previousRenderer =
+                        ::data::application::ChargeDensityWindowController::CreateRenderSession(
+                            m_atomsSceneRuntime);
+                    if (previousRenderer->loadFromGridData(previousData)) {
                         m_auxRenderers[previousKey] = std::move(previousRenderer);
                     }
                 }
@@ -3301,7 +3097,7 @@ bool ChargeDensityWindow::loadFromGridEntryInternal(int index, bool resetIsosurf
     }
 
     // 5. 선택 grid를 메인 renderer에 적재하고 전체 renderer visibility를 새 상태로 맞춘다.
-    const bool loaded = loadFromParseResultInternal(result, gridName, true, resetIsosurface);
+    const bool loaded = loadFromGridDataInternal(data, gridName, true, resetIsosurface);
     if (loaded) {
         updateAllRendererVisibility();
     }
@@ -3414,15 +3210,16 @@ bool ChargeDensityWindow::ensureAuxRendererForGrid(const std::string& gridName) 
         return true;
     }
 
-    // 3. 보조 renderer가 없으면 grid entry를 parse result로 바꿔 새 renderer에 적재한다.
-    atoms::infrastructure::ChgcarParser::ParseResult parseResult;
-    if (!buildParseResultFromGridEntry(index, parseResult)) {
+    // 3. 보조 renderer가 없으면 grid entry를 application grid data로 바꿔 새 renderer에 적재한다.
+    ::data::application::ChargeDensityGridData gridData;
+    if (!buildGridDataFromGridEntry(index, gridData)) {
         return false;
     }
 
-    auto renderer = std::make_unique<::data::infrastructure::ChargeDensityRenderer>(
-        m_atomsSceneRuntime->vtkRenderer());
-    if (!renderer->loadFromParseResult(parseResult)) {
+    auto renderer =
+        ::data::application::ChargeDensityWindowController::CreateRenderSession(
+            m_atomsSceneRuntime);
+    if (!renderer->loadFromGridData(gridData)) {
         return false;
     }
     m_auxRenderers[key] = std::move(renderer);
@@ -3440,8 +3237,6 @@ void ChargeDensityWindow::syncGridMeshVisibility(const std::string& selectedName
         return;
     }
 
-    MeshManager& meshManager = MeshManager::Instance();
-
     // 2. visibility map에 명시된 상태가 우선이고, 없으면 선택 grid 이름을 fallback으로 사용한다.
     for (const auto& entry : gridMeshes) {
         bool shouldShow = false;
@@ -3451,14 +3246,10 @@ void ChargeDensityWindow::syncGridMeshVisibility(const std::string& selectedName
         } else if (!selectedName.empty()) {
             shouldShow = equalsIgnoreCase(entry.name, selectedName);
         }
-        if (shouldShow && !entry.visible) {
-            mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
-            mesh::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
-                volumeGateway,
-                true);
-            meshManager.ShowMesh(entry.id);
-        } else if (!shouldShow && entry.visible) {
-            meshManager.HideMesh(entry.id);
+        if (shouldShow != entry.visible) {
+            ::data::application::ChargeDensityWindowController::SetGridMeshVisible(
+                entry.id,
+                shouldShow);
         }
     }
 }
@@ -3477,7 +3268,7 @@ std::vector<ChargeDensityWindow::SliceRenderTarget> ChargeDensityWindow::collect
             if (!isSliceGridVisibleByKey(key)) {
                 continue;
             }
-            ::data::infrastructure::ChargeDensityRenderer* renderer = nullptr;
+            ::data::application::ChargeDensityRenderSession* renderer = nullptr;
             if (m_renderer && m_renderer->hasData() && equalsIgnoreCase(m_loadedFileName, label)) {
                 renderer = m_renderer.get();
             } else {
@@ -3521,10 +3312,8 @@ common::ColorMapPreset ChargeDensityWindow::resolveSliceColorMapPresetForKey(
             if (toLowerCopy(entry.name) != meshKey) {
                 continue;
             }
-            const Mesh* mesh = MeshManager::Instance().GetMeshById(entry.id);
-            if (mesh && mesh->GetVolumeMeshActor()) {
-                return mesh->GetVolumeColorPreset();
-            }
+            return ::data::application::ChargeDensityWindowController::GetGridMeshColorMapPreset(
+                entry.id);
         }
         return std::nullopt;
     };
@@ -3541,10 +3330,8 @@ common::ColorMapPreset ChargeDensityWindow::resolveSliceColorMapPresetForKey(
     }
 
     if (resolvedKey == kMainSliceSettingsKey && gridMeshes.size() == 1) {
-        const Mesh* mesh = MeshManager::Instance().GetMeshById(gridMeshes.front().id);
-        if (mesh && mesh->GetVolumeMeshActor()) {
-            return mesh->GetVolumeColorPreset();
-        }
+        return ::data::application::ChargeDensityWindowController::GetGridMeshColorMapPreset(
+            gridMeshes.front().id);
     }
 
     return common::ColorMapPreset::Rainbow;
@@ -3552,7 +3339,7 @@ common::ColorMapPreset ChargeDensityWindow::resolveSliceColorMapPresetForKey(
 
 ChargeDensityWindow::SliceDisplaySettings& ChargeDensityWindow::ensureSliceDisplaySettingsForKey(
     const std::string& key,
-    const ::data::infrastructure::ChargeDensityRenderer* renderer) {
+    const ::data::application::ChargeDensityRenderSession* renderer) {
     // 1. grid별 저장 설정이 이미 있으면 그대로 재사용한다.
     const std::string resolvedKey = key.empty() ? getActiveSliceSettingsKey() : toLowerCopy(key);
     auto it = m_sliceDisplaySettings.find(resolvedKey);
@@ -3638,7 +3425,7 @@ void ChargeDensityWindow::restoreSliceDisplaySettingsForLoadedGrid() {
     m_lastSyncedDataMax = settings.lastSyncedDataMax;
 }
 
-void ChargeDensityWindow::syncSliceSettingsForRenderer(::data::infrastructure::ChargeDensityRenderer* renderer,
+void ChargeDensityWindow::syncSliceSettingsForRenderer(::data::application::ChargeDensityRenderSession* renderer,
                                                    const std::string& key) {
     if (!renderer) {
         return;
@@ -3647,7 +3434,7 @@ void ChargeDensityWindow::syncSliceSettingsForRenderer(::data::infrastructure::C
     // 1. plane/position/Miller index는 UI 전역 상태를 모든 renderer에 동일하게 적용한다.
     renderer->setSliceMillerIndices(m_sliceMillerH, m_sliceMillerK, m_sliceMillerL);
     renderer->setSlicePlane(
-        static_cast<::data::infrastructure::ChargeDensityRenderer::SlicePlane>(m_slicePlane)
+        static_cast<::data::application::ChargeDensitySlicePlane>(m_slicePlane)
     );
     renderer->setSlicePosition(m_slicePosition);
     const common::ColorMapPreset colorPreset = resolveSliceColorMapPresetForKey(key);
@@ -3768,7 +3555,7 @@ bool ChargeDensityWindow::buildSliceImage(int targetWidth,
                                       height);
 }
 
-bool ChargeDensityWindow::buildSliceImageForRenderer(const ::data::infrastructure::ChargeDensityRenderer* renderer,
+bool ChargeDensityWindow::buildSliceImageForRenderer(const ::data::application::ChargeDensityRenderSession* renderer,
                                                  const std::string& settingsKey,
                                                  int targetWidth,
                                                  int targetHeight,
@@ -4022,7 +3809,7 @@ void ChargeDensityWindow::syncSliceDisplayFromVolume(const std::string& gridName
         ? getActiveSliceSettingsKey()
         : toLowerCopy(gridName);
 
-    ::data::infrastructure::ChargeDensityRenderer* targetRenderer = nullptr;
+    ::data::application::ChargeDensityRenderSession* targetRenderer = nullptr;
     if (!m_loadedFromGrid || m_gridDataEntries.empty()) {
         targetRenderer = m_renderer.get();
     } else if (!gridName.empty() && equalsIgnoreCase(m_loadedFileName, gridName)) {

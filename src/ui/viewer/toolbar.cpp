@@ -3,7 +3,7 @@
  * @brief Viewer overlay toolbar의 icon resource 초기화와 ImGui 버튼 렌더링을 구현한다.
  *
  * @details Toolbar는 Viewer host render path에서 Viewer content 영역 위에 그려지는 즉시 실행 UI이다.
- * 버튼 클릭은 MeshManager, ViewerActions, DataActions 호출로 이어진다.
+ * 버튼 클릭은 ViewerActions, DataActions 호출로 이어진다.
  * 이 파일은 UI 배치와 입력 위젯 연결만 담당하고, 실제 mesh property 변경, camera 계산,
  * charge density isosurface 갱신은 각 대상 모듈에 위임한다.
  *
@@ -14,10 +14,8 @@
 #include "toolbar.h"
 #include "../../config/log_config.h"
 #include "ui/app_shell/app_runtime.h"
-#include "../../atoms/infrastructure/cell_manager.h"
 #include "../../data/application/data_actions.h"
 #include "../../utilities/application/utilities_actions.h"
-#include "mesh/application/mesh_manager.h"
 #include "../../viewer/application/viewer_actions.h"
 #include "../icons/FontAwesome6.h"
 #include "../widgets/ui_metrics.h"
@@ -100,7 +98,7 @@ void Toolbar::Render(const ImVec2& viewerContentSize) {
     ImGui::SameLine();
     renderResetViewButton();
     
-    if (atoms::domain::hasUnitCell()) {
+    if (viewer::application::ViewerActions::HasUnitCell()) {
         ImGui::SameLine();
         renderCellAlignButtons();
     }
@@ -228,7 +226,7 @@ void Toolbar::renderChargeDensityControls() {
 //    renderProjectionModeButtons();
 //    ImGui::SameLine();
 //    renderResetViewButton();
-//    if (atoms::domain::hasUnitCell()) {
+//    if (viewer::application::ViewerActions::HasUnitCell()) {
 //        ImGui::SameLine();
 //        renderCellAlignButtons();
 //    }
@@ -318,26 +316,24 @@ void Toolbar::renderMeshDisplayModeButtons() {
         ImGui::PopStyleColor();  // ImGuiCol_Button
         ImGui::PopStyleVar();  // ImGuiStyleVar_FramePadding
 
-        MeshManager& meshManager = MeshManager::Instance();
-
         if (isWireframeClicked) {
             if (m_MeshDisplayMode != MeshDisplayMode::WIREFRAME) {
                 m_MeshDisplayMode = MeshDisplayMode::WIREFRAME;
-                meshManager.SetAllDisplayMode(MeshDisplayMode::WIREFRAME);
+                viewer::application::ViewerActions::SetAllMeshDisplayMode(MeshDisplayMode::WIREFRAME);
             }
             ImGui::CloseCurrentPopup();
         }
         else if (isShadedClicked) {
             if (m_MeshDisplayMode != MeshDisplayMode::SHADED) {  
                 m_MeshDisplayMode = MeshDisplayMode::SHADED;
-                meshManager.SetAllDisplayMode(MeshDisplayMode::SHADED);
+                viewer::application::ViewerActions::SetAllMeshDisplayMode(MeshDisplayMode::SHADED);
             }
             ImGui::CloseCurrentPopup();
         }
         else if (isWireShadedClicked) {
             if (m_MeshDisplayMode != MeshDisplayMode::WIRESHADED) {
                 m_MeshDisplayMode = MeshDisplayMode::WIRESHADED;
-                meshManager.SetAllDisplayMode(MeshDisplayMode::WIRESHADED);
+                viewer::application::ViewerActions::SetAllMeshDisplayMode(MeshDisplayMode::WIRESHADED);
             }
             ImGui::CloseCurrentPopup();
         }

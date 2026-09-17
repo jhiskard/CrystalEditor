@@ -2,18 +2,16 @@
  * @file cell_info_ui.cpp
  * @brief CellInfoUI의 edit mode toggle과 3x3 unit cell matrix table을 구현한다.
  *
- * @details UI는 cellInfo.matrix 값을 직접 table cell로 보여주고, edit mode에서 InputFloat를 통해
+ * @details UI는 CellEditViewModel snapshot 값을 table cell로 보여주고, edit mode에서 InputFloat를 통해
  * 수정한다. 입력 중에는 modified flag만 세우고, edit mode 종료 시 EditService와 legacy gateway로
  * inverse matrix, unit cell actor, atom fractional 좌표, surrounding atom 상태를 갱신한다.
  *
- * @warning cellInfo.matrix가 singular 또는 near-singular가 되면 domain layer의 inverse 계산이 identity
- * fallback을 사용할 수 있다. matrix validation 정책을 바꾸면 cell_manager와 함께 확인해야 한다.
+ * @warning cell matrix가 singular 또는 near-singular가 되면 domain layer의 inverse 계산이 identity
+ * fallback을 사용할 수 있다. matrix validation 정책을 바꾸면 CellEditViewModel 구현부와 함께 확인해야 한다.
  */
 #include "cell_info_ui.h"
-#include "../../atoms/infrastructure/atoms_scene_runtime.h"
-#include "../../atoms/infrastructure/cell_manager.h"   // cellInfo, calculateInverseMatrix, cartesianToFractional
-#include "../../edit/application/edit_actions.h"
 #include "../../config/log_config.h"
+#include "../../edit/application/cell_edit_view_model.h"
 #include <cstdio>  // snprintf
 
 
@@ -32,12 +30,12 @@ void CellInfoUI::applyCellChangesOnEditEnd() {
     }
 
     // Phase 6 책임 분리: 실제 cell 적용은 EditService와 legacy gateway를 거쳐 기존 계약을 보존한다.
-    ::edit::application::EditActions::ApplyCellChanges(m_parent);
+    ::edit::application::CellEditViewModel::ApplyCellChanges(m_parent);
 }
 
 void CellInfoUI::render() {
     // parent가 없으면 cell 변경 적용이 불가능하므로 editable table을 노출하지 않는다.
-    if (!m_parent) {
+    if (!::edit::application::CellEditViewModel::IsConnected(m_parent)) {
         ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
                            "CellInfoUI: AtomsSceneRuntime is not available.");
         return;
@@ -61,9 +59,10 @@ void CellInfoUI::render() {
         applyCellChangesOnEditEnd();
     }
     m_prevEditMode = m_editMode;
+    const auto cellSnapshot = ::edit::application::CellEditViewModel::GetMatrixSnapshot();
     
     // Cell matrix 테이블 표시
-    // cellInfo.matrix는 domain 전역 상태이며, table의 입력 cell이 이 값을 직접 수정한다.
+    // Matrix values are edited through CellEditViewModel so UI does not own cell state.
     if (ImGui::BeginTable("CellMatrix", 4, tableFlags)) {
         // 헤더 설정
         ImGui::TableSetupColumn("",  columnFlags, 50.0f);
@@ -92,18 +91,19 @@ void CellInfoUI::render() {
                 if (m_editMode) {
                     char id[32];
                     std::snprintf(id, sizeof(id), "##cell_%d_%d", row, col);
+                    float cellValue = cellSnapshot.matrix[row][col];
                     if (ImGui::InputFloat(
                             id,
-                            &cellInfo.matrix[row][col],
+                            &cellValue,
                             0.0f,
                             0.0f,
                             "%.6f")) {
+                        ::edit::application::CellEditViewModel::SetMatrixValue(row, col, cellValue);
                         SPDLOG_DEBUG("Cell matrix[{}][{}] changed to: {:.6f}",
-                                     row, col, cellInfo.matrix[row][col]);
-                        cellInfo.modified = true;
+                                     row, col, cellValue);
                     }
                 } else {
-                    ImGui::Text("%.6f", cellInfo.matrix[row][col]);
+                    ImGui::Text("%.6f", cellSnapshot.matrix[row][col]);
                 }
             }
         }

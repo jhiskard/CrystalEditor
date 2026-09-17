@@ -2,8 +2,8 @@
  * @file cell_info_ui.h
  * @brief Cell Information 섹션에서 unit cell matrix를 표시/편집하는 CellInfoUI를 선언한다.
  *
- * @details CellInfoUI는 전역 cellInfo.matrix를 ImGui table로 노출하고, edit mode 동안 입력된 값을
- * cellInfo.modified로 표시한다. 실제 inverse matrix 재계산, unit cell renderer 갱신, atom fractional
+ * @details CellInfoUI는 CellEditViewModel snapshot을 ImGui table로 노출하고, edit mode 동안 입력된 값을
+ * facade의 modified state로 표시한다. 실제 inverse matrix 재계산, unit cell renderer 갱신, atom fractional
  * 좌표 재계산, surrounding atom 재생성은 edit mode 종료 시 EditService와 legacy gateway로 위임한다.
  *
  * @warning cell matrix는 atom 좌표계와 surrounding/bond 상태의 기준이므로, UI에서 값을 직접 적용하지
@@ -22,7 +22,7 @@ namespace ui::edit {
  *
  * @details render()는 edit mode toggle과 3x3 cell matrix table을 그린다. edit mode가 true에서
  * false로 바뀌는 frame에서 parent에 변경 적용을 위임한다. 이 class는 UI mode 상태만 보관하며,
- * cellInfo 자체의 수명과 renderer resource는 소유하지 않는다.
+ * cell state 자체의 수명과 renderer resource는 소유하지 않는다.
  */
 class CellInfoUI {
 public:
@@ -36,7 +36,7 @@ public:
     /**
      * @brief "Cell Information" 섹션 전체를 렌더링한다.
      *
-     * @details parent가 없으면 오류 안내만 표시한다. 정상 연결 시 cellInfo.matrix를 표시하고,
+     * @details parent가 없으면 오류 안내만 표시한다. 정상 연결 시 CellEditViewModel snapshot을 표시하고,
      * edit mode에서 InputFloat로 값을 수정할 수 있다.
      */
     void render();
