@@ -2,7 +2,7 @@
  * @file mesh.cpp
  * @brief Mesh의 VTK mapper/actor/volume pipeline, 표시 속성 setter, quality fallback을 구현한다.
  *
- * @details MeshManager::InsertMesh()로 생성된 Mesh가 edge/face/volume vtkDataSet을 VTK prop으로
+ * @details mesh_scene_runtime::InsertMesh()로 생성된 Mesh가 edge/face/volume vtkDataSet을 VTK prop으로
  * 변환하는 구현부이다. 일반 mesh surface 표시와 XSF/CHGCAR grid volume 표시를 모두 처리하며,
  * property 변경 후에는 VtkViewer::RequestRender()로 다음 frame 갱신을 예약한다. 헤더에는 API와
  * 상태 의미를 기록하고, 이 파일에는 window/level 보정, volume rendering 가능 dataset 조건,
@@ -947,7 +947,7 @@ void Mesh::ensureVolumeRenderPipeline(vtkSmartPointer<vtkDataSet> dataSet) {
         m_VolumeRenderActor->SetProperty(m_VolumeRenderProperty);
     }
     if (!m_VolumeRenderAdded) {
-        // MeshManager may also add the actor after Mesh::New(); this flag prevents duplicate AddVolume() calls.
+        // The mesh scene runtime may also add the actor after Mesh::New(); this flag prevents duplicate AddVolume() calls.
         VtkViewer::Instance().AddVolume(m_VolumeRenderActor, false);
         m_VolumeRenderAdded = true;
     }

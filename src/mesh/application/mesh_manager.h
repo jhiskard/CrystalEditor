@@ -3,7 +3,7 @@
  * @brief Mesh 객체 소유권, Mesh tree, shared volume 표시 설정을 관리하는 MeshManager singleton을 선언한다.
  *
  * @details MeshManager는 전체 Mesh 객체의 유일 소유자이며 id map과 LCRS tree를 함께 유지한다.
- * FileLoader와 AtomsSceneRuntime은 일반 VTK/VTU/UNV mesh 또는 XSF/CHGCAR grid mesh를 InsertMesh()
+ * FileLoader와 AtomsSceneRuntime은 일반 VTK/VTU/UNV mesh 또는 XSF/CHGCAR grid mesh를 mesh_scene_runtime::InsertMesh()
  * 경로로 등록하고, ModelTree/Toolbar/MeshDetail은 이 singleton을 통해 표시, 삭제, display mode,
  * shared volume 설정을 변경한다. 개별 VTK dataset, mapper, actor, volume pipeline은 Mesh가
  * 소유하고, 실제 render window 관리는 VtkViewer로 위임한다.
@@ -15,21 +15,24 @@
 #pragma once
 
 #include "macro/singleton_macro.h"
+#include "enum/viewer_enums.h"
 #include "mesh/domain/lcrs_tree.h"
-#include "mesh/infrastructure/mesh.h"
+#include "mesh/domain/volume_render_settings.h"
 
 // Standard library
+#include <cstdint>
+#include <memory>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
-class LcrsTreUPtr;
-class vtkDataSet;
+class Mesh;
 
 
 /**
  * @brief CrystalViewer의 일반 Mesh 데이터와 원자 구조 하위 grid Mesh를 총괄하는 singleton.
  *
- * @details 생성 시 root Mesh와 root tree node를 만들고, 이후 InsertMesh()로 들어오는 Mesh를
+ * @details 생성 시 root Mesh와 root tree node를 만들고, 이후 RegisterMesh()로 들어오는 Mesh를
  * VtkViewer에 등록한 뒤 m_MeshTree와 m_IdToMeshMap에 저장한다. ShowMesh()/HideMesh()/DeleteMesh()
  * 계열은 선택 node subtree 단위로 Mesh visibility, TreeNode icon state, Mesh 객체 수명을 함께
  * 조정한다.
@@ -48,7 +51,7 @@ public:
      *
      * @details MeshDetail의 shared volume control과 Mesh 상태 사이를 연결하는 값 객체이다.
      * 특정 Mesh에서 EnsureSharedVolumeDisplaySettingsFromMesh()로 초기화할 수 있고,
-     * ApplySharedVolumeDisplaySettingsToAllMeshes() 또는 새 InsertMesh() 경로에서 volume Mesh에
+     * ApplySharedVolumeDisplaySettingsToAllMeshes() 또는 새 RegisterMesh() 경로에서 volume Mesh에
      * 동일한 render mode, visibility, color transfer, window/level, opacity, quality, surface 색상을
      * 적용한다.
      *
@@ -56,9 +59,9 @@ public:
      * applyVolumeDisplaySettingsToMesh(), MeshDetail UI state를 함께 확장해야 한다.
      */
     struct VolumeDisplaySettings {
-        Mesh::VolumeRenderMode renderMode { Mesh::VolumeRenderMode::Surface }; ///< Surface actor와 VTK volume actor 중 어떤 표시 mode를 쓸지 지정한다.
+        mesh::domain::VolumeRenderMode renderMode { mesh::domain::VolumeRenderMode::Surface }; ///< Surface actor와 VTK volume actor 중 어떤 표시 mode를 쓸지 지정한다.
         bool volumeVisibility { true }; ///< volume Mesh 전체 표시 여부. surface/volume actor visibility 적용의 기준이다.
-        Mesh::VolumeColorPreset colorPreset { Mesh::VolumeColorPreset::Rainbow }; ///< volume transfer function에 적용할 colormap preset.
+        mesh::domain::VolumeColorPreset colorPreset { mesh::domain::VolumeColorPreset::Rainbow }; ///< volume transfer function에 적용할 colormap preset.
         double colorMidpoint { 0.5 }; ///< colormap curve midpoint.
         double colorSharpness { 0.0 }; ///< colormap curve sharpness.
         double window { 1.0 }; ///< scalar 표시 구간 폭. global range 초기화 시 전체 volume range에서 계산된다.
@@ -66,7 +69,7 @@ public:
         double opacityMin { 0.0 }; ///< volume opacity function의 낮은 scalar 쪽 opacity.
         double opacityMax { 0.8 }; ///< volume opacity function의 높은 scalar 쪽 opacity.
         int sampleDistanceIndex { 2 }; ///< Mesh의 sample distance ratio preset index.
-        Mesh::VolumeQuality quality { Mesh::VolumeQuality::High }; ///< low/medium/high volume dataset 선택값.
+        mesh::domain::VolumeQuality quality { mesh::domain::VolumeQuality::High }; ///< low/medium/high volume dataset 선택값.
         double meshColor[3] { 0.0, 0.0, 0.0 }; ///< volume surface actor diffuse color.
         double meshOpacity { 1.0 }; ///< volume surface actor opacity.
         double meshEdgeColor[3] { 0.0, 0.0, 0.0 }; ///< volume surface actor edge color.
@@ -91,9 +94,7 @@ public:
      * @pre parentId는 0 이상이고 m_MeshTree 안에 존재해야 한다.
      * @post 성공 시 Mesh id와 TreeNode id가 같고, Mesh 객체의 유일 소유권은 m_IdToMeshMap에 있다.
      */
-    Mesh* InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edgeDataSet = nullptr,
-        vtkSmartPointer<vtkDataSet> faceDataSet = nullptr, vtkSmartPointer<vtkDataSet> volumeDataSet = nullptr,
-        int32_t parentId = 0);
+    Mesh* RegisterMesh(std::unique_ptr<Mesh> mesh, int32_t parentId = 0);
     /**
      * @brief ModelTree가 표시할 Mesh 계층 tree를 반환한다.
      *
@@ -171,7 +172,7 @@ public:
     /**
      * @brief 현재 shared volume 설정 snapshot을 반환한다.
      *
-     * @return MeshDetail shared control과 새 InsertMesh()에 적용할 설정 참조.
+     * @return MeshDetail shared control과 새 RegisterMesh()에 적용할 설정 참조.
      * @pre HasSharedVolumeDisplaySettings()가 true일 때 의미 있는 값이다.
      */
     const VolumeDisplaySettings& GetSharedVolumeDisplaySettings() const { return m_SharedVolumeDisplaySettings; }
@@ -275,13 +276,13 @@ private:
     LcrsTreeUPtr m_MeshTree; ///< ModelTree 표시와 subtree 순회의 기준 tree. root node는 생성자에서 만들어진다.
     std::vector<int32_t> m_XsfStructureIds; ///< 로드된 XSF/POSCAR/CHGCAR structure placeholder Mesh id 목록.
 
-    std::unordered_map<int32_t, MeshUPtr> m_IdToMeshMap; ///< Mesh id와 Mesh 객체 매핑. Mesh 객체의 유일 소유권을 가진다.
+    std::unordered_map<int32_t, std::unique_ptr<Mesh>> m_IdToMeshMap; ///< Mesh id와 Mesh 객체 매핑. Mesh 객체의 유일 소유권을 가진다.
     /// @}
 
     /// @name Shared volume display state
     /// @{
     bool m_HasSharedVolumeDisplaySettings { false }; ///< shared volume 설정 snapshot이 초기화되었는지 여부.
-    VolumeDisplaySettings m_SharedVolumeDisplaySettings; ///< 모든 volume Mesh와 새 InsertMesh()에 적용할 shared 표시 설정.
+    VolumeDisplaySettings m_SharedVolumeDisplaySettings; ///< 모든 volume Mesh와 새 RegisterMesh()에 적용할 shared 표시 설정.
     /// @}
 
 #ifdef DEBUG_BUILD

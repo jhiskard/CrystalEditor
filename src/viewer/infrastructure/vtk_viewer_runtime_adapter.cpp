@@ -15,6 +15,7 @@
 #include "ui/viewer/viewer_window.h"
 #include "ui/widgets/ui_metrics.h"
 #include "mesh/application/mesh_manager.h"
+#include "mesh/infrastructure/mesh.h"
 #include "viewer/application/viewer_input_dispatcher.h"
 
 // GLFW

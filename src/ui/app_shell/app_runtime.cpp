@@ -12,6 +12,7 @@
 #include "ui/windows/model_tree_window.h"
 #include "ui/windows/mesh_detail_window.h"
 #include "mesh/application/mesh_manager.h"
+#include "mesh/infrastructure/mesh.h"
 #include "ui/windows/mesh_group_detail_window.h"
 #include "build/application/build_actions.h"
 #include "data/application/data_actions.h"

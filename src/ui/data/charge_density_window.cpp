@@ -19,6 +19,7 @@
 #include "../../data/infrastructure/magnetization_arrow_renderer.h"
 #include "mesh/application/mesh_manager.h"
 #include "mesh/domain/lcrs_tree.h"
+#include "mesh/infrastructure/mesh.h"
 #include <vtkColorTransferFunction.h>
 #include <vtkSmartPointer.h>
 

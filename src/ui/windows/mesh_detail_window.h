@@ -3,35 +3,33 @@
  * @brief 선택된 Mesh의 edge/face/volume 표시 속성을 편집하는 MeshDetail singleton을 선언한다.
  *
  * @details MeshDetail은 App::renderImGuiWindows()에서 선택 Mesh id를 기준으로 호출되는 ImGui
- * detail 창이다. 일반 Mesh detail 창에서는 shared volume setting을 기본으로 사용하고,
+ * detail 창이다. 일반 Mesh detail 창에서는 mesh facade의 shared volume setting snapshot을 기본으로 사용하고,
  * Atoms/ChargeDensity slice viewer에서 호출하는 RenderVolumeControls()는 특정 grid Mesh 하나만
  * 조작하는 inline control로 동작한다.
  *
- * @warning 이 파일은 MeshManager::VolumeDisplaySettings와 Mesh의 volume enum을 UI 상태에 직접
- * 사용한다. volume 표시 속성을 추가하면 Mesh, MeshManager shared setting, MeshDetail UI state,
- * ModelTree/ChargeDensityUI visibility 경로를 함께 확인해야 한다.
+ * @warning volume 표시 속성을 추가하면 mesh facade snapshot/action, shared setting, MeshDetail UI state,
+ * ModelTree/Data visibility 경로를 함께 확인해야 한다.
  */
 #pragma once
 
 #include "macro/singleton_macro.h"
-#include "mesh/application/mesh_manager.h"
+#include "mesh/application/mesh_ui_actions.h"
+#include "mesh/domain/volume_render_settings.h"
 
 // Standard library
 #include <cstdint>
-#include <functional>
 
 
 /**
  * @brief 선택 Mesh의 표시 속성 table과 volume rendering control을 렌더링하는 singleton.
  *
  * @details Render()는 ModelTree에서 선택된 Mesh의 edge/face/volume actor 속성을 표시하고,
- * 사용자의 편집값을 Mesh setter 또는 MeshManager shared volume setting으로 전달한다.
+ * 사용자의 편집값을 mesh facade action 또는 shared volume setting으로 전달한다.
  * RenderVolumeControls()는 charge density/slice UI에서 재사용되며, m_VolumeUseSharedSettings를
  * false로 전환해 선택 grid Mesh에만 volume 속성을 적용한다.
  *
  * @note Mesh 객체 생성/삭제, tree node 렌더링, VTK scene prop 등록은 MeshDetail의 책임이 아니다.
- * @warning MeshManager::ShowMesh()도 일부 UI visibility 값을 참조하므로, visibility state 변경은
- * MeshDetail, MeshManager, ModelTree 호출 순서를 함께 봐야 한다.
+ * @warning visibility state 변경은 MeshDetail, mesh facade, ModelTree 호출 순서를 함께 봐야 한다.
  */
 class MeshDetail {
     DECLARE_SINGLETON(MeshDetail)
@@ -44,10 +42,10 @@ public:
      * @param[in,out] openWindow ImGui window 열림 상태 포인터.
      *
      * @details edge/face/volume actor가 존재하는 section만 표시한다. volume Mesh가 있으면
-     * MeshManager shared volume setting을 초기화하거나 읽어 UI 상태를 동기화한 뒤 table row들을 그린다.
+     * shared volume setting을 초기화하거나 읽어 UI 상태를 동기화한 뒤 table row들을 그린다.
      *
      * @pre ImGui frame이 시작된 뒤 호출되어야 한다.
-     * @post 사용자가 값을 적용하면 Mesh setter 또는 MeshManager shared volume setting이 갱신된다.
+     * @post 사용자가 값을 적용하면 mesh facade action 또는 shared volume setting이 갱신된다.
      */
     void Render(int32_t meshId, bool* openWindow = nullptr);
 
@@ -250,15 +248,13 @@ private:
      * @details shared mode에서는 모든 volume Mesh를 순회하고, 단일 control mode에서는 meshId 하나만
      * 조회한다.
      */
-    void forEachTargetVolumeMesh(int32_t meshId, const std::function<void(Mesh*)>& func);
-
     /**
      * @brief 단일 Mesh의 volume 상태를 UI cache로 복사한다.
      *
      * @param[in] mesh 동기화할 source Mesh.
      * @details 사용자가 아직 Apply하지 않은 변경 flag가 있으면 해당 UI cache는 덮어쓰지 않는다.
      */
-    void syncVolumeUiFromMesh(const Mesh& mesh);
+    void syncVolumeUiFromMesh(const mesh::application::MeshUiSnapshot& mesh);
 
     /// @name Edge Mesh UI State
     /// @{
@@ -292,12 +288,12 @@ private:
     bool m_UiVolumeWindowLevelDirectInputFocus { false }; ///< 다음 frame에서 직접 입력 widget에 keyboard focus를 줄지 여부.
     float m_UiVolumeRenderOpacityMin { 0.0f }; ///< low scalar opacity editor cache.
     float m_UiVolumeRenderOpacity { 0.0f }; ///< high scalar opacity editor cache.
-    int m_UiVolumeRenderMode { 0 }; ///< Mesh::VolumeRenderMode UI index. 0=surface, 1=volume.
-    int m_UiVolumeColorPreset { static_cast<int>(Mesh::VolumeColorPreset::Rainbow) }; ///< colormap preset UI index.
+    int m_UiVolumeRenderMode { 0 }; ///< VolumeRenderMode UI index. 0=surface, 1=volume.
+    int m_UiVolumeColorPreset { static_cast<int>(mesh::domain::VolumeColorPreset::Rainbow) }; ///< colormap preset UI index.
     float m_UiVolumeColorMidpoint { 0.5f }; ///< colormap curve midpoint editor cache.
     float m_UiVolumeColorSharpness { 0.0f }; ///< colormap curve sharpness editor cache.
     int m_UiVolumeSampleDistanceIndex { 2 }; ///< sample distance ratio preset UI index.
-    int m_UiVolumeQuality { 2 }; ///< Mesh::VolumeQuality UI index. 0=low, 1=medium, 2=high.
+    int m_UiVolumeQuality { 2 }; ///< VolumeQuality UI index. 0=low, 1=medium, 2=high.
     /// @}
 
     /// @name Deferred apply flags
@@ -389,7 +385,7 @@ private:
     /**
      * @brief volume visibility checkbox row를 렌더링한다.
      *
-     * @param[in] linkToTree true이면 MeshManager::ShowMesh()/HideMesh()로 tree icon state까지 연동한다.
+     * @param[in] linkToTree true이면 mesh facade ShowMesh()/HideMesh()로 tree icon state까지 연동한다.
      */
     void renderTableRowVolumeMeshVisibility(int32_t meshId, bool visibility, bool linkToTree);
     /**
@@ -431,10 +427,11 @@ private:
     /// @}
 
     /**
-     * @brief MeshManager shared volume setting snapshot을 MeshDetail UI cache로 복사한다.
+     * @brief shared volume setting snapshot을 MeshDetail UI cache로 복사한다.
      *
      * @param[in] settings shared volume setting snapshot.
      * @details deferred apply 상태인 UI 값은 덮어쓰지 않아 편집 중인 slider 값을 보존한다.
      */
-    void syncSharedVolumeUiFromSettings(const MeshManager::VolumeDisplaySettings& settings);
+    void syncSharedVolumeUiFromSettings(
+        const mesh::application::MeshVolumeDisplaySettingsSnapshot& settings);
 };

@@ -5,9 +5,6 @@
 // Standard library
 #include <cstdint>
 
-class MeshGroup;
-
-
 class MeshGroupDetail {
     DECLARE_SINGLETON(MeshGroupDetail)
 
@@ -36,6 +33,6 @@ private:
     void renderTableRow(const char* item, const char* value = nullptr);
     void renderTableRow(const char* item, double value);
 
-    void renderTableRowPointSize(MeshGroup* group);
-    void renderTableRowGroupColor(MeshGroup* group);
+    void renderTableRowPointSize(int32_t meshId, int32_t groupId);
+    void renderTableRowGroupColor(int32_t meshId, int32_t groupId);
 };

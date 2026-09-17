@@ -16,6 +16,7 @@
 #include "config/log_config.h"
 #include "mesh/application/volume_display_settings_service.h"
 #include "mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+#include "mesh/infrastructure/mesh_scene_runtime.h"
 #include "ui/build/build_windows.h"
 #include "ui/edit/edit_windows.h"
 #include "measurement/domain/measurement_calculator.h"
@@ -5117,7 +5118,7 @@ bool AtomsSceneRuntime::LoadChgcarParsedData(const atoms::infrastructure::Chgcar
                 return false;
             }
 
-            Mesh* mesh = meshManager.InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
+            Mesh* mesh = mesh::infrastructure::InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
             if (!mesh) {
                 SPDLOG_ERROR("Failed to create CHGCAR grid mesh for '{}'", gridName);
                 return false;

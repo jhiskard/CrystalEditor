@@ -8,17 +8,12 @@
  * 구현부에서 보강한다.
  */
 #include "mesh/application/mesh_manager.h"
-#include "viewer/infrastructure/vtk_viewer_runtime_adapter.h"
+#include "mesh/infrastructure/mesh.h"
 
 // Standard library
 #include <algorithm>
 #include <cassert>
-
-// VTK
-#include <vtkDataSet.h>
-#include <vtkActor.h>
-#include <vtkActor2D.h>
-#include <vtkScalarBarActor.h>
+#include <utility>
 
 
 MeshManager::MeshManager() {
@@ -131,16 +126,13 @@ void MeshManager::createTestMeshItems() {
 }
 #endif
 
-Mesh* MeshManager::InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edgeDataSet,
-    vtkSmartPointer<vtkDataSet> faceDataSet, vtkSmartPointer<vtkDataSet> volumeDataSet,
-    int32_t parentId) {
+Mesh* MeshManager::RegisterMesh(std::unique_ptr<Mesh> newMesh, int32_t parentId) {
     if (parentId < 0) {
         assert(false && "Parent id should be greater than or equal to 0.");
         return nullptr;
     }
 
-    // Mesh::New()가 dataset별 mapper/actor/volume pipeline을 만든 뒤 manager가 소유권을 넘겨받는다.
-    MeshUPtr newMesh = Mesh::New(name, edgeDataSet, faceDataSet, volumeDataSet);
+    // Infrastructure에서 생성한 Mesh의 소유권을 넘겨받아 tree와 id map에 등록한다.
     if (newMesh == nullptr) {
         return nullptr;
     }
@@ -150,20 +142,11 @@ Mesh* MeshManager::InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edge
         return nullptr;
     }
 
-    // Scene prop 등록을 먼저 끝낸 뒤 tree와 id map을 갱신해 node-map-scene 상태가 한 방향으로 쌓이게 한다.
-    VtkViewer& vtkViewer = VtkViewer::Instance();
-    vtkViewer.AddActor(newMesh->GetEdgeMeshActor(), true);
-    vtkViewer.AddActor(newMesh->GetFaceMeshActor(), true);
-    vtkViewer.AddActor(newMesh->GetVolumeMeshActor(), true);
-    
-    // VTK volume actor는 surface actor와 별도 prop이므로 중복 AddVolume() 방지를 Mesh에 기록한다.
-    if (newMesh->GetVolumeRenderActor()) {
-        vtkViewer.AddVolume(newMesh->GetVolumeRenderActor(), true);
-        newMesh->MarkVolumeRenderAdded();
-    }
-
     // TreeNode id와 Mesh id를 같게 유지한 상태로 Mesh 객체의 유일 소유권을 id map에 저장한다.
     TreeNode* addedNode = m_MeshTree->InsertItem(newMesh->GetId(), newMesh->GetName(), parentNode);
+    if (addedNode == nullptr) {
+        return nullptr;
+    }
     m_IdToMeshMap[newMesh->GetId()] = std::move(newMesh);
 
     // shared volume UI가 이미 초기화된 뒤 들어오는 Mesh도 기존 volume 표시 정책을 따른다.
@@ -335,7 +318,7 @@ void MeshManager::SetAllDisplayMode(MeshDisplayMode mode) {
     }
 }
 
-// Shared volume setting은 MeshDetail UI snapshot을 보관하고, 기존 Mesh와 이후 InsertMesh()로 들어오는
+// Shared volume setting은 MeshDetail UI snapshot을 보관하고, 기존 Mesh와 이후 RegisterMesh()로 들어오는
 // volume Mesh에 같은 표시 정책을 적용하기 위한 경로이다.
 void MeshManager::SetSharedVolumeDisplaySettings(const VolumeDisplaySettings& settings) {
     m_SharedVolumeDisplaySettings = settings;

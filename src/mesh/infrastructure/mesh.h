@@ -3,7 +3,7 @@
  * @brief 단일 Mesh dataset과 VTK actor/volume rendering pipeline을 소유하는 Mesh 클래스를 선언한다.
  *
  * @details Mesh는 edge/face/volume 입력 vtkDataSet을 mapper, surface actor, volume actor로 변환한다.
- * 일반 VTK/VTU/UNV mesh뿐 아니라 XSF/CHGCAR 구조 아래에 붙는 grid data도 MeshManager::InsertMesh()
+ * 일반 VTK/VTU/UNV mesh뿐 아니라 XSF/CHGCAR 구조 아래에 붙는 grid data도 mesh_scene_runtime::InsertMesh()
  * 경로로 이 클래스에 저장된다. 원자, 결합, unit cell 자체의 geometry는 atoms infrastructure가
  * 담당하고, Mesh는 grid/volume/scalar field 표시와 MeshGroup actor 수명에 집중한다.
  *
@@ -15,7 +15,7 @@
 #include "macro/ptr_macro.h"
 #include "enum/viewer_enums.h"
 #include "mesh/infrastructure/mesh_group.h"
-#include "common/colormap.h"
+#include "mesh/domain/volume_render_settings.h"
 
 // Standard library
 #include <cstdint>
@@ -58,15 +58,12 @@ public:
      * @details MeshDetail UI와 MeshManager::VolumeDisplaySettings에 저장되는 값이며,
      * SetVolumeRenderMode()에서 surface visibility와 volume actor visibility를 함께 전환한다.
      */
-    enum class VolumeRenderMode {
-        Surface = 0, ///< vtkActor surface representation을 표시한다.
-        Volume = 1 ///< vtkVolume rendering actor를 표시한다.
-    };
+    using VolumeRenderMode = mesh::domain::VolumeRenderMode;
 
     /**
      * @brief volume transfer function에 사용할 colormap preset alias.
      */
-    using VolumeColorPreset = common::ColorMapPreset;
+    using VolumeColorPreset = mesh::domain::VolumeColorPreset;
 
     /**
      * @brief volume mesh와 volume rendering에 사용할 quality dataset 선택값.
@@ -74,11 +71,7 @@ public:
      * @details XSF/CHGCAR grid import 경로에서 high/medium/low dataset을 SetVolumeQualityDataSets()로
      * 채울 수 있다. 특정 quality dataset이 없으면 high 또는 원본 volume dataset으로 fallback한다.
      */
-    enum class VolumeQuality {
-        Low = 0, ///< 저해상도 dataset.
-        Medium = 1, ///< 중간 해상도 dataset.
-        High = 2 ///< 원본 또는 고해상도 dataset.
-    };
+    using VolumeQuality = mesh::domain::VolumeQuality;
 
     /**
      * @brief Mesh 객체를 생성하고 입력 dataset별 mapper/actor pipeline을 초기화한다.

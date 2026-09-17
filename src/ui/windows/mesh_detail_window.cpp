@@ -3,7 +3,7 @@
  * @brief MeshDetail singleton의 선택 Mesh 속성 table과 volume rendering control UI를 구현한다.
  *
  * @details App frame loop에서 선택 Mesh id를 받아 edge/face/volume 표시 속성을 ImGui table로
- * 렌더링한다. 일반 Mesh Detail 창은 MeshManager shared volume setting과 동기화하고,
+ * 렌더링한다. 일반 Mesh Detail 창은 mesh facade shared volume setting과 동기화하고,
  * RenderVolumeControls() 경로는 ChargeDensity/Slice UI에서 특정 grid Mesh 하나를 조작한다.
  * 헤더에는 API와 상태 계약을 기록하고, 이 파일에는 anonymous namespace helper와 구현상 순서가
  * 중요한 UI apply 흐름만 별도로 설명한다.
@@ -11,7 +11,7 @@
 #include "ui/windows/mesh_detail_window.h"
 #include "ui/app_shell/app_runtime.h"
 #include "ui/fonts/font_manager.h"
-#include "mesh/application/mesh_manager.h"
+#include "mesh/application/mesh_ui_actions.h"
 
 // ImGui
 #include <imgui.h>
@@ -19,10 +19,6 @@
 // Standard library
 #include <algorithm>
 #include <cmath>
-#include <functional>
-
-// VTK
-#include <vtkActor.h>
 
 
 // Deferred apply flags are static because MeshDetail is a singleton UI surface and the row helpers
@@ -46,16 +42,12 @@ namespace {
 /**
  * @brief Mesh tree에서 VTK volume surface actor를 가진 Mesh만 순회한다.
  */
-void forEachVolumeMesh(const std::function<void(Mesh*)>& func) {
-    MeshManager& meshManager = MeshManager::Instance();
-    meshManager.GetMeshTree()->TraverseTree([&](const TreeNode* node, void*) {
-        Mesh* mesh = meshManager.GetMeshByIdMutable(node->GetId());
-        if (!mesh || !mesh->GetVolumeMeshActor()) {
-            return;
-        }
-        func(mesh);
-    });
-}
+using MeshUiActions = mesh::application::MeshUiActions;
+using MeshUiSnapshot = mesh::application::MeshUiSnapshot;
+using MeshVolumeDisplaySettingsSnapshot = mesh::application::MeshVolumeDisplaySettingsSnapshot;
+using VolumeColorPreset = mesh::domain::VolumeColorPreset;
+using VolumeQuality = mesh::domain::VolumeQuality;
+using VolumeRenderMode = mesh::domain::VolumeRenderMode;
 
 /**
  * @brief Apply/Reset 계열 volume action button 크기를 현재 UI scale에 맞추어 계산한다.
@@ -142,20 +134,19 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
 
     ImGui::Begin(ICON_FA6_FOLDER_OPEN"  Mesh Detail", openWindow);
 
-    MeshManager& meshManager = MeshManager::Instance();
-    const Mesh* mesh = meshManager.GetMeshById(meshId);
-    if (mesh == nullptr) {
+    const MeshUiSnapshot mesh = MeshUiActions::GetMeshSnapshot(meshId);
+    if (!mesh.exists) {
         ImGui::End();
         return;
     }
     m_VolumeUseSharedSettings = true;
 
     // 일반 Mesh Detail 창은 선택 Mesh 하나가 아니라 모든 volume Mesh에 적용되는 shared setting을 기본값으로 쓴다.
-    if (mesh->GetVolumeMeshActor()) {
-        if (!meshManager.HasSharedVolumeDisplaySettings()) {
-            meshManager.EnsureSharedVolumeDisplaySettingsFromMesh(*mesh);
+    if (mesh.hasVolumeMesh) {
+        if (!MeshUiActions::HasSharedVolumeDisplaySettings()) {
+            MeshUiActions::EnsureSharedVolumeDisplaySettingsFromMesh(mesh.id);
         }
-        syncSharedVolumeUiFromSettings(meshManager.GetSharedVolumeDisplaySettings());
+        syncSharedVolumeUiFromSettings(MeshUiActions::GetSharedVolumeDisplaySettings());
     }
 
     const int32_t tableColumeCount = 2;
@@ -172,67 +163,67 @@ void MeshDetail::Render(int32_t meshId, bool* openWindow) {
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 15.0f);
 
-        renderTableRow("Id", mesh->GetId());
-        renderTableRow("Name", mesh->GetName());
+        renderTableRow("Id", mesh.id);
+        renderTableRow("Name", mesh.name.c_str());
 
         ImGui::EndTable();
     }
 
-    // Edge controls are shown only when Mesh::New() created an edge actor.
-    if (mesh->GetEdgeMeshActor()) {
+    // Edge controls are shown only when the mesh snapshot reports an edge actor.
+    if (mesh.hasEdgeMesh) {
         bool openDisplay = ImGui::CollapsingHeader("Edge Mesh Display", ImGuiTreeNodeFlags_None);
         if (openDisplay && ImGui::BeginTable("EdgeMeshDisplay", tableColumeCount, tableFlags)) {
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
-            renderTableRowEdgeMeshVisibility(mesh->GetId(), mesh->GetEdgeMeshVisibility());
-            renderTableRowEdgeMeshColor(mesh->GetId(), mesh->GetEdgeMeshColor());
-            renderTableRowEdgeMeshOpacity(mesh->GetId(), mesh->GetEdgeMeshOpacity());
+            renderTableRowEdgeMeshVisibility(mesh.id, mesh.edgeVisibility);
+            renderTableRowEdgeMeshColor(mesh.id, mesh.edgeColor.data());
+            renderTableRowEdgeMeshOpacity(mesh.id, mesh.edgeOpacity);
 
             ImGui::EndTable();
         }
     }
 
     // Face controls are independent from edge controls because face actor color/opacity/edge color are separate VTK properties.
-    if (mesh->GetFaceMeshActor()) {
+    if (mesh.hasFaceMesh) {
         bool openDisplay = ImGui::CollapsingHeader("Face Mesh Display", ImGuiTreeNodeFlags_None);
         if (openDisplay && ImGui::BeginTable("FaceMeshDisplay", tableColumeCount, tableFlags)) {
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
-            renderTableRowFaceMeshVisibility(mesh->GetId(), mesh->GetFaceMeshVisibility());
-            renderTableRowFaceMeshColor(mesh->GetId(), mesh->GetFaceMeshColor());
-            renderTableRowFaceMeshOpacity(mesh->GetId(), mesh->GetFaceMeshOpacity());
-            renderTableRowFaceMeshEdgeColor(mesh->GetId(), mesh->GetFaceMeshEdgeColor());
+            renderTableRowFaceMeshVisibility(mesh.id, mesh.faceVisibility);
+            renderTableRowFaceMeshColor(mesh.id, mesh.faceColor.data());
+            renderTableRowFaceMeshOpacity(mesh.id, mesh.faceOpacity);
+            renderTableRowFaceMeshEdgeColor(mesh.id, mesh.faceEdgeColor.data());
 
             ImGui::EndTable();
         }
     }
 
     // Volume controls bridge surface actor settings and true VTK volume rendering settings.
-    if (mesh->GetVolumeMeshActor()) {
+    if (mesh.hasVolumeMesh) {
         bool openDisplay = ImGui::CollapsingHeader("Volume Mesh Display", ImGuiTreeNodeFlags_DefaultOpen);
         if (openDisplay && ImGui::BeginTable("VolumeMeshDisplay", tableColumeCount, tableFlags)) {
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
             ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
-            renderTableRowVolumeRenderMode(mesh->GetId(), mesh->IsVolumeRenderingAvailable());
-            renderTableRowVolumeMeshVisibility(mesh->GetId(), mesh->GetVolumeMeshVisibility(), false);
+            renderTableRowVolumeRenderMode(mesh.id, mesh.volumeRenderingAvailable);
+            renderTableRowVolumeMeshVisibility(mesh.id, mesh.volumeVisibility, false);
             renderTableRowVolumeDirectApply();
-            renderTableRowVolumeColorPreset(mesh->GetId(), mesh->IsVolumeRenderingAvailable());
-            renderTableRowVolumeColorCurve(mesh->GetId());
-            renderTableRowVolumeWindowLevel(mesh->GetId());
-            renderTableRowVolumeQuality(mesh->GetId());
+            renderTableRowVolumeColorPreset(mesh.id, mesh.volumeRenderingAvailable);
+            renderTableRowVolumeColorCurve(mesh.id);
+            renderTableRowVolumeWindowLevel(mesh.id);
+            renderTableRowVolumeQuality(mesh.id);
             
             // Surface mode edits actor color/opacity; volume mode edits sampling and transfer-function opacity.
-            if (m_UiVolumeRenderMode == static_cast<int>(Mesh::VolumeRenderMode::Volume)) {
-                renderTableRowVolumeSampleDistance(mesh->GetId());
-                renderTableRowVolumeRenderOpacityMin(mesh->GetId(), mesh->GetVolumeRenderOpacityMin());
-                renderTableRowVolumeRenderOpacity(mesh->GetId(), mesh->GetVolumeRenderOpacity());
+            if (m_UiVolumeRenderMode == static_cast<int>(VolumeRenderMode::Volume)) {
+                renderTableRowVolumeSampleDistance(mesh.id);
+                renderTableRowVolumeRenderOpacityMin(mesh.id, mesh.volumeRenderOpacityMin);
+                renderTableRowVolumeRenderOpacity(mesh.id, mesh.volumeRenderOpacityMax);
             } else {
-                renderTableRowVolumeMeshColor(mesh->GetId(), mesh->GetVolumeMeshColor());
-                renderTableRowVolumeMeshOpacity(mesh->GetId(), mesh->GetVolumeMeshOpacity());
-                renderTableRowVolumeMeshEdgeColor(mesh->GetId(), mesh->GetVolumeMeshEdgeColor());
+                renderTableRowVolumeMeshColor(mesh.id, mesh.volumeMeshColor.data());
+                renderTableRowVolumeMeshOpacity(mesh.id, mesh.volumeMeshOpacity);
+                renderTableRowVolumeMeshEdgeColor(mesh.id, mesh.volumeMeshEdgeColor.data());
             }
 
             ImGui::EndTable();
@@ -248,9 +239,8 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
         return;
     }
 
-    MeshManager& meshManager = MeshManager::Instance();
-    const Mesh* mesh = meshManager.GetMeshById(meshId);
-    if (mesh == nullptr || !mesh->GetVolumeMeshActor()) {
+    const MeshUiSnapshot mesh = MeshUiActions::GetMeshSnapshot(meshId);
+    if (!mesh.exists || !mesh.hasVolumeMesh) {
         ImGui::TextDisabled("No volume mesh available");
         return;
     }
@@ -271,7 +261,7 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
         m_UiVolumeWindowLevelDirectInputTarget = 0;
         m_UiVolumeWindowLevelDirectInputFocus = false;
     }
-    syncVolumeUiFromMesh(*mesh);
+    syncVolumeUiFromMesh(mesh);
 
     const int32_t tableColumeCount = 2;
     ImGuiTableFlags tableFlags =
@@ -287,23 +277,23 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
         if (showRenderMode) {
-            renderTableRowVolumeRenderMode(mesh->GetId(), mesh->IsVolumeRenderingAvailable());
+            renderTableRowVolumeRenderMode(mesh.id, mesh.volumeRenderingAvailable);
         }
-        renderTableRowVolumeMeshVisibility(mesh->GetId(), mesh->GetVolumeMeshVisibility(), true);
+        renderTableRowVolumeMeshVisibility(mesh.id, mesh.volumeVisibility, true);
         renderTableRowVolumeDirectApply();
-        renderTableRowVolumeColorPreset(mesh->GetId(), mesh->IsVolumeRenderingAvailable());
-        renderTableRowVolumeColorCurve(mesh->GetId());
-        renderTableRowVolumeWindowLevel(mesh->GetId());
-        renderTableRowVolumeQuality(mesh->GetId());
+        renderTableRowVolumeColorPreset(mesh.id, mesh.volumeRenderingAvailable);
+        renderTableRowVolumeColorCurve(mesh.id);
+        renderTableRowVolumeWindowLevel(mesh.id);
+        renderTableRowVolumeQuality(mesh.id);
 
-        if (m_UiVolumeRenderMode == static_cast<int>(Mesh::VolumeRenderMode::Volume)) {
-            renderTableRowVolumeSampleDistance(mesh->GetId());
-            renderTableRowVolumeRenderOpacityMin(mesh->GetId(), mesh->GetVolumeRenderOpacityMin());
-            renderTableRowVolumeRenderOpacity(mesh->GetId(), mesh->GetVolumeRenderOpacity());
+        if (m_UiVolumeRenderMode == static_cast<int>(VolumeRenderMode::Volume)) {
+            renderTableRowVolumeSampleDistance(mesh.id);
+            renderTableRowVolumeRenderOpacityMin(mesh.id, mesh.volumeRenderOpacityMin);
+            renderTableRowVolumeRenderOpacity(mesh.id, mesh.volumeRenderOpacityMax);
         } else {
-            renderTableRowVolumeMeshColor(mesh->GetId(), mesh->GetVolumeMeshColor());
-            renderTableRowVolumeMeshOpacity(mesh->GetId(), mesh->GetVolumeMeshOpacity());
-            renderTableRowVolumeMeshEdgeColor(mesh->GetId(), mesh->GetVolumeMeshEdgeColor());
+            renderTableRowVolumeMeshColor(mesh.id, mesh.volumeMeshColor.data());
+            renderTableRowVolumeMeshOpacity(mesh.id, mesh.volumeMeshOpacity);
+            renderTableRowVolumeMeshEdgeColor(mesh.id, mesh.volumeMeshEdgeColor.data());
         }
 
         ImGui::EndTable();
@@ -311,47 +301,32 @@ void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool 
     ImGui::PopID();
 }
 
-void MeshDetail::forEachTargetVolumeMesh(int32_t meshId, const std::function<void(Mesh*)>& func) {
     // Mesh Detail 창은 shared mode로 모든 volume Mesh를 편집하고, embedded control은 단일 Mesh만 편집한다.
-    if (m_VolumeUseSharedSettings) {
-        forEachVolumeMesh(func);
-        return;
-    }
-    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-    if (!mesh || !mesh->GetVolumeMeshActor()) {
-        return;
-    }
-    func(mesh);
-}
-
-void MeshDetail::syncVolumeUiFromMesh(const Mesh& mesh) {
-    m_UiVolumeRenderMode = (mesh.GetVolumeRenderMode() == Mesh::VolumeRenderMode::Volume) ? 1 : 0;
-    m_UiVolumeMeshVisibility = mesh.GetVolumeMeshVisibility();
-    m_UiVolumeColorPreset = static_cast<int>(mesh.GetVolumeColorPreset());
+void MeshDetail::syncVolumeUiFromMesh(const MeshUiSnapshot& mesh) {
+    m_UiVolumeRenderMode = (mesh.volumeRenderMode == VolumeRenderMode::Volume) ? 1 : 0;
+    m_UiVolumeMeshVisibility = mesh.volumeVisibility;
+    m_UiVolumeColorPreset = static_cast<int>(mesh.volumeColorPreset);
 
     // Deferred apply 모드에서 사용자가 편집 중인 값은 Mesh 상태 동기화로 덮어쓰지 않는다.
     if (!s_HasVolumeColorCurveChanged) {
-        m_UiVolumeColorMidpoint = static_cast<float>(mesh.GetVolumeColorMidpoint());
-        m_UiVolumeColorSharpness = static_cast<float>(mesh.GetVolumeColorSharpness());
+        m_UiVolumeColorMidpoint = static_cast<float>(mesh.volumeColorMidpoint);
+        m_UiVolumeColorSharpness = static_cast<float>(mesh.volumeColorSharpness);
     }
 
     if (!s_HasVolumeWindowLevelChanged) {
         double rangeMin = 0.0;
         double rangeMax = 1.0;
-        const double* range = mesh.GetVolumeDataRange();
-        if (range) {
-            rangeMin = range[0];
-            rangeMax = range[1];
-        }
+        rangeMin = mesh.volumeDataRange[0];
+        rangeMax = mesh.volumeDataRange[1];
         if (rangeMin == rangeMax) {
             rangeMax = rangeMin + 1.0;
         }
         double windowMax = rangeMax - rangeMin;
-        double windowValue = mesh.GetVolumeWindow();
+        double windowValue = mesh.volumeWindow;
         if (windowValue < 0.0) windowValue = 0.0;
         else if (windowValue > windowMax) windowValue = windowMax;
 
-        double levelValue = mesh.GetVolumeLevel();
+        double levelValue = mesh.volumeLevel;
         if (levelValue < rangeMin) levelValue = rangeMin;
         else if (levelValue > rangeMax) levelValue = rangeMax;
 
@@ -360,35 +335,29 @@ void MeshDetail::syncVolumeUiFromMesh(const Mesh& mesh) {
     }
 
     if (!s_HasVolumeRenderOpacityMinChanged) {
-        m_UiVolumeRenderOpacityMin = static_cast<float>(mesh.GetVolumeRenderOpacityMin());
+        m_UiVolumeRenderOpacityMin = static_cast<float>(mesh.volumeRenderOpacityMin);
     }
     if (!s_HasVolumeRenderOpacityMaxChanged) {
-        m_UiVolumeRenderOpacity = static_cast<float>(mesh.GetVolumeRenderOpacity());
+        m_UiVolumeRenderOpacity = static_cast<float>(mesh.volumeRenderOpacityMax);
     }
     if (!s_HasVolumeSampleDistanceChanged) {
-        m_UiVolumeSampleDistanceIndex = mesh.GetVolumeSampleDistanceIndex();
+        m_UiVolumeSampleDistanceIndex = mesh.volumeSampleDistanceIndex;
     }
 
-    m_UiVolumeQuality = static_cast<int>(mesh.GetVolumeQuality());
+    m_UiVolumeQuality = static_cast<int>(mesh.volumeQuality);
 
     if (!s_HasVolumeMeshColorChanged) {
-        const double* meshColor = mesh.GetVolumeMeshColor();
-        if (meshColor) {
-            m_UiVolumeMeshColor[0] = static_cast<float>(meshColor[0]);
-            m_UiVolumeMeshColor[1] = static_cast<float>(meshColor[1]);
-            m_UiVolumeMeshColor[2] = static_cast<float>(meshColor[2]);
-        }
+        m_UiVolumeMeshColor[0] = static_cast<float>(mesh.volumeMeshColor[0]);
+        m_UiVolumeMeshColor[1] = static_cast<float>(mesh.volumeMeshColor[1]);
+        m_UiVolumeMeshColor[2] = static_cast<float>(mesh.volumeMeshColor[2]);
     }
     if (!s_HasVolumeMeshOpacityChanged) {
-        m_UiVolumeMeshOpacity = static_cast<float>(mesh.GetVolumeMeshOpacity());
+        m_UiVolumeMeshOpacity = static_cast<float>(mesh.volumeMeshOpacity);
     }
     if (!s_HasVolumeMeshEdgeColorChanged) {
-        const double* edgeColor = mesh.GetVolumeMeshEdgeColor();
-        if (edgeColor) {
-            m_UiVolumeMeshEdgeColor[0] = static_cast<float>(edgeColor[0]);
-            m_UiVolumeMeshEdgeColor[1] = static_cast<float>(edgeColor[1]);
-            m_UiVolumeMeshEdgeColor[2] = static_cast<float>(edgeColor[2]);
-        }
+        m_UiVolumeMeshEdgeColor[0] = static_cast<float>(mesh.volumeMeshEdgeColor[0]);
+        m_UiVolumeMeshEdgeColor[1] = static_cast<float>(mesh.volumeMeshEdgeColor[1]);
+        m_UiVolumeMeshEdgeColor[2] = static_cast<float>(mesh.volumeMeshEdgeColor[2]);
     }
 }
 
@@ -426,8 +395,7 @@ void MeshDetail::renderTableRowEdgeMeshVisibility(int32_t meshId, bool visibilit
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
     bool isClicked = ImGui::Checkbox("##EdgeMeshVisibility", &m_UiEdgeMeshVisibility);
     if (isClicked) {
-        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-        mesh->SetEdgeMeshVisibility(m_UiEdgeMeshVisibility);
+        MeshUiActions::SetEdgeMeshVisibility(meshId, m_UiEdgeMeshVisibility);
     }
     ImGui::PopStyleVar();
 }
@@ -444,8 +412,11 @@ void MeshDetail::renderTableRowEdgeMeshColor(int32_t meshId, const double* color
     if (s_HasEdgeMeshColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-            mesh->SetEdgeMeshColor(m_UiEdgeMeshColor[0], m_UiEdgeMeshColor[1], m_UiEdgeMeshColor[2]);
+            MeshUiActions::SetEdgeMeshColor(
+                meshId,
+                m_UiEdgeMeshColor[0],
+                m_UiEdgeMeshColor[1],
+                m_UiEdgeMeshColor[2]);
             s_HasEdgeMeshColorChanged = false;
         }
     }
@@ -464,8 +435,7 @@ void MeshDetail::renderTableRowEdgeMeshOpacity(int32_t meshId, double opacity) {
     if (s_HasEdgeMeshOpacityChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-            mesh->SetEdgeMeshOpacity(m_UiEdgeMeshOpacity);
+            MeshUiActions::SetEdgeMeshOpacity(meshId, m_UiEdgeMeshOpacity);
             s_HasEdgeMeshOpacityChanged = false;
         }
     }
@@ -480,8 +450,7 @@ void MeshDetail::renderTableRowFaceMeshVisibility(int32_t meshId, bool visibilit
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
     bool isClicked = ImGui::Checkbox("##FaceMeshVisibility", &m_UiFaceMeshVisibility);
     if (isClicked) {
-        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-        mesh->SetFaceMeshVisibility(m_UiFaceMeshVisibility);
+        MeshUiActions::SetFaceMeshVisibility(meshId, m_UiFaceMeshVisibility);
     }
     ImGui::PopStyleVar();
 }
@@ -498,8 +467,11 @@ void MeshDetail::renderTableRowFaceMeshColor(int32_t meshId, const double* color
     if (s_HasFaceMeshColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-            mesh->SetFaceMeshColor(m_UiFaceMeshColor[0], m_UiFaceMeshColor[1], m_UiFaceMeshColor[2]);
+            MeshUiActions::SetFaceMeshColor(
+                meshId,
+                m_UiFaceMeshColor[0],
+                m_UiFaceMeshColor[1],
+                m_UiFaceMeshColor[2]);
             s_HasFaceMeshColorChanged = false;
         }
     }
@@ -518,8 +490,7 @@ void MeshDetail::renderTableRowFaceMeshOpacity(int32_t meshId, double opacity) {
     if (s_HasFaceMeshOpacityChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-            mesh->SetFaceMeshOpacity(m_UiFaceMeshOpacity);
+            MeshUiActions::SetFaceMeshOpacity(meshId, m_UiFaceMeshOpacity);
             s_HasFaceMeshOpacityChanged = false;
         }
     }
@@ -538,15 +509,18 @@ void MeshDetail::renderTableRowFaceMeshEdgeColor(int32_t meshId, const double* c
     if (s_HasFaceMeshEdgeColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-            mesh->SetFaceMeshEdgeColor(m_UiFaceMeshEdgeColor[0], m_UiFaceMeshEdgeColor[1], m_UiFaceMeshEdgeColor[2]);
+            MeshUiActions::SetFaceMeshEdgeColor(
+                meshId,
+                m_UiFaceMeshEdgeColor[0],
+                m_UiFaceMeshEdgeColor[1],
+                m_UiFaceMeshEdgeColor[2]);
             s_HasFaceMeshEdgeColorChanged = false;
         }
     }
     ImGui::PopStyleVar();
 }
 
-// Volume controls may target either the MeshManager shared settings or a single charge-density grid Mesh.
+// Volume controls may target either shared settings or a single charge-density grid mesh.
 void MeshDetail::renderTableRowVolumeMeshVisibility(int32_t meshId, bool visibility, bool linkToTree) {
     (void)visibility;
     ImGui::TableNextColumn();
@@ -555,24 +529,17 @@ void MeshDetail::renderTableRowVolumeMeshVisibility(int32_t meshId, bool visibil
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
     bool isClicked = ImGui::Checkbox("##VolumeMeshVisibility", &m_UiVolumeMeshVisibility);
     if (isClicked) {
-        MeshManager& meshManager = MeshManager::Instance();
         if (linkToTree) {
             if (m_UiVolumeMeshVisibility) {
-                meshManager.ShowMesh(meshId);
+                MeshUiActions::ShowMesh(meshId);
             } else {
-                meshManager.HideMesh(meshId);
+                MeshUiActions::HideMesh(meshId);
             }
-        } else if (m_VolumeUseSharedSettings) {
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.volumeVisibility = m_UiVolumeMeshVisibility;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-            forEachVolumeMesh([&](Mesh* mesh) {
-                mesh->SetVolumeMeshVisibility(m_UiVolumeMeshVisibility);
-            });
         } else {
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshVisibility(m_UiVolumeMeshVisibility);
-            });
+            MeshUiActions::SetTargetVolumeMeshVisibility(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshVisibility);
         }
     }
     ImGui::PopStyleVar();
@@ -605,17 +572,12 @@ void MeshDetail::renderTableRowVolumeMeshColor(int32_t meshId, const double* col
     bool isChanged = ImGui::ColorEdit3("##VolumeMeshColor", m_UiVolumeMeshColor, ImGuiColorEditFlags_Float);
     if (isChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshColor[0] = m_UiVolumeMeshColor[0];
-                settings.meshColor[1] = m_UiVolumeMeshColor[1];
-                settings.meshColor[2] = m_UiVolumeMeshColor[2];
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshColor(m_UiVolumeMeshColor[0], m_UiVolumeMeshColor[1], m_UiVolumeMeshColor[2]);
-            });
+            MeshUiActions::SetTargetVolumeMeshColor(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshColor[0],
+                m_UiVolumeMeshColor[1],
+                m_UiVolumeMeshColor[2]);
             s_HasVolumeMeshColorChanged = false;
         } else {
             s_HasVolumeMeshColorChanged = true;
@@ -624,17 +586,12 @@ void MeshDetail::renderTableRowVolumeMeshColor(int32_t meshId, const double* col
     if (!m_UiVolumeDirectApply && s_HasVolumeMeshColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshColor[0] = m_UiVolumeMeshColor[0];
-                settings.meshColor[1] = m_UiVolumeMeshColor[1];
-                settings.meshColor[2] = m_UiVolumeMeshColor[2];
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshColor(m_UiVolumeMeshColor[0], m_UiVolumeMeshColor[1], m_UiVolumeMeshColor[2]);
-            });
+            MeshUiActions::SetTargetVolumeMeshColor(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshColor[0],
+                m_UiVolumeMeshColor[1],
+                m_UiVolumeMeshColor[2]);
             s_HasVolumeMeshColorChanged = false;
         }
     }
@@ -649,15 +606,10 @@ void MeshDetail::renderTableRowVolumeMeshOpacity(int32_t meshId, double opacity)
     bool isChanged = ImGui::DragFloat("##VolumeMeshOpacity", &m_UiVolumeMeshOpacity, 0.005f, 0.0f, 1.0f);
     if (isChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshOpacity = m_UiVolumeMeshOpacity;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshOpacity(m_UiVolumeMeshOpacity);
-            });
+            MeshUiActions::SetTargetVolumeMeshOpacity(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshOpacity);
             s_HasVolumeMeshOpacityChanged = false;
         } else {
             s_HasVolumeMeshOpacityChanged = true;
@@ -666,15 +618,10 @@ void MeshDetail::renderTableRowVolumeMeshOpacity(int32_t meshId, double opacity)
     if (!m_UiVolumeDirectApply && s_HasVolumeMeshOpacityChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshOpacity = m_UiVolumeMeshOpacity;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshOpacity(m_UiVolumeMeshOpacity);
-            });
+            MeshUiActions::SetTargetVolumeMeshOpacity(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshOpacity);
             s_HasVolumeMeshOpacityChanged = false;
         }
     }
@@ -689,17 +636,12 @@ void MeshDetail::renderTableRowVolumeMeshEdgeColor(int32_t meshId, const double*
     bool isChanged = ImGui::ColorEdit3("##VolumeMeshEdgeColor", m_UiVolumeMeshEdgeColor, ImGuiColorEditFlags_Float);
     if (isChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshEdgeColor[0] = m_UiVolumeMeshEdgeColor[0];
-                settings.meshEdgeColor[1] = m_UiVolumeMeshEdgeColor[1];
-                settings.meshEdgeColor[2] = m_UiVolumeMeshEdgeColor[2];
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshEdgeColor(m_UiVolumeMeshEdgeColor[0], m_UiVolumeMeshEdgeColor[1], m_UiVolumeMeshEdgeColor[2]);
-            });
+            MeshUiActions::SetTargetVolumeMeshEdgeColor(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshEdgeColor[0],
+                m_UiVolumeMeshEdgeColor[1],
+                m_UiVolumeMeshEdgeColor[2]);
             s_HasVolumeMeshEdgeColorChanged = false;
         } else {
             s_HasVolumeMeshEdgeColorChanged = true;
@@ -708,17 +650,12 @@ void MeshDetail::renderTableRowVolumeMeshEdgeColor(int32_t meshId, const double*
     if (!m_UiVolumeDirectApply && s_HasVolumeMeshEdgeColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.meshEdgeColor[0] = m_UiVolumeMeshEdgeColor[0];
-                settings.meshEdgeColor[1] = m_UiVolumeMeshEdgeColor[1];
-                settings.meshEdgeColor[2] = m_UiVolumeMeshEdgeColor[2];
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeMeshEdgeColor(m_UiVolumeMeshEdgeColor[0], m_UiVolumeMeshEdgeColor[1], m_UiVolumeMeshEdgeColor[2]);
-            });
+            MeshUiActions::SetTargetVolumeMeshEdgeColor(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeMeshEdgeColor[0],
+                m_UiVolumeMeshEdgeColor[1],
+                m_UiVolumeMeshEdgeColor[2]);
             s_HasVolumeMeshEdgeColorChanged = false;
         }
     }
@@ -743,18 +680,10 @@ void MeshDetail::renderTableRowVolumeRenderMode(int32_t meshId, bool volumeAvail
     }
 
     if (isChanged) {
-        Mesh::VolumeRenderMode mode = (modeIndex == 1)
-            ? Mesh::VolumeRenderMode::Volume
-            : Mesh::VolumeRenderMode::Surface;
-        if (m_VolumeUseSharedSettings) {
-            MeshManager& meshManager = MeshManager::Instance();
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.renderMode = mode;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-        }
-        forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-            mesh->SetVolumeRenderMode(mode);
-        });
+        VolumeRenderMode mode = (modeIndex == 1)
+            ? VolumeRenderMode::Volume
+            : VolumeRenderMode::Surface;
+        MeshUiActions::SetTargetVolumeRenderMode(meshId, m_VolumeUseSharedSettings, mode);
         m_UiVolumeRenderMode = modeIndex;
         s_HasVolumeRenderOpacityMinChanged = false;
         s_HasVolumeRenderOpacityMaxChanged = false;
@@ -770,7 +699,7 @@ void MeshDetail::renderTableRowVolumeColorPreset(int32_t meshId, bool volumeAvai
     const char* const* presetLabels = common::GetColorMapPresetLabels();
     int presetIndex = common::ClampColorMapPresetIndex(
         m_UiVolumeColorPreset,
-        Mesh::VolumeColorPreset::Grayscale);
+        VolumeColorPreset::Grayscale);
     
     if (!volumeAvailable) {
         ImGui::BeginDisabled();
@@ -785,18 +714,10 @@ void MeshDetail::renderTableRowVolumeColorPreset(int32_t meshId, bool volumeAvai
     }
     
     if (isChanged) {
-        const Mesh::VolumeColorPreset preset = common::ColorMapPresetFromIndex(
+        const VolumeColorPreset preset = common::ColorMapPresetFromIndex(
             presetIndex,
-            Mesh::VolumeColorPreset::Grayscale);
-        if (m_VolumeUseSharedSettings) {
-            MeshManager& meshManager = MeshManager::Instance();
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.colorPreset = preset;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-        }
-        forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-            mesh->SetVolumeColorPreset(preset);
-        });
+            VolumeColorPreset::Grayscale);
+        MeshUiActions::SetTargetVolumeColorPreset(meshId, m_VolumeUseSharedSettings, preset);
         m_UiVolumeColorPreset = common::ColorMapPresetToIndex(preset);
     }
 }
@@ -812,16 +733,11 @@ void MeshDetail::renderTableRowVolumeColorCurve(int32_t meshId) {
     
     if (midpointChanged || sharpnessChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.colorMidpoint = m_UiVolumeColorMidpoint;
-                settings.colorSharpness = m_UiVolumeColorSharpness;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeColorCurve(m_UiVolumeColorMidpoint, m_UiVolumeColorSharpness);
-            });
+            MeshUiActions::SetTargetVolumeColorCurve(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeColorMidpoint,
+                m_UiVolumeColorSharpness);
             s_HasVolumeColorCurveChanged = false;
         } else {
             s_HasVolumeColorCurveChanged = true;
@@ -841,16 +757,11 @@ void MeshDetail::renderTableRowVolumeColorCurve(int32_t meshId) {
 
     if (showApplyButton) {
         if (ImGui::Button("Apply##ColorCurve", ImVec2(actionButtonWidth, actionButtonHeight))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.colorMidpoint = m_UiVolumeColorMidpoint;
-                settings.colorSharpness = m_UiVolumeColorSharpness;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeColorCurve(m_UiVolumeColorMidpoint, m_UiVolumeColorSharpness);
-            });
+            MeshUiActions::SetTargetVolumeColorCurve(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeColorMidpoint,
+                m_UiVolumeColorSharpness);
             s_HasVolumeColorCurveChanged = false;
         }
         if (sameLineActionButtons) {
@@ -859,16 +770,7 @@ void MeshDetail::renderTableRowVolumeColorCurve(int32_t meshId) {
     }
     
     if (ImGui::Button("Reset##ColorCurve", ImVec2(actionButtonWidth, actionButtonHeight))) {
-        if (m_VolumeUseSharedSettings) {
-            MeshManager& meshManager = MeshManager::Instance();
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.colorMidpoint = 0.5;
-            settings.colorSharpness = 0.0;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-        }
-        forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-            mesh->SetVolumeColorCurve(0.5, 0.0);
-        });
+        MeshUiActions::SetTargetVolumeColorCurve(meshId, m_VolumeUseSharedSettings, 0.5, 0.0);
         SetUiVolumeColorCurve(0.5, 0.0);
         s_HasVolumeColorCurveChanged = false;
     }
@@ -886,20 +788,13 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     const ImGuiStyle& baseStyle = ImGui::GetStyle();
     const ImVec2 actionButtonPadding = calcVolumeActionButtonPadding();
     
-    MeshManager& meshManager = MeshManager::Instance();
-    Mesh* mesh = meshManager.GetMeshByIdMutable(meshId);
-    
     double rangeMin = 0.0;
     double rangeMax = 1.0;
     // Shared mode uses the global range so one window/level value has the same meaning across all volume Meshes.
     if (m_VolumeUseSharedSettings) {
-        meshManager.GetGlobalVolumeDataRange(rangeMin, rangeMax);
-    } else if (mesh) {
-        const double* range = mesh->GetVolumeDataRange();
-        if (range) {
-            rangeMin = range[0];
-            rangeMax = range[1];
-        }
+        MeshUiActions::GetGlobalVolumeDataRange(rangeMin, rangeMax);
+    } else {
+        MeshUiActions::GetVolumeDataRange(meshId, rangeMin, rangeMax);
     }
     if (rangeMin > rangeMax) {
         std::swap(rangeMin, rangeMax);
@@ -916,15 +811,7 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
     // The actual Mesh write path is centralized so percent/value mode, Reset, and Mid-to-0 keep shared setting
     // and target Mesh state in sync.
     auto applyWindowLevelImmediately = [&](double window, double level) {
-        if (m_VolumeUseSharedSettings) {
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.window = window;
-            settings.level = level;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-        }
-        forEachTargetVolumeMesh(meshId, [&](Mesh* meshItem) {
-            meshItem->SetVolumeWindowLevel(window, level);
-        });
+        MeshUiActions::SetTargetVolumeWindowLevel(meshId, m_VolumeUseSharedSettings, window, level);
         s_HasVolumeWindowLevelChanged = false;
     };
 
@@ -952,24 +839,13 @@ void MeshDetail::renderTableRowVolumeWindowLevel(int32_t meshId) {
         }
 
         const double fallback = std::clamp(target, rangeMin, rangeMax);
-        bool found = false;
-        double nearest = fallback;
-        double nearestDistance = 0.0;
-        forEachTargetVolumeMesh(meshId, [&](Mesh* meshItem) {
-            double candidate = 0.0;
-            if (!meshItem || !meshItem->FindNearestVolumeDataValue(target, candidate)) {
-                return;
-            }
-
-            candidate = std::clamp(candidate, rangeMin, rangeMax);
-            const double distance = std::abs(candidate - target);
-            if (!found || distance < nearestDistance) {
-                found = true;
-                nearest = candidate;
-                nearestDistance = distance;
-            }
-        });
-        return nearest;
+        return MeshUiActions::FindNearestTargetVolumeDataValue(
+            meshId,
+            m_VolumeUseSharedSettings,
+            target,
+            fallback,
+            rangeMin,
+            rangeMax);
     };
 
     // Direct level input means "center the useful window around the nearest existing scalar value" instead of
@@ -1239,16 +1115,8 @@ void MeshDetail::renderTableRowVolumeQuality(int32_t meshId) {
 
     if (isChanged) {
         m_UiVolumeQuality = qualityIndex;
-        Mesh::VolumeQuality quality = static_cast<Mesh::VolumeQuality>(qualityIndex);
-        if (m_VolumeUseSharedSettings) {
-            MeshManager& meshManager = MeshManager::Instance();
-            MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-            settings.quality = quality;
-            meshManager.SetSharedVolumeDisplaySettings(settings);
-        }
-        forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-            mesh->SetVolumeQuality(quality);
-        });
+        VolumeQuality quality = static_cast<VolumeQuality>(qualityIndex);
+        MeshUiActions::SetTargetVolumeQuality(meshId, m_VolumeUseSharedSettings, quality);
     }
 }
 
@@ -1273,15 +1141,10 @@ void MeshDetail::renderTableRowVolumeSampleDistance(int32_t meshId) {
     if (isChanged) {
         m_UiVolumeSampleDistanceIndex = index;
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.sampleDistanceIndex = m_UiVolumeSampleDistanceIndex;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeSampleDistanceIndex(m_UiVolumeSampleDistanceIndex);
-            });
+            MeshUiActions::SetTargetVolumeSampleDistanceIndex(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeSampleDistanceIndex);
             s_HasVolumeSampleDistanceChanged = false;
         } else {
             s_HasVolumeSampleDistanceChanged = true;
@@ -1292,15 +1155,10 @@ void MeshDetail::renderTableRowVolumeSampleDistance(int32_t meshId) {
         float buttonHeight = ImGui::GetTextLineHeightWithSpacing() + (ImGui::GetStyle().FramePadding.y * 2.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, App::TextBaseHeight() * 0.2f));
         if (ImGui::Button("Apply##SampleDistance", ImVec2(App::TextBaseWidth() * 6.0f, buttonHeight))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.sampleDistanceIndex = m_UiVolumeSampleDistanceIndex;
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeSampleDistanceIndex(m_UiVolumeSampleDistanceIndex);
-            });
+            MeshUiActions::SetTargetVolumeSampleDistanceIndex(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeSampleDistanceIndex);
             s_HasVolumeSampleDistanceChanged = false;
         }
         ImGui::PopStyleVar();
@@ -1316,21 +1174,13 @@ void MeshDetail::renderTableRowVolumeRenderOpacityMin(int32_t meshId, double opa
     bool isChanged = ImGui::DragFloat("##VolumeRenderOpacityMin", &m_UiVolumeRenderOpacityMin, 0.005f, 0.0f, 0.8f);
     if (isChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.opacityMin = m_UiVolumeRenderOpacityMin;
-                if (settings.opacityMin > settings.opacityMax) {
-                    settings.opacityMin = settings.opacityMax;
-                    m_UiVolumeRenderOpacityMin = static_cast<float>(settings.opacityMin);
-                }
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            } else if (m_UiVolumeRenderOpacityMin > m_UiVolumeRenderOpacity) {
+            if (m_UiVolumeRenderOpacityMin > m_UiVolumeRenderOpacity) {
                 m_UiVolumeRenderOpacityMin = m_UiVolumeRenderOpacity;
             }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeRenderOpacityMin(m_UiVolumeRenderOpacityMin);
-            });
+            MeshUiActions::SetTargetVolumeRenderOpacityMin(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeRenderOpacityMin);
             s_HasVolumeRenderOpacityMinChanged = false;
         } else {
             s_HasVolumeRenderOpacityMinChanged = true;
@@ -1339,21 +1189,13 @@ void MeshDetail::renderTableRowVolumeRenderOpacityMin(int32_t meshId, double opa
     if (!m_UiVolumeDirectApply && s_HasVolumeRenderOpacityMinChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.opacityMin = m_UiVolumeRenderOpacityMin;
-                if (settings.opacityMin > settings.opacityMax) {
-                    settings.opacityMin = settings.opacityMax;
-                    m_UiVolumeRenderOpacityMin = static_cast<float>(settings.opacityMin);
-                }
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            } else if (m_UiVolumeRenderOpacityMin > m_UiVolumeRenderOpacity) {
+            if (m_UiVolumeRenderOpacityMin > m_UiVolumeRenderOpacity) {
                 m_UiVolumeRenderOpacityMin = m_UiVolumeRenderOpacity;
             }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeRenderOpacityMin(m_UiVolumeRenderOpacityMin);
-            });
+            MeshUiActions::SetTargetVolumeRenderOpacityMin(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeRenderOpacityMin);
             s_HasVolumeRenderOpacityMinChanged = false;
         }
     }
@@ -1369,21 +1211,13 @@ void MeshDetail::renderTableRowVolumeRenderOpacity(int32_t meshId, double opacit
     bool isChanged = ImGui::DragFloat("##VolumeRenderOpacity", &m_UiVolumeRenderOpacity, 0.005f, 0.0f, 0.8f);
     if (isChanged) {
         if (m_UiVolumeDirectApply) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.opacityMax = m_UiVolumeRenderOpacity;
-                if (settings.opacityMax < settings.opacityMin) {
-                    settings.opacityMin = settings.opacityMax;
-                    m_UiVolumeRenderOpacityMin = static_cast<float>(settings.opacityMin);
-                }
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            } else if (m_UiVolumeRenderOpacity < m_UiVolumeRenderOpacityMin) {
+            if (m_UiVolumeRenderOpacity < m_UiVolumeRenderOpacityMin) {
                 m_UiVolumeRenderOpacityMin = m_UiVolumeRenderOpacity;
             }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeRenderOpacity(m_UiVolumeRenderOpacity);
-            });
+            MeshUiActions::SetTargetVolumeRenderOpacity(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeRenderOpacity);
             s_HasVolumeRenderOpacityMaxChanged = false;
         } else {
             s_HasVolumeRenderOpacityMaxChanged = true;
@@ -1392,29 +1226,21 @@ void MeshDetail::renderTableRowVolumeRenderOpacity(int32_t meshId, double opacit
     if (!m_UiVolumeDirectApply && s_HasVolumeRenderOpacityMaxChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            if (m_VolumeUseSharedSettings) {
-                MeshManager& meshManager = MeshManager::Instance();
-                MeshManager::VolumeDisplaySettings settings = meshManager.GetSharedVolumeDisplaySettings();
-                settings.opacityMax = m_UiVolumeRenderOpacity;
-                if (settings.opacityMax < settings.opacityMin) {
-                    settings.opacityMin = settings.opacityMax;
-                    m_UiVolumeRenderOpacityMin = static_cast<float>(settings.opacityMin);
-                }
-                meshManager.SetSharedVolumeDisplaySettings(settings);
-            } else if (m_UiVolumeRenderOpacity < m_UiVolumeRenderOpacityMin) {
+            if (m_UiVolumeRenderOpacity < m_UiVolumeRenderOpacityMin) {
                 m_UiVolumeRenderOpacityMin = m_UiVolumeRenderOpacity;
             }
-            forEachTargetVolumeMesh(meshId, [&](Mesh* mesh) {
-                mesh->SetVolumeRenderOpacity(m_UiVolumeRenderOpacity);
-            });
+            MeshUiActions::SetTargetVolumeRenderOpacity(
+                meshId,
+                m_VolumeUseSharedSettings,
+                m_UiVolumeRenderOpacity);
             s_HasVolumeRenderOpacityMaxChanged = false;
         }
     }
     ImGui::PopStyleVar();
 }
 
-// Shared setting sync mirrors MeshManager's snapshot into UI cache while preserving pending deferred edits.
-void MeshDetail::syncSharedVolumeUiFromSettings(const MeshManager::VolumeDisplaySettings& settings) {
+// Shared setting sync mirrors the facade snapshot into UI cache while preserving pending deferred edits.
+void MeshDetail::syncSharedVolumeUiFromSettings(const MeshVolumeDisplaySettingsSnapshot& settings) {
     m_UiVolumeRenderMode = static_cast<int>(settings.renderMode);
     m_UiVolumeMeshVisibility = settings.volumeVisibility;
     m_UiVolumeColorPreset = static_cast<int>(settings.colorPreset);
@@ -1427,7 +1253,7 @@ void MeshDetail::syncSharedVolumeUiFromSettings(const MeshManager::VolumeDisplay
     if (!s_HasVolumeWindowLevelChanged) {
         double rangeMin = 0.0;
         double rangeMax = 1.0;
-        MeshManager::Instance().GetGlobalVolumeDataRange(rangeMin, rangeMax);
+        MeshUiActions::GetGlobalVolumeDataRange(rangeMin, rangeMax);
         if (rangeMin == rangeMax) {
             rangeMax = rangeMin + 1.0;
         }

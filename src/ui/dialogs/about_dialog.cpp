@@ -17,7 +17,7 @@ void AboutDialog::Render(bool& showPopup) {
 
     ImVec2 center = ImGui::GetMainViewport()->GetCenter();
     ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(540, 420), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(580, 470), ImGuiCond_Appearing);
 
     if (ImGui::BeginPopupModal("About Crystal Viewer", &showPopup,
                                ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove)) {
@@ -62,14 +62,16 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::SetCursorPosX((windowWidth - subtitleWidth) * 0.5f);
         ImGui::TextDisabled("%s", subtitle);
 
-        // Phase 12 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 Phase 문자열만 갱신한다.
+        // Phase 12 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 진행 상태 문자열만 갱신한다.
         const char* refactoringPhase = "Phase 12";
         const char* phaseTitle = "No-Handoff Final Structure Teardown";
-        const char* phaseStatus = "automatic validation blocked";
-        const char* planVersion = "Phase 12 Code Modification Detailed Work Plan";
-        const char* phaseUpdated = "2026-09-15";
+        const char* phaseStatus = "blocker removal in progress";
+        const char* planVersion = "Phase 12 Blocker Removal Code Modification Plan";
+        const char* phaseUpdated = "2026-09-17";
+        const char* phaseProgress = "Completed through P12-N";
+        const char* phaseNext = "Next package: P12-O Build/Edit/Toolbar atoms UI boundary";
         const char* phaseSummary =
-            "Final validation found UI-infrastructure boundary residuals";
+            "P12-M closed Mesh application boundary; P12-N closed ModelTree/Mesh UI boundary";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();
@@ -81,6 +83,8 @@ void AboutDialog::Render(bool& showPopup) {
         ImGui::Text("Build target: %s", platform::BuildProfileName());
         ImGui::Text("Plan: %s", planVersion);
         ImGui::Text("Updated: %s", phaseUpdated);
+        ImGui::Text("Progress: %s", phaseProgress);
+        ImGui::TextWrapped("%s", phaseNext);
         ImGui::TextWrapped("Title: %s", phaseTitle);
         ImGui::TextWrapped("Summary: %s", phaseSummary);
 

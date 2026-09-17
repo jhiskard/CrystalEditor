@@ -8,6 +8,7 @@
 #include <string>
 
 // VTK
+#include <vtkActor.h>
 #include <vtkDataSet.h>
 
 class vtkDataSetMapper;

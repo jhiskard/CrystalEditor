@@ -13,6 +13,7 @@
 #include "vtk_viewer_runtime_adapter.h"
 #include "ui/app_shell/app_runtime.h"
 #include "common/string_utils.h"
+#include "mesh/infrastructure/mesh_scene_runtime.h"
 #include "mesh/infrastructure/unv_reader.h"
 #include "atoms/infrastructure/atoms_scene_runtime.h"
 #include "atoms/infrastructure/file_io_manager.h"
@@ -760,7 +761,7 @@ Mesh* FileLoader::readVtkFile(const std::string& fileName) {
     }
     
     const std::string fileNameOnly = fileName.substr(0, fileName.rfind('.'));
-    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
     return newMesh;
 }
 
@@ -778,7 +779,7 @@ Mesh* FileLoader::readVtuFile(const std::string& fileName) {
     }
 
     const std::string fileNameOnly = fileName.substr(0, fileName.rfind('.'));
-    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
     return newMesh;
 }
 
@@ -796,7 +797,7 @@ Mesh* FileLoader::readUnvFile(const std::string& fileName) {
     }
 
     const std::string fileNameOnly = fileName.substr(0, fileName.rfind('.'));
-    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), 
+    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(),
         unvReader->GetEdgeMesh(), unvReader->GetFaceMesh(), unvReader->GetVolumeMesh());
 
     if (unvReader->GetMeshGroupCount() > 0) {
@@ -1413,7 +1414,7 @@ void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
                 }
                 highVolumeDataSet = resampleStructuredGridToImage(highStructured, gridHigh.dims);
             }
-            Mesh* mesh = meshManager.InsertMesh(gridHigh.label.c_str(), nullptr, nullptr, highDataSet, structureId);
+            Mesh* mesh = mesh::infrastructure::InsertMesh(gridHigh.label.c_str(), nullptr, nullptr, highDataSet, structureId);
             if (mesh == nullptr) {
                 failureReason = "Failed to create mesh from DATAGRID_3D data.";
                 applySuccess = false;

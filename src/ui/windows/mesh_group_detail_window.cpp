@@ -1,12 +1,14 @@
 #include "ui/windows/mesh_group_detail_window.h"
-#include "mesh/infrastructure/mesh.h"
+#include "mesh/application/mesh_ui_actions.h"
 #include "ui/app_shell/app_runtime.h"
 #include "ui/fonts/font_manager.h"
-#include "mesh/application/mesh_manager.h"
 
 // ImGui
 #include <imgui.h>
 
+#include <cassert>
+#include <string>
+#include <vector>
 
 int32_t MeshGroupDetail::s_SelectedMeshGroupId = -1;
 int32_t MeshGroupDetail::s_DeleteMeshGroupId = -1;
@@ -24,13 +26,14 @@ void MeshGroupDetail::Render(int32_t meshId) {
         return;
     }
 
-    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
-    if (mesh == nullptr) {
+    std::vector<mesh::application::MeshGroupSnapshot> meshGroups =
+        mesh::application::MeshUiActions::GetMeshGroups(meshId);
+    if (meshGroups.empty()) {
         return;
     }
 
 
-    if (mesh->GetMeshGroupCount() > 0) {
+    if (!meshGroups.empty()) {
         ImGui::Begin(ICON_FA6_FOLDER_OPEN"  Mesh Group");        
 
         static ImGuiTableFlags tableFlags =
@@ -79,26 +82,26 @@ void MeshGroupDetail::Render(int32_t meshId) {
                 ImGui::PopID();
             }
 
-            for (const MeshGroupUPtr& meshGroup: mesh->GetMeshGroups()) {
-                ImGuiTreeNodeFlags selectFlag = s_SelectedMeshGroupId == meshGroup->GetId() ? ImGuiTreeNodeFlags_Selected : ImGuiTreeNodeFlags_None;
+            for (const auto& meshGroup: meshGroups) {
+                ImGuiTreeNodeFlags selectFlag = s_SelectedMeshGroupId == meshGroup.id ? ImGuiTreeNodeFlags_Selected : ImGuiTreeNodeFlags_None;
                 
                 ImGui::TableNextRow();
 
                 // Column 0: Mesh group name
                 ImGui::TableSetColumnIndex(0);
-                std::string meshGroupId = std::to_string(meshGroup->GetId());
-                switch (meshGroup->GetGroupType()) {
+                std::string meshGroupId = std::to_string(meshGroup.id);
+                switch (meshGroup.type) {
                     case MeshGroupType::NODE:
-                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_GRIP_VERTICAL"  %s", meshGroup->GetName());
+                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_GRIP_VERTICAL"  %s", meshGroup.name.c_str());
                         break;
                     case MeshGroupType::EDGE:
-                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_GRIP_LINES"  %s", meshGroup->GetName());
+                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_GRIP_LINES"  %s", meshGroup.name.c_str());
                         break;
                     case MeshGroupType::FACE:
-                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_CIRCLE_NODES"  %s", meshGroup->GetName());
+                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_CIRCLE_NODES"  %s", meshGroup.name.c_str());
                         break;
                     case MeshGroupType::VOLUME:
-                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_DICE_D6"  %s", meshGroup->GetName());
+                        ImGui::TreeNodeEx(meshGroupId.c_str(), flagNoOpen | selectFlag, ICON_FA6_DICE_D6"  %s", meshGroup.name.c_str());
                         break;
                     default:
                         assert("Invalid mesh group type!" && false);
@@ -107,11 +110,11 @@ void MeshGroupDetail::Render(int32_t meshId) {
 
                 // Add click event for the mesh group
                 if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                    if (s_SelectedMeshGroupId != meshGroup->GetId()) {
-                        s_SelectedMeshGroupId = meshGroup->GetId();
+                    if (s_SelectedMeshGroupId != meshGroup.id) {
+                        s_SelectedMeshGroupId = meshGroup.id;
 
-                        SetUiPointSize(meshGroup->GetPointSize());
-                        SetUiGroupColor(meshGroup->GetGroupColor());
+                        SetUiPointSize(meshGroup.pointSize);
+                        SetUiGroupColor(meshGroup.color.data());
                     }
                     else {
                         // If the mesh group is already selected, deselect it.
@@ -121,25 +124,25 @@ void MeshGroupDetail::Render(int32_t meshId) {
 
                 // Column 1: Mesh group id
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%d", meshGroup->GetId());
+                ImGui::Text("%d", meshGroup.id);
 
                 // Column 2: Mesh group type
                 ImGui::TableSetColumnIndex(2);
-                ImGui::Text("%s", MeshGroup::GetMeshGroupTypeStr(meshGroup->GetGroupType()));
+                ImGui::Text("%s", mesh::application::MeshUiActions::GetMeshGroupTypeLabel(meshGroup.type));
 
                 // Column 3: Show/Hide mesh group icon
                 ImGui::TableSetColumnIndex(3);
                 ImVec4 curColor = ImGui::GetStyleColorVec4(ImGuiCol_Text);  // Get current text color
-                if (meshGroup->GetVisibility()) {
+                if (meshGroup.visible) {
                     ImGui::TextColored(curColor, ICON_FA6_EYE);
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                        meshGroup->SetVisibility(false);
+                        mesh::application::MeshUiActions::SetMeshGroupVisibility(meshId, meshGroup.id, false);
                     }
                 }
                 else {
                     ImGui::TextColored(ImVec4(curColor.x, curColor.y, curColor.z, 0.4f), ICON_FA6_EYE_SLASH);
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                        meshGroup->SetVisibility(true);
+                        mesh::application::MeshUiActions::SetMeshGroupVisibility(meshId, meshGroup.id, true);
                     }
                 }
 
@@ -147,12 +150,12 @@ void MeshGroupDetail::Render(int32_t meshId) {
                 ImGui::TableSetColumnIndex(4);
                 ImGui::TextColored(ImVec4(0.7f, 0.0f, 0.0f, 1.0f), ICON_FA6_TRASH_CAN);
                 if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-                    if (s_SelectedMeshGroupId == meshGroup->GetId()) {
+                    if (s_SelectedMeshGroupId == meshGroup.id) {
                         // If the selected mesh is the same as the one to be deleted, deselect it.
                         // This is to prevent the mesh detail window from showing the deleted mesh.
                         s_SelectedMeshGroupId = -1;
                     }
-                    s_DeleteMeshGroupId = meshGroup->GetId();
+                    s_DeleteMeshGroupId = meshGroup.id;
                 }
             }
 
@@ -160,8 +163,9 @@ void MeshGroupDetail::Render(int32_t meshId) {
         }
 
         if (s_SelectedMeshGroupId != -1) {
-            MeshGroup* selectedMeshGroup = mesh->GetMeshGroupByIdMutable(s_SelectedMeshGroupId);
-            if (selectedMeshGroup) {
+            auto selectedMeshGroup =
+                mesh::application::MeshUiActions::GetMeshGroup(meshId, s_SelectedMeshGroupId);
+            if (selectedMeshGroup.has_value()) {
                 const int32_t tableColumeCount = 2;
 
                 ImGuiTableFlags tableFlags =
@@ -176,9 +180,11 @@ void MeshGroupDetail::Render(int32_t meshId) {
                     ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
                     ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 15.0f);
 
-                    renderTableRow("Id", selectedMeshGroup->GetId());
-                    renderTableRow("Name", selectedMeshGroup->GetName());
-                    renderTableRow("Type", MeshGroup::GetMeshGroupTypeStr(selectedMeshGroup->GetGroupType()));
+                    renderTableRow("Id", selectedMeshGroup->id);
+                    renderTableRow("Name", selectedMeshGroup->name.c_str());
+                    renderTableRow(
+                        "Type",
+                        mesh::application::MeshUiActions::GetMeshGroupTypeLabel(selectedMeshGroup->type));
 
                     ImGui::EndTable();
                 }
@@ -189,9 +195,9 @@ void MeshGroupDetail::Render(int32_t meshId) {
                     ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, App::TextBaseWidth() * 10.0f);
                     ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch, App::TextBaseWidth() * 20.0f);
 
-                    if (selectedMeshGroup->GetGroupType() == MeshGroupType::NODE) {
-                        renderTableRowPointSize(selectedMeshGroup);
-                        renderTableRowGroupColor(selectedMeshGroup);
+                    if (selectedMeshGroup->type == MeshGroupType::NODE) {
+                        renderTableRowPointSize(meshId, selectedMeshGroup->id);
+                        renderTableRowGroupColor(meshId, selectedMeshGroup->id);
                     }
                     // TODO: Add other mesh group types
 
@@ -201,7 +207,7 @@ void MeshGroupDetail::Render(int32_t meshId) {
         }
 
         if (s_DeleteMeshGroupId != -1) {
-            mesh->DeleteMeshGroup(s_DeleteMeshGroupId);
+            mesh::application::MeshUiActions::DeleteMeshGroup(meshId, s_DeleteMeshGroupId);
             s_DeleteMeshGroupId = -1;  // Reset the delete mesh group id
         }
         else {
@@ -256,7 +262,7 @@ void MeshGroupDetail::SetUiGroupColor(const double* color) {
     m_UiGroupColor[2] = static_cast<float>(color[2]);
 }
 
-void MeshGroupDetail::renderTableRowPointSize(MeshGroup* group) {
+void MeshGroupDetail::renderTableRowPointSize(int32_t meshId, int32_t groupId) {
     ImGui::TableNextColumn();
     ImGui::Text("Point Size");
 
@@ -269,14 +275,14 @@ void MeshGroupDetail::renderTableRowPointSize(MeshGroup* group) {
     if (s_HasPointSizeChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            group->SetPointSize(m_UiPointSize);
+            mesh::application::MeshUiActions::SetMeshGroupPointSize(meshId, groupId, m_UiPointSize);
             s_HasPointSizeChanged = false;
         }
     }
     ImGui::PopStyleVar();
 }
 
-void MeshGroupDetail::renderTableRowGroupColor(MeshGroup* group) {
+void MeshGroupDetail::renderTableRowGroupColor(int32_t meshId, int32_t groupId) {
     ImGui::TableNextColumn();
     ImGui::Text("Point Color");
 
@@ -289,7 +295,12 @@ void MeshGroupDetail::renderTableRowGroupColor(MeshGroup* group) {
     if (s_HasGroupColorChanged) {
         ImGui::SameLine();
         if (ImGui::Button("Apply", ImVec2(App::TextBaseWidth() * 6.0f, App::TextBaseHeight()))) {
-            group->SetGroupColor(m_UiGroupColor[0], m_UiGroupColor[1], m_UiGroupColor[2]);
+            mesh::application::MeshUiActions::SetMeshGroupColor(
+                meshId,
+                groupId,
+                m_UiGroupColor[0],
+                m_UiGroupColor[1],
+                m_UiGroupColor[2]);
             s_HasGroupColorChanged = false;
         }
     }

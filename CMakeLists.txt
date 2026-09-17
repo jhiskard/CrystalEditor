@@ -307,8 +307,12 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/fonts/font_manager.cpp   webassembly/src/ui/fonts/font_manager.h
   webassembly/src/bind_function.cpp
   webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+  webassembly/src/mesh/domain/volume_render_settings.h
   webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+  webassembly/src/mesh/infrastructure/mesh_scene_runtime.cpp        webassembly/src/mesh/infrastructure/mesh_scene_runtime.h
   webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+  webassembly/src/mesh/application/mesh_ui_actions.h
+  webassembly/src/mesh/infrastructure/mesh_ui_actions.cpp
   webassembly/src/ui/windows/model_tree_window.cpp                  webassembly/src/ui/windows/model_tree_window.h
   webassembly/src/ui/widgets/custom_ui.cpp    webassembly/src/ui/widgets/custom_ui.h
   webassembly/src/ui/widgets/image.cpp        webassembly/src/ui/widgets/image.h
@@ -323,8 +327,10 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
 
   # Atoms
+  webassembly/src/atoms/application/model_tree_structure_actions.h
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.cpp
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.h
+  webassembly/src/atoms/infrastructure/model_tree_structure_actions.cpp
   webassembly/src/atoms/infrastructure/batch_update_system.cpp 
   webassembly/src/atoms/infrastructure/batch_update_system.h 
   webassembly/src/atoms/infrastructure/bond_renderer.cpp
