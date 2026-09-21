@@ -14,7 +14,7 @@
 #include "ui/windows/model_tree_window.h"
 #include "ui/app_shell/app_runtime.h"
 #include "ui/fonts/font_manager.h"
-#include "atoms/application/model_tree_structure_actions.h"
+#include "common/model_tree_structure_actions.h"
 #include "mesh/application/mesh_ui_actions.h"
 #include "ui/windows/mesh_detail_window.h"
 #include "data/application/data_actions.h"

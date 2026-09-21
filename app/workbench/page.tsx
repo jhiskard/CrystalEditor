@@ -406,7 +406,7 @@ export default function Workbench() {
     createViewer(moduleConfig).then((module) => {
       console.log("VtkModule instance initialized.");
 
-      // Export this module to global module (store as unknown)
+      // Host contract: expose the initialized module as window.VtkModule.
       (window as unknown as WindowWithVtk).VtkModule = module as unknown;
 
       // Mount IDBFS

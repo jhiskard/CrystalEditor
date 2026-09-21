@@ -4,11 +4,10 @@
  */
 #include "viewer_actions.h"
 
+#include "common/atom_scene_actions.h"
+#include "mesh/application/mesh_ui_actions.h"
 #include "viewer_camera_service.h"
 #include "viewer_gateway_factory.h"
-#include "../../atoms/infrastructure/atoms_scene_runtime.h"
-#include "../../atoms/infrastructure/cell_manager.h"
-#include "../../mesh/application/mesh_manager.h"
 
 namespace viewer::application {
 namespace {
@@ -52,19 +51,19 @@ void ViewerActions::SetArrowRotateStepDeg(float stepDeg) {
 }
 
 bool ViewerActions::IsBoundaryAtomsEnabled() {
-    return AtomsSceneRuntime::Instance().isSurroundingsVisible();
+    return atoms::application::AtomSceneActions::IsBoundaryAtomsEnabled();
 }
 
 void ViewerActions::SetBoundaryAtomsEnabled(bool enabled) {
-    AtomsSceneRuntime::Instance().SetBoundaryAtomsEnabled(enabled);
+    atoms::application::AtomSceneActions::SetBoundaryAtomsEnabled(enabled);
 }
 
 bool ViewerActions::HasUnitCell() {
-    return atoms::domain::hasUnitCell();
+    return atoms::application::AtomSceneActions::HasUnitCell();
 }
 
 void ViewerActions::SetAllMeshDisplayMode(MeshDisplayMode mode) {
-    MeshManager::Instance().SetAllDisplayMode(mode);
+    mesh::application::MeshUiActions::SetAllDisplayMode(mode);
 }
 
 } // namespace viewer::application

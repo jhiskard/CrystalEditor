@@ -19,7 +19,7 @@
 
 #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
 namespace {
-GLFWwindow* g_vscodeResizeWindow = nullptr;
+GLFWwindow* g_window = nullptr;
 }
 
 extern "C" {
@@ -36,11 +36,11 @@ void onBrowserResize(int w, int h) {
         console.log("onBrowserResize called:", $0, $1);
     }, w, h);
 
-    if (!g_vscodeResizeWindow) {
+    if (!g_window) {
         return;
     }
 
-    glfwSetWindowSize(g_vscodeResizeWindow, w, h);
+    glfwSetWindowSize(g_window, w, h);
 
     ImGuiIO& io = ImGui::GetIO();
     io.DisplaySize = ImVec2(static_cast<float>(w), static_cast<float>(h));
@@ -55,7 +55,7 @@ namespace platform {
 
 void RegisterVscodeResizeWindow(GLFWwindow* window) {
 #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
-    g_vscodeResizeWindow = window;
+    g_window = window;
 #else
     (void)window;
 #endif

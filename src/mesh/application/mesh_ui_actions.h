@@ -1,5 +1,6 @@
 #pragma once
 
+#include "enum/viewer_enums.h"
 #include "enum/mesh_group_enum.h"
 #include "mesh/domain/volume_render_settings.h"
 
@@ -103,6 +104,7 @@ public:
     static void HideMesh(int32_t meshId);
     static void DeleteMesh(int32_t meshId);
     static void DeleteXsfStructure(int32_t structureId);
+    static void SetAllDisplayMode(MeshDisplayMode mode);
     static void SetUiVolumeMeshVisibility(bool visible);
 
     static bool HasSharedVolumeDisplaySettings();

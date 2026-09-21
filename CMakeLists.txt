@@ -100,6 +100,8 @@ add_executable(${PROJECT_NAME}
   webassembly/src/viewer/application/camera_state.h
   webassembly/src/common/picking_result.h
   webassembly/src/common/screen_rect.h
+  webassembly/src/common/atom_scene_actions.h
+  webassembly/src/common/model_tree_structure_actions.h
   webassembly/src/viewer/application/viewer_camera_gateway.h
   webassembly/src/viewer/application/viewer_camera_service.cpp
   webassembly/src/viewer/application/viewer_camera_service.h
@@ -333,9 +335,9 @@ add_executable(${PROJECT_NAME}
   webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
 
   # Atoms
-  webassembly/src/atoms/application/model_tree_structure_actions.h
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.cpp
   webassembly/src/atoms/infrastructure/atoms_scene_runtime.h
+  webassembly/src/atoms/infrastructure/atom_scene_actions.cpp
   webassembly/src/atoms/infrastructure/model_tree_structure_actions.cpp
   webassembly/src/atoms/infrastructure/build_atoms_view_model.cpp
   webassembly/src/atoms/infrastructure/atom_edit_view_model.cpp

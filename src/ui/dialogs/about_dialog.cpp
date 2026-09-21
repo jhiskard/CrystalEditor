@@ -65,13 +65,13 @@ void AboutDialog::Render(bool& showPopup) {
         // Phase 12 계약 보존: About renderer 표시 구조와 build target 계약은 유지하고 진행 상태 문자열만 갱신한다.
         const char* refactoringPhase = "Phase 12";
         const char* phaseTitle = "No-Handoff Final Structure Teardown";
-        const char* phaseStatus = "blocker removal in progress";
+        const char* phaseStatus = "completed";
         const char* planVersion = "Phase 12 Blocker Removal Code Modification Plan";
-        const char* phaseUpdated = "2026-09-17";
-        const char* phaseProgress = "Completed through P12-P";
-        const char* phaseNext = "Next package: P12-Q App shell composition boundary";
+        const char* phaseUpdated = "2026-09-21";
+        const char* phaseProgress = "Phase 12 completed";
+        const char* phaseNext = "Manual smoke test passed with no issues";
         const char* phaseSummary =
-            "P12-O closed Build/Edit/Toolbar UI boundary; P12-P closed Charge Density/Data UI boundary; remaining UI residual: app_runtime.cpp";
+            "P12-BLOCKER-FINAL-BOUNDARY-001 resolved by automated scans, build validation, and manual smoke.";
 
         ImGui::Dummy(ImVec2(0, 14));
         ImGui::Separator();

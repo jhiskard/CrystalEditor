@@ -1,4 +1,4 @@
-#include "atoms/application/model_tree_structure_actions.h"
+#include "common/model_tree_structure_actions.h"
 
 #include "atoms/infrastructure/atom_manager.h"
 #include "atoms/infrastructure/atoms_scene_runtime.h"

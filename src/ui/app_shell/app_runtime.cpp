@@ -7,12 +7,11 @@
  * 실제 Viewer, Model Tree, Mesh Detail, Atoms, File 기능은 각 feature facade로 위임한다.
  */
 #include "ui/app_shell/app_runtime.h"
+#include "common/atom_scene_actions.h"
 #include "ui/fonts/font_manager.h"
 #include "vtk_viewer_runtime_adapter.h"
 #include "ui/windows/model_tree_window.h"
 #include "ui/windows/mesh_detail_window.h"
-#include "mesh/application/mesh_manager.h"
-#include "mesh/infrastructure/mesh.h"
 #include "ui/windows/mesh_group_detail_window.h"
 #include "build/application/build_actions.h"
 #include "data/application/data_actions.h"
@@ -31,10 +30,6 @@
 #include "windows/application/focus_service.h"
 #include "windows/application/layout_preset_service.h"
 #include "windows/application/window_visibility_store.h"
-
-// Add AtomsSceneRuntime
-// #include "atoms_scene_runtime.h"
-#include "atoms/infrastructure/atoms_scene_runtime.h"
 
 // ImGui
 #include <imgui.h>
@@ -115,6 +110,17 @@ ImVec2 positionOf(const windows::application::WindowGeometry& geometry) {
  */
 ImVec2 sizeOf(const windows::application::WindowGeometry& geometry) {
     return ImVec2(geometry.width, geometry.height);
+}
+
+atoms::application::AtomSceneWindowLayout featureWindowLayoutOf(
+    const windows::application::WindowGeometry& position,
+    const windows::application::WindowGeometry& size) {
+    return atoms::application::AtomSceneWindowLayout {
+        position.x,
+        position.y,
+        size.width,
+        size.height
+    };
 }
 }
 
@@ -348,8 +354,7 @@ void App::InitImGuiWindows() {
     MeshDetail& meshDetail = MeshDetail::Instance();
     MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
 
-    // Add AtomsSceneRuntime
-    AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
+    atoms::application::AtomSceneActions::EnsureRuntimeInitialized();
 }
 
 void App::Render() {
@@ -447,10 +452,10 @@ void App::renderDockSpaceAndMenu() {
     };
 
     actions.getNodeTooltipEnabled = []() {
-        return AtomsSceneRuntime::Instance().IsNodeInfoEnabled();
+        return atoms::application::AtomSceneActions::IsNodeInfoEnabled();
     };
     actions.setNodeTooltipEnabled = [](bool enabled) {
-        AtomsSceneRuntime::Instance().SetNodeInfoEnabled(enabled);
+        atoms::application::AtomSceneActions::SetNodeInfoEnabled(enabled);
     };
     actions.getViewerFpsOverlayEnabled = []() {
         return VtkViewer::Instance().IsPerformanceOverlayEnabled();
@@ -507,16 +512,12 @@ void App::renderImGuiWindows() {
                 positionOf(resetLayout.viewer),
                 sizeOf(resetLayout.viewer));
 
-            AtomsSceneRuntime& atomsSceneRuntime = AtomsSceneRuntime::Instance();
-            atomsSceneRuntime.RequestForcedBuilderWindowLayout(
-                positionOf(resetLayout.crystalBuilder),
-                sizeOf(resetLayout.panel));
-            atomsSceneRuntime.RequestForcedEditorWindowLayout(
-                positionOf(resetLayout.crystalEditor),
-                sizeOf(resetLayout.panel));
-            atomsSceneRuntime.RequestForcedAdvancedWindowLayout(
-                positionOf(resetLayout.advancedView),
-                sizeOf(resetLayout.panel));
+            atoms::application::AtomSceneActions::RequestForcedBuilderWindowLayout(
+                featureWindowLayoutOf(resetLayout.crystalBuilder, resetLayout.panel));
+            atoms::application::AtomSceneActions::RequestForcedEditorWindowLayout(
+                featureWindowLayoutOf(resetLayout.crystalEditor, resetLayout.panel));
+            atoms::application::AtomSceneActions::RequestForcedAdvancedWindowLayout(
+                featureWindowLayoutOf(resetLayout.advancedView, resetLayout.panel));
         }
     }
 
@@ -576,12 +577,7 @@ void App::renderImGuiWindows() {
     if (selectedMeshId != -1 && m_bShowMeshDetail) {
         MeshDetail::Instance().Render(selectedMeshId, &m_bShowMeshDetail);
     }
-    const Mesh* mesh = MeshManager::Instance().GetMeshById(selectedMeshId);
-    if (mesh != nullptr) {
-        if (mesh->GetMeshGroupCount() > 0) {
-            MeshGroupDetail::Instance().Render(selectedMeshId);
-        }
-    }
+    MeshGroupDetail::Instance().Render(selectedMeshId);
 #ifdef SHOW_IMGUI_DEMO
     if (m_bShowDemoWindow) {
         ImGui::ShowDemoWindow(&m_bShowDemoWindow);

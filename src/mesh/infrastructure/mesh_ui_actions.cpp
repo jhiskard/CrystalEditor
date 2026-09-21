@@ -239,6 +239,10 @@ void MeshUiActions::DeleteXsfStructure(int32_t structureId) {
     MeshManager::Instance().DeleteXsfStructure(structureId);
 }
 
+void MeshUiActions::SetAllDisplayMode(MeshDisplayMode mode) {
+    MeshManager::Instance().SetAllDisplayMode(mode);
+}
+
 void MeshUiActions::SetUiVolumeMeshVisibility(bool visible) {
     mesh::infrastructure::LegacyMeshVolumeSettingsGateway volumeGateway;
     VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(volumeGateway, visible);
