@@ -186,12 +186,16 @@ void RenderDataMenu(const MainMenuBarActions& actions) {
 
 void RenderUtilitiesMenu(const MainMenuBarActions& actions) {
     if (ImGui::BeginMenu("  Utilities")) {
-        constexpr auto request = ::utilities::domain::UtilitiesMenuRequest::BrillouinZone;
-        if (ImGui::MenuItem(ui::utilities::UtilitiesMenuLabel(request))) {
-            if (actions.openUtilitiesMenu) {
-                actions.openUtilitiesMenu(request);
+        auto renderUtilitiesItem = [&](::utilities::domain::UtilitiesMenuRequest request) {
+            if (ImGui::MenuItem(ui::utilities::UtilitiesMenuLabel(request))) {
+                if (actions.openUtilitiesMenu) {
+                    actions.openUtilitiesMenu(request);
+                }
             }
-        }
+        };
+
+        renderUtilitiesItem(::utilities::domain::UtilitiesMenuRequest::BrillouinZone);
+        renderUtilitiesItem(::utilities::domain::UtilitiesMenuRequest::LatticePlane);
         ImGui::EndMenu();
     }
 }
@@ -275,6 +279,7 @@ void RenderWindowsMenu(MainMenuBarState state) {
     ImGui::MenuItem("Periodic Table", nullptr, &state.windows.periodicTable);
     ImGui::MenuItem("Crystal Templates", nullptr, &state.windows.crystalTemplates);
     ImGui::MenuItem("Brillouin Zone Plot", nullptr, &state.windows.brillouinZonePlot);
+    ImGui::MenuItem("Lattice Plane", nullptr, &state.windows.latticePlane);
     ImGui::Separator();
     ImGui::MenuItem("Charge Density Viewer", nullptr, &state.windows.chargeDensityViewer);
     ImGui::MenuItem("2D Slice Viewer", nullptr, &state.windows.sliceViewer);

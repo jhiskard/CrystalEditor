@@ -21,6 +21,7 @@ enum class FocusTarget {
     PeriodicTable,                ///< Periodic Table window.
     CrystalTemplates,             ///< Crystal Templates window.
     BrillouinZonePlot,            ///< Brillouin Zone Plot window.
+    LatticePlane,                 ///< Lattice Plane window.
     CreatedAtoms,                 ///< Created Atoms window.
     BondsManagement,              ///< Bonds Management window.
     CellInformation,              ///< Cell Information window.

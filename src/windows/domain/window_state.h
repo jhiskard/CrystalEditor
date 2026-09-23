@@ -24,6 +24,7 @@ struct WindowState {
     bool periodicTable = false;                 ///< Periodic Table 창 표시 여부.
     bool crystalTemplates = false;              ///< Crystal Templates 창 표시 여부.
     bool brillouinZonePlot = false;             ///< Brillouin Zone Plot 창 표시 여부.
+    bool latticePlane = false;                  ///< Lattice Plane 창 표시 여부.
     bool createdAtoms = false;                  ///< Created Atoms 창 표시 여부.
     bool bondsManagement = false;               ///< Bonds Management 창 표시 여부.
     bool cellInformation = false;               ///< Cell Information 창 표시 여부.
@@ -42,6 +43,7 @@ struct WindowState {
         periodicTable = false;
         crystalTemplates = false;
         brillouinZonePlot = false;
+        latticePlane = false;
         createdAtoms = false;
         bondsManagement = false;
         cellInformation = false;
@@ -68,6 +70,8 @@ struct WindowState {
             return crystalTemplates;
         case WindowId::BrillouinZonePlot:
             return brillouinZonePlot;
+        case WindowId::LatticePlane:
+            return latticePlane;
         case WindowId::CreatedAtoms:
             return createdAtoms;
         case WindowId::BondsManagement:
@@ -106,6 +110,9 @@ struct WindowState {
             break;
         case WindowId::BrillouinZonePlot:
             brillouinZonePlot = show;
+            break;
+        case WindowId::LatticePlane:
+            latticePlane = show;
             break;
         case WindowId::CreatedAtoms:
             createdAtoms = show;

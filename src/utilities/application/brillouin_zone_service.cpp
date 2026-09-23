@@ -29,11 +29,13 @@ bool BrillouinZoneService::EnterMode(
     // 진입 실패 시 같은 service에서 즉시 restore한다.
     visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(true);
     visibilityGateway.SetChargeDensityGridDataSuppressedForBZ(targetStructureId, true);
+    visibilityGateway.SetLatticePlaneSuppressedForBZ(true);
 
     const bool success =
         sceneGateway.EnterBrillouinZoneSceneMode(options, outErrorMessage);
 
     if (!success) {
+        visibilityGateway.SetLatticePlaneSuppressedForBZ(false);
         visibilityGateway.SetChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
         visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(false);
         return false;
@@ -53,6 +55,7 @@ void BrillouinZoneService::ExitMode(
 
     const int32_t targetStructureId =
         visibilityGateway.TargetStructureIdForBrillouinZoneSuppression();
+    visibilityGateway.SetLatticePlaneSuppressedForBZ(false);
     visibilityGateway.SetChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
     visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(false);
 }

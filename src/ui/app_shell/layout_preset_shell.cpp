@@ -33,6 +33,9 @@ void DockLeftPanelWindows(ImGuiID dockNodeId) {
     ImGui::DockBuilderDockWindow(
         windows::application::FocusService::WindowTitle(WindowId::BrillouinZonePlot),
         dockNodeId);
+    ImGui::DockBuilderDockWindow(
+        windows::application::FocusService::WindowTitle(WindowId::LatticePlane),
+        dockNodeId);
 }
 
 void SelectModelTreeTab(ImGuiID dockNodeId) {
@@ -58,6 +61,7 @@ void ApplyDockRight(
     windowState.periodicTable = false;
     windowState.crystalTemplates = false;
     windowState.brillouinZonePlot = false;
+    windowState.latticePlane = false;
     windowState.createdAtoms = false;
     windowState.bondsManagement = false;
     windowState.cellInformation = false;
@@ -84,6 +88,7 @@ void ApplyResetDocking(
     windowState.periodicTable = true;
     windowState.crystalTemplates = true;
     windowState.brillouinZonePlot = true;
+    windowState.latticePlane = true;
     windowState.createdAtoms = true;
     windowState.bondsManagement = true;
     windowState.cellInformation = true;

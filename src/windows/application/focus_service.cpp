@@ -33,6 +33,8 @@ const char* FocusService::WindowTitle(windows::domain::WindowId id) {
         return "Crystal Templates";
     case WindowId::BrillouinZonePlot:
         return "Brillouin Zone Plot";
+    case WindowId::LatticePlane:
+        return "Lattice Plane";
     case WindowId::CreatedAtoms:
         return "Created Atoms";
     case WindowId::BondsManagement:
@@ -61,6 +63,8 @@ const char* FocusService::WindowTitle(FocusTarget target) {
         return WindowTitle(WindowId::CrystalTemplates);
     case FocusTarget::BrillouinZonePlot:
         return WindowTitle(WindowId::BrillouinZonePlot);
+    case FocusTarget::LatticePlane:
+        return WindowTitle(WindowId::LatticePlane);
     case FocusTarget::CreatedAtoms:
         return WindowTitle(WindowId::CreatedAtoms);
     case FocusTarget::BondsManagement:
@@ -93,6 +97,8 @@ bool FocusService::IsTargetVisible(
         return windowState.IsVisible(WindowId::CrystalTemplates);
     case FocusTarget::BrillouinZonePlot:
         return windowState.IsVisible(WindowId::BrillouinZonePlot);
+    case FocusTarget::LatticePlane:
+        return windowState.IsVisible(WindowId::LatticePlane);
     case FocusTarget::CreatedAtoms:
         return windowState.IsVisible(WindowId::CreatedAtoms);
     case FocusTarget::BondsManagement:

@@ -10,6 +10,8 @@ const char* UtilitiesMenuLabel(::utilities::domain::UtilitiesMenuRequest request
     switch (request) {
     case ::utilities::domain::UtilitiesMenuRequest::BrillouinZone:
         return "Brillouin Zone";
+    case ::utilities::domain::UtilitiesMenuRequest::LatticePlane:
+        return "Lattice Plane";
     }
     return "Brillouin Zone";
 }

@@ -16,6 +16,7 @@ enum class WindowId {
     PeriodicTable,
     CrystalTemplates,
     BrillouinZonePlot,
+    LatticePlane,
     CreatedAtoms,
     BondsManagement,
     CellInformation,

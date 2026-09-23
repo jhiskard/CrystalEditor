@@ -43,6 +43,7 @@ bool WindowVisibilityStore::Save(
     windowFile << "periodic_table_window=" << (windowState.periodicTable ? 1 : 0) << "\n";
     windowFile << "crystal_templates_window=" << (windowState.crystalTemplates ? 1 : 0) << "\n";
     windowFile << "brillouin_zone_plot_window=" << (windowState.brillouinZonePlot ? 1 : 0) << "\n";
+    windowFile << "lattice_plane_window=" << (windowState.latticePlane ? 1 : 0) << "\n";
     windowFile << "created_atoms_window=" << (windowState.createdAtoms ? 1 : 0) << "\n";
     windowFile << "bonds_management_window=" << (windowState.bondsManagement ? 1 : 0) << "\n";
     windowFile << "cell_information_window=" << (windowState.cellInformation ? 1 : 0) << "\n";
@@ -102,6 +103,9 @@ bool WindowVisibilityStore::Load(
         }
         else if (key == "brillouin_zone_plot_window") {
             windowState.brillouinZonePlot = parsedValue;
+        }
+        else if (key == "lattice_plane_window") {
+            windowState.latticePlane = parsedValue;
         }
         else if (key == "created_atoms_window") {
             windowState.createdAtoms = parsedValue;

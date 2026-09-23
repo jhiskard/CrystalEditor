@@ -43,6 +43,10 @@ void AtomsSceneUtilitiesGateway::RenderBrillouinZonePlotWindow(bool* openWindow)
     atomsSceneRuntime().RenderBrillouinZonePlotWindow(openWindow);
 }
 
+void AtomsSceneUtilitiesGateway::RenderLatticePlaneWindow(bool* openWindow) {
+    atomsSceneRuntime().RenderLatticePlaneWindow(openWindow);
+}
+
 bool AtomsSceneUtilitiesGateway::EnterBrillouinZoneSceneMode(
     const utilities::brillouin_zone::BrillouinZoneOptions& options,
     std::string& outErrorMessage) {
@@ -205,6 +209,10 @@ void AtomsSceneUtilitiesGateway::SetChargeDensityGridDataSuppressedForBZ(
 void AtomsSceneUtilitiesGateway::SetMeasurementVisibilitySuppressedForBZ(
     bool suppressed) {
     atomsSceneRuntime().setMeasurementVisibilitySuppressedByBZ(suppressed);
+}
+
+void AtomsSceneUtilitiesGateway::SetLatticePlaneSuppressedForBZ(bool suppressed) {
+    atomsSceneRuntime().setLatticePlaneSuppressedByBZ(suppressed);
 }
 
 } // namespace utilities::infrastructure

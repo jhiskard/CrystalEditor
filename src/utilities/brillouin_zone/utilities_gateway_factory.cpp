@@ -24,4 +24,8 @@ BrillouinZoneVisibilityGateway& DefaultBrillouinZoneVisibilityGateway() {
     return DefaultLegacyGateway();
 }
 
+UtilitiesSceneGateway& DefaultUtilitiesSceneGateway() {
+    return DefaultLegacyGateway();
+}
+
 } // namespace utilities::application

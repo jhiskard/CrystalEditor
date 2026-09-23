@@ -7,6 +7,7 @@
 #include "../application/brillouin_zone_controller.h"
 #include "../application/brillouin_zone_scene_gateway.h"
 #include "../application/brillouin_zone_visibility_gateway.h"
+#include "../application/utilities_scene_gateway.h"
 
 #include <cstdint>
 
@@ -23,12 +24,14 @@ namespace utilities::infrastructure {
 class AtomsSceneUtilitiesGateway final
     : public utilities::application::BrillouinZoneSceneGateway,
       public utilities::application::BrillouinZoneVisibilityGateway,
-      public utilities::application::BrillouinZoneRenderGateway {
+      public utilities::application::BrillouinZoneRenderGateway,
+      public utilities::application::UtilitiesSceneGateway {
 public:
     explicit AtomsSceneUtilitiesGateway(AtomsSceneRuntime* atomsSceneRuntime = nullptr);
 
     void RequestBrillouinZoneSection() override;
     void RenderBrillouinZonePlotWindow(bool* openWindow) override;
+    void RenderLatticePlaneWindow(bool* openWindow) override;
     bool EnterBrillouinZoneSceneMode(
         const utilities::brillouin_zone::BrillouinZoneOptions& options,
         std::string& outErrorMessage) override;
@@ -62,6 +65,7 @@ public:
         int32_t structureId,
         bool suppressed) override;
     void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) override;
+    void SetLatticePlaneSuppressedForBZ(bool suppressed) override;
 
 private:
     AtomsSceneRuntime& atomsSceneRuntime() const;

@@ -38,6 +38,11 @@ public:
     static void RenderBrillouinZonePlotWindow(bool* openWindow);
 
     /**
+     * @brief Lattice Plane standalone window를 렌더링한다.
+     */
+    static void RenderLatticePlaneWindow(bool* openWindow);
+
+    /**
      * @brief BZ mode 진입과 Data/Measurement suppression을 요청한다.
      */
     static bool EnterBrillouinZoneMode(

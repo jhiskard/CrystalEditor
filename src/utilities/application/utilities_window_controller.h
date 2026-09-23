@@ -7,6 +7,7 @@
 namespace utilities::application {
 
 class BrillouinZoneSceneGateway;
+class UtilitiesSceneGateway;
 
 /**
  * @brief Utilities window body rendering을 application port 뒤로 모은다.
@@ -18,6 +19,13 @@ public:
      */
     static void RenderBrillouinZonePlot(
         BrillouinZoneSceneGateway& sceneGateway,
+        bool* openWindow);
+
+    /**
+     * @brief Lattice Plane window rendering을 gateway에 위임한다.
+     */
+    static void RenderLatticePlane(
+        UtilitiesSceneGateway& sceneGateway,
         bool* openWindow);
 };
 

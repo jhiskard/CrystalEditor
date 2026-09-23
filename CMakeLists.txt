@@ -260,6 +260,7 @@ add_executable(${PROJECT_NAME}
   webassembly/src/utilities/application/brillouin_zone_controller.h
   webassembly/src/utilities/application/brillouin_zone_scene_gateway.h
   webassembly/src/utilities/application/brillouin_zone_visibility_gateway.h
+  webassembly/src/utilities/application/utilities_scene_gateway.h
   webassembly/src/utilities/application/brillouin_zone_service.cpp
   webassembly/src/utilities/application/brillouin_zone_service.h
   webassembly/src/utilities/application/utilities_window_controller.cpp
@@ -272,10 +273,16 @@ add_executable(${PROJECT_NAME}
   webassembly/src/utilities/brillouin_zone/utilities_gateway_factory.cpp
   webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.cpp
   webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.h
+  webassembly/src/utilities/lattice_plane/lattice_plane.cpp
+  webassembly/src/utilities/lattice_plane/lattice_plane.h
+  webassembly/src/utilities/lattice_plane/vtk_lattice_plane_session.cpp
+  webassembly/src/utilities/lattice_plane/vtk_lattice_plane_session.h
   webassembly/src/ui/utilities/utilities_menu_mapper.cpp
   webassembly/src/ui/utilities/utilities_menu_mapper.h
   webassembly/src/ui/utilities/bz_plot_ui.cpp
   webassembly/src/ui/utilities/bz_plot_ui.h
+  webassembly/src/ui/utilities/lattice_plane_ui.cpp
+  webassembly/src/ui/utilities/lattice_plane_ui.h
 
   webassembly/src/ui/build/build_windows.cpp
   webassembly/src/ui/build/build_windows.h

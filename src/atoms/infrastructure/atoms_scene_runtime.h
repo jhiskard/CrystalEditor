@@ -54,12 +54,16 @@ template<class T> class vtkSmartPointer;
 
 namespace ui::utilities {
     class BZPlotUI;
+    class LatticePlaneUI;
 } // namespace ui::utilities
 
 namespace utilities {
     namespace brillouin_zone {
         struct BrillouinZoneOptions;
     } // namespace brillouin_zone
+    namespace lattice_plane {
+        class VtkLatticePlaneSession;
+    } // namespace lattice_plane
     namespace infrastructure {
         class AtomsSceneUtilitiesGateway;
     } // namespace infrastructure
@@ -610,6 +614,9 @@ public:
     /// Brillouin Zone Plot 단독 창을 렌더링한다.
     void RenderBrillouinZonePlotWindow(bool* openWindow = nullptr);
 
+    /// Lattice Plane standalone window renderer.
+    void RenderLatticePlaneWindow(bool* openWindow = nullptr);
+
     /// Created Atoms 단독 창을 렌더링한다.
     void RenderCreatedAtomsWindow(bool* openWindow = nullptr);
 
@@ -735,6 +742,12 @@ public:
 
     /// 현재 BZ plot mode가 활성화되어 있으면 true를 반환한다.
     bool IsBZPlotMode() const;
+
+    bool HasLatticePlaneCell() const;
+    utilities::lattice_plane::VtkLatticePlaneSession* latticePlaneSession() noexcept;
+    const utilities::lattice_plane::VtkLatticePlaneSession* latticePlaneSession() const noexcept;
+    void setLatticePlaneSuppressedByBZ(bool suppressed);
+    void syncLatticePlaneCellState();
 
     /**
      * @brief Bravais lattice parameter로 unit cell을 만들거나 갱신한다.
@@ -1633,7 +1646,9 @@ private:
     atoms::domain::ElementDatabase* m_elementDB; ///< ElementDatabase singleton raw pointer cache. 비소유.
     std::unique_ptr<atoms::domain::SurroundingAtomManager> m_surroundingAtomManager; ///< surrounding atom manager 소유.
 
+    std::unique_ptr<utilities::lattice_plane::VtkLatticePlaneSession> m_latticePlaneSession; ///< Lattice Plane actor session 소유.
     std::unique_ptr<ui::utilities::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
+    std::unique_ptr<ui::utilities::LatticePlaneUI> m_latticePlaneUI; ///< Lattice Plane UI 소유.
 
     // ========================================================================
     // FRIENDS

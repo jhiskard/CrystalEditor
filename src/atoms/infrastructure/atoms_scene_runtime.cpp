@@ -24,7 +24,10 @@
 #include "measurement/infrastructure/vtk_measurement_overlay_session.h"
 #include "ui/measurement/measurement_overlay_panel.h"
 #include "ui/utilities/bz_plot_ui.h"
+#include "ui/utilities/lattice_plane_ui.h"
 #include "utilities/application/utilities_actions.h"
+#include "utilities/lattice_plane/vtk_lattice_plane_session.h"
+#include "viewer/infrastructure/vtk_scene_gateway_factory.h"
 
 #include "atoms/infrastructure/bond_renderer.h"
 
@@ -653,9 +656,13 @@ AtomsSceneRuntime::AtomsSceneRuntime()
     m_fileIOManager = std::make_unique<atoms::infrastructure::FileIOManager>(this);
     m_measurementSceneSession =
         std::make_unique<measurement::infrastructure::VtkMeasurementOverlaySession>();
+    m_latticePlaneSession =
+        std::make_unique<utilities::lattice_plane::VtkLatticePlaneSession>(
+            viewer::infrastructure::DefaultVtkSceneGateway());
 
     // 3) Phase 6 책임 분리: Build/Edit UI instance 소유권은 ui/build, ui/edit wrapper로 이동했다.
     m_bzPlotUI = std::make_unique<ui::utilities::BZPlotUI>();
+    m_latticePlaneUI = std::make_unique<ui::utilities::LatticePlaneUI>(this);
     m_surroundingAtomManager = std::make_unique<atoms::domain::SurroundingAtomManager>(this);
 
     SPDLOG_DEBUG("AtomsSceneRuntime initialized with clean state");
@@ -675,6 +682,9 @@ AtomsSceneRuntime::~AtomsSceneRuntime() {
         clearAllDihedralMeasurements();
         clearAllAngleMeasurements();
         clearAllDistanceMeasurements();
+        if (m_latticePlaneSession) {
+            m_latticePlaneSession->Clear();
+        }
 
         // 2) renderer가 소유한 atom/bond/cell pipeline을 정리한다.
         if (m_vtkRenderer) {
@@ -1367,6 +1377,20 @@ void AtomsSceneRuntime::RenderBrillouinZonePlotWindow(bool* openWindow) {
     if (ImGui::Begin("Brillouin Zone Plot", openWindow)) {
         if (m_bzPlotUI) {
             m_bzPlotUI->render();
+        }
+    }
+    ImGui::End();
+}
+
+void AtomsSceneRuntime::RenderLatticePlaneWindow(bool* openWindow) {
+    if (openWindow != nullptr && !*openWindow) {
+        return;
+    }
+
+    ImGui::SetNextWindowSize(ImVec2(420, 320), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Lattice Plane", openWindow)) {
+        if (m_latticePlaneUI) {
+            m_latticePlaneUI->render();
         }
     }
     ImGui::End();
@@ -2178,6 +2202,9 @@ void AtomsSceneRuntime::resetStructure() {
     m_UnitCells.clear();
     atoms::domain::setCellVisible(false);
     cellInfo.hasCell = false;
+    if (m_latticePlaneSession) {
+        m_latticePlaneSession->ClearCell();
+    }
 
     // 4) charge density mesh/actor state도 현재 structure reset 범위에 포함한다.
     ClearChargeDensity();
@@ -2218,6 +2245,39 @@ void AtomsSceneRuntime::SetBoundaryAtomsEnabled(bool enabled) {
 
 bool AtomsSceneRuntime::IsBZPlotMode() const {
     return m_bzPlotUI && m_bzPlotUI->IsShowingBZ();
+}
+
+bool AtomsSceneRuntime::HasLatticePlaneCell() const {
+    return m_latticePlaneSession && m_latticePlaneSession->HasCell();
+}
+
+utilities::lattice_plane::VtkLatticePlaneSession*
+AtomsSceneRuntime::latticePlaneSession() noexcept {
+    return m_latticePlaneSession.get();
+}
+
+const utilities::lattice_plane::VtkLatticePlaneSession*
+AtomsSceneRuntime::latticePlaneSession() const noexcept {
+    return m_latticePlaneSession.get();
+}
+
+void AtomsSceneRuntime::setLatticePlaneSuppressedByBZ(bool suppressed) {
+    if (m_latticePlaneSession) {
+        m_latticePlaneSession->SetSuppressed(suppressed);
+    }
+}
+
+void AtomsSceneRuntime::syncLatticePlaneCellState() {
+    if (!m_latticePlaneSession) {
+        return;
+    }
+
+    if (!hasUnitCell()) {
+        m_latticePlaneSession->ClearCell();
+        return;
+    }
+
+    m_latticePlaneSession->SetCellMatrix(cellInfo.matrix);
 }
 
 void AtomsSceneRuntime::setBravaisLattice(
@@ -2754,6 +2814,9 @@ void AtomsSceneRuntime::clearUnitCell() {
     cellEdgeActors.clear();  // 기존 유지
     atoms::domain::setCellVisible(false);
     cellInfo.hasCell = false;
+    if (m_latticePlaneSession) {
+        m_latticePlaneSession->ClearCell();
+    }
 }
 
 void AtomsSceneRuntime::createUnitCell(const float matrix[3][3]) {
@@ -2781,6 +2844,7 @@ void AtomsSceneRuntime::createUnitCell(const float matrix[3][3]) {
     
     atoms::domain::setCellVisible(true);
     cellInfo.hasCell = true;
+    syncLatticePlaneCellState();
 }
 
 void AtomsSceneRuntime::createSurroundingAtoms() {
@@ -5297,6 +5361,9 @@ void AtomsSceneRuntime::RemoveStructure(int32_t id) {
         m_CurrentStructureId = -1;
         atoms::domain::setCellVisible(false);
         cellInfo.hasCell = false;
+        if (m_latticePlaneSession) {
+            m_latticePlaneSession->ClearCell();
+        }
     }
 
     if (m_ChargeDensityStructureId == id) {
@@ -5532,6 +5599,9 @@ void AtomsSceneRuntime::RemoveUnassignedData() {
         if (m_CurrentStructureId < 0) {
             atoms::domain::setCellVisible(false);
             cellInfo.hasCell = false;
+            if (m_latticePlaneSession) {
+                m_latticePlaneSession->ClearCell();
+            }
         }
         return;
     }
@@ -5718,6 +5788,9 @@ void AtomsSceneRuntime::RemoveUnassignedData() {
     if (m_CurrentStructureId < 0) {
         atoms::domain::setCellVisible(false);
         cellInfo.hasCell = false;
+        if (m_latticePlaneSession) {
+            m_latticePlaneSession->ClearCell();
+        }
     }
     if (m_ChargeDensityStructureId < 0 && HasChargeDensity()) {
         ClearChargeDensity();

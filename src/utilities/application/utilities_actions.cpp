@@ -19,6 +19,10 @@ BrillouinZoneVisibilityGateway& VisibilityGateway() {
     return DefaultBrillouinZoneVisibilityGateway();
 }
 
+UtilitiesSceneGateway& UtilityGateway() {
+    return DefaultUtilitiesSceneGateway();
+}
+
 } // namespace
 
 void UtilitiesActions::OpenUtilitiesMenu(
@@ -33,11 +37,21 @@ void UtilitiesActions::OpenUtilitiesMenu(
         }
         BrillouinZoneService::RequestPanel(SceneGateway());
         return;
+    case utilities::domain::UtilitiesMenuRequest::LatticePlane:
+        windows.latticePlane = true;
+        if (requestFocus) {
+            requestFocus(windows::application::FocusTarget::LatticePlane);
+        }
+        return;
     }
 }
 
 void UtilitiesActions::RenderBrillouinZonePlotWindow(bool* openWindow) {
     UtilitiesWindowController::RenderBrillouinZonePlot(SceneGateway(), openWindow);
+}
+
+void UtilitiesActions::RenderLatticePlaneWindow(bool* openWindow) {
+    UtilitiesWindowController::RenderLatticePlane(UtilityGateway(), openWindow);
 }
 
 bool UtilitiesActions::EnterBrillouinZoneMode(

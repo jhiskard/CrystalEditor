@@ -2,8 +2,8 @@ node_modules/
 .next/
 .vscode/
 .vs/
+.agents/
 
-docs/
 dependencies/
 build-wasm-output/
 public/wasm/

@@ -39,6 +39,11 @@ public:
      * @brief BZ mode용 Measurement actor suppress 또는 restore를 적용한다.
      */
     virtual void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) = 0;
+
+    /**
+     * @brief BZ mode에서 Lattice Plane actor suppress 또는 restore를 적용한다.
+     */
+    virtual void SetLatticePlaneSuppressedForBZ(bool suppressed) = 0;
 };
 
 } // namespace utilities::application

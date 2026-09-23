@@ -8,6 +8,7 @@ namespace utilities::application {
 
 class BrillouinZoneSceneGateway;
 class BrillouinZoneVisibilityGateway;
+class UtilitiesSceneGateway;
 
 /**
  * @brief Brillouin Zone scene/window gateway singleton을 반환한다.
@@ -18,5 +19,10 @@ BrillouinZoneSceneGateway& DefaultBrillouinZoneSceneGateway();
  * @brief Brillouin Zone Data/Measurement visibility gateway singleton을 반환한다.
  */
 BrillouinZoneVisibilityGateway& DefaultBrillouinZoneVisibilityGateway();
+
+/**
+ * @brief General Utilities scene/window gateway singleton을 반환한다.
+ */
+UtilitiesSceneGateway& DefaultUtilitiesSceneGateway();
 
 } // namespace utilities::application

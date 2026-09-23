@@ -13,7 +13,8 @@ namespace utilities::domain {
  * 직접 알지 않고 이 enum을 통해 Utilities feature 진입만 요청한다.
  */
 enum class UtilitiesMenuRequest {
-    BrillouinZone = 0 ///< `Utilities > Brillouin Zone` 진입 요청.
+    BrillouinZone = 0, ///< `Utilities > Brillouin Zone` 진입 요청.
+    LatticePlane = 1   ///< `Utilities > Lattice Plane` 진입 요청.
 };
 
 } // namespace utilities::domain

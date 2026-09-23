@@ -554,6 +554,10 @@ void App::renderImGuiWindows() {
         utilities::application::UtilitiesActions::RenderBrillouinZonePlotWindow(
             &m_WindowState.brillouinZonePlot);
     }
+    if (m_WindowState.latticePlane) {
+        utilities::application::UtilitiesActions::RenderLatticePlaneWindow(
+            &m_WindowState.latticePlane);
+    }
     if (m_WindowState.createdAtoms) {
         edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
     }
