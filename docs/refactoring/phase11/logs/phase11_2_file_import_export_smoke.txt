@@ -1,0 +1,91 @@
+# Phase 11-2 File Import/Export Smoke And Artifact Contract Scan
+
+Date: 2026-08-28
+Scope: Web/VSCode File import/export contract preservation after Phase 11-2
+
+## Build Smoke
+
+### Web target
+
+Command:
+`cmd /c .\build-wasm-windows.bat`
+
+Environment:
+- `BUILD_TARGET=web`
+- `WB_USE_PTHREADS=ON`
+
+Observed result:
+- PASS
+- Build completed through `em++` link of `VTK-Workbench.js`.
+- Output artifacts:
+  - `build-wasm-output/web/VTK-Workbench.data` 18,374,950 bytes
+  - `build-wasm-output/web/VTK-Workbench.js` 286,223 bytes
+  - `build-wasm-output/web/VTK-Workbench.wasm` 19,010,881 bytes
+
+### VSCode target
+
+Command:
+`$env:BUILD_TARGET='vscode'; cmd /c .\build-wasm-windows.bat`
+
+Environment:
+- `BUILD_TARGET=vscode`
+- `WB_USE_PTHREADS=OFF`
+
+Observed result:
+- Initial sandboxed attempt failed because Docker API/config access was denied by the managed sandbox.
+- Re-run with approved escalation completed successfully.
+- PASS
+- Build completed through `em++` link of `VTK-Workbench.js`.
+- Output artifacts:
+  - `build-wasm-output/vscode/VTK-Workbench.data` 18,374,950 bytes
+  - `build-wasm-output/vscode/VTK-Workbench.js` 257,177 bytes
+  - `build-wasm-output/vscode/VTK-Workbench.wasm` 18,851,825 bytes
+
+## Source Contract Scan
+
+Command:
+`rg -n "EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|_onBrowserResize|WB_VSCODE_EXTENSION|handleStructureFile|processFileInBackground|exportFile|/api/integrate-xsf|showProgressPopup|setProgressPopupText" CMakeLists.txt src/bind_function.cpp src/file/infrastructure/host_import_bridge.cpp src/file/infrastructure/host_export_bridge.cpp app/workbench/page.tsx`
+
+Observed evidence:
+- `src/bind_function.cpp:18` preserves `handleStructureFile`.
+- `src/bind_function.cpp:24-26` preserves `processFileInBackground`, `showProgressPopup`, and `setProgressPopupText`.
+- `app/workbench/page.tsx:19-30`, `:111`, `:166-177` preserves web host import/progress calls and MemFS handoff.
+- `src/file/infrastructure/host_import_bridge.cpp:33-50`, `:82-99`, `:140-166`, `:192-252`, `:275-294` preserves import progress popup and MemFS file delivery flow.
+- `src/file/infrastructure/host_export_bridge.cpp:81-87` preserves VSCode `window.vscodeApi` `exportFile` postMessage priority.
+- `src/file/infrastructure/host_export_bridge.cpp:175-176` preserves `/api/integrate-xsf`.
+- `CMakeLists.txt:457-458` preserves web exported functions/runtime methods.
+- `CMakeLists.txt:467-468` preserves VSCode `_onBrowserResize` and `callMain`.
+- `CMakeLists.txt:485`, `:491` preserves `WB_VSCODE_EXTENSION` target split.
+
+## Artifact Contract Scan
+
+Command:
+PowerShell byte scan using `[System.Text.Encoding]::GetEncoding(28591)` over:
+- `build-wasm-output/web/VTK-Workbench.js`
+- `build-wasm-output/web/VTK-Workbench.wasm`
+- `build-wasm-output/vscode/VTK-Workbench.js`
+- `build-wasm-output/vscode/VTK-Workbench.wasm`
+
+| Pattern | Web JS | Web WASM | VSCode JS | VSCode WASM |
+| --- | --- | --- | --- | --- |
+| `handleStructureFile` | yes | yes | yes | yes |
+| `writeChunk` | yes | yes | yes | yes |
+| `loadArrayBuffer` | no | yes | no | yes |
+| `loadChgcarFile` | no | yes | no | yes |
+| `handleXSFGridFile` | no | yes | no | yes |
+| `closeFile` | no | yes | no | yes |
+| `processFileInBackground` | no | yes | no | yes |
+| `showProgressPopup` | yes | yes | yes | yes |
+| `setProgressPopupText` | yes | yes | yes | yes |
+| `window.vscodeApi` | yes | no | yes | no |
+| `exportFile` | yes | no | yes | no |
+| `/api/integrate-xsf` | yes | no | yes | no |
+| `FS_createDataFile` | yes | no | yes | no |
+| `WORKERFS` | yes | no | yes | no |
+| `callMain` | yes | no | yes | no |
+| `_onBrowserResize` | no | no | yes | no |
+
+## Result
+
+Web and VSCode build smoke passed. Source and artifact scans show the protected File import/export/progress/MemFS/export/integrate contracts still present. Browser/VSCode interactive clicking was not performed in this automated smoke.
+Phase 11 completed is intentionally not judged here.

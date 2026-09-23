@@ -1,0 +1,16 @@
+﻿169:  webassembly/src/atoms/atoms_template.cpp 
+170:  webassembly/src/atoms/atoms_template.h 
+199:  webassembly/src/atoms/ui/periodic_table_ui.cpp 
+200:  webassembly/src/atoms/ui/periodic_table_ui.h 
+201:  webassembly/src/atoms/ui/bravais_lattice_ui.cpp 
+202:  webassembly/src/atoms/ui/bravais_lattice_ui.h 
+203:  webassembly/src/atoms/ui/atom_editor_ui.cpp 
+204:  webassembly/src/atoms/ui/atom_editor_ui.h 
+205:  webassembly/src/atoms/ui/bond_ui.cpp
+206:  webassembly/src/atoms/ui/bond_ui.h
+207:  webassembly/src/atoms/ui/cell_info_ui.cpp 
+208:  webassembly/src/atoms/ui/cell_info_ui.h 
+209:  webassembly/src/atoms/ui/bz_plot_ui.cpp 
+210:  webassembly/src/atoms/ui/bz_plot_ui.h 
+211:  webassembly/src/atoms/ui/ui_color_utils.h
+213:  webassembly/src/atoms/ui/charge_density_ui.cpp

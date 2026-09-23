@@ -1,0 +1,257 @@
+﻿src\app.cpp:416:        edit::application::EditActions::OpenAtoms(
+src\app.cpp:421:        edit::application::EditActions::OpenBonds(
+src\app.cpp:426:        edit::application::EditActions::OpenCell(
+src\app.cpp:431:        build::application::BuildActions::OpenAddAtoms(
+src\app.cpp:436:        build::application::BuildActions::OpenBravaisLatticeTemplates(
+src\app.cpp:481:        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+src\app.cpp:582:        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src\app.cpp:585:        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src\app.cpp:592:        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src\app.cpp:595:        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src\app.cpp:598:        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:16:class LegacyAtomsTemplateEditGateway final : public edit::application::EditAtomsGateway {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:18:    explicit LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate = nullptr);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:21:    void RenderCreatedAtomsWindow(bool* openWindow) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:22:    void RenderBondsManagementWindow(bool* openWindow) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:23:    void RenderCellInformationWindow(bool* openWindow) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:11:LegacyAtomsTemplateEditGateway::LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate)
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:14:AtomsTemplate& LegacyAtomsTemplateEditGateway::atomsTemplate() const {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:18:void LegacyAtomsTemplateEditGateway::RequestSection(edit::domain::EditSection section) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:21:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Atoms);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:24:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Bonds);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:27:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Cell);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:32:void LegacyAtomsTemplateEditGateway::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:33:    atomsTemplate().RenderCreatedAtomsWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:36:void LegacyAtomsTemplateEditGateway::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:37:    atomsTemplate().RenderBondsManagementWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:40:void LegacyAtomsTemplateEditGateway::RenderCellInformationWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:41:    atomsTemplate().RenderCellInformationWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:44:void LegacyAtomsTemplateEditGateway::ApplyAtomChanges() {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:45:    atomsTemplate().applyAtomChanges();
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:48:void LegacyAtomsTemplateEditGateway::ApplyCellChanges() {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:49:    atomsTemplate().applyCellChanges();
+src\edit\application\bond_edit_service.cpp:9:edit::domain::EditResult BondEditService::MarkHandled(const edit::domain::BondEditCommand&) {
+src\edit\application\bond_edit_service.h:15:class BondEditService {
+src\edit\application\cell_edit_service.cpp:9:edit::domain::EditResult CellEditService::Apply(
+src\ui\build\periodic_table_ui.h:6: * button grid로 표시한다. 사용자가 원소와 좌표를 선택하면 BuildService와 legacy gateway를 통해
+src\edit\application\cell_edit_service.h:16:class CellEditService {
+src\edit\application\atom_edit_service.h:16:class AtomEditService {
+src\edit\application\atom_edit_service.cpp:9:edit::domain::EditResult AtomEditService::Apply(
+src\ui\build\periodic_table_ui.cpp:7: * BuildService와 legacy gateway로 atom 생성과 renderer/domain 갱신을 위임한다.
+src\ui\build\periodic_table_ui.cpp:350:    ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\periodic_table_ui.cpp:386:            // createAtomSphere()는 Cartesian 좌표를 받으므로 cellInfo.matrix로 먼저 변환한다.
+src\ui\build\periodic_table_ui.cpp:393:            // Phase 6 책임 분리: atom 생성 side effect는 BuildService와 legacy gateway를 거쳐 보존한다.
+src\ui\build\periodic_table_ui.cpp:394:            ::build::application::BuildService::CreateAtom(
+src\ui\build\periodic_table_ui.cpp:412:            ::build::application::BuildService::CreateAtom(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:11:LegacyAtomsTemplateBuildGateway::LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate)
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:14:AtomsTemplate& LegacyAtomsTemplateBuildGateway::atomsTemplate() const {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:18:void LegacyAtomsTemplateBuildGateway::RequestSection(build::domain::BuildSection section) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:21:        atomsTemplate().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:24:        atomsTemplate().RequestBuilderSection(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:30:void LegacyAtomsTemplateBuildGateway::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:31:    atomsTemplate().RenderPeriodicTableWindow(openWindow);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:34:void LegacyAtomsTemplateBuildGateway::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:35:    atomsTemplate().RenderCrystalTemplatesWindow(openWindow);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:38:bool LegacyAtomsTemplateBuildGateway::HasUnitCell() const {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:42:void LegacyAtomsTemplateBuildGateway::CreateAtom(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:47:    atomsTemplate().createAtomSphere(symbol, color, radius, position);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:50:void LegacyAtomsTemplateBuildGateway::ApplyBravaisLattice(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:52:    atomsTemplate().setBravaisLattice(command.type, command.parameters, command.preserveExistingAtoms);
+src\edit\application\edit_actions.cpp:13:void RequestSection(infrastructure::LegacyAtomsTemplateEditGateway& gateway, domain::EditSection section) {
+src\edit\application\edit_actions.cpp:19:void EditActions::OpenAtoms(
+src\edit\application\edit_actions.cpp:27:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:31:void EditActions::OpenBonds(
+src\edit\application\edit_actions.cpp:39:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:43:void EditActions::OpenCell(
+src\edit\application\edit_actions.cpp:51:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:55:void EditActions::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:56:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:60:void EditActions::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:61:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:65:void EditActions::RenderCellInformationWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:66:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\ui\edit\cell_info_ui.h:62:    void applyCellChangesOnEditEnd();
+src\edit\application\edit_actions.h:17:class EditActions {
+src\edit\application\edit_actions.h:33:    static void RenderCreatedAtomsWindow(bool* openWindow);
+src\edit\application\edit_actions.h:34:    static void RenderBondsManagementWindow(bool* openWindow);
+src\edit\application\edit_actions.h:35:    static void RenderCellInformationWindow(bool* openWindow);
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:19:class LegacyAtomsTemplateBuildGateway final : public build::application::BuildAtomsGateway {
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:21:    explicit LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate = nullptr);
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:24:    void RenderPeriodicTableWindow(bool* openWindow) override;
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:25:    void RenderCrystalTemplatesWindow(bool* openWindow) override;
+src\ui\edit\bond_ui.cpp:54:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:55:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:72:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:73:        m_parent->clearAllBonds();
+src\ui\edit\bond_ui.cpp:89:    float thickness = m_parent->getBondThickness();
+src\ui\edit\bond_ui.cpp:111:        m_parent->setBondThickness(thickness);
+src\ui\edit\bond_ui.cpp:112:        m_parent->updateAllBondGroupThickness();
+src\ui\edit\bond_ui.cpp:116:    float opacity = m_parent->getBondOpacity();
+src\ui\edit\bond_ui.cpp:138:        m_parent->setBondOpacity(opacity);
+src\ui\edit\bond_ui.cpp:139:        m_parent->updateAllBondGroupOpacity();
+src\ui\edit\bond_ui.cpp:148:    float scalingFactor = m_parent->getBondScalingFactor();
+src\ui\edit\bond_ui.cpp:170:        m_parent->setBondScalingFactor(scalingFactor);
+src\ui\edit\bond_ui.cpp:172:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:173:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:177:    float toleranceFactor = m_parent->getBondToleranceFactor();
+src\ui\edit\bond_ui.cpp:199:        m_parent->setBondToleranceFactor(toleranceFactor);
+src\ui\edit\bond_ui.cpp:201:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:202:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:211:    auto stats = m_parent->getBondPerformanceStats();
+src\ui\edit\bond_ui.cpp:233:    if (m_parent->isBatchMode()) {
+src\ui\edit\atom_editor_ui.cpp:63:        m_boundaryAtomsEnabled = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:72:            m_parent->SetBoundaryAtomsEnabled(boundaryAtomsEnabled);
+src\ui\edit\atom_editor_ui.cpp:90:                ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:91:                ::edit::application::AtomEditService::Apply(editGateway);
+src\ui\edit\atom_editor_ui.cpp:110:    if (m_parent && m_parent->isBatchMode()) {
+src\ui\edit\atom_editor_ui.cpp:132:    if (m_parent && m_parent->isSurroundingsVisible()) {
+src\ui\edit\atom_editor_ui.cpp:217:                        m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:585:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:587:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:590:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:621:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:623:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:625:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:638:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:640:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:643:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:646:                m_parent->createAtomSphere(
+src\ui\edit\atom_editor_ui.cpp:656:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:658:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:660:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:747:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:756:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:765:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:787:                m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:804:    // 이 bulk action은 버튼 즉시 applyAtomChanges()를 호출하므로 caller의 pending flag는 false로 되돌린다.
+src\ui\edit\atom_editor_ui.cpp:837:            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:838:            ::edit::application::AtomEditService::Apply(editGateway);
+src\ui\edit\atom_editor_ui.cpp:852:    // parent의 applyAtomChanges() 경로로 renderer를 갱신한다.
+src\ui\edit\atom_editor_ui.cpp:886:            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:887:            ::edit::application::AtomEditService::Apply(editGateway);
+src\ui\edit\cell_info_ui.cpp:28:void CellInfoUI::applyCellChangesOnEditEnd() {
+src\ui\edit\cell_info_ui.cpp:31:        SPDLOG_ERROR("CellInfoUI::applyCellChangesOnEditEnd called with null parent");
+src\ui\edit\cell_info_ui.cpp:36:    ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\cell_info_ui.cpp:37:    ::edit::application::CellEditService::Apply(editGateway);
+src\ui\edit\cell_info_ui.cpp:63:        applyCellChangesOnEditEnd();
+src\ui\build\bravais_lattice_ui.h:6: * 보관하고, 선택된 lattice를 BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는
+src\ui\build\bravais_lattice_ui.h:52:     * overlap 예측을 먼저 수행하고, 안전하면 즉시 BuildService에 lattice 적용을 요청한다.
+src\edit\application\edit_atoms_gateway.h:29:    virtual void RenderCreatedAtomsWindow(bool* openWindow) = 0;
+src\edit\application\edit_atoms_gateway.h:34:    virtual void RenderBondsManagementWindow(bool* openWindow) = 0;
+src\edit\application\edit_atoms_gateway.h:39:    virtual void RenderCellInformationWindow(bool* openWindow) = 0;
+src\ui\build\bravais_lattice_ui.cpp:6: * BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는 적용은 먼저 새 cell matrix로
+src\ui\build\bravais_lattice_ui.cpp:469:        ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:470:        ::build::application::BuildService::ApplyBravaisLattice(
+src\ui\build\bravais_lattice_ui.cpp:508:                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:509:                ::build::application::BuildService::ApplyBravaisLattice(
+src\ui\build\bravais_lattice_ui.cpp:528:                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:529:                ::build::application::BuildService::ApplyBravaisLattice(
+src\atoms\atoms_template.h:63:    class LegacyAtomsTemplateBuildGateway;
+src\atoms\atoms_template.h:67:    class LegacyAtomsTemplateEditGateway;
+src\atoms\atoms_template.h:591:    void RequestBuilderSection(BuilderSectionRequest section);
+src\atoms\atoms_template.h:594:    void RequestEditorSection(EditorSectionRequest section);
+src\atoms\atoms_template.h:620:    void RenderCrystalTemplatesWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:623:    void RenderPeriodicTableWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:629:    void RenderCreatedAtomsWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:632:    void RenderBondsManagementWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:635:    void RenderCellInformationWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:765:    void setBravaisLattice(
+src\atoms\atoms_template.h:980:    void createAtomSphere(
+src\atoms\atoms_template.h:1611:    void applyAtomChanges();
+src\atoms\atoms_template.h:1616:    void applyCellChanges();
+src\atoms\atoms_template.h:1678:    friend class build::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Phase 6 Build gateway가 legacy 적용 API를 위임한다.
+src\atoms\atoms_template.h:1679:    friend class edit::infrastructure::LegacyAtomsTemplateEditGateway; ///< Phase 6 Edit gateway가 legacy apply API를 위임한다.
+src\atoms\atoms_template.cpp:1769:void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+src\atoms\atoms_template.cpp:1783:void AtomsTemplate::RequestEditorSection(EditorSectionRequest section) {
+src\atoms\atoms_template.cpp:2114:void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2132:void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2169:void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2187:void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2205:void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2890:            createAtomSphere(symbol.c_str(), color, radius, position);
+src\atoms\atoms_template.cpp:3009:void AtomsTemplate::setBravaisLattice(
+src\atoms\atoms_template.cpp:3437:void AtomsTemplate::createAtomSphere(
+src\atoms\atoms_template.cpp:3588:void AtomsTemplate::applyAtomChanges() {
+src\atoms\atoms_template.cpp:3595:        atoms::domain::applyAtomChanges(this, bondScalingFactor, *m_elementDB);
+src\atoms\atoms_template.cpp:3597:        SPDLOG_ERROR("Error during applyAtomChanges: {}", e.what());
+src\atoms\atoms_template.cpp:3609:void AtomsTemplate::applyCellChanges() {
+src\atoms\atoms_template.cpp:3616:        atoms::domain::applyCellChanges(this);
+src\atoms\atoms_template.cpp:6409:            createAtomSphere(symbol.c_str(), color, radius, cartPos, 
+src\build\application\build_actions.cpp:14:void BuildActions::OpenAddAtoms(
+src\build\application\build_actions.cpp:22:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:23:    BuildService::RequestSection(gateway, domain::BuildSection::AddAtoms);
+src\build\application\build_actions.cpp:26:void BuildActions::OpenBravaisLatticeTemplates(
+src\build\application\build_actions.cpp:34:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:35:    BuildService::RequestSection(gateway, domain::BuildSection::BravaisLatticeTemplates);
+src\build\application\build_actions.cpp:38:void BuildActions::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:39:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:43:void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:44:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\edit\application\edit_window_controller.cpp:10:    gateway.RenderCreatedAtomsWindow(openWindow);
+src\edit\application\edit_window_controller.cpp:14:    gateway.RenderBondsManagementWindow(openWindow);
+src\edit\application\edit_window_controller.cpp:18:    gateway.RenderCellInformationWindow(openWindow);
+src\atoms\ui\bz_plot_ui.cpp:139:        bool success = m_parent->enterBZPlotMode(
+src\atoms\ui\bz_plot_ui.cpp:183:                success = m_parent->enterBZPlotMode(
+src\atoms\ui\bz_plot_ui.cpp:199:                m_parent->exitBZPlotMode();
+src\atoms\ui\bz_plot_ui.cpp:215:            m_parent->exitBZPlotMode();
+src\atoms\ui\bz_plot_ui.cpp:448:                if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:449:                    m_parent->m_vtkRenderer->setAllAtomGroupsVisible(false);
+src\atoms\ui\bz_plot_ui.cpp:450:                    m_parent->m_vtkRenderer->setAllBondGroupsVisible(false);
+src\atoms\ui\bz_plot_ui.cpp:452:                    if (m_parent->isCellVisible()) {
+src\atoms\ui\bz_plot_ui.cpp:453:                        m_parent->m_vtkRenderer->setUnitCellVisible(false);
+src\atoms\ui\bz_plot_ui.cpp:475:                if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:478:                    m_parent->m_vtkRenderer->createCompleteBZPlot(
+src\atoms\ui\bz_plot_ui.cpp:510:            if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:512:                m_parent->m_vtkRenderer->setBZPlotVisible(false);
+src\atoms\ui\bz_plot_ui.cpp:518:            if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:519:                m_parent->m_vtkRenderer->setAllAtomGroupsVisible(true);
+src\atoms\ui\bz_plot_ui.cpp:520:                m_parent->m_vtkRenderer->setAllBondGroupsVisible(true);
+src\atoms\ui\bz_plot_ui.cpp:522:                if (m_parent->isCellVisible()) {
+src\atoms\ui\bz_plot_ui.cpp:523:                    m_parent->m_vtkRenderer->setUnitCellVisible(true);
+src\atoms\ui\bz_plot_ui.cpp:540:        if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:541:            m_parent->m_vtkRenderer->clearBZPlot();
+src\atoms\ui\bz_plot_ui.cpp:545:                if (m_parent->m_vtkRenderer) {
+src\atoms\ui\bz_plot_ui.cpp:546:                    m_parent->m_vtkRenderer->setAllAtomGroupsVisible(true);
+src\atoms\ui\bz_plot_ui.cpp:547:                    m_parent->m_vtkRenderer->setAllBondGroupsVisible(true);
+src\atoms\ui\bz_plot_ui.cpp:549:                    if (m_parent->isCellVisible()) {
+src\atoms\ui\bz_plot_ui.cpp:550:                        m_parent->m_vtkRenderer->setUnitCellVisible(true);
+src\build\application\build_actions.h:17: * @details Phase 6 책임 분리: App은 BuildActions만 알고 AtomsTemplate section enum과 render wrapper를
+src\build\application\build_actions.h:20:class BuildActions {
+src\build\application\build_actions.h:32:    static void RenderPeriodicTableWindow(bool* openWindow);
+src\build\application\build_actions.h:33:    static void RenderCrystalTemplatesWindow(bool* openWindow);
+src\build\application\build_atoms_gateway.h:31:    virtual void RenderPeriodicTableWindow(bool* openWindow) = 0;
+src\build\application\build_atoms_gateway.h:36:    virtual void RenderCrystalTemplatesWindow(bool* openWindow) = 0;
+src\build\application\build_service.cpp:9:build::domain::BuildResult BuildService::RequestSection(
+src\build\application\build_service.cpp:16:build::domain::BuildResult BuildService::CreateAtom(
+src\build\application\build_service.cpp:26:build::domain::BuildResult BuildService::ApplyBravaisLattice(
+src\build\application\build_service.h:18:class BuildService {
+src\atoms\domain\atom_manager.cpp:43:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\domain\atom_manager.cpp:48:        SPDLOG_ERROR("applyAtomChanges called with null parent");
+src\atoms\domain\atom_manager.cpp:65:        SPDLOG_DEBUG("No modified atoms found - skipping applyAtomChanges");
+src\build\application\build_window_controller.cpp:10:    gateway.RenderPeriodicTableWindow(openWindow);
+src\build\application\build_window_controller.cpp:14:    gateway.RenderCrystalTemplatesWindow(openWindow);
+src\atoms\domain\atom_manager.h:292:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\domain\cell_manager.cpp:6: * applyCellChanges()는 AtomsTemplate facade를 통해 unit cell actor 재생성과 surrounding atom
+src\atoms\domain\cell_manager.cpp:70:void applyCellChanges(::AtomsTemplate* parent) {
+src\atoms\domain\cell_manager.cpp:73:        SPDLOG_ERROR("applyCellChanges called with null parent");
+src\atoms\domain\cell_manager.h:91: * AtomsTemplate::createUnitCell() 또는 applyCellChanges() 경로에서 수행한다.
+src\atoms\domain\cell_manager.h:112: * @param[in] modified true이면 edit 종료 시 applyCellChanges()가 필요한 상태이다.
+src\atoms\domain\cell_manager.h:136:void applyCellChanges(::AtomsTemplate* parent);
+src\atoms\domain\crystal_structure.h:96:     * conventional cell 원자 basis를 표시하려면 이 정책과 AtomsTemplate::setBravaisLattice() 흐름을
+src\atoms\infrastructure\file_io_manager.cpp:544:            parent->createAtomSphere(symbol.c_str(), color, radius, position);
+src\atoms\domain\surrounding_atom_manager.cpp:30:    if (m_parent->isSurroundingsVisible()) {
+src\atoms\domain\surrounding_atom_manager.cpp:62:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:268:                m_parent->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
+src\atoms\domain\surrounding_atom_manager.cpp:270:                // createAtomSphere가 surroundingAtoms에 추가한 마지막 atom에 원본 추적 정보를 기록한다.
+src\atoms\domain\surrounding_atom_manager.cpp:288:        m_parent->setSurroundingsVisible(true);
+src\atoms\domain\surrounding_atom_manager.cpp:303:                        if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:315:        m_parent->createBondsForAtoms({}, true, true, false);
+src\atoms\domain\surrounding_atom_manager.cpp:330:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:347:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:359:        m_parent->resetBondIdCounter(1);
+src\atoms\domain\surrounding_atom_manager.cpp:371:                    if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:380:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:387:        m_parent->createBondsForAtoms({}, true, false, false);
+src\atoms\domain\surrounding_atom_manager.cpp:397:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:406:    return m_parent ? m_parent->isSurroundingsVisible() : false;
+src\atoms\domain\surrounding_atom_manager.cpp:413:    m_parent->setSurroundingsVisible(visible);

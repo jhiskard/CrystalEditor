@@ -1,0 +1,168 @@
+﻿=== rg WB_VSCODE_EXTENSION|WB_USE_PTHREADS|BUILD_TARGET ===
+CMakeLists.txt:10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+CMakeLists.txt:11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+CMakeLists.txt:16:if (WB_USE_PTHREADS)
+CMakeLists.txt:199:if (WB_USE_PTHREADS)
+CMakeLists.txt:224:if (WB_USE_PTHREADS)
+CMakeLists.txt:252:if (WB_USE_PTHREADS)
+CMakeLists.txt:255:      WB_USE_PTHREADS=1
+CMakeLists.txt:256:      WB_VSCODE_EXTENSION=0
+CMakeLists.txt:261:      WB_USE_PTHREADS=0
+CMakeLists.txt:262:      WB_VSCODE_EXTENSION=1
+build-wasm-windows.bat:5:if "%BUILD_TARGET%"=="" set BUILD_TARGET=web
+build-wasm-windows.bat:10:set OUTPUT_DIR=%OUTPUT_BASE_DIR%\%BUILD_TARGET%
+build-wasm-windows.bat:14:echo [INFO] BUILD_TARGET=%BUILD_TARGET%
+build-wasm-windows.bat:18:if not "%BUILD_TARGET%"=="vscode" if not "%BUILD_TARGET%"=="web" (
+build-wasm-windows.bat:19:    echo [ERROR] Unknown BUILD_TARGET: %BUILD_TARGET%
+build-wasm-windows.bat:66:  -e BUILD_TARGET=%BUILD_TARGET% ^
+build-wasm-windows.bat:69:  /bin/bash -lc "set -e; case $BUILD_TARGET in vscode) PTHREADS_OPT=OFF ;; web) PTHREADS_OPT=ON ;; *) echo ERROR: Unknown BUILD_TARGET=$BUILD_TARGET; echo Allowed values: vscode, web; exit 1 ;; esac; echo [INFO] SRC_DIR=$SRC_DIR; echo [INFO] BUILD_TARGET=$BUILD_TARGET; echo [INFO] WB_USE_PTHREADS=$PTHREADS_OPT; rm -rf /tmp/vtk-workbench-build; rm -rf /out/*; emcmake cmake -GNinja -S/work -B/tmp/vtk-workbench-build -DCMAKE_BUILD_TYPE=Release -DWB_USE_PTHREADS=$PTHREADS_OPT -DVTK_DIR=/work/webassembly/dependencies/VTK/Release/lib/cmake/vtk; cmake --build /tmp/vtk-workbench-build; cp /tmp/vtk-workbench-build/VTK-Workbench.wasm /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.js /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.data /out/; echo === /out ===; ls -lh /out"
+build-wasm-windows.bat:78:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.js
+build-wasm-windows.bat:79:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.wasm
+build-wasm-windows.bat:80:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.data
+src\main.cpp:38:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\main.cpp:149:    #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\build_profile.h:7: * @details Phase 0 리팩터링에서 `WB_VSCODE_EXTENSION`과 `WB_USE_PTHREADS` 분기의 의미를
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:20: * @return `WB_VSCODE_EXTENSION`이 true로 정의된 build이면 true, 일반 web build이면 false.
+src\platform\build_profile.h:26:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\build_profile.h:36: * @return `WB_USE_PTHREADS`가 true로 정의된 build이면 true.
+src\platform\build_profile.h:38: * @note 현재 `BUILD_TARGET=web`은 pthread profile이고, `BUILD_TARGET=vscode`는 non-pthread profile이다.
+src\platform\build_profile.h:42:#if defined(WB_USE_PTHREADS) && WB_USE_PTHREADS
+src\ui\menu\menu_visibility_policy.h:7: * @details Phase 0 리팩터링에서 App menu 코드에 있던 `WB_VSCODE_EXTENSION` 직접 분기를
+=== rg host resize/export symbols ===
+CMakeLists.txt:230:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:231:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:233:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:238:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:239:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+types\vtk.d.ts:18:  const createViewer: (config: VtkModuleConfig) => Promise<VtkModuleInstance>;
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+src\main.cpp:47:    EMSCRIPTEN_KEEPALIVE
+src\main.cpp:48:    void onBrowserResize(int w, int h) {
+src\main.cpp:51:            console.log("onBrowserResize called:", $0, $1);
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+=== rg helpers and about phase display ===
+CMakeLists.txt:73:  # Phase 0 refactoring helpers keep build/host policy explicit while App UI is split.
+src\app.cpp:2: * @file app.cpp
+src\app.cpp:472:    // Phase 0 리팩터링: build target 분기 의미는 platform helper로 모으고 App은 결과만 사용한다.
+src\app.cpp:473:    constexpr int kDefaultFontSize = platform::DefaultFontSizePresetValue();
+src\app.cpp:713:            // Phase 0 리팩터링: menu visibility 분기는 ui::menu policy로 분리한다.
+src\app.cpp:714:            if (ui::menu::MenuVisibilityPolicy::ShouldShowBrowserStructureImport()) {
+src\app.cpp:748:        // 되살릴 경우 MenuVisibilityPolicy 같은 host-aware helper를 통해 노출 조건을 둔다.
+src\app.cpp:1221:        // Phase 0 리팩터링: 별도 metadata 파일 없이 About popup이 현재 Phase 표시 계약을 직접 소유한다.
+src\app.cpp:1223:        const char* refactoringPhase = "Phase 0";
+src\app.cpp:1224:        const char* phaseTitle = "Baseline and Build/Host Contract Freeze";
+src\app.cpp:1228:        const char* phaseSummary = "Phase 0 inventories, build/host helper extraction, and web/vscode build contract verification are complete.";
+src\app.cpp:1234:        ImGui::TextDisabled("Refactoring information");
+src\app.cpp:1237:        ImGui::Text("Build target: %s", platform::BuildProfileName());
+src\app.h:2: * @file app.h
+src\file_loader.h:2: * @file file_loader.h
+src\file_loader.cpp:2: * @file file_loader.cpp
+src\font_manager.h:2: * @file font_manager.h
+src\image.h:2: * @file image.h
+src\atoms\atoms_template.h:2: * @file atoms_template.h
+src\lcrs_tree.cpp:2: * @file lcrs_tree.cpp
+src\atoms\atoms_template.cpp:2: * @file atoms_template.cpp
+src\image.cpp:2: * @file image.cpp
+src\font_manager.cpp:2: * @file font_manager.cpp
+src\lcrs_tree.h:2: * @file lcrs_tree.h
+src\atoms\domain\atom_manager.cpp:2: * @file atom_manager.cpp
+src\common\colormap.cpp:2: * @file colormap.cpp
+src\common\colormap.h:2: * @file colormap.h
+src\common\string_utils.cpp:2: * @file string_utils.cpp
+src\common\string_utils.h:2: * @file string_utils.h
+src\atoms\ui\atom_editor_ui.cpp:2: * @file atom_editor_ui.cpp
+src\atoms\domain\bond_manager.h:2: * @file bond_manager.h
+src\atoms\domain\atom_manager.h:2: * @file atom_manager.h
+src\atoms\domain\bz_plot.cpp:2: * @file bz_plot.cpp
+src\atoms\domain\bond_manager.cpp:2: * @file bond_manager.cpp
+src\atoms\ui\atom_editor_ui.h:2: * @file atom_editor_ui.h
+src\atoms\domain\bz_plot.h:2: * @file bz_plot.h
+src\atoms\domain\cell_manager.cpp:2: * @file cell_manager.cpp
+src\atoms\ui\bond_ui.cpp:2: * @file bond_ui.cpp
+src\atoms\domain\cell_manager.h:2: * @file cell_manager.h
+src\atoms\infrastructure\bond_renderer.h:2: * @file atoms/infrastructure/bond_renderer.h
+src\atoms\infrastructure\bz_plot_layer.h:3: * @file atoms/infrastructure/bz_plot_layer.h
+src\atoms\infrastructure\batch_update_system.h:2: * @file batch_update_system.h
+src\atoms\ui\bond_ui.h:2: * @file bond_ui.h
+src\atoms\infrastructure\bond_renderer.cpp:2: * @file atoms/infrastructure/bond_renderer.cpp
+src\atoms\infrastructure\bz_plot_layer.cpp:2: * @file atoms/infrastructure/bz_plot_layer.cpp
+src\atoms\infrastructure\batch_update_system.cpp:2: * @file batch_update_system.cpp
+src\atoms\ui\bravais_lattice_ui.cpp:2: * @file bravais_lattice_ui.cpp
+src\atoms\domain\charge_density.cpp:2: * @file charge_density.cpp
+src\atoms\domain\charge_density.h:2: * @file charge_density.h
+src\atoms\ui\bravais_lattice_ui.h:2: * @file bravais_lattice_ui.h
+src\atoms\domain\color.h:2: * @file color.h
+src\atoms\infrastructure\charge_density_renderer.h:2: * @file atoms/infrastructure/charge_density_renderer.h
+src\atoms\infrastructure\charge_density_renderer.cpp:2: * @file atoms/infrastructure/charge_density_renderer.cpp
+src\atoms\domain\crystal_structure.cpp:2: * @file crystal_structure.cpp
+src\mesh.h:2: * @file mesh.h
+src\atoms\ui\bz_plot_ui.cpp:2: * @file bz_plot_ui.cpp
+src\mesh_manager.h:2: * @file mesh_manager.h
+src\atoms\domain\crystal_structure.h:2: * @file crystal_structure.h
+src\model_tree.h:2: * @file model_tree.h
+src\atoms\ui\bz_plot_ui.h:2: * @file bz_plot_ui.h
+src\atoms\infrastructure\chgcar_parser.h:2: * @file chgcar_parser.h
+src\mesh.cpp:2: * @file mesh.cpp
+src\atoms\infrastructure\chgcar_parser.cpp:2: * @file chgcar_parser.cpp
+src\mesh_manager.cpp:2: * @file mesh_manager.cpp
+src\atoms\ui\cell_info_ui.cpp:2: * @file cell_info_ui.cpp
+src\atoms\domain\crystal_system.cpp:2: * @file crystal_system.cpp
+src\model_tree.cpp:2: * @file model_tree.cpp
+src\mesh_detail.h:2: * @file mesh_detail.h
+src\atoms\infrastructure\fdf_structure_parser.cpp:2: * @file fdf_structure_parser.cpp
+src\atoms\infrastructure\fdf_structure_parser.h:2: * @file fdf_structure_parser.h
+src\atoms\ui\cell_info_ui.h:2: * @file cell_info_ui.h
+src\atoms\domain\crystal_system.h:2: * @file crystal_system.h
+src\mouse_interactor_style.h:2: * @file mouse_interactor_style.h
+src\mesh_detail.cpp:2: * @file mesh_detail.cpp
+src\atoms\infrastructure\file_io_manager.h:2: * @file file_io_manager.h
+src\atoms\infrastructure\file_io_manager.cpp:2: * @file file_io_manager.cpp
+src\mouse_interactor_style.cpp:2: * @file mouse_interactor_style.cpp
+src\atoms\domain\element_database.cpp:2: * @file element_database.cpp
+src\atoms\ui\charge_density_ui.cpp:2: * @file charge_density_ui.cpp
+src\atoms\infrastructure\grid_coordinate_convention.h:2: * @file grid_coordinate_convention.h
+src\atoms\domain\element_database.h:2: * @file element_database.h
+src\atoms\ui\charge_density_ui.h:2: * @file charge_density_ui.h
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:2: * @file atoms/infrastructure/magnetization_arrow_renderer.cpp
+src\texture.cpp:2: * @file texture.cpp
+src\atoms\domain\special_points.h:2: * @file special_points.h
+src\atoms\ui\periodic_table_ui.cpp:2: * @file periodic_table_ui.cpp
+src\atoms\infrastructure\magnetization_arrow_renderer.h:2: * @file atoms/infrastructure/magnetization_arrow_renderer.h
+src\texture.h:2: * @file texture.h
+src\atoms\ui\periodic_table_ui.h:2: * @file periodic_table_ui.h
+src\atoms\domain\surrounding_atom_manager.cpp:2: * @file surrounding_atom_manager.cpp
+src\atoms\domain\surrounding_atom_manager.h:2: * @file surrounding_atom_manager.h
+src\toolbar.cpp:2: * @file toolbar.cpp
+src\atoms\infrastructure\poscar_parser.cpp:2: * @file poscar_parser.cpp
+src\atoms\infrastructure\poscar_parser.h:2: * @file poscar_parser.h
+src\atoms\infrastructure\rho_file_parser.h:2: * @file rho_file_parser.h
+src\platform\build_profile.h:4: * @file build_profile.h
+src\platform\build_profile.h:7: * @details Phase 0 리팩터링에서 `WB_VSCODE_EXTENSION`과 `WB_USE_PTHREADS` 분기의 의미를
+src\platform\build_profile.h:22: * @note Phase 0 리팩터링으로 App의 직접 compile-time 분기를 이 helper에 모았다.
+src\platform\build_profile.h:54:inline constexpr const char* BuildProfileName() {
+src\platform\build_profile.h:66:inline constexpr int DefaultFontSizePresetValue() {
+src\toolbar.h:2: * @file toolbar.h
+src\platform\host_capabilities.h:4: * @file host_capabilities.h
+src\platform\host_capabilities.h:7: * @details Phase 0 리팩터링에서 compile-time build profile과 runtime host capability를
+src\platform\host_capabilities.h:27:struct HostCapabilities {
+src\platform\host_capabilities.h:40: * @note Phase 0에서는 기존 동작 보존을 위해 compile-time profile만 사용한다.
+src\platform\host_capabilities.h:43:inline constexpr HostCapabilities DefaultHostCapabilities() {
+src\platform\host_capabilities.h:44:    return HostCapabilities {
+src\atoms\infrastructure\slice_renderer.h:2: * @file slice_renderer.h
+src\unv_reader.cpp:2: * @file unv_reader.cpp
+src\atoms\infrastructure\vasp_structure_parser.cpp:2: * @file vasp_structure_parser.cpp
+src\unv_reader.h:2: * @file unv_reader.h
+src\atoms\infrastructure\vasp_structure_parser.h:2: * @file vasp_structure_parser.h
+src\vtk_viewer.cpp:2: * @file vtk_viewer.cpp
+src\vtk_viewer.h:2: * @file vtk_viewer.h
+src\atoms\infrastructure\vtk_renderer.cpp:2: * @file atoms/infrastructure/vtk_renderer.cpp
+src\atoms\infrastructure\vtk_renderer.h:2: * @file atoms/infrastructure/vtk_renderer.h
+src\ui\menu\menu_visibility_policy.h:4: * @file menu_visibility_policy.h
+src\ui\menu\menu_visibility_policy.h:7: * @details Phase 0 리팩터링에서 App menu 코드에 있던 `WB_VSCODE_EXTENSION` 직접 분기를
+src\ui\menu\menu_visibility_policy.h:24:class MenuVisibilityPolicy {
+src\ui\menu\menu_visibility_policy.cpp:2: * @file menu_visibility_policy.cpp
+src\ui\menu\menu_visibility_policy.cpp:5: * @details Phase 0 리팩터링에서 App의 File menu compile-time 분기를 이 구현으로 분리했다.
+src\ui\menu\menu_visibility_policy.cpp:16:bool MenuVisibilityPolicy::ShouldShowBrowserStructureImport() {

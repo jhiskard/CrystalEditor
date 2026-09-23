@@ -1,0 +1,43 @@
+﻿ M CMakeLists.txt
+ M src/atoms/atoms_template.cpp
+ M src/atoms/ui/charge_density_ui.cpp
+ M src/bind_function.cpp
+ M src/file/infrastructure/file_loader_runtime_adapter.cpp
+ D src/lcrs_tree.cpp
+ D src/lcrs_tree.h
+ M src/main.cpp
+ D src/mesh.cpp
+ D src/mesh.h
+ M src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+ M src/mesh/infrastructure/unv_reader.cpp
+ M src/mesh/infrastructure/unv_reader.h
+ D src/mesh_detail.cpp
+ D src/mesh_detail.h
+ D src/mesh_group.cpp
+ D src/mesh_group.h
+ D src/mesh_group_detail.cpp
+ D src/mesh_group_detail.h
+ D src/mesh_manager.cpp
+ D src/mesh_manager.h
+ D src/model_tree.cpp
+ D src/model_tree.h
+ D src/test_window.cpp
+ D src/test_window.h
+ M src/ui/app_shell/app_runtime.cpp
+ M src/ui/app_shell/app_runtime.h
+ M src/ui/viewer/toolbar.cpp
+ M src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp
+?? src/mesh/application/mesh_manager.cpp
+?? src/mesh/application/mesh_manager.h
+?? src/mesh/domain/lcrs_tree.cpp
+?? src/mesh/domain/lcrs_tree.h
+?? src/mesh/infrastructure/mesh.cpp
+?? src/mesh/infrastructure/mesh.h
+?? src/mesh/infrastructure/mesh_group.cpp
+?? src/mesh/infrastructure/mesh_group.h
+?? src/ui/windows/mesh_detail_window.cpp
+?? src/ui/windows/mesh_detail_window.h
+?? src/ui/windows/mesh_group_detail_window.cpp
+?? src/ui/windows/mesh_group_detail_window.h
+?? src/ui/windows/model_tree_window.cpp
+?? src/ui/windows/model_tree_window.h

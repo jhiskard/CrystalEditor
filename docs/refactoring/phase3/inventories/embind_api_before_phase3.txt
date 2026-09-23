@@ -1,0 +1,26 @@
+# Phase 3 embind API before
+작성일: 2026-08-13
+기준 파일: src/bind_function.cpp
+
+EMSCRIPTEN_BINDINGS block name
+- Constant
+
+Public embind functions
+- initIdbfs -> App::InitIdbfs
+- saveImGuiIniFile -> App::SaveImGuiIniFile
+- loadImGuiIniFile -> App::LoadImGuiIniFile
+- loadArrayBuffer -> FileLoader::LoadArrayBuffer
+- loadChgcarFile -> FileLoader::LoadChgcarFile
+- handleXSFGridFile -> FileLoader::HandleXSFGridFile
+- handleStructureFile -> FileLoader::HandleStructureFile
+- writeChunk -> FileLoader::WriteChunk
+- closeFile -> FileLoader::CloseFile
+- processFileInBackground -> FileLoader::ProcessFileInBackground
+- showProgressPopup -> App::ShowProgressPopup
+- setProgressPopupText -> App::SetProgressPopupText
+
+Debug-only embind function
+- printMeshTree -> MeshManager::PrintMeshTree, DEBUG_BUILD에서만 등록
+
+Phase 3 protection decision
+- 위 이름은 외부 Next.js workbench, VSCode/WebView host, parent/opener postMessage import 흐름의 public API이므로 Phase 3에서 변경하지 않는다.

@@ -1,0 +1,10 @@
+﻿UI direct legacy infrastructure include scan:
+src/atoms/ui\charge_density_ui.h:25:#include "../infrastructure/chgcar_parser.h"
+src/atoms/ui\charge_density_ui.h:26:#include "../../data/infrastructure/magnetization_arrow_renderer.h"
+src/atoms/ui\charge_density_ui.cpp:13:#include "../../data/infrastructure/charge_density_renderer.h"
+src/atoms/ui\charge_density_ui.cpp:14:#include "../../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+src/atoms/ui\charge_density_ui.cpp:18:#include "../../data/infrastructure/magnetization_arrow_renderer.h"
+src/ui\windows\model_tree_window.cpp:25:#include "mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+src/ui\app_shell\app_runtime.cpp:11:#include "vtk_viewer_runtime_adapter.h"
+src/ui\windows\mesh_group_detail_window.cpp:2:#include "mesh/infrastructure/mesh.h"
+LASTEXITCODE=0

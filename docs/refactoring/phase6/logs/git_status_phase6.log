@@ -1,0 +1,22 @@
+﻿ M CMakeLists.txt
+ M src/app.cpp
+ M src/app.h
+ M src/atoms/atoms_template.cpp
+ M src/atoms/atoms_template.h
+ D src/atoms/ui/atom_editor_ui.cpp
+ D src/atoms/ui/atom_editor_ui.h
+ M src/atoms/ui/atoms_template_main_window_ui.cpp
+ M src/atoms/ui/atoms_template_main_window_ui.h
+ D src/atoms/ui/bond_ui.cpp
+ D src/atoms/ui/bond_ui.h
+ D src/atoms/ui/bravais_lattice_ui.cpp
+ D src/atoms/ui/bravais_lattice_ui.h
+ D src/atoms/ui/cell_info_ui.cpp
+ D src/atoms/ui/cell_info_ui.h
+ D src/atoms/ui/periodic_table_ui.cpp
+ D src/atoms/ui/periodic_table_ui.h
+ M src/ui/dialogs/about_dialog.cpp
+?? src/build/
+?? src/edit/
+?? src/ui/build/
+?? src/ui/edit/

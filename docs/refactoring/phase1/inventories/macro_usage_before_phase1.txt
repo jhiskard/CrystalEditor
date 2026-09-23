@@ -1,0 +1,27 @@
+﻿## Phase 1 Before Macro Usage
+Command: rg -n "WB_VSCODE_EXTENSION|WB_USE_PTHREADS|__EMSCRIPTEN__" src CMakeLists.txt
+
+CMakeLists.txt:10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+CMakeLists.txt:11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+CMakeLists.txt:16:if (WB_USE_PTHREADS)
+CMakeLists.txt:199:if (WB_USE_PTHREADS)
+CMakeLists.txt:224:if (WB_USE_PTHREADS)
+CMakeLists.txt:252:if (WB_USE_PTHREADS)
+CMakeLists.txt:255:      WB_USE_PTHREADS=1
+CMakeLists.txt:256:      WB_VSCODE_EXTENSION=0
+CMakeLists.txt:261:      WB_USE_PTHREADS=0
+CMakeLists.txt:262:      WB_VSCODE_EXTENSION=1
+src\file_loader.cpp:65:#ifdef __EMSCRIPTEN__
+src\file_loader.cpp:3107:#ifdef __EMSCRIPTEN__
+src\file_loader.cpp:3144:#ifdef __EMSCRIPTEN__
+src\main.cpp:38:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\main.cpp:149:    #if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\atoms\ui\charge_density_ui.cpp:23:#ifdef __EMSCRIPTEN__
+src\atoms\ui\charge_density_ui.cpp:44:#ifdef __EMSCRIPTEN__
+src\atoms\ui\charge_density_ui.cpp:1493:#ifdef __EMSCRIPTEN__
+src\platform\build_profile.h:7: * @details Phase 0 리팩터링에서 `WB_VSCODE_EXTENSION`과 `WB_USE_PTHREADS` 분기의 의미를
+src\platform\build_profile.h:20: * @return `WB_VSCODE_EXTENSION`이 true로 정의된 build이면 true, 일반 web build이면 false.
+src\platform\build_profile.h:26:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\build_profile.h:36: * @return `WB_USE_PTHREADS`가 true로 정의된 build이면 true.
+src\platform\build_profile.h:42:#if defined(WB_USE_PTHREADS) && WB_USE_PTHREADS
+src\ui\menu\menu_visibility_policy.h:7: * @details Phase 0 리팩터링에서 App menu 코드에 있던 `WB_VSCODE_EXTENSION` 직접 분기를

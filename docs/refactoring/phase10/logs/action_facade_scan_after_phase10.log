@@ -1,0 +1,80 @@
+﻿### Action facade boundary
+src\ui\viewer\toolbar.cpp:6: * 버튼 클릭은 MeshManager, ViewerActions, AtomsTemplate, DataActions 호출로 이어진다.
+src\ui\viewer\toolbar.cpp:110:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\ui\viewer\toolbar.cpp:138:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\ui\viewer\toolbar.cpp:139:        data::application::DataActions::UpdateSimpleAnimation();
+src\ui\viewer\toolbar.cpp:177:        static_cast<int>(viewer::application::ViewerActions::GetArrowRotateStepDeg());
+src\ui\viewer\toolbar.cpp:196:        viewer::application::ViewerActions::SetArrowRotateStepDeg(static_cast<float>(stepDeg));
+src\ui\viewer\toolbar.cpp:203:    // Phase 8 책임 분리: 실제 simple charge density control은 ui/data 패널과 DataActions가 담당한다.
+src\ui\viewer\toolbar.cpp:417:                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PERSPECTIVE);
+src\ui\viewer\toolbar.cpp:424:                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PARALLEL);
+src\ui\viewer\toolbar.cpp:443:        viewer::application::ViewerActions::ResetView();
+src\ui\viewer\toolbar.cpp:452:        utilities::application::UtilitiesActions::IsBrillouinZoneModeActive();
+src\ui\viewer\toolbar.cpp:460:            viewer::application::ViewerActions::AlignCameraToIcellAxis(0);
+src\ui\viewer\toolbar.cpp:463:            viewer::application::ViewerActions::AlignCameraToCellAxis(0);
+src\ui\viewer\toolbar.cpp:471:            viewer::application::ViewerActions::AlignCameraToIcellAxis(1);
+src\ui\viewer\toolbar.cpp:474:            viewer::application::ViewerActions::AlignCameraToCellAxis(1);
+src\ui\viewer\toolbar.cpp:482:            viewer::application::ViewerActions::AlignCameraToIcellAxis(2);
+src\ui\viewer\toolbar.cpp:485:            viewer::application::ViewerActions::AlignCameraToCellAxis(2);
+src\app.cpp:388:        file::application::FileActions::OpenStructureFile();
+src\app.cpp:391:        file::application::FileActions::ExportXsf();
+src\app.cpp:394:        file::application::FileActions::ExportCif();
+src\app.cpp:397:        file::application::FileActions::ExportMol();
+src\app.cpp:401:        edit::application::EditActions::OpenAtoms(
+src\app.cpp:406:        edit::application::EditActions::OpenBonds(
+src\app.cpp:411:        edit::application::EditActions::OpenCell(
+src\app.cpp:416:        build::application::BuildActions::OpenAddAtoms(
+src\app.cpp:421:        build::application::BuildActions::OpenBravaisLatticeTemplates(
+src\app.cpp:427:        return measurement::application::MeasurementActions::IsModeActive(
+src\app.cpp:431:        measurement::application::MeasurementActions::EnterMode(
+src\app.cpp:436:        data::application::DataActions::OpenDataMenu(
+src\app.cpp:442:        utilities::application::UtilitiesActions::OpenUtilitiesMenu(
+src\app.cpp:546:        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src\app.cpp:549:        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src\app.cpp:552:        utilities::application::UtilitiesActions::RenderBrillouinZonePlotWindow(
+src\app.cpp:556:        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src\app.cpp:559:        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src\app.cpp:562:        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
+src\app.cpp:565:        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:568:        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:571:        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\app.cpp:603:    file::application::FileActions::RenderFileDialogs();
+src\ui\viewer\toolbar.cpp:6: * 버튼 클릭은 MeshManager, ViewerActions, AtomsTemplate, DataActions 호출로 이어진다.
+src\ui\viewer\toolbar.cpp:110:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\ui\viewer\toolbar.cpp:138:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\ui\viewer\toolbar.cpp:139:        data::application::DataActions::UpdateSimpleAnimation();
+src\ui\viewer\toolbar.cpp:177:        static_cast<int>(viewer::application::ViewerActions::GetArrowRotateStepDeg());
+src\ui\viewer\toolbar.cpp:196:        viewer::application::ViewerActions::SetArrowRotateStepDeg(static_cast<float>(stepDeg));
+src\ui\viewer\toolbar.cpp:203:    // Phase 8 책임 분리: 실제 simple charge density control은 ui/data 패널과 DataActions가 담당한다.
+src\ui\viewer\toolbar.cpp:417:                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PERSPECTIVE);
+src\ui\viewer\toolbar.cpp:424:                viewer::application::ViewerActions::SetProjectionMode(ProjectionMode::PARALLEL);
+src\ui\viewer\toolbar.cpp:443:        viewer::application::ViewerActions::ResetView();
+src\ui\viewer\toolbar.cpp:452:        utilities::application::UtilitiesActions::IsBrillouinZoneModeActive();
+src\ui\viewer\toolbar.cpp:460:            viewer::application::ViewerActions::AlignCameraToIcellAxis(0);
+src\ui\viewer\toolbar.cpp:463:            viewer::application::ViewerActions::AlignCameraToCellAxis(0);
+src\ui\viewer\toolbar.cpp:471:            viewer::application::ViewerActions::AlignCameraToIcellAxis(1);
+src\ui\viewer\toolbar.cpp:474:            viewer::application::ViewerActions::AlignCameraToCellAxis(1);
+src\ui\viewer\toolbar.cpp:482:            viewer::application::ViewerActions::AlignCameraToIcellAxis(2);
+src\ui\viewer\toolbar.cpp:485:            viewer::application::ViewerActions::AlignCameraToCellAxis(2);
+src\ui\viewer\toolbar.h:9: * ViewerActions, AtomsTemplate, DataActions에 위임한다.
+src\ui\viewer\toolbar.h:33: * 선택 변경 시 각각 MeshManager::SetAllDisplayMode(), ViewerActions::SetProjectionMode()로 즉시 전달된다.
+src\ui\viewer\toolbar.h:53:     * @post 버튼 클릭에 따라 MeshManager, ViewerActions, AtomsTemplate, DataActions 상태가
+src\ui\viewer\toolbar.h:118:     * @post 선택 변경 시 m_ProjectionMode가 갱신되고 ViewerActions::SetProjectionMode()가 호출된다.
+src\ui\viewer\toolbar.h:125:     * @post 클릭 시 ViewerActions::ResetView()가 호출된다.
+src\ui\viewer\toolbar.h:133:     * @post 클릭 시 ViewerActions::AlignCameraToCellAxis() 또는 AlignCameraToIcellAxis()가 호출된다.
+src\ui\viewer\toolbar.h:140:     * @pre DataActions 기준으로 simple charge density toolbar 상태가 available이어야 호출된다.
+src\ui\viewer\toolbar.h:147:     * @post 값 변경 시 ViewerActions::SetArrowRotateStepDeg()가 호출된다.
+src\ui\data\charge_density_toolbar_panel.cpp:16:    auto state = ::data::application::DataActions::GetSimpleToolbarState();
+src\ui\data\charge_density_toolbar_panel.cpp:33:            ::data::application::DataActions::StopSimpleAnimation();
+src\ui\data\charge_density_toolbar_panel.cpp:35:            ::data::application::DataActions::StartSimpleAnimation(10.0f);
+src\ui\data\charge_density_toolbar_panel.cpp:49:        ::data::application::DataActions::RestartSimpleAnimation(10.0f);
+src\ui\data\charge_density_toolbar_panel.cpp:74:        ::data::application::DataActions::StopSimpleAnimation();
+src\ui\data\charge_density_toolbar_panel.cpp:75:        ::data::application::DataActions::SetSimpleLevelPercent(level / 100.0f, true);
+src\ui\utilities\bz_plot_ui.cpp:31:        ::utilities::application::UtilitiesActions::IsBrillouinZoneModeActive();
+src\ui\utilities\bz_plot_ui.cpp:132:        ::utilities::application::UtilitiesActions::EnterBrillouinZoneMode(
+src\ui\utilities\bz_plot_ui.cpp:138:    m_state.showingBZ = success || ::utilities::application::UtilitiesActions::IsBrillouinZoneModeActive();
+src\ui\utilities\bz_plot_ui.cpp:161:                ::utilities::application::UtilitiesActions::EnterBrillouinZoneMode(
+src\ui\utilities\bz_plot_ui.cpp:168:            ::utilities::application::UtilitiesActions::ExitBrillouinZoneMode();
+src\ui\utilities\bz_plot_ui.cpp:179:        ::utilities::application::UtilitiesActions::ExitBrillouinZoneMode();
+src\ui\utilities\bz_plot_ui.cpp:209:        ::utilities::application::UtilitiesActions::GetSpecialPointTable();
+src\ui\utilities\bz_plot_ui.h:18: * BZ 계산/actor 생성/삭제 및 Data/Measurement suppression은 UtilitiesActions facade로 위임한다.

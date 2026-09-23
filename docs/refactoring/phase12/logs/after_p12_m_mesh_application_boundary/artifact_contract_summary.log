@@ -1,0 +1,23 @@
+﻿PASS [web-artifact] createViewer :: build-wasm-output\web\VTK-Workbench.js
+PASS [web-artifact] FS :: build-wasm-output\web\VTK-Workbench.js
+PASS [web-artifact] WORKERFS :: build-wasm-output\web\VTK-Workbench.js
+PASS [web-artifact] _malloc :: build-wasm-output\web\VTK-Workbench.js
+PASS [web-artifact] _free :: build-wasm-output\web\VTK-Workbench.js
+PASS [web-artifact] HEAPU8 :: build-wasm-output\web\VTK-Workbench.js
+PASS [source-owner] initIdbfs :: src\bind_function.cpp
+PASS [host-owner] initIdbfs :: app\workbench\page.tsx
+PASS [vscode-artifact] callMain :: build-wasm-output\vscode\VTK-Workbench.js
+PASS [vscode-artifact] _onBrowserResize :: build-wasm-output\vscode\VTK-Workbench.js
+PASS [vscode-artifact] FS :: build-wasm-output\vscode\VTK-Workbench.js
+PASS [vscode-artifact] WORKERFS :: build-wasm-output\vscode\VTK-Workbench.js
+PASS [source-owner] handleStructureFile :: src\bind_function.cpp
+PASS [source-owner] loadArrayBuffer :: src\bind_function.cpp
+PASS [source-owner] writeChunk :: src\bind_function.cpp
+PASS [source-owner] closeFile :: src\bind_function.cpp
+PASS [source-owner] processFileInBackground :: src\bind_function.cpp
+PASS [host-owner] exportFile :: src\file\infrastructure\host_export_bridge.cpp
+PASS [host-owner] Blob :: src\file\infrastructure\host_export_bridge.cpp
+PASS [integrate] postMessage :: app\api\integrate-xsf\route.ts
+PASS [integrate] opener :: app\workbench\page.tsx
+PASS [integrate] parent :: app\workbench\page.tsx
+EXIT_CODE=0

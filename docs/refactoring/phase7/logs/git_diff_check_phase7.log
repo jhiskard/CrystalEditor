@@ -1,0 +1,7 @@
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/atoms_template.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/atoms_template.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/model_tree.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/dialogs/about_dialog.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/vtk_viewer.cpp', LF will be replaced by CRLF the next time Git touches it

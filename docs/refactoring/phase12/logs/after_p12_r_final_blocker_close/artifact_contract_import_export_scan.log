@@ -1,0 +1,10 @@
+﻿PASS_ARTIFACT: handleStructureFile
+PASS_ARTIFACT: loadArrayBuffer
+PASS_ARTIFACT: writeChunk
+PASS_ARTIFACT: closeFile
+PASS_ARTIFACT: processFileInBackground
+PASS_ARTIFACT: showProgressPopup
+PASS_ARTIFACT: setProgressPopupText
+PASS_ARTIFACT: exportFile
+PASS_ARTIFACT: Blob
+EXIT_CODE=0

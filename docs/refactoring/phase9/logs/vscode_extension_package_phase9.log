@@ -1,0 +1,27 @@
+ INFO  Files included in the VSIX:
+crystal-viewer-0.0.4.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ EXTENSION_JS_DETAILS.md [9.05 KB]
+   ├─ EXTENSION_JS_SUMMARY.md [3.43 KB]
+   ├─ LICENSE.txt [1.1 KB]
+   ├─ README2.md [3.51 KB]
+   ├─ changelog.md [0.94 KB]
+   ├─ extension.js [21.58 KB]
+   ├─ package.json [1.7 KB]
+   ├─ readme.md [2.87 KB]
+   ├─ examples/
+   │  ├─ fdf_examples/ (4 files) [1.28 MB]
+   │  ├─ magnetization_arrow/ (11 files) [81.95 MB]
+   │  ├─ poscar_examples/ (9 files) [106 MB]
+   │  └─ xsf_examples/ (41 files) [253.69 MB]
+   └─ media/
+      ├─ VTK-Workbench.data [17.52 MB]
+      ├─ VTK-Workbench.js [249.25 KB]
+      ├─ VTK-Workbench.wasm [17.96 MB]
+      └─ icon.png [7.13 KB]
+
+=> Run vsce ls --tree to see all included files.
+
+ DONE  Packaged: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix (79 files, 123.69 MB)

@@ -1,0 +1,16 @@
+﻿P12-E viewer root completion check
+Test-Path src/vtk_viewer.cpp = False
+Test-Path src/vtk_viewer.h = False
+Test-Path src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp = True
+Test-Path src/viewer/infrastructure/vtk_viewer_runtime_adapter.h = True
+
+Old root vtk_viewer.h include/path scan:
+LASTEXITCODE(old_root_scan)=1
+
+legacy_vtk_viewer_adapter include scan:
+src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp:6:#include "legacy_vtk_viewer_adapter.h"
+src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp:8:#include "vtk_viewer_runtime_adapter.h"
+LASTEXITCODE(legacy_adapter_include_scan)=0
+
+Application/domain direct VtkViewer dependency scan:
+LASTEXITCODE(app_domain_scan)=1

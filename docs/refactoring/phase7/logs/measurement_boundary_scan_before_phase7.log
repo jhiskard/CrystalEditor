@@ -1,0 +1,196 @@
+src\vtk_viewer.cpp:1289:    const bool measurementModeActive = atomsTemplate.IsMeasurementModeActive();
+src\vtk_viewer.cpp:1411:                        atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+src\vtk_viewer.cpp:1413:                        atomsTemplate.HandleMeasurementEmptyClick();
+src\vtk_viewer.cpp:1461:                atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+src\vtk_viewer.cpp:1463:                atomsTemplate.HandleMeasurementEmptyClick();
+src\vtk_viewer.cpp:1810:    AtomsTemplate::Instance().RenderMeasurementModeOverlay();
+src\app.cpp:357:    VtkViewer& viewer = VtkViewer::Instance();
+src\app.cpp:358:    // VtkViewer& viewer2 = VtkViewer::Instance();
+src\app.cpp:442:        return AtomsTemplate::Instance().GetMeasurementMode() == toMeasurementMode(item);
+src\app.cpp:445:        AtomsTemplate::Instance().EnterMeasurementMode(toMeasurementMode(item));
+src\app.cpp:491:        return VtkViewer::Instance().IsPerformanceOverlayEnabled();
+src\app.cpp:494:        VtkViewer::Instance().SetPerformanceOverlayEnabled(enabled);
+src\app.cpp:541:            VtkViewer::Instance().RequestForcedWindowLayout(
+src\app.cpp:559:        VtkViewer::Instance().Render();
+src\app.cpp:564:    //     VtkViewer::Instance().Render();
+src\app.cpp:634:        VtkViewer::Instance().RenderBgColorPopup(&m_bShowBgColorPopup);
+src\app.cpp:700:    VtkViewer::Instance().SetRenderPaused(show);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:3: * @brief viewer port 구현을 VtkViewer::Instance() 호출로 위임한다.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:13:    VtkViewer::Instance().AddActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:19:    VtkViewer::Instance().AddMeasurementOverlayActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:30:    VtkViewer::Instance().AddVolume(volume, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:34:    VtkViewer::Instance().RemoveActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:38:    VtkViewer::Instance().RemoveMeasurementOverlayActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:42:    VtkViewer::Instance().RemoveActor2D(actor2D);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:46:    VtkViewer::Instance().RemoveVolume(volume);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:50:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.h:273:    void EnterMeasurementMode(MeasurementMode mode);
+src\atoms\atoms_template.h:281:    bool IsMeasurementModeActive() const { return m_MeasurementMode != MeasurementMode::None; }
+src\atoms\atoms_template.h:284:    MeasurementMode GetMeasurementMode() const { return m_MeasurementMode; }
+src\atoms\atoms_template.h:292:    void HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:295:    void HandleMeasurementEmptyClick();
+src\atoms\atoms_template.h:320:    void RenderMeasurementModeOverlay();
+src\atoms\atoms_template.cpp:1509:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1556:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1583:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1602:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1623:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1642:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1652:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1662:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1690:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1709:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1730:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1749:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3002:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3164:        VtkViewer::Instance().ResetView();
+src\atoms\atoms_template.cpp:3987:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4044:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4060:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4066:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4098:void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
+src\atoms\atoms_template.cpp:4107:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4116:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4128:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4131:void AtomsTemplate::HandleMeasurementEmptyClick() {
+src\atoms\atoms_template.cpp:4135:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4152:    const bool measurementModeActive = IsMeasurementModeActive();
+src\atoms\atoms_template.cpp:4257:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4314:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4318:    if (IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4343:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4350:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4360:    if (IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4377:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4386:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4390:            VtkViewer::Instance().RemoveActor2D(visual.orderTextActor);
+src\atoms\atoms_template.cpp:4400:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4430:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4434:            VtkViewer::Instance().AddActor2D(visual.orderTextActor, false);
+src\atoms\atoms_template.cpp:4490:void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:4491:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4506:        HandleMeasurementEmptyClick();
+src\atoms\atoms_template.cpp:4523:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4533:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4543:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4551:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4561:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4564:void AtomsTemplate::RenderMeasurementModeOverlay() {
+src\atoms\atoms_template.cpp:4565:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4630:                VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4925:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:4928:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:4937:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4940:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5180:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5395:            VtkViewer::Instance().AddActor2D(atomBackgroundCircle, false);
+src\atoms\atoms_template.cpp:5409:            VtkViewer::Instance().AddActor2D(atomPlusText, false);
+src\atoms\atoms_template.cpp:5414:        VtkViewer::Instance().AddActor2D(measurement.centerBackgroundCircleActor, false);
+src\atoms\atoms_template.cpp:5417:        VtkViewer::Instance().AddActor2D(measurement.centerPlusTextActor, false);
+src\atoms\atoms_template.cpp:5420:        VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
+src\atoms\atoms_template.cpp:5462:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5479:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5516:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
+src\atoms\atoms_template.cpp:5519:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5586:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5589:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5592:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:5595:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5668:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5671:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5674:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor34, false);
+src\atoms\atoms_template.cpp:5677:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5680:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5683:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.helperArcActor, false);
+src\atoms\atoms_template.cpp:5686:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5794:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5799:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor);
+src\atoms\atoms_template.cpp:5803:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5810:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5814:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5818:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:5822:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5829:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5833:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5837:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor34);
+src\atoms\atoms_template.cpp:5841:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5845:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5849:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.helperArcActor);
+src\atoms\atoms_template.cpp:5853:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5860:        VtkViewer::Instance().RemoveActor2D(measurement.centerBackgroundCircleActor);
+src\atoms\atoms_template.cpp:5864:        VtkViewer::Instance().RemoveActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5868:        VtkViewer::Instance().RemoveActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5875:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:5883:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:6203:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6212:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6221:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6230:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6246:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6267:            VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6282:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6289:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6311:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:7197:    VtkViewer::Instance().RequestRender();
+src\atoms\domain\bz_plot.cpp:409:            vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\atoms\domain\bz_plot.cpp:459:        VtkViewer::Instance().FitViewToVisibleProps();
+src\atoms\domain\bz_plot.cpp:491:        vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\atoms\domain\bz_plot.cpp:519:    VtkViewer::Instance().RequestRender();
+src\atoms\ui\bz_plot_ui.cpp:531:        VtkViewer::Instance().RequestRender();
+src\atoms\ui\bz_plot_ui.cpp:558:            VtkViewer::Instance().RequestRender();
+src\atoms\domain\bond_manager.cpp:74:        VtkViewer::Instance().RequestRender();
+src\atoms\domain\bond_manager.cpp:78:    VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\batch_update_system.cpp:66:        VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\batch_update_system.cpp:95:            VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\bz_plot_layer.cpp:31:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:122:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:134:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:143:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:152:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:161:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\charge_density_renderer.cpp:9: * @warning 이 구현은 VtkViewer::Instance()에 actor를 직접 등록/제거한다. update 함수에서 기존 actor를
+src\atoms\infrastructure\charge_density_renderer.cpp:449:    VtkViewer::Instance().AddActor(actor, false);
+src\atoms\infrastructure\charge_density_renderer.cpp:467:            VtkViewer::Instance().RemoveActor(iso.actor);
+src\atoms\infrastructure\charge_density_renderer.cpp:483:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:540:    VtkViewer::Instance().AddActor(m_isosurfaceActor, false);
+src\atoms\infrastructure\charge_density_renderer.cpp:547:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:552:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:973:    const bool captured = VtkViewer::Instance().CaptureActorImage(
+src\atoms\infrastructure\charge_density_renderer.cpp:997:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:1101:    VtkViewer::Instance().AddActor(m_sliceActor, false);
+src\atoms\infrastructure\charge_density_renderer.h:47:     * @param[in] vtkRenderer 상위 VTK renderer. 현재 구현은 actor 등록에 VtkViewer::Instance()를 직접 사용한다.
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:99:    VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:129:    VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:223:    VtkViewer::Instance().AddActor(m_actor, false);
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:229:        VtkViewer::Instance().RemoveActor(m_actor);
+src\atoms\infrastructure\magnetization_arrow_renderer.h:48: * polydata actor에 병합한다. 생성된 actor는 VtkViewer::Instance().AddActor()로 scene에 등록되고,
+src\atoms\infrastructure\vtk_renderer.h:9: * @warning 이 클래스는 VtkViewer::Instance()를 통해 actor를 직접 추가/제거한다. VTK object 수명,
+src\atoms\infrastructure\vtk_renderer.cpp:7: * visibility 제어를 수행한다. 실제 scene 등록/제거는 VtkViewer::Instance() 호출을 통해 이루어진다.
+src\atoms\infrastructure\vtk_renderer.cpp:134:        VtkViewer::Instance().AddActor(group.actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:269:            VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:296:                VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:365:        VtkViewer::Instance().AddActor(group.actor1, false);
+src\atoms\infrastructure\vtk_renderer.cpp:366:        VtkViewer::Instance().AddActor(group.actor2, false);
+src\atoms\infrastructure\vtk_renderer.cpp:557:            VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:562:            VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:595:                VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:598:                VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:780:        VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:797:                VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:816:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:976:            VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:993:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:999:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1099:                VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1301:        VtkViewer::Instance().AddActor(arrowActor);
+src\atoms\infrastructure\vtk_renderer.cpp:1316:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1373:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1421:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1456:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1724:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1737:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1759:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1772:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1785:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1795:            VtkViewer::Instance().RemoveActor2D(actor);

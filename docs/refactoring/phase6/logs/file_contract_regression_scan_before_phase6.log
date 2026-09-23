@@ -1,0 +1,48 @@
+﻿src\file_loader.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file_loader.h:195:    void handleXSFGridFile(const std::string& fileName);
+src\file_loader.h:204:    void handleStructureFile(const std::string& fileName);
+src\file_loader.cpp:600:    // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
+src\file_loader.cpp:615:    Instance().handleXSFGridFile(fileName);
+src\file_loader.cpp:622:        Instance().handleStructureFile(fileName);
+src\file_loader.cpp:646:void FileLoader::handleXSFGridFile(const std::string& fileName) {
+src\file_loader.cpp:650:void FileLoader::handleStructureFile(const std::string& fileName) {
+src\file_loader.cpp:2009:            handleStructureFile(deferredFileName);
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:20: * `VtkModule.handleStructureFile(file.name)`이 호출된다.
+src\file\infrastructure\host_import_bridge.h:27: * @param[in] useMainThread true이면 `loadArrayBuffer(file.name, true)`, false이면
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:43: * @brief legacy XSF 전용 file dialog를 열고 기존 `loadArrayBuffer(file.name, true)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:48: * @brief XSF DATAGRID_3D 전용 file dialog를 열고 `handleXSFGridFile(file.name)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:50:                    VtkModule.handleStructureFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:95:                        VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:153:                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
+src\file\infrastructure\host_import_bridge.cpp:162:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:202:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:243:                    VtkModule.handleXSFGridFile(file.name);
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:123:EM_JS(void, post_xsf_to_api,
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\file\infrastructure\host_export_bridge.cpp:200:    download_text_file(fileName.c_str(),
+src\file\infrastructure\host_export_bridge.cpp:213:    post_xsf_to_api(fileName.c_str(),
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\file\application\structure_export_coordinator.h:35:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\ui\menu\main_menu_bar.cpp:101:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
+app\workbench\page.tsx:18:  loadArrayBuffer: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:19:  handleStructureFile?: (name: string) => void;
+app\workbench\page.tsx:20:  writeChunk?: (name: string, offset: number, ptr: number, length: number) => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:102:      vm.writeChunk(safeName, offset, ptr, chunk.length);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:172:    if (typeof vm.handleStructureFile === "function") {
+app\workbench\page.tsx:173:      vm.handleStructureFile(safeName);
+app\workbench\page.tsx:176:    if (typeof vm.loadArrayBuffer === "function") {
+app\workbench\page.tsx:177:      vm.loadArrayBuffer(safeName, true);

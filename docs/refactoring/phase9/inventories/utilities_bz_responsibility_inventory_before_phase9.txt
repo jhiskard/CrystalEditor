@@ -1,0 +1,198 @@
+﻿src\app.cpp:440:    actions.openUtilitiesBrillouinZone = [this]() {
+src\app.cpp:442:        requestFocus(FocusTarget::BrillouinZonePlot);
+src\app.cpp:443:        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+src\app.cpp:551:        atomsTemplate.RenderBrillouinZonePlotWindow(&m_WindowState.brillouinZonePlot);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:21:        atomsTemplate().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:25:            AtomsTemplate::BuilderSectionRequest::BravaisLatticeTemplates);
+src\atoms\atoms_template.cpp:1098:    m_bzPlotUI = std::make_unique<atoms::ui::BZPlotUI>(this);
+src\atoms\atoms_template.cpp:1099:    m_bzPlotController = std::make_unique<atoms::domain::BZPlotController>();
+src\atoms\atoms_template.cpp:1415:void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+src\atoms\atoms_template.cpp:1417:    case BuilderSectionRequest::BravaisLatticeTemplates:
+src\atoms\atoms_template.cpp:1420:    case BuilderSectionRequest::AddAtoms:
+src\atoms\atoms_template.cpp:1423:    case BuilderSectionRequest::BrillouinZone:
+src\atoms\atoms_template.cpp:1797:void AtomsTemplate::RenderBrillouinZonePlotWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:1808:    if (ImGui::Begin("Brillouin Zone Plot", openWindow)) {
+src\atoms\atoms_template.cpp:2115:        if (ImGui::CollapsingHeader("Brillouin Zone Plot")) {
+src\atoms\atoms_template.cpp:2334:    if (!m_ChargeDensityGridDataSuppressedByBZ) {
+src\atoms\atoms_template.cpp:2439:void AtomsTemplate::setChargeDensityGridDataSuppressedForBZ(
+src\atoms\atoms_template.cpp:2441:    m_ChargeDensityGridDataSuppressedByBZ = suppressed;
+src\atoms\atoms_template.cpp:2459:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2515:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2660:bool AtomsTemplate::IsBZPlotMode() const {
+src\atoms\atoms_template.cpp:2675:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2785:bool AtomsTemplate::enterBZPlotMode(
+src\atoms\atoms_template.cpp:2794:        outErrorMessage = "BZPlotController not initialized";
+src\atoms\atoms_template.cpp:2804:    setMeasurementVisibilitySuppressedByBZ(true);
+src\atoms\atoms_template.cpp:2805:    setChargeDensityGridDataSuppressedForBZ(targetStructureId, true);
+src\atoms\atoms_template.cpp:2806:    const bool success = m_bzPlotController->enterBZPlotMode(
+src\atoms\atoms_template.cpp:2816:        setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
+src\atoms\atoms_template.cpp:2817:        setMeasurementVisibilitySuppressedByBZ(false);
+src\atoms\atoms_template.cpp:2824:void AtomsTemplate::exitBZPlotMode() {
+src\atoms\atoms_template.cpp:2826:        SPDLOG_ERROR("BZPlotController not initialized");
+src\atoms\atoms_template.cpp:2829:    m_bzPlotController->exitBZPlotMode(this);
+src\atoms\atoms_template.cpp:2832:    setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
+src\atoms\atoms_template.cpp:2833:    setMeasurementVisibilitySuppressedByBZ(false);
+src\atoms\atoms_template.cpp:4068:        const bool visible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5096:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5108:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5126:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5153:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5177:void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
+src\atoms\atoms_template.cpp:5178:    if (m_MeasurementVisibilitySuppressedByBZ == suppressed) {
+src\atoms\atoms_template.cpp:5181:    m_MeasurementVisibilitySuppressedByBZ = suppressed;
+src\atoms\atoms_template.h:58:        class BZPlotUI;
+src\atoms\atoms_template.h:548:    enum class BuilderSectionRequest {
+src\atoms\atoms_template.h:578:    void RequestBuilderSection(BuilderSectionRequest section);
+src\atoms\atoms_template.h:613:    /// Brillouin Zone Plot 단독 창을 렌더링한다.
+src\atoms\atoms_template.h:614:    void RenderBrillouinZonePlotWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:740:    bool IsBZPlotMode() const;
+src\atoms\atoms_template.h:1207:    bool m_MeasurementVisibilitySuppressedByBZ = false; ///< BZ plot mode에서 measurement actor를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1280:    bool m_ChargeDensityGridDataSuppressedByBZ = false; ///< BZ plot mode에서 grid data를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1342:    void setChargeDensityGridDataSuppressedForBZ(int32_t structureId, bool suppressed);
+src\atoms\atoms_template.h:1500:    void setMeasurementVisibilitySuppressedByBZ(bool suppressed);
+src\atoms\atoms_template.h:1596:    bool enterBZPlotMode(const std::string& path,
+src\atoms\atoms_template.h:1605:    void exitBZPlotMode();
+src\atoms\atoms_template.h:1635:    std::unique_ptr<atoms::domain::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
+src\atoms\atoms_template.h:1638:    std::unique_ptr<atoms::ui::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
+src\atoms\atoms_template.h:1653:    friend class atoms::ui::BZPlotUI;
+src\atoms\ui\atoms_template_main_window_ui.h:10:class BZPlotUI;
+src\atoms\ui\atoms_template_main_window_ui.h:38:    std::unique_ptr<BZPlotUI>         m_bzPlotUI;
+src\atoms\ui\atoms_template_main_window_ui.cpp:19:    m_bzPlotUI         = std::make_unique<BZPlotUI>(m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:45:            if (ImGui::CollapsingHeader("Brillouin Zone Plot")) {
+src\atoms\ui\bz_plot_ui.h:3: * @brief Brillouin Zone Plot section의 band path 설정과 BZ mode toggle UI를 선언한다.
+src\atoms\ui\bz_plot_ui.h:5: * @details BZPlotUI는 band path 문자열, interpolation point 수, reciprocal vector/label 표시 옵션,
+src\atoms\ui\bz_plot_ui.h:7: * BZ actor 생성/삭제는 parent AtomsTemplate와 domain BZPlotController에 위임한다.
+src\atoms\ui\bz_plot_ui.h:23: * @brief "Brillouin Zone Plot" 섹션 전용 UI class.
+src\atoms\ui\bz_plot_ui.h:29:class BZPlotUI {
+src\atoms\ui\bz_plot_ui.h:34:     * @param[in] parent BZPlotController 호출과 renderer 상태 전환을 제공하는 상위 객체.
+src\atoms\ui\bz_plot_ui.h:36:    explicit BZPlotUI(AtomsTemplate* parent);
+src\atoms\ui\bz_plot_ui.h:39:     * @brief "Brillouin Zone Plot" 섹션 전체를 렌더링한다.
+src\atoms\ui\bz_plot_ui.h:42:     * AtomsTemplate::enterBZPlotMode() 또는 exitBZPlotMode()로 전달한다.
+src\atoms\ui\bz_plot_ui.h:109:     * AtomsTemplate::enterBZPlotMode()/exitBZPlotMode()로 분리되어 있다.
+src\atoms\ui\bz_plot_ui.cpp:3: * @brief BZPlotUI의 band path 입력, option 변경, BZ/crystal mode 전환, special point table을 구현한다.
+src\atoms\ui\bz_plot_ui.cpp:6: * AtomsTemplate::enterBZPlotMode()와 exitBZPlotMode()에 위임한다. UI는 입력값과 마지막 오류,
+src\atoms\ui\bz_plot_ui.cpp:9: * @warning option 변경은 BZ mode 중 즉시 enterBZPlotMode()를 다시 호출해 plot을 재생성한다.
+src\atoms\ui\bz_plot_ui.cpp:25:BZPlotUI::BZPlotUI(AtomsTemplate* parent)
+src\atoms\ui\bz_plot_ui.cpp:28:    SPDLOG_DEBUG("BZPlotUI initialized");
+src\atoms\ui\bz_plot_ui.cpp:31:void BZPlotUI::SetShowingBZ(bool showing) {
+src\atoms\ui\bz_plot_ui.cpp:39:void BZPlotUI::render() {
+src\atoms\ui\bz_plot_ui.cpp:43:                           "BZPlotUI: AtomsTemplate is not available.");
+src\atoms\ui\bz_plot_ui.cpp:65:void BZPlotUI::renderBandpathConfig() {
+src\atoms\ui\bz_plot_ui.cpp:70:    // "All"은 SpecialPointsDatabase가 현재 lattice type의 기본 path를 선택하도록 하는 예약어이다.
+src\atoms\ui\bz_plot_ui.cpp:105:void BZPlotUI::renderOptions() {
+src\atoms\ui\bz_plot_ui.cpp:139:        bool success = m_parent->enterBZPlotMode(
+src\atoms\ui\bz_plot_ui.cpp:154:void BZPlotUI::renderToggleAndClearButtons() {
+src\atoms\ui\bz_plot_ui.cpp:183:                success = m_parent->enterBZPlotMode(
+src\atoms\ui\bz_plot_ui.cpp:199:                m_parent->exitBZPlotMode();
+src\atoms\ui\bz_plot_ui.cpp:215:            m_parent->exitBZPlotMode();
+src\atoms\ui\bz_plot_ui.cpp:221:void BZPlotUI::renderStatus() {
+src\atoms\ui\bz_plot_ui.cpp:247:void BZPlotUI::renderSpecialPointsTable() {
+src\atoms\ui\bz_plot_ui.cpp:249:    // cellInfo.matrix는 현재 unit cell 상태이며, SpecialPointsDatabase가 lattice family를 추정한다.
+src\atoms\ui\bz_plot_ui.cpp:251:        atoms::domain::SpecialPointsDatabase::detectLatticeType(cellInfo.matrix);
+src\atoms\ui\bz_plot_ui.cpp:253:        atoms::domain::SpecialPointsDatabase::getSpecialPoints(latticeType);
+src\atoms\ui\bz_plot_ui.cpp:316:void BZPlotUI::renderBZplot() {
+src\atoms\ui\bz_plot_ui.cpp:464:                    std::string latticeType = atoms::domain::SpecialPointsDatabase::detectLatticeType(cellInfo.matrix);
+src\atoms\ui\bz_plot_ui.cpp:468:                    // SpecialPointsDatabase에서 기본 경로 가져오기
+src\atoms\ui\bz_plot_ui.cpp:469:                    pathStr = atoms::domain::SpecialPointsDatabase::getDefaultPath(latticeType);
+src\atoms\ui\bz_plot_ui.cpp:478:                    m_parent->m_vtkRenderer->createCompleteBZPlot(
+src\atoms\ui\bz_plot_ui.cpp:512:                m_parent->m_vtkRenderer->setBZPlotVisible(false);
+src\atoms\ui\bz_plot_ui.cpp:541:            m_parent->m_vtkRenderer->clearBZPlot();
+src\atoms\ui\bz_plot_ui.cpp:598:    latticeType = atoms::domain::SpecialPointsDatabase::detectLatticeType(cellInfo.matrix);
+src\atoms\ui\bz_plot_ui.cpp:601:    auto special_points = atoms::domain::SpecialPointsDatabase::getSpecialPoints(latticeType);
+src\atoms\ui\bz_plot_ui.cpp:604:    // atoms::domain::SpecialPointsDatabase::printSpecialPointsTable(special_points);
+src\atoms\domain\bz_plot.cpp:352:bool BZPlotController::enterBZPlotMode(
+src\atoms\domain\bz_plot.cpp:370:        // 2. VTKRenderer와 SpecialPointsDatabase가 사용하는 double 3x3 행렬로 변환한다.
+src\atoms\domain\bz_plot.cpp:436:                atoms::domain::SpecialPointsDatabase::detectLatticeType(cell);
+src\atoms\domain\bz_plot.cpp:440:            pathStr = atoms::domain::SpecialPointsDatabase::getDefaultPath(latticeType);
+src\atoms\domain\bz_plot.cpp:448:        renderer->createCompleteBZPlot(
+src\atoms\domain\bz_plot.cpp:471:void BZPlotController::exitBZPlotMode(AtomsTemplate* parent) {
+src\atoms\domain\bz_plot.cpp:478:        renderer->setBZPlotVisible(false);
+src\atoms\domain\bz_plot.cpp:479:        renderer->clearBZPlot();
+src\atoms\infrastructure\bz_plot_layer.cpp:3: * @brief BZPlotLayer의 actor group visibility와 VtkViewer 등록/제거 동작을 구현한다.
+src\atoms\infrastructure\bz_plot_layer.cpp:18:void BZPlotLayer::ActorGroup::setVisibility(bool vis) {
+src\atoms\infrastructure\bz_plot_layer.cpp:27:void BZPlotLayer::ActorGroup::clear() {
+src\atoms\infrastructure\bz_plot_layer.cpp:41:// BZPlotLayer Implementation
+src\atoms\infrastructure\bz_plot_layer.cpp:44:BZPlotLayer::~BZPlotLayer() {
+src\atoms\infrastructure\bz_plot_layer.cpp:49:void BZPlotLayer::show() {
+src\atoms\infrastructure\bz_plot_layer.cpp:60:void BZPlotLayer::hide() {
+src\atoms\infrastructure\bz_plot_layer.cpp:82:void BZPlotLayer::setIBZLinesVisible(bool visible) {
+src\atoms\infrastructure\bz_plot_layer.cpp:89:void BZPlotLayer::setReciprocalVectorsVisible(bool visible) {
+src\atoms\infrastructure\bz_plot_layer.cpp:96:void BZPlotLayer::setBandpathVisible(bool visible) {
+src\atoms\infrastructure\bz_plot_layer.cpp:103:void BZPlotLayer::setKpointsVisible(bool visible) {
+src\atoms\infrastructure\bz_plot_layer.cpp:110:void BZPlotLayer::setLabelsVisible(bool visible) {
+src\atoms\infrastructure\bz_plot_layer.cpp:118:void BZPlotLayer::addIBZLineActor(vtkSmartPointer<vtkActor> actor) {
+src\atoms\infrastructure\bz_plot_layer.cpp:131:void BZPlotLayer::addReciprocalVectorActor(vtkSmartPointer<vtkActor> actor) {
+src\atoms\infrastructure\bz_plot_layer.cpp:140:void BZPlotLayer::addBandpathActor(vtkSmartPointer<vtkActor> actor) {
+src\atoms\infrastructure\bz_plot_layer.cpp:149:void BZPlotLayer::addKpointActor(vtkSmartPointer<vtkActor> actor) {
+src\atoms\infrastructure\bz_plot_layer.cpp:158:void BZPlotLayer::addLabelActor(vtkSmartPointer<vtkActor> actor) {
+src\atoms\infrastructure\bz_plot_layer.cpp:168:void BZPlotLayer::clear() {
+src\atoms\infrastructure\bz_plot_layer.cpp:179:size_t BZPlotLayer::getTotalActorCount() const {
+src\atoms\domain\bz_plot.h:163: *          `special_points.h`의 `SpecialPointsDatabase`, `PathParser`,
+src\atoms\domain\bz_plot.h:164: *          `KpointsInterpolator`를 사용한다.
+src\atoms\domain\bz_plot.h:216: * 계산 자체는 @ref BZCalculator, actor 생성은 `VTKRenderer::createCompleteBZPlot()`에
+src\atoms\domain\bz_plot.h:219:class BZPlotController {
+src\atoms\domain\bz_plot.h:237:    bool enterBZPlotMode(
+src\atoms\domain\bz_plot.h:252:    void exitBZPlotMode(AtomsTemplate* parent);
+src\atoms\infrastructure\bz_plot_layer.h:6: * @details BZPlotLayer는 IBZ boundary line, reciprocal vector, band path, k-point, label actor를
+src\atoms\infrastructure\bz_plot_layer.h:23: * @brief Brillouin Zone 시각화 actor의 category별 visibility와 lifetime을 관리한다.
+src\atoms\infrastructure\bz_plot_layer.h:32:class BZPlotLayer {
+src\atoms\infrastructure\bz_plot_layer.h:38:     * 표시 의도를 저장하며, BZPlotLayer::show()/hide()의 전체 layer 상태와 함께 최종 표시 상태가 결정된다.
+src\atoms\infrastructure\bz_plot_layer.h:77:    BZPlotLayer() = default;
+src\atoms\infrastructure\bz_plot_layer.h:82:    ~BZPlotLayer();
+src\atoms\domain\cell_manager.h:12: * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZPlotController, file I/O parser 경로를
+src\atoms\domain\special_points.h:21: * @ref SpecialPointsDatabase::fractionalToCartesian()에서 Cartesian k-space 좌표로 변환된다.
+src\atoms\domain\special_points.h:44:class SpecialPointsDatabase {
+src\atoms\domain\special_points.h:420: * PathParser::parse("GX");       // [["G", "X"]]
+src\atoms\domain\special_points.h:421: * PathParser::parse("GXMGRX");   // [["G", "X", "M", "G", "R", "X"]]
+src\atoms\domain\special_points.h:422: * PathParser::parse("GXMGRX,MR"); // [["G", "X", "M", "G", "R", "X"], ["M", "R"]]
+src\atoms\domain\special_points.h:425:class PathParser {
+src\atoms\domain\special_points.h:526:class KpointsInterpolator {
+src\atoms\domain\special_points.h:569:     * @param pathSegments @ref PathParser::parse()가 반환한 branch별 라벨 목록.
+src\atoms\infrastructure\vtk_renderer.cpp:91:        clearBZPlot(); 
+src\atoms\infrastructure\vtk_renderer.cpp:935:    clearBZPlot();
+src\atoms\infrastructure\vtk_renderer.cpp:988:void VTKRenderer::clearBZPlot() {
+src\atoms\infrastructure\vtk_renderer.cpp:1010:void VTKRenderer::setBZPlotVisible(bool visible) {
+src\atoms\infrastructure\vtk_renderer.cpp:1032:bool VTKRenderer::isBZPlotVisible() const {
+src\atoms\infrastructure\vtk_renderer.cpp:1040:void VTKRenderer::createCompleteBZPlot(
+src\atoms\infrastructure\vtk_renderer.cpp:1049:    clearBZPlot();
+src\atoms\infrastructure\vtk_renderer.cpp:1121:                auto pathSegments = atoms::domain::PathParser::parse(pathInput);
+src\atoms\infrastructure\vtk_renderer.cpp:1143:                    std::string latticeType = atoms::domain::SpecialPointsDatabase::detectLatticeType(cell);
+src\atoms\infrastructure\vtk_renderer.cpp:1147:                    auto specialPointsFrac = atoms::domain::SpecialPointsDatabase::getSpecialPoints(latticeType);
+src\atoms\infrastructure\vtk_renderer.cpp:1163:                        auto cartCoord = atoms::domain::SpecialPointsDatabase::fractionalToCartesian(
+src\atoms\infrastructure\vtk_renderer.cpp:1179:                    auto kpoints = atoms::domain::KpointsInterpolator::generateKpoints(
+src\atoms\infrastructure\vtk_renderer.h:304:    void clearBZPlot();
+src\atoms\infrastructure\vtk_renderer.h:309:    void setBZPlotVisible(bool visible);
+src\atoms\infrastructure\vtk_renderer.h:314:    bool isBZPlotVisible() const;
+src\atoms\infrastructure\vtk_renderer.h:319:    void createCompleteBZPlot(
+src\toolbar.cpp:448:    const bool isBzMode = AtomsTemplate::Instance().IsBZPlotMode();
+src\toolbar.cpp:456:            VtkViewer::Instance().AlignCameraToIcellAxis(0);
+src\toolbar.cpp:459:            VtkViewer::Instance().AlignCameraToCellAxis(0);
+src\toolbar.cpp:467:            VtkViewer::Instance().AlignCameraToIcellAxis(1);
+src\toolbar.cpp:470:            VtkViewer::Instance().AlignCameraToCellAxis(1);
+src\toolbar.cpp:478:            VtkViewer::Instance().AlignCameraToIcellAxis(2);
+src\toolbar.cpp:481:            VtkViewer::Instance().AlignCameraToCellAxis(2);
+src\toolbar.h:133:     * @post 클릭 시 VtkViewer::AlignCameraToCellAxis() 또는 AlignCameraToIcellAxis()가 호출된다.
+src\vtk_viewer.h:123:    void AlignCameraToCellAxis(int axisIndex);
+src\vtk_viewer.h:133:    void AlignCameraToIcellAxis(int axisIndex);
+src\vtk_viewer.cpp:2158:void VtkViewer::AlignCameraToCellAxis(int axisIndex) {
+src\vtk_viewer.cpp:2169:    SPDLOG_INFO("AlignCameraToCellAxis({}) - Cell matrix:", axisIndex);
+src\vtk_viewer.cpp:2198:void VtkViewer::AlignCameraToIcellAxis(int axisIndex) {
+src\windows\infrastructure\legacy_app_window_controller.cpp:34:    case WindowId::BrillouinZonePlot:
+src\windows\infrastructure\legacy_app_window_controller.cpp:60:    case WindowId::BrillouinZonePlot:
+src\windows\domain\window_state.h:26:    bool brillouinZonePlot = false;             ///< Brillouin Zone Plot 창 표시 여부.
+src\windows\domain\window_state.h:69:        case WindowId::BrillouinZonePlot:
+src\windows\domain\window_state.h:107:        case WindowId::BrillouinZonePlot:
+src\windows\domain\window_id.h:18:    BrillouinZonePlot,
+src\windows\application\layout_preset_service.cpp:22:    ImGui::DockBuilderDockWindow(FocusService::WindowTitle(WindowId::BrillouinZonePlot), dockNodeId);
+src\windows\application\focus_service.h:23:    BrillouinZonePlot,            ///< Brillouin Zone Plot window.
+src\windows\application\focus_service.cpp:36:    case WindowId::BrillouinZonePlot:
+src\windows\application\focus_service.cpp:37:        return "Brillouin Zone Plot";
+src\windows\application\focus_service.cpp:64:    case FocusTarget::BrillouinZonePlot:
+src\windows\application\focus_service.cpp:65:        return WindowTitle(WindowId::BrillouinZonePlot);
+src\windows\application\focus_service.cpp:96:    case FocusTarget::BrillouinZonePlot:
+src\windows\application\focus_service.cpp:97:        return windowState.IsVisible(WindowId::BrillouinZonePlot);
+src\ui\menu\main_menu_bar.cpp:188:        if (ImGui::MenuItem("Brillouin Zone")) {
+src\ui\menu\main_menu_bar.cpp:189:            if (actions.openUtilitiesBrillouinZone) {
+src\ui\menu\main_menu_bar.cpp:190:                actions.openUtilitiesBrillouinZone();
+src\ui\menu\main_menu_bar.cpp:275:    ImGui::MenuItem("Brillouin Zone Plot", nullptr, &state.windows.brillouinZonePlot);
+src\ui\menu\main_menu_bar.h:73:    std::function<void()> openUtilitiesBrillouinZone; ///< Brillouin Zone builder section 요청.

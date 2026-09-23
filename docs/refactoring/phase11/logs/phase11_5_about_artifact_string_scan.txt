@@ -1,0 +1,25 @@
+﻿# Phase 11-5 About Source/Artifact String Scan
+Generated: 2026-08-28
+Regenerated after About Phase 11-5 status update.
+
+FOUND: source-about :: Phase 11-5 :: src\ui\dialogs\about_dialog.cpp
+MISSING: source-about :: Phase 11 completed :: src\ui\dialogs\about_dialog.cpp
+FOUND: source-about :: not completed; manual UI pending :: src\ui\dialogs\about_dialog.cpp
+FOUND: source-about :: Final Verification and Residual Closure :: src\ui\dialogs\about_dialog.cpp
+FOUND: source-about :: Phase 11-5 verification performed; UI manual gate pending :: src\ui\dialogs\about_dialog.cpp
+FOUND: source-about :: Build target: %s :: src\ui\dialogs\about_dialog.cpp
+FOUND: source-about :: About Crystal Viewer :: src\ui\dialogs\about_dialog.cpp
+FOUND: web-wasm-about :: Phase 11-5 :: build-wasm-output\web\VTK-Workbench.wasm
+MISSING: web-wasm-about :: Phase 11 completed :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm-about :: not completed; manual UI pending :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm-about :: Final Verification and Residual Closure :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm-about :: Phase 11-5 verification performed; UI manual gate pending :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm-about :: Build target: %s :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm-about :: About Crystal Viewer :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: Phase 11-5 :: build-wasm-output\vscode\VTK-Workbench.wasm
+MISSING: vscode-wasm-about :: Phase 11 completed :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: not completed; manual UI pending :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: Final Verification and Residual Closure :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: Phase 11-5 verification performed; UI manual gate pending :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: Build target: %s :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm-about :: About Crystal Viewer :: build-wasm-output\vscode\VTK-Workbench.wasm

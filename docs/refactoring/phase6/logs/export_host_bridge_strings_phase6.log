@@ -1,0 +1,33 @@
+﻿[web artifact]
+createViewer
+createViewer
+createViewer
+createViewer
+createViewer
+[vscode artifact]
+callMain
+callMain
+callMain
+callMain
+_onBrowserResize
+_onBrowserResize
+_onBrowserResize
+_onBrowserResize
+onBrowserResize
+onBrowserResize
+onBrowserResize
+onBrowserResize
+onBrowserResize
+exportFile
+[source host export]
+7: * `/api/integrate-xsf` POST 계약을 소유한다.
+19:EM_JS(void, download_text_file,
+81:    // extension.js에서 window.vscodeApi로 노출한 객체를 사용한다.
+82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+86:            window.vscodeApi.postMessage({
+87:                type: 'exportFile',
+123:EM_JS(void, post_xsf_to_api,
+175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+176:    fetch("/api/integrate-xsf", {
+200:    download_text_file(fileName.c_str(),
+213:    post_xsf_to_api(fileName.c_str(),

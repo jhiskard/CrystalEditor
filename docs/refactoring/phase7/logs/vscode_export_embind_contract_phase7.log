@@ -1,0 +1,12 @@
+﻿build-wasm-output\vscode\VTK-Workbench.js	callMain
+build-wasm-output\vscode\VTK-Workbench.js	_onBrowserResize
+build-wasm-output\vscode\VTK-Workbench.js	onBrowserResize
+build-wasm-output\vscode\VTK-Workbench.js	window.vscodeApi
+build-wasm-output\vscode\VTK-Workbench.js	exportFile
+build-wasm-output\vscode\VTK-Workbench.js	FS
+build-wasm-output\vscode\VTK-Workbench.js	WORKERFS
+CMakeLists.txt	callMain
+CMakeLists.txt	_onBrowserResize
+CMakeLists.txt	onBrowserResize
+CMakeLists.txt	FS
+CMakeLists.txt	WORKERFS

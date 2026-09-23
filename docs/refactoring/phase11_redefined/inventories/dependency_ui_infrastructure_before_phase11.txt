@@ -1,0 +1,4 @@
+﻿src/ui\edit\cell_info_ui.cpp:16:#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
+src/ui\build\bravais_lattice_ui.cpp:19:#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"
+src/ui\edit\atom_editor_ui.cpp:20:#include "../../edit/infrastructure/legacy_atoms_template_edit_gateway.h"
+src/ui\build\periodic_table_ui.cpp:18:#include "../../build/infrastructure/legacy_atoms_template_build_gateway.h"

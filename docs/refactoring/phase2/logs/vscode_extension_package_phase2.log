@@ -1,0 +1,20 @@
+﻿# VSCode extension package/install Phase 2
+
+extensionRoot: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main
+Copied files:
+- VTK-Workbench.js: 255227 bytes
+- VTK-Workbench.wasm: 18764980 bytes
+- VTK-Workbench.data: 18374950 bytes
+
+Package command: vsce.cmd package
+Package result: success
+VSIX: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix
+VSIX size: 129677468 bytes
+
+Install command: code.cmd --install-extension <vsix> --force
+Install result: success
+Installed extension matches:
+- kisti-edison.crystal-viewer@0.0.4
+- undefined_publisher.crystal-viewer@0.0.1
+
+Note: VS Code CLI emitted Node DEP0169 url.parse() deprecation warning, but install exit code was 0.

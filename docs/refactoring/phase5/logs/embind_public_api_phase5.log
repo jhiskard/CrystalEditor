@@ -1,0 +1,28 @@
+﻿src\file_loader.h:69:     * false이면 processFileInBackground()를 통해 pthread 빌드에서 background loading을 시도한다.
+src\file_loader.h:80:     * false이면 processFileInBackground()로 전달한다.
+src\file_loader.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file_loader.h:204:    void handleStructureFile(const std::string& fileName);
+src\file_loader.h:350:    void processFileInBackground(
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+src\bind_function.cpp:11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+src\bind_function.cpp:12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+CMakeLists.txt:292:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:299:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:302:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:306:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:309:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    

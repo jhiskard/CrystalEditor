@@ -1,0 +1,58 @@
+﻿Phase 11-4 Data/Utilities/ModelTree boundary scan
+
+## legacy adapter/class names
+NO MATCHES
+
+## AtomsTemplate direct Data/BZ UI owner fields
+NO MATCHES
+
+## new Data/Utilities boundary files
+CMakeLists.txt:239:  webassembly/src/data/application/charge_density_panel_state.h
+CMakeLists.txt:240:  webassembly/src/data/application/charge_density_view_state.h
+CMakeLists.txt:244:  webassembly/src/data/infrastructure/atoms_template_data_adapter.cpp
+CMakeLists.txt:245:  webassembly/src/data/infrastructure/atoms_template_data_adapter.h
+CMakeLists.txt:246:  webassembly/src/data/infrastructure/charge_density_render_session.h
+CMakeLists.txt:247:  webassembly/src/data/infrastructure/charge_density_ui_host.cpp
+CMakeLists.txt:248:  webassembly/src/data/infrastructure/charge_density_ui_host.h
+CMakeLists.txt:257:  webassembly/src/ui/data/model_tree_data_nodes.cpp
+CMakeLists.txt:258:  webassembly/src/ui/data/model_tree_data_nodes.h
+CMakeLists.txt:277:  webassembly/src/utilities/application/brillouin_zone_visibility_service.cpp
+CMakeLists.txt:278:  webassembly/src/utilities/application/brillouin_zone_visibility_service.h
+CMakeLists.txt:286:  webassembly/src/utilities/infrastructure/atoms_template_utilities_adapter.cpp
+CMakeLists.txt:287:  webassembly/src/utilities/infrastructure/atoms_template_utilities_adapter.h
+CMakeLists.txt:288:  webassembly/src/utilities/infrastructure/bz_plot_ui_host.cpp
+CMakeLists.txt:289:  webassembly/src/utilities/infrastructure/bz_plot_ui_host.h
+src\atoms\atoms_template.h:23:#include "../data/application/charge_density_view_state.h"
+src\atoms\atoms_template.h:24:#include "../data/infrastructure/charge_density_ui_host.h"
+src\atoms\atoms_template.h:25:#include "../utilities/infrastructure/bz_plot_ui_host.h"
+src\atoms\ui\charge_density_ui.h:26:#include "../../data/application/charge_density_panel_state.h"
+src\atoms\ui\charge_density_ui.h:27:#include "../../data/infrastructure/charge_density_render_session.h"
+src\atoms\ui\atoms_template_main_window_ui.h:3:#include "../../utilities/infrastructure/bz_plot_ui_host.h"
+src\data\infrastructure\charge_density_render_session.h:2: * @file charge_density_render_session.h
+src\data\infrastructure\atoms_template_data_adapter.h:2: * @file atoms_template_data_adapter.h
+src\data\infrastructure\data_gateway_factory.cpp:7:#include "atoms_template_data_adapter.h"
+src\data\infrastructure\atoms_template_data_adapter.cpp:2: * @file atoms_template_data_adapter.cpp
+src\data\infrastructure\atoms_template_data_adapter.cpp:5:#include "atoms_template_data_adapter.h"
+src\data\infrastructure\charge_density_ui_host.h:2: * @file charge_density_ui_host.h
+src\data\infrastructure\charge_density_ui_host.cpp:2: * @file charge_density_ui_host.cpp
+src\data\infrastructure\charge_density_ui_host.cpp:5:#include "charge_density_ui_host.h"
+src\data\application\charge_density_panel_state.h:2: * @file charge_density_panel_state.h
+src\data\application\charge_density_view_state.h:2: * @file charge_density_view_state.h
+src\model_tree.cpp:27:#include "ui/data/model_tree_data_nodes.h"
+src\utilities\infrastructure\utilities_gateway_factory.cpp:7:#include "atoms_template_utilities_adapter.h"
+src\utilities\infrastructure\bz_plot_ui_host.h:2: * @file bz_plot_ui_host.h
+src\utilities\infrastructure\bz_plot_ui_host.cpp:2: * @file bz_plot_ui_host.cpp
+src\utilities\infrastructure\bz_plot_ui_host.cpp:5:#include "bz_plot_ui_host.h"
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:2: * @file atoms_template_utilities_adapter.cpp
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:5:#include "atoms_template_utilities_adapter.h"
+src\utilities\infrastructure\atoms_template_utilities_adapter.h:2: * @file atoms_template_utilities_adapter.h
+src\utilities\application\brillouin_zone_service.cpp:7:#include "brillouin_zone_visibility_service.h"
+src\ui\data\model_tree_data_nodes.h:2: * @file model_tree_data_nodes.h
+src\ui\data\model_tree_data_nodes.cpp:2: * @file model_tree_data_nodes.cpp
+src\ui\data\model_tree_data_nodes.cpp:5:#include "model_tree_data_nodes.h"
+src\utilities\application\brillouin_zone_visibility_service.h:2: * @file brillouin_zone_visibility_service.h
+src\utilities\application\brillouin_zone_visibility_service.cpp:2: * @file brillouin_zone_visibility_service.cpp
+src\utilities\application\brillouin_zone_visibility_service.cpp:5:#include "brillouin_zone_visibility_service.h"
+
+## ModelTree direct DataActions scan
+NO MATCHES

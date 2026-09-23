@@ -1,0 +1,17 @@
+anthropic.claude-code@2.1.217
+cweijan.vscode-office@4.1.6
+hnw.vscode-auto-open-markdown-preview@0.0.4
+kisti-edison.crystal-viewer@0.0.4
+ms-azuretools.vscode-containers@2.4.5
+ms-python.debugpy@2026.6.0
+ms-python.python@2026.4.0
+ms-python.vscode-pylance@2026.3.1
+ms-python.vscode-python-envs@1.36.0
+ms-vscode-remote.remote-containers@0.466.0
+ms-vscode.cmake-tools@1.23.52
+ms-vscode.cpp-devtools@0.5.13
+ms-vscode.cpptools@1.32.2
+ms-vscode.cpptools-extension-pack@1.5.1
+ms-vscode.cpptools-themes@2.0.0
+openai.chatgpt@26.715.61943
+undefined_publisher.crystal-viewer@0.0.1

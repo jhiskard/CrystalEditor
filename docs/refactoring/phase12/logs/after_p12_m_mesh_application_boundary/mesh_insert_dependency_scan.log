@@ -1,0 +1,32 @@
+﻿src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:18:#include "mesh/infrastructure/mesh.h"
+src\atoms\infrastructure\atoms_scene_runtime.cpp:19:#include "mesh/infrastructure/mesh_scene_runtime.h"
+src\atoms\infrastructure\atoms_scene_runtime.cpp:5121:            Mesh* mesh = mesh::infrastructure::InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:16:#include "mesh/infrastructure/mesh_scene_runtime.h"
+src\file\infrastructure\file_loader_runtime_adapter.cpp:764:    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:782:    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:800:    Mesh* newMesh = mesh::infrastructure::InsertMesh(fileNameOnly.c_str(),
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1417:            Mesh* mesh = mesh::infrastructure::InsertMesh(gridHigh.label.c_str(), nullptr, nullptr, highDataSet, structureId);
+src\mesh\infrastructure\mesh_scene_runtime.h:3:#include "mesh/infrastructure/mesh.h"
+src\mesh\infrastructure\mesh_scene_runtime.h:11:Mesh* InsertMesh(const char* name,
+src\mesh\infrastructure\mesh_scene_runtime.cpp:1:#include "mesh/infrastructure/mesh_scene_runtime.h"
+src\mesh\infrastructure\mesh_scene_runtime.cpp:10:Mesh* InsertMesh(const char* name,
+src\mesh\infrastructure\mesh_scene_runtime.cpp:30:    return MeshManager::Instance().RegisterMesh(std::move(newMesh), parentId);
+src\ui\data\charge_density_window.cpp:22:#include "mesh/infrastructure/mesh.h"
+src\ui\app_shell\app_runtime.cpp:15:#include "mesh/infrastructure/mesh.h"
+src\mesh\infrastructure\mesh.h:2: * @file mesh/infrastructure/mesh.h
+src\mesh\infrastructure\mesh.h:6: * 일반 VTK/VTU/UNV mesh뿐 아니라 XSF/CHGCAR 구조 아래에 붙는 grid data도 mesh_scene_runtime::InsertMesh()
+src\mesh\infrastructure\mesh.cpp:5: * @details mesh_scene_runtime::InsertMesh()로 생성된 Mesh가 edge/face/volume vtkDataSet을 VTK prop으로
+src\mesh\infrastructure\mesh.cpp:11:#include "mesh/infrastructure/mesh.h"
+src\ui\windows\mesh_detail_window.cpp:15:#include "mesh/infrastructure/mesh.h"
+src\mesh\application\mesh_manager.cpp:11:#include "mesh/infrastructure/mesh.h"
+src\mesh\application\mesh_manager.cpp:129:Mesh* MeshManager::RegisterMesh(std::unique_ptr<Mesh> newMesh, int32_t parentId) {
+src\mesh\application\mesh_manager.cpp:321:// Shared volume setting은 MeshDetail UI snapshot을 보관하고, 기존 Mesh와 이후 RegisterMesh()로 들어오는
+src\ui\windows\mesh_group_detail_window.cpp:2:#include "mesh/infrastructure/mesh.h"
+src\mesh\application\mesh_manager.h:6: * FileLoader와 AtomsSceneRuntime은 일반 VTK/VTU/UNV mesh 또는 XSF/CHGCAR grid mesh를 mesh_scene_runtime::InsertMesh()
+src\mesh\application\mesh_manager.h:35: * @details 생성 시 root Mesh와 root tree node를 만들고, 이후 RegisterMesh()로 들어오는 Mesh를
+src\mesh\application\mesh_manager.h:54:     * ApplySharedVolumeDisplaySettingsToAllMeshes() 또는 새 RegisterMesh() 경로에서 volume Mesh에
+src\mesh\application\mesh_manager.h:97:    Mesh* RegisterMesh(std::unique_ptr<Mesh> mesh, int32_t parentId = 0);
+src\mesh\application\mesh_manager.h:175:     * @return MeshDetail shared control과 새 RegisterMesh()에 적용할 설정 참조.
+src\mesh\application\mesh_manager.h:285:    VolumeDisplaySettings m_SharedVolumeDisplaySettings; ///< 모든 volume Mesh와 새 RegisterMesh()에 적용할 shared 표시 설정.
+src\ui\windows\model_tree_window.cpp:21:#include "mesh/infrastructure/mesh.h"
+EXIT_CODE=0

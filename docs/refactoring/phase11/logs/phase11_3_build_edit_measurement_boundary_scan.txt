@@ -1,0 +1,23 @@
+Phase 11-3 Build/Edit/Measurement boundary scan
+Generated: 2026-08-28 14:19:53 +09:00
+
+## Legacy-named Build/Edit/Measurement gateways in active source/CMake
+> rg 
+rg: ripgrep requires at least one pattern to execute a search
+
+## Build/Edit AtomsTemplate boundary scan
+> rg 
+rg: ripgrep requires at least one pattern to execute a search
+
+## Build/Edit action/service scan
+> rg 
+rg: ripgrep requires at least one pattern to execute a search
+
+## Measurement old AtomsTemplate member scan
+> rg 
+rg: ripgrep requires at least one pattern to execute a search
+
+## Measurement overlay/factory/viewer boundary scan
+> rg 
+rg: ripgrep requires at least one pattern to execute a search
+

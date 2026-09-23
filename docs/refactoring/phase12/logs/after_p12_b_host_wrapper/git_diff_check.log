@@ -1,0 +1,11 @@
+﻿git : warning: in the working copy of 'src/bind_function.cpp', LF will be replaced by CRLF the next time Git touches it
+위치 줄:50 문자:37
++ Save-Command 'git_diff_check.log' { git diff --check }
++                                     ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'src/ui/dialogs/about_dialog.cpp', LF will be replaced by CRLF the next time Git touche
+s it
+
+LASTEXITCODE=0

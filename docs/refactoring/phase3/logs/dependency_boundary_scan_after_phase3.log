@@ -1,0 +1,78 @@
+﻿# Phase 3 dependency boundary scan after
+
+## New application/domain boundary concrete dependency scan
+rg -n "#include <imgui.h>|#include <emscripten|#include <GLFW|::Instance\(" src/file/application src/file/domain src/viewer/application src/windows/application src/windows/domain src/settings/application
+(no matches)
+
+## Build profile macro touchpoints
+rg -n "WB_VSCODE_EXTENSION|WB_USE_PTHREADS" src CMakeLists.txt
+CMakeLists.txt:10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+CMakeLists.txt:11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+CMakeLists.txt:16:if (WB_USE_PTHREADS)
+CMakeLists.txt:225:if (WB_USE_PTHREADS)
+CMakeLists.txt:250:if (WB_USE_PTHREADS)
+CMakeLists.txt:282:if (WB_USE_PTHREADS)
+CMakeLists.txt:285:      WB_USE_PTHREADS=1
+CMakeLists.txt:286:      WB_VSCODE_EXTENSION=0
+CMakeLists.txt:291:      WB_USE_PTHREADS=0
+CMakeLists.txt:292:      WB_VSCODE_EXTENSION=1
+src\platform\vscode_webview_bridge.cpp:20:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\vscode_webview_bridge.cpp:57:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\build_profile.h:7: * @details Phase 0 리팩터링에서 `WB_VSCODE_EXTENSION`과 `WB_USE_PTHREADS` 분기의 의미를
+src\platform\build_profile.h:20: * @return `WB_VSCODE_EXTENSION`이 true로 정의된 build이면 true, 일반 web build이면 false.
+src\platform\build_profile.h:26:#if defined(WB_VSCODE_EXTENSION) && WB_VSCODE_EXTENSION
+src\platform\build_profile.h:36: * @return `WB_USE_PTHREADS`가 true로 정의된 build이면 true.
+src\platform\build_profile.h:42:#if defined(WB_USE_PTHREADS) && WB_USE_PTHREADS
+src\ui\menu\menu_visibility_policy.h:7: * @details Phase 0 리팩터링에서 App menu 코드에 있던 `WB_VSCODE_EXTENSION` 직접 분기를
+
+## CMake export option touchpoints
+rg -n "EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|EXPORT_NAME|createViewer|callMain|_onBrowserResize" CMakeLists.txt
+251:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+252:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+258:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+259:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+261:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+264:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+265:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+268:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+269:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+
+## Runtime wiring diff summary
+rg -n "RegisterVscodeResizeWindow|emscripten_set_main_loop|onBrowserResize|EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|EXPORT_NAME|EMSCRIPTEN_BINDINGS|emscripten::function" src/main.cpp src/platform/vscode_webview_bridge.cpp src/bind_function.cpp CMakeLists.txt
+CMakeLists.txt:258:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:259:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:261:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:265:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:268:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:269:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+src/bind_function.cpp:9:EMSCRIPTEN_BINDINGS(Constant) {
+src/bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+src/bind_function.cpp:11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+src/bind_function.cpp:12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+src/bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src/bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src/bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src/bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src/bind_function.cpp:20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+src/bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src/bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src/bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src/bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src/bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+src/platform/vscode_webview_bridge.cpp:5: * @details `main.cpp`는 GLFW window 생성 직후 RegisterVscodeResizeWindow()만 호출하고,
+src/platform/vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src/platform/vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src/platform/vscode_webview_bridge.cpp:30: * `onBrowserResize`로 유지한다. 기존 callback의 GLFW window resize, ImGui display state,
+src/platform/vscode_webview_bridge.cpp:34:void onBrowserResize(int w, int h) {
+src/platform/vscode_webview_bridge.cpp:36:        console.log("onBrowserResize called:", $0, $1);
+src/platform/vscode_webview_bridge.cpp:56:void RegisterVscodeResizeWindow(GLFWwindow* window) {
+src/main.cpp:35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+src/main.cpp:37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+src/main.cpp:117:    platform::RegisterVscodeResizeWindow(window);
+
+## git diff --check
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/platform/vscode_webview_bridge.cpp', LF will be replaced by CRLF the next time Git touches it
+(exit code 0)

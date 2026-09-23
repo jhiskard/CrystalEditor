@@ -1,0 +1,5 @@
+﻿singleton_scan_exit=C:\Users\user\Downloads\CrystalViewer-master\docs\refactoring\phase12\logs\after_p12_l_final\singleton_scan.log:174:LASTEXITCODE=0
+ui_infrastructure_residual_scan_exit=C:\Users\user\Downloads\CrystalViewer-master\docs\refactoring\phase12\logs\after_p12_l_final\ui_infrastructure_residual_scan.log:28:LASTEXITCODE=0
+cmake_old_root_exact_exit=C:\Users\user\Downloads\CrystalViewer-master\docs\refactoring\phase12\logs\after_p12_l_final\cmake_old_root_scan_exact.log:2:LASTEXITCODE=1
+cmake_non_target_exact_exit=C:\Users\user\Downloads\CrystalViewer-master\docs\refactoring\phase12\logs\after_p12_l_final\cmake_non_target_path_scan_exact.log:2:LASTEXITCODE=1
+git_diff_check_exit=0

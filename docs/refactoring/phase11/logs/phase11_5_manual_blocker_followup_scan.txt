@@ -1,0 +1,82 @@
+# Phase 11-5 Manual Blocker Follow-up Scan
+
+Date: 2026-08-28
+Status: BLOCKED
+
+Basis:
+- docs/refactoring/phase11_detailed_work_plan.md
+- docs/refactoring/feature_based_solid_refactoring_plan_integrated.md
+- docs/refactoring/transitional_residuals_tracking.md
+- User manual Browser/Web test report
+
+Dependency guardrails:
+- UI -> Application -> Domain/port, Infrastructure -> Application/Domain contract.
+- Domain/Application must not gain direct VTK, ImGui, Emscripten, Browser, VSCode, or legacy singleton concrete dependency.
+- Emscripten/Browser/VSCode details remain in platform or feature infrastructure.
+- AtomsTemplate/FileLoader singleton access remains compatibility/infrastructure boundary only.
+
+Manual blocker: P11-BLOCKER-FILE-XSF-01
+- Symptom:
+  - General XSF import in Web manual test fails.
+  - Progress popup does not advance/close.
+  - Console includes:
+    - worker sent an error
+    - VTK-Workbench.js?v=phase11-1: Uncaught 37209904
+    - ___pthread_create_js
+    - handleStructureFile
+    - FileReader
+- Current source evidence:
+  - app/workbench/page.tsx:38-40 keeps stable WASM asset query with default "phase11-1".
+  - src/file/infrastructure/host_import_bridge.cpp:33-54 shows progress popup and calls VtkModule.handleStructureFile(file.name).
+  - src/file_loader.cpp:780-796 starts pthread route thread for structure import.
+  - src/file_loader.cpp:840-872 starts XSF parser thread and calls StructureParserWorker::ParseXsf without a local try/catch around the thread body.
+  - src/file_loader.cpp:1098-1168 cleans up MemFS/progress only after ApplyXSFParseResult receives a task.
+  - src/file_loader.cpp:1779-1795 handles route-level errors on the main runtime thread.
+  - src/file/infrastructure/structure_parser_worker.cpp:24-29 creates a FileIOManager and dispatches the concrete XSF parser.
+- Initial diagnosis:
+  - The artifact/source contract exists, but a pthread worker failure can escape before the apply callback creates a cleanup task.
+  - When that happens, browser console receives a numeric Emscripten exception and progress popup remains visible.
+  - The "phase11-1" asset query must be separated from the root cause by confirming About "Phase 11-5" and browser crossOriginIsolated.
+- Closure direction:
+  - Keep embind public API name handleStructureFile unchanged.
+  - Keep MemFS upload and progress popup public behavior unchanged.
+  - Add a File import worker failure path that always reports an ImportError task back to ApplyStructureImportError on the main runtime thread.
+  - Put pthread/exception handling in FileLoader compatibility facade or File infrastructure worker boundary, not in UI or domain.
+  - Route parser progress updates through a main-runtime-safe progress reporter instead of calling App::Instance().SetProgress directly from worker lambdas.
+
+Manual blocker: P11-BLOCKER-BZ-01
+- Symptom:
+  - In Web manual test, after entering BZ mode and returning to Crystal Mode, Unit Cell is not visualized.
+- Current source evidence:
+  - src/utilities/application/brillouin_zone_controller.cpp:39-41 snapshots Unit Cell visibility and hides the cell on BZ entry.
+  - src/utilities/application/brillouin_zone_controller.cpp:70-71 restores Unit Cell visibility only when the gateway reports it is not visible.
+  - src/utilities/infrastructure/atoms_template_utilities_adapter.cpp:95-110 reads visibility from atoms domain state but hides/shows only the VTK renderer actor.
+  - src/atoms/atoms_template.cpp:699-708 has the existing setCellVisible path that syncs Unit Cell renderer, domain state, and render invalidation.
+  - src/atoms/infrastructure/vtk_renderer.cpp:812-829 applies global Unit Cell actor visibility.
+- Initial diagnosis:
+  - BZ entry can hide Unit Cell actors without updating the domain cellVisible flag.
+  - BZ exit then observes the domain flag as already visible and skips renderer restore.
+- Closure direction:
+  - Keep BrillouinZoneController in Utilities application as the scene-mode policy owner.
+  - Keep AtomsTemplate/VTK concrete calls in AtomsTemplateUtilitiesAdapter.
+  - Make the adapter restore path synchronize Unit Cell domain state, renderer actor state, and render request through an existing compatibility method or a narrow adapter helper.
+  - Do not move Data/Measurement suppression state back into AtomsTemplate and do not add VTK dependencies to Utilities application/domain.
+
+Required retest after closure:
+- Web:
+  - Confirm About "Phase 11-5" before retest and check crossOriginIsolated === true.
+  - General XSF import succeeds and Model Tree/Viewer update.
+  - Invalid XSF import shows an error popup and closes progress popup.
+  - BZ mode -> Crystal Mode restores visible Unit Cell.
+  - User-hidden Unit Cell remains hidden after BZ mode -> Crystal Mode.
+- VSCode:
+  - Non-pthread structure import still works through Open in Crystal Viewer.
+  - File menu remains hidden.
+  - Export XSF/CIF/MOL still uses VSCode save bridge first.
+- Automated:
+  - web WASM build.
+  - vscode WASM build.
+  - artifact contract scan.
+  - About artifact string scan.
+  - Docker /workbench smoke.
+  - VSCode media copy/package/install.

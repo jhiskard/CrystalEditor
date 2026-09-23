@@ -1,0 +1,11 @@
+﻿src/ui/data\charge_density_window.h:6: * ChargeDensityRenderer 및 MagnetizationArrowRenderer에 연결하는 ImGui 패널이다.
+src/ui/data\charge_density_window.h:693:    void updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:5: * @details 구현은 ImGui 입력을 UI 상태에 반영한 뒤 ChargeDensityRenderer,
+src/ui/data\charge_density_window.cpp:1681:    updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:1842:        updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:1968:        updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:1996:        updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:2023:        updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:2079:        updateMagnetizationArrowRenderer();
+src/ui/data\charge_density_window.cpp:2818:void ChargeDensityWindow::updateMagnetizationArrowRenderer() {
+src/ui/data\charge_density_window.cpp:3050:        updateMagnetizationArrowRenderer();

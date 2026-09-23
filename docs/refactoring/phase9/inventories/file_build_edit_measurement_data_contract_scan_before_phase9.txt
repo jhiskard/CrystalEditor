@@ -1,0 +1,257 @@
+﻿CMakeLists.txt:387:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:388:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:397:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:400:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:401:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:404:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:405:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+types\vtk.d.ts:18:  const createViewer: (config: VtkModuleConfig) => Promise<VtkModuleInstance>;
+src\app.cpp:400:        edit::application::EditActions::OpenAtoms(
+src\app.cpp:405:        edit::application::EditActions::OpenBonds(
+src\app.cpp:410:        edit::application::EditActions::OpenCell(
+src\app.cpp:415:        build::application::BuildActions::OpenAddAtoms(
+src\app.cpp:420:        build::application::BuildActions::OpenBravaisLatticeTemplates(
+src\app.cpp:426:        return measurement::application::MeasurementActions::IsModeActive(
+src\app.cpp:430:        measurement::application::MeasurementActions::EnterMode(
+src\app.cpp:435:        data::application::DataActions::OpenDataMenu(
+src\app.cpp:544:        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src\app.cpp:547:        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src\app.cpp:554:        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src\app.cpp:557:        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src\app.cpp:560:        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
+src\app.cpp:563:        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:566:        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:569:        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+app\workbench\page.tsx:19:  handleStructureFile?: (name: string) => void;
+app\workbench\page.tsx:20:  writeChunk?: (name: string, offset: number, ptr: number, length: number) => void;
+app\workbench\page.tsx:21:  closeFile?: (name: string) => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:102:      vm.writeChunk(safeName, offset, ptr, chunk.length);
+app\workbench\page.tsx:111:    vm.closeFile?.(safeName);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:172:    if (typeof vm.handleStructureFile === "function") {
+app\workbench\page.tsx:173:      vm.handleStructureFile(safeName);
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+src\atoms\atoms_template.h:584:    /// Phase 8 이후 상위 UI는 data::application::DataActions를 통해 이 legacy wrapper에 접근한다.
+src\file_loader.cpp:600:    // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
+src\file_loader.cpp:615:    Instance().handleXSFGridFile(fileName);
+src\file_loader.cpp:622:        Instance().handleStructureFile(fileName);
+src\file_loader.cpp:646:void FileLoader::handleXSFGridFile(const std::string& fileName) {
+src\file_loader.cpp:650:void FileLoader::handleStructureFile(const std::string& fileName) {
+src\file_loader.cpp:2009:            handleStructureFile(deferredFileName);
+src\file_loader.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file_loader.h:195:    void handleXSFGridFile(const std::string& fileName);
+src\file_loader.h:204:    void handleStructureFile(const std::string& fileName);
+src\build\application\build_actions.h:17: * @details Phase 6 책임 분리: App은 BuildActions만 알고 AtomsTemplate section enum과 render wrapper를
+src\build\application\build_actions.h:20:class BuildActions {
+src\build\application\build_actions.cpp:14:void BuildActions::OpenAddAtoms(
+src\build\application\build_actions.cpp:26:void BuildActions::OpenBravaisLatticeTemplates(
+src\build\application\build_actions.cpp:38:void BuildActions::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:43:void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:20: * `VtkModule.handleStructureFile(file.name)`이 호출된다.
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:48: * @brief XSF DATAGRID_3D 전용 file dialog를 열고 `handleXSFGridFile(file.name)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:53: * @brief CHGCAR 전용 file dialog를 열고 `loadChgcarFile(file.name)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:50:                    VtkModule.handleStructureFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:153:                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
+src\file\infrastructure\host_import_bridge.cpp:243:                    VtkModule.handleXSFGridFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:285:                    VtkModule.loadChgcarFile(file.name);
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:81:    // extension.js에서 window.vscodeApi로 노출한 객체를 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+src\file\infrastructure\host_export_bridge.cpp:86:            window.vscodeApi.postMessage({
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:123:EM_JS(void, post_xsf_to_api,
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\file\infrastructure\host_export_bridge.cpp:200:    download_text_file(fileName.c_str(),
+src\file\infrastructure\host_export_bridge.cpp:213:    post_xsf_to_api(fileName.c_str(),
+src\data\application\data_actions.h:26:class DataActions {
+src\data\application\data_gateway_factory.h:3: * @brief DataActions가 사용할 기본 gateway provider 계약을 선언한다.
+src\model_tree.cpp:42:using DataActions = data::application::DataActions;
+src\model_tree.cpp:215:                measurement::application::MeasurementActions::RemoveMeasurementsByStructure(
+src\model_tree.cpp:238:    if (structures.empty() && !DataActions::HasChargeDensity()) {
+src\model_tree.cpp:257:        DataActions::SetStructureContext(structureId);
+src\model_tree.cpp:262:        DataActions::RequestDataMenuForStructure(structureId, request);
+src\model_tree.cpp:268:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::Plane);
+src\model_tree.cpp:274:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::MagnetizationArrow);
+src\model_tree.cpp:280:        DataActions::ActivateIsosurfaceGridFromTree(structureId, gridName);
+src\model_tree.cpp:286:        DataActions::ActivateSliceGridFromTree(structureId, gridName);
+src\model_tree.cpp:343:                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
+src\model_tree.cpp:356:                    DataActions::HideGridDataForStructure(entry.id);
+src\model_tree.cpp:357:                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
+src\model_tree.cpp:1050:                    measurement::application::MeasurementActions::GetMeasurementsForStructure(entry.id);
+src\model_tree.cpp:1083:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, false);
+src\model_tree.cpp:1090:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
+src\model_tree.cpp:1097:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
+src\model_tree.cpp:1158:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
+src\model_tree.cpp:1165:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1172:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1210:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
+src\model_tree.cpp:1215:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1228:                                    measurement::application::MeasurementActions::RemoveMeasurement(measurement->id);
+src\model_tree.cpp:1238:                    DataActions::HasChargeDensityForStructure(entry.id);
+src\model_tree.cpp:1240:                    ? DataActions::GetSimpleGridEntries()
+src\model_tree.cpp:1243:                    ? DataActions::GetSliceGridEntries()
+src\model_tree.cpp:1247:                    DataActions::HasMagnetizationArrowData();
+src\model_tree.cpp:1249:                    ? DataActions::GetMagnetizationArrowEntries()
+src\model_tree.cpp:1252:                    ? DataActions::GetMagnetizationArrowElementGroups()
+src\model_tree.cpp:1290:                            anySimpleGridVisible = DataActions::IsChargeDensityVisible();
+src\model_tree.cpp:1306:                        const bool surfaceVisible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1311:                        const bool volumeVisible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1321:                            anyPlaneVisible = DataActions::IsSliceVisible();
+src\model_tree.cpp:1384:                                    DataActions::SetAllSimpleGridVisible(false);
+src\model_tree.cpp:1386:                                    DataActions::SetChargeDensityVisible(false);
+src\model_tree.cpp:1389:                                    DataActions::SetAllSliceGridVisible(false);
+src\model_tree.cpp:1391:                                        DataActions::SetMagnetizationArrowGroupVisible(false);
+src\model_tree.cpp:1396:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, false);
+src\model_tree.cpp:1397:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, false);
+src\model_tree.cpp:1407:                                    DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1409:                                    DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1412:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1414:                                        DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1419:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+src\model_tree.cpp:1420:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
+src\model_tree.cpp:1430:                                    DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1432:                                    DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1435:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1437:                                        DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1442:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+src\model_tree.cpp:1443:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
+src\model_tree.cpp:1481:                                        DataActions::SetAllSimpleGridVisible(false);
+src\model_tree.cpp:1483:                                        DataActions::SetChargeDensityVisible(false);
+src\model_tree.cpp:1492:                                        DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1494:                                        DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1503:                                        DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1505:                                        DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1545:                                            DataActions::SetSimpleGridVisible(simpleEntry.name, false);
+src\model_tree.cpp:1552:                                            DataActions::SetSimpleGridVisible(simpleEntry.name, true);
+src\model_tree.cpp:1596:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1604:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1612:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1648:                                        DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1654:                                    const bool visible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1660:                                            DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1669:                                            DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1717:                                    DataActions::SetAllSliceGridVisible(false);
+src\model_tree.cpp:1724:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1731:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1772:                                            DataActions::SetSliceGridVisible(sliceEntry.name, false);
+src\model_tree.cpp:1780:                                            DataActions::SetSliceGridVisible(sliceEntry.name, true);
+src\model_tree.cpp:1829:                                    DataActions::SetMagnetizationArrowGroupVisible(false);
+src\model_tree.cpp:1838:                                    DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1847:                                    DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1918:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1929:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1940:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1981:                                                DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:1996:                                                    DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2007:                                                    DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2048:                                                        DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2061:                                                            DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2072:                                                            DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2108:            DataActions::SyncViewTypeState();
+src\model_tree.cpp:2319:                    DataActions::HideGridDataForStructure(node->GetId());
+src\data\application\data_actions.cpp:68:void DataActions::OpenDataMenu(
+src\data\application\data_actions.cpp:81:void DataActions::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:86:void DataActions::RenderSliceViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:91:void DataActions::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:96:void DataActions::SetStructureContext(int32_t structureId) {
+src\data\application\data_actions.cpp:101:bool DataActions::HasChargeDensity() {
+src\data\application\data_actions.cpp:106:bool DataActions::HasChargeDensityForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:111:bool DataActions::IsSimpleViewActive() {
+src\data\application\data_actions.cpp:116:int32_t DataActions::GetChargeDensityStructureId() {
+src\data\application\data_actions.cpp:121:bool DataActions::IsChargeDensityVisible() {
+src\data\application\data_actions.cpp:126:void DataActions::SetChargeDensityVisible(bool visible) {
+src\data\application\data_actions.cpp:131:void DataActions::SyncViewTypeState() {
+src\data\application\data_actions.cpp:136:void DataActions::RequestDataMenuForStructure(
+src\data\application\data_actions.cpp:144:bool DataActions::IsAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+src\data\application\data_actions.cpp:149:void DataActions::SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:154:void DataActions::SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:159:void DataActions::HideGridDataForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:164:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSimpleGridEntries() {
+src\data\application\data_actions.cpp:169:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSliceGridEntries() {
+src\data\application\data_actions.cpp:174:bool DataActions::SetSimpleGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:179:bool DataActions::SetSliceGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:184:void DataActions::SetAllSimpleGridVisible(bool visible) {
+src\data\application\data_actions.cpp:189:void DataActions::SetAllSliceGridVisible(bool visible) {
+src\data\application\data_actions.cpp:194:bool DataActions::IsSliceVisible() {
+src\data\application\data_actions.cpp:199:bool DataActions::ActivateIsosurfaceGridFromTree(
+src\data\application\data_actions.cpp:208:bool DataActions::ActivateSliceGridFromTree(
+src\data\application\data_actions.cpp:217:bool DataActions::HasMagnetizationArrowData() {
+src\data\application\data_actions.cpp:222:void DataActions::SetMagnetizationArrowGroupVisible(bool visible) {
+src\data\application\data_actions.cpp:227:bool DataActions::SetMagnetizationArrowEntriesVisible(
+src\data\application\data_actions.cpp:234:bool DataActions::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+src\data\application\data_actions.cpp:240:DataActions::GetMagnetizationArrowEntries() {
+src\data\application\data_actions.cpp:246:DataActions::GetMagnetizationArrowElementGroups() {
+src\data\application\data_actions.cpp:251:data::domain::SimpleChargeDensityToolbarState DataActions::GetSimpleToolbarState() {
+src\data\application\data_actions.cpp:256:bool DataActions::ShouldShowSimpleToolbarControls() {
+src\data\application\data_actions.cpp:260:void DataActions::UpdateSimpleAnimation() {
+src\data\application\data_actions.cpp:265:void DataActions::StartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:270:void DataActions::StopSimpleAnimation() {
+src\data\application\data_actions.cpp:275:void DataActions::RestartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:282:void DataActions::SetSimpleLevelPercent(float percent, bool stopAnimation) {
+src\data\application\data_atoms_gateway.h:6: * 직접 include하지 않고 DataActions facade를 호출한다. 이 port는 기존 동작 계약을 보존하기 위해
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\file\application\structure_export_coordinator.h:35:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\platform\host_capabilities.h:29:    bool canUseVscodePostMessage = false; ///< `window.vscodeApi.postMessage` bridge 사용 가능 여부.
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\toolbar.h:9: * VtkViewer, AtomsTemplate, DataActions에 위임한다.
+src\toolbar.h:53:     * @post 버튼 클릭에 따라 MeshManager, VtkViewer, AtomsTemplate, DataActions 상태가
+src\toolbar.h:140:     * @pre DataActions 기준으로 simple charge density toolbar 상태가 available이어야 호출된다.
+src\toolbar.cpp:6: * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, DataActions 호출로 이어진다.
+src\toolbar.cpp:108:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\toolbar.cpp:136:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\toolbar.cpp:137:        data::application::DataActions::UpdateSimpleAnimation();
+src\toolbar.cpp:200:    // Phase 8 책임 분리: 실제 simple charge density control은 ui/data 패널과 DataActions가 담당한다.
+src\vtk_viewer.cpp:1291:        measurement::application::MeasurementActions::IsAnyModeActive();
+src\vtk_viewer.cpp:1293:        measurementModeActive && measurement::application::MeasurementActions::IsDragSelectionEnabled();
+src\vtk_viewer.cpp:1397:                    measurement::application::MeasurementActions::HandleDragSelectionInScreenRect(
+src\vtk_viewer.cpp:1423:                        measurement::application::MeasurementActions::HandleClickByPicker(
+src\vtk_viewer.cpp:1427:                        measurement::application::MeasurementActions::HandleEmptyClick();
+src\vtk_viewer.cpp:1475:                measurement::application::MeasurementActions::HandleClickByPicker(
+src\vtk_viewer.cpp:1479:                measurement::application::MeasurementActions::HandleEmptyClick();
+src\vtk_viewer.cpp:1826:    measurement::application::MeasurementActions::RenderModeOverlay();
+src\measurement\application\measurement_actions.h:24:class MeasurementActions {
+src\measurement\application\measurement_actions.cpp:19:bool MeasurementActions::IsModeActive(domain::MeasurementMode mode) {
+src\measurement\application\measurement_actions.cpp:24:bool MeasurementActions::IsAnyModeActive() {
+src\measurement\application\measurement_actions.cpp:29:bool MeasurementActions::IsDragSelectionEnabled() {
+src\measurement\application\measurement_actions.cpp:34:void MeasurementActions::EnterMode(domain::MeasurementMode mode) {
+src\measurement\application\measurement_actions.cpp:39:void MeasurementActions::HandleClickByPicker(vtkActor* actor, double pickPos[3]) {
+src\measurement\application\measurement_actions.cpp:44:void MeasurementActions::HandleEmptyClick() {
+src\measurement\application\measurement_actions.cpp:49:void MeasurementActions::HandleDragSelectionInScreenRect(
+src\measurement\application\measurement_actions.cpp:67:void MeasurementActions::RenderModeOverlay() {
+src\measurement\application\measurement_actions.cpp:72:std::vector<domain::MeasurementListItem> MeasurementActions::GetMeasurementsForStructure(int32_t structureId) {
+src\measurement\application\measurement_actions.cpp:77:void MeasurementActions::SetMeasurementVisible(uint32_t measurementId, bool visible) {
+src\measurement\application\measurement_actions.cpp:82:void MeasurementActions::RemoveMeasurement(uint32_t measurementId) {
+src\measurement\application\measurement_actions.cpp:87:void MeasurementActions::RemoveMeasurementsByStructure(int32_t structureId) {
+src\edit\application\edit_actions.cpp:19:void EditActions::OpenAtoms(
+src\edit\application\edit_actions.cpp:31:void EditActions::OpenBonds(
+src\edit\application\edit_actions.cpp:43:void EditActions::OpenCell(
+src\edit\application\edit_actions.cpp:55:void EditActions::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:60:void EditActions::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:65:void EditActions::RenderCellInformationWindow(bool* openWindow) {
+src\edit\application\edit_actions.h:17:class EditActions {
+src\ui\data\charge_density_toolbar_panel.cpp:16:    auto state = ::data::application::DataActions::GetSimpleToolbarState();
+src\ui\data\charge_density_toolbar_panel.cpp:33:            ::data::application::DataActions::StopSimpleAnimation();
+src\ui\data\charge_density_toolbar_panel.cpp:35:            ::data::application::DataActions::StartSimpleAnimation(10.0f);
+src\ui\data\charge_density_toolbar_panel.cpp:49:        ::data::application::DataActions::RestartSimpleAnimation(10.0f);
+src\ui\data\charge_density_toolbar_panel.cpp:74:        ::data::application::DataActions::StopSimpleAnimation();
+src\ui\data\charge_density_toolbar_panel.cpp:75:        ::data::application::DataActions::SetSimpleLevelPercent(level / 100.0f, true);
+src\ui\menu\main_menu_bar.cpp:102:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.

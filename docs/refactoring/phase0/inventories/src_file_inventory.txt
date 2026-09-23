@@ -1,0 +1,266 @@
+﻿# Source File Inventory
+Generated: 2026-08-07
+
+## rg --files src
+
+src\app.cpp
+src\app.h
+src\atoms_template_bravais_lattice.cpp
+src\atoms_template_periodic_table.cpp
+src\atoms\atoms_template.cpp
+src\atoms\atoms_template.h
+src\atoms\domain\atom_manager.cpp
+src\atoms\domain\atom_manager.h
+src\atoms\domain\bond_manager.cpp
+src\atoms\domain\bond_manager.h
+src\atoms\domain\bz_plot.cpp
+src\atoms\domain\bz_plot.h
+src\atoms\domain\cell_manager.cpp
+src\atoms\domain\cell_manager.h
+src\atoms\domain\charge_density.cpp
+src\atoms\domain\charge_density.h
+src\atoms\domain\color.h
+src\atoms\domain\crystal_structure.cpp
+src\atoms\domain\crystal_structure.h
+src\atoms\domain\crystal_system.cpp
+src\atoms\domain\crystal_system.h
+src\atoms\domain\element_database.cpp
+src\atoms\domain\element_database.h
+src\atoms\domain\special_points.h
+src\atoms\domain\surrounding_atom_manager.cpp
+src\atoms\domain\surrounding_atom_manager.h
+src\atoms\infrastructure\batch_update_system.cpp
+src\atoms\infrastructure\batch_update_system.h
+src\atoms\infrastructure\bond_renderer.cpp
+src\atoms\infrastructure\bond_renderer.h
+src\atoms\infrastructure\bz_plot_layer.cpp
+src\atoms\infrastructure\bz_plot_layer.h
+src\atoms\infrastructure\charge_density_renderer.cpp
+src\atoms\infrastructure\charge_density_renderer.h
+src\atoms\infrastructure\chgcar_parser.cpp
+src\atoms\infrastructure\chgcar_parser.h
+src\atoms\infrastructure\fdf_structure_parser.cpp
+src\atoms\infrastructure\fdf_structure_parser.h
+src\atoms\infrastructure\file_io_manager.cpp
+src\atoms\infrastructure\file_io_manager.h
+src\atoms\infrastructure\grid_coordinate_convention.h
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp
+src\atoms\infrastructure\magnetization_arrow_renderer.h
+src\atoms\infrastructure\poscar_parser.cpp
+src\atoms\infrastructure\poscar_parser.h
+src\atoms\infrastructure\rho_file_parser.h
+src\atoms\infrastructure\slice_renderer.h
+src\atoms\infrastructure\vasp_structure_parser.cpp
+src\atoms\infrastructure\vasp_structure_parser.h
+src\atoms\infrastructure\vtk_renderer.cpp
+src\atoms\infrastructure\vtk_renderer.h
+src\atoms\ui\atom_editor_ui.cpp
+src\atoms\ui\atom_editor_ui.h
+src\atoms\ui\atoms_template_main_window_ui.cpp
+src\atoms\ui\atoms_template_main_window_ui.h
+src\atoms\ui\bond_ui.cpp
+src\atoms\ui\bond_ui.h
+src\atoms\ui\bravais_lattice_ui.cpp
+src\atoms\ui\bravais_lattice_ui.h
+src\atoms\ui\bz_plot_ui.cpp
+src\atoms\ui\bz_plot_ui.h
+src\atoms\ui\cell_info_ui.cpp
+src\atoms\ui\cell_info_ui.h
+src\atoms\ui\charge_density_ui.cpp
+src\atoms\ui\charge_density_ui.h
+src\atoms\ui\periodic_table_ui.cpp
+src\atoms\ui\periodic_table_ui.h
+src\atoms\ui\ui_color_utils.h
+src\batchOnly.md
+src\bind_function.cpp
+src\common\colormap.cpp
+src\common\colormap.h
+src\common\string_utils.cpp
+src\common\string_utils.h
+src\config\log_config.h
+src\custom_ui.cpp
+src\custom_ui.h
+src\enum\app_enums.h
+src\enum\font_icon_enums.h
+src\enum\mesh_group_enum.h
+src\enum\toolbar_enums.h
+src\enum\tree_enums.h
+src\enum\viewer_enums.h
+src\file_loader.cpp
+src\file_loader.h
+src\font_manager.cpp
+src\font_manager.h
+src\icon\CodIcons.h
+src\icon\FontAudio.h
+src\icon\FontAwesome4.h
+src\icon\FontAwesome5.h
+src\icon\FontAwesome5Brands.h
+src\icon\FontAwesome6.h
+src\icon\FontAwesome6Brands.h
+src\icon\ForkAwesome.h
+src\icon\Kenney.h
+src\icon\Lucide.h
+src\icon\MaterialDesign.h
+src\icon\MaterialDesignIcons.h
+src\icon\MaterialSymbols.h
+src\image.cpp
+src\image.h
+src\imgui.ini
+src\lcrs_tree.cpp
+src\lcrs_tree.h
+src\macro\ptr_macro.h
+src\macro\singleton_macro.h
+src\main.cpp
+src\mesh.cpp
+src\mesh.h
+src\mesh_detail.cpp
+src\mesh_detail.h
+src\mesh_group.cpp
+src\mesh_group.h
+src\mesh_group_detail.cpp
+src\mesh_group_detail.h
+src\mesh_manager.cpp
+src\mesh_manager.h
+src\model_tree.cpp
+src\model_tree.h
+src\mouse_interactor_style.cpp
+src\mouse_interactor_style.h
+src\test_window.cpp
+src\test_window.h
+src\texture.cpp
+src\texture.h
+src\toolbar.cpp
+src\toolbar.h
+src\unv_reader.cpp
+src\unv_reader.h
+src\vtk_viewer.cpp
+src\vtk_viewer.h
+
+## Largest source files
+
+
+FullName                                                                                                Length
+--------                                                                                                ------
+C:\Users\user\Downloads\CrystalViewer-master\src\font_manager.cpp                                      3005906
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\MaterialDesignIcons.h                             471262
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\atoms_template.cpp                               272567
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\MaterialSymbols.h                                 210012
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\charge_density_ui.cpp                         172253
+C:\Users\user\Downloads\CrystalViewer-master\src\model_tree.cpp                                         139308
+C:\Users\user\Downloads\CrystalViewer-master\src\file_loader.cpp                                        123046
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\MaterialDesign.h                                  120456
+C:\Users\user\Downloads\CrystalViewer-master\src\vtk_viewer.cpp                                         100003
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\Lucide.h                                           82761
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAwesome6.h                                     76124
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\atoms_template.h                                  70250
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\vtk_renderer.cpp                   68998
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_detail.cpp                                         66569
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\file_io_manager.cpp                61357
+C:\Users\user\Downloads\CrystalViewer-master\src\app.cpp                                                 53929
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAwesome5.h                                     53405
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\fdf_structure_parser.cpp           47890
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\ForkAwesome.h                                      41915
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\charge_density_renderer.cpp        41067
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\bond_manager.cpp                           37768
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\charge_density_ui.h                            37247
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh.cpp                                                37153
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\atom_editor_ui.cpp                             35813
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAwesome4.h                                     35789
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\CodIcons.h                                         31671
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\element_database.cpp                       29803
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bravais_lattice_ui.cpp                         27780
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\special_points.h                           26780
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAwesome6Brands.h                               26207
+C:\Users\user\Downloads\CrystalViewer-master\src\vtk_viewer.h                                            25641
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bz_plot_ui.cpp                                 25202
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAwesome5Brands.h                               24235
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms_template_periodic_table.cpp                       23620
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms_template_bravais_lattice.cpp                      23552
+C:\Users\user\Downloads\CrystalViewer-master\src\toolbar.cpp                                             23300
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh.h                                                  23196
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\atom_manager.cpp                           22891
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\surrounding_atom_manager.cpp               21372
+C:\Users\user\Downloads\CrystalViewer-master\src\app.h                                                   20972
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\chgcar_parser.cpp                  20903
+C:\Users\user\Downloads\CrystalViewer-master\src\file_loader.h                                           20425
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\bz_plot.cpp                                19795
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_detail.h                                           19769
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\periodic_table_ui.cpp                          18880
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_manager.cpp                                        18418
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\vtk_renderer.h                     17486
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\vasp_structure_parser.cpp          16343
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\crystal_structure.cpp                      15885
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_manager.h                                          14988
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\file_io_manager.h                  13106
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\atom_manager.h                             12941
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\Kenney.h                                           12223
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_group_detail.cpp                                   12149
+C:\Users\user\Downloads\CrystalViewer-master\src\lcrs_tree.h                                             11520
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\charge_density_renderer.h          11389
+C:\Users\user\Downloads\CrystalViewer-master\src\unv_reader.cpp                                          11311
+C:\Users\user\Downloads\CrystalViewer-master\src\batchOnly.md                                            11238
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\bz_plot.h                                  10862
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\charge_density.h                           10717
+C:\Users\user\Downloads\CrystalViewer-master\src\main.cpp                                                10552
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\element_database.h                         10457
+C:\Users\user\Downloads\CrystalViewer-master\src\common\colormap.cpp                                     10061
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\charge_density.cpp                          9936
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\bond_manager.h                              9748
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bravais_lattice_ui.h                            9155
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bond_ui.cpp                                     8813
+C:\Users\user\Downloads\CrystalViewer-master\src\icon\FontAudio.h                                         8536
+C:\Users\user\Downloads\CrystalViewer-master\src\lcrs_tree.cpp                                            7848
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\magnetization_arrow_renderer.cpp    7739
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\bz_plot_layer.h                     7463
+C:\Users\user\Downloads\CrystalViewer-master\src\common\colormap.h                                        7068
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\chgcar_parser.h                     7043
+C:\Users\user\Downloads\CrystalViewer-master\src\model_tree.h                                             7032
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\periodic_table_ui.h                             6628
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\cell_manager.h                              6550
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\magnetization_arrow_renderer.h      6505
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\batch_update_system.h               6436
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\cell_manager.cpp                            6383
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\batch_update_system.cpp             6274
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\crystal_structure.h                         6199
+C:\Users\user\Downloads\CrystalViewer-master\src\toolbar.h                                                6104
+C:\Users\user\Downloads\CrystalViewer-master\src\font_manager.h                                           5949
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\crystal_system.cpp                          5854
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\cell_info_ui.cpp                                5222
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\bz_plot_layer.cpp                   5171
+C:\Users\user\Downloads\CrystalViewer-master\src\mouse_interactor_style.cpp                               4996
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bz_plot_ui.h                                    4237
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\atom_editor_ui.h                                4031
+C:\Users\user\Downloads\CrystalViewer-master\src\test_window.cpp                                          3915
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\surrounding_atom_manager.h                  3789
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\bond_renderer.h                     3630
+C:\Users\user\Downloads\CrystalViewer-master\src\unv_reader.h                                             3544
+C:\Users\user\Downloads\CrystalViewer-master\src\image.h                                                  3400
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\crystal_system.h                            3230
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\bond_ui.h                                       3206
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_group.cpp                                           3195
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\vasp_structure_parser.h             3174
+C:\Users\user\Downloads\CrystalViewer-master\src\texture.h                                                3126
+C:\Users\user\Downloads\CrystalViewer-master\src\common\string_utils.h                                    3034
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\fdf_structure_parser.h              2914
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\cell_info_ui.h                                  2511
+C:\Users\user\Downloads\CrystalViewer-master\src\texture.cpp                                              2454
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\atoms_template_main_window_ui.cpp               2300
+C:\Users\user\Downloads\CrystalViewer-master\src\common\string_utils.cpp                                  2287
+C:\Users\user\Downloads\CrystalViewer-master\src\mouse_interactor_style.h                                 2230
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\domain\color.h                                     1946
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\grid_coordinate_convention.h        1737
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\poscar_parser.h                     1676
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_group.h                                             1638
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\atoms_template_main_window_ui.h                 1624
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\bond_renderer.cpp                   1602
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\poscar_parser.cpp                   1345
+C:\Users\user\Downloads\CrystalViewer-master\src\image.cpp                                                1241
+C:\Users\user\Downloads\CrystalViewer-master\src\bind_function.cpp                                        1207
+C:\Users\user\Downloads\CrystalViewer-master\src\mesh_group_detail.h                                      1137
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\ui\ui_color_utils.h                                1028
+C:\Users\user\Downloads\CrystalViewer-master\src\macro\ptr_macro.h                                        1019
+C:\Users\user\Downloads\CrystalViewer-master\src\atoms\infrastructure\slice_renderer.h                     959
+C:\Users\user\Downloads\CrystalViewer-master\src\config\log_config.h                                       931
+
+
+

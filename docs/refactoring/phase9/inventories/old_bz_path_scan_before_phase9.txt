@@ -1,0 +1,12 @@
+﻿CMakeLists.txt:277:  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
+CMakeLists.txt:278:  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
+CMakeLists.txt:289:  webassembly/src/atoms/domain/bz_plot.cpp 
+CMakeLists.txt:290:  webassembly/src/atoms/domain/bz_plot.h 
+CMakeLists.txt:291:  webassembly/src/atoms/domain/special_points.h 
+CMakeLists.txt:307:  webassembly/src/atoms/ui/bz_plot_ui.cpp 
+CMakeLists.txt:308:  webassembly/src/atoms/ui/bz_plot_ui.h 
+CMakeLists.txt:321:  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
+CMakeLists.txt:322:  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
+src\atoms\infrastructure\bz_plot_layer.h:1:// atoms/infrastructure/bz_plot_layer.h
+src\atoms\infrastructure\bz_plot_layer.h:3: * @file atoms/infrastructure/bz_plot_layer.h
+src\atoms\infrastructure\bz_plot_layer.cpp:2: * @file atoms/infrastructure/bz_plot_layer.cpp

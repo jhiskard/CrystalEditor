@@ -1,0 +1,31 @@
+﻿Existing targets:
+src/build/application
+src/build/domain
+src/edit/application
+src/edit/domain
+src/windows/application
+src/windows/domain
+src/data/application
+src/data/domain
+src/measurement/application
+src/measurement/domain
+src/viewer/application
+src/atoms/domain
+src/file/application
+src/file/domain
+src/mesh/application
+src/mesh/domain
+src/settings/application
+src/utilities/application
+Missing targets:
+src/viewer/domain
+src/settings/domain
+src/mesh/application\mesh_manager.cpp:18:#include <vtkDataSet.h>
+src/mesh/application\mesh_manager.cpp:19:#include <vtkActor.h>
+src/mesh/application\mesh_manager.cpp:20:#include <vtkActor2D.h>
+src/mesh/application\mesh_manager.cpp:21:#include <vtkScalarBarActor.h>
+src/mesh/application\mesh_manager.cpp:134:Mesh* MeshManager::InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edgeDataSet,
+src/mesh/application\mesh_manager.cpp:135:    vtkSmartPointer<vtkDataSet> faceDataSet, vtkSmartPointer<vtkDataSet> volumeDataSet,
+src/mesh/application\mesh_manager.h:94:    Mesh* InsertMesh(const char* name, vtkSmartPointer<vtkDataSet> edgeDataSet = nullptr,
+src/mesh/application\mesh_manager.h:95:        vtkSmartPointer<vtkDataSet> faceDataSet = nullptr, vtkSmartPointer<vtkDataSet> volumeDataSet = nullptr,
+LASTEXITCODE=0

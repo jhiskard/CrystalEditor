@@ -1,0 +1,249 @@
+src\atoms\atoms_template.h:45:class vtkActor;
+src\atoms\atoms_template.h:46:class vtkActor2D;
+src\atoms\atoms_template.h:50:template<class T> class vtkSmartPointer;
+src\atoms\atoms_template.h:172:    std::string GetSymbolByActor(vtkActor* actor) const;
+src\atoms\atoms_template.h:182:    void UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:203:    void SelectAtomByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:208:    void SelectSameElementAtomsByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:292:    void HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:1112:    vtkActor* m_SelectedActor = nullptr; ///< legacy edge highlight를 복구하기 위한 actor pointer. 비소유.
+src\atoms\atoms_template.h:1123:        vtkSmartPointer<vtkActor> lineActor;
+src\atoms\atoms_template.h:1124:        vtkSmartPointer<vtkActor2D> textActor;
+src\atoms\atoms_template.h:1137:        vtkSmartPointer<vtkActor> lineActor12;
+src\atoms\atoms_template.h:1138:        vtkSmartPointer<vtkActor> lineActor23;
+src\atoms\atoms_template.h:1139:        vtkSmartPointer<vtkActor> arcActor;
+src\atoms\atoms_template.h:1140:        vtkSmartPointer<vtkActor2D> textActor;
+src\atoms\atoms_template.h:1154:        vtkSmartPointer<vtkActor> lineActor12;
+src\atoms\atoms_template.h:1155:        vtkSmartPointer<vtkActor> lineActor23;
+src\atoms\atoms_template.h:1156:        vtkSmartPointer<vtkActor> lineActor34;
+src\atoms\atoms_template.h:1157:        vtkSmartPointer<vtkActor> helperPlaneActor1;
+src\atoms\atoms_template.h:1158:        vtkSmartPointer<vtkActor> helperPlaneActor2;
+src\atoms\atoms_template.h:1159:        vtkSmartPointer<vtkActor> helperArcActor;
+src\atoms\atoms_template.h:1160:        vtkSmartPointer<vtkActor2D> textActor;
+src\atoms\atoms_template.h:1173:        vtkSmartPointer<vtkActor2D> centerBackgroundCircleActor;
+src\atoms\atoms_template.h:1174:        vtkSmartPointer<vtkActor2D> centerPlusTextActor;
+src\atoms\atoms_template.h:1175:        vtkSmartPointer<vtkActor2D> centerCoordinateTextActor;
+src\atoms\atoms_template.h:1176:        std::vector<vtkSmartPointer<vtkActor2D>> selectedAtomBackgroundCircleActors;
+src\atoms\atoms_template.h:1177:        std::vector<vtkSmartPointer<vtkActor2D>> selectedAtomPlusTextActors;
+src\atoms\atoms_template.h:1187:        vtkSmartPointer<vtkActor> shellActor;
+src\atoms\atoms_template.h:1188:        vtkSmartPointer<vtkActor2D> orderTextActor;
+src\atoms\atoms_template.h:1229:        vtkSmartPointer<vtkActor> shellActor;
+src\atoms\atoms_template.h:1393:        vtkActor* actor,
+src\atoms\atoms_template.cpp:123:vtkTextProperty* textPropertyFromActor2D(vtkActor2D* actor) {
+src\atoms\atoms_template.cpp:131:void applyTextScaleToActor(vtkActor2D* actor, float scale, int baseFontSize) {
+src\atoms\atoms_template.cpp:140:    vtkActor* actor,
+src\atoms\atoms_template.cpp:277:vtkSmartPointer<vtkImageData> createChgcarImageData(
+src\atoms\atoms_template.cpp:283:    vtkSmartPointer<vtkImageData> image = vtkSmartPointer<vtkImageData>::New();
+src\atoms\atoms_template.cpp:319:vtkSmartPointer<vtkStructuredGrid> createChgcarStructuredGrid(
+src\atoms\atoms_template.cpp:325:    vtkSmartPointer<vtkStructuredGrid> grid = vtkSmartPointer<vtkStructuredGrid>::New();
+src\atoms\atoms_template.cpp:329:    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+src\atoms\atoms_template.cpp:352:    vtkSmartPointer<vtkFloatArray> scalars = vtkSmartPointer<vtkFloatArray>::New();
+src\atoms\atoms_template.cpp:375:vtkSmartPointer<vtkImageData> resampleStructuredGridToImage(
+src\atoms\atoms_template.cpp:376:    vtkSmartPointer<vtkStructuredGrid> grid, const int dims[3]) {
+src\atoms\atoms_template.cpp:397:                          vtkSmartPointer<vtkDataSet>& surfaceDataSet,
+src\atoms\atoms_template.cpp:398:                          vtkSmartPointer<vtkDataSet>& volumeDataSet) {
+src\atoms\atoms_template.cpp:406:        vtkSmartPointer<vtkImageData> image = createChgcarImageData(result);
+src\atoms\atoms_template.cpp:410:        vtkSmartPointer<vtkStructuredGrid> structured = createChgcarStructuredGrid(result);
+src\atoms\atoms_template.cpp:549:vtkSmartPointer<vtkActor> createMeasurementLineActor(
+src\atoms\atoms_template.cpp:551:    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+src\atoms\atoms_template.cpp:555:    vtkSmartPointer<vtkLine> line = vtkSmartPointer<vtkLine>::New();
+src\atoms\atoms_template.cpp:559:    vtkSmartPointer<vtkCellArray> lines = vtkSmartPointer<vtkCellArray>::New();
+src\atoms\atoms_template.cpp:562:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:566:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:569:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:705:vtkSmartPointer<vtkActor> createSegmentedDistanceLineActor(
+src\atoms\atoms_template.cpp:710:    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+src\atoms\atoms_template.cpp:711:    vtkSmartPointer<vtkCellArray> lines = vtkSmartPointer<vtkCellArray>::New();
+src\atoms\atoms_template.cpp:739:        vtkSmartPointer<vtkLine> line = vtkSmartPointer<vtkLine>::New();
+src\atoms\atoms_template.cpp:745:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:749:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:752:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:764:vtkSmartPointer<vtkActor> createAngleArcActor(
+src\atoms\atoms_template.cpp:768:    vtkSmartPointer<vtkArcSource> source = vtkSmartPointer<vtkArcSource>::New();
+src\atoms\atoms_template.cpp:775:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:778:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:789:vtkSmartPointer<vtkActor2D> createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:792:    vtkSmartPointer<vtkTextActor> actor = vtkSmartPointer<vtkTextActor>::New();
+src\atoms\atoms_template.cpp:818:vtkSmartPointer<vtkActor2D> createDistanceTextActor(const std::string& text, const float lhs[3], const float rhs[3]) {
+src\atoms\atoms_template.cpp:1054:vtkSmartPointer<vtkActor> createDihedralHelperPlaneActor(
+src\atoms\atoms_template.cpp:1056:    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+src\atoms\atoms_template.cpp:1062:    vtkSmartPointer<vtkCellArray> polys = vtkSmartPointer<vtkCellArray>::New();
+src\atoms\atoms_template.cpp:1066:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:1070:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:1073:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:1089:vtkSmartPointer<vtkActor> createDihedralHelperArcActor(
+src\atoms\atoms_template.cpp:1095:    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+src\atoms\atoms_template.cpp:1101:    vtkSmartPointer<vtkPolyLine> polyLine = vtkSmartPointer<vtkPolyLine>::New();
+src\atoms\atoms_template.cpp:1107:    vtkSmartPointer<vtkCellArray> lines = vtkSmartPointer<vtkCellArray>::New();
+src\atoms\atoms_template.cpp:1110:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:1114:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:1117:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:1170:vtkSmartPointer<vtkActor2D> createPlusTextActor(
+src\atoms\atoms_template.cpp:1174:    vtkSmartPointer<vtkTextActor> actor = vtkSmartPointer<vtkTextActor>::New();
+src\atoms\atoms_template.cpp:1199:vtkSmartPointer<vtkActor2D> createCircleTextActor(
+src\atoms\atoms_template.cpp:1204:    vtkSmartPointer<vtkTextActor> actor = vtkSmartPointer<vtkTextActor>::New();
+src\atoms\atoms_template.cpp:1231:vtkSmartPointer<vtkActor> createMeasurementPickShellActor(
+src\atoms\atoms_template.cpp:1234:    vtkSmartPointer<vtkSphereSource> source = vtkSmartPointer<vtkSphereSource>::New();
+src\atoms\atoms_template.cpp:1243:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:1246:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:1265:vtkSmartPointer<vtkActor> createCreatedAtomSelectionShellActor(const atoms::domain::AtomInfo& atom) {
+src\atoms\atoms_template.cpp:1266:    vtkSmartPointer<vtkSphereSource> source = vtkSmartPointer<vtkSphereSource>::New();
+src\atoms\atoms_template.cpp:1274:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:1277:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\atoms\atoms_template.cpp:1295:vtkSmartPointer<vtkActor2D> createMeasurementOrderTextActor(
+src\atoms\atoms_template.cpp:1298:    vtkSmartPointer<vtkTextActor> actor = vtkSmartPointer<vtkTextActor>::New();
+src\atoms\atoms_template.cpp:1509:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1556:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1583:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1602:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1623:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1642:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1652:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1662:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1690:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1709:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1730:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1749:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3002:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3084:                vtkSmartPointer<vtkTransform> transform = group.transforms[instanceIndex];
+src\atoms\atoms_template.cpp:3164:        VtkViewer::Instance().ResetView();
+src\atoms\atoms_template.cpp:3199:    std::vector<vtkSmartPointer<vtkTransform>> filteredTransforms;
+src\atoms\atoms_template.cpp:3240:    std::vector<vtkSmartPointer<vtkTransform>> t1;
+src\atoms\atoms_template.cpp:3241:    std::vector<vtkSmartPointer<vtkTransform>> t2;
+src\atoms\atoms_template.cpp:3457:    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+src\atoms\atoms_template.cpp:3699:    vtkActor* actor,
+src\atoms\atoms_template.cpp:3763:std::string AtomsTemplate::GetSymbolByActor(vtkActor* actor) const {
+src\atoms\atoms_template.cpp:3778:void AtomsTemplate::UpdateHoveredAtomByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:3933:void AtomsTemplate::SelectAtomByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:3987:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3990:void AtomsTemplate::SelectSameElementAtomsByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:4044:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4060:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4066:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4107:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4116:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4128:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4135:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4314:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4343:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4350:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4377:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4386:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4390:            VtkViewer::Instance().RemoveActor2D(visual.orderTextActor);
+src\atoms\atoms_template.cpp:4430:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4434:            VtkViewer::Instance().AddActor2D(visual.orderTextActor, false);
+src\atoms\atoms_template.cpp:4490:void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:4523:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4533:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4543:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4551:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4561:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4630:                VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4856:        vtkSmartPointer<vtkActor2D>& actor = measurement.selectedAtomPlusTextActors[i];
+src\atoms\atoms_template.cpp:4920:    vtkSmartPointer<vtkActor> newArcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
+src\atoms\atoms_template.cpp:4921:    vtkSmartPointer<vtkActor2D> newTextActor =
+src\atoms\atoms_template.cpp:4925:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:4928:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:4937:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4940:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5180:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5389:        vtkSmartPointer<vtkActor2D> atomBackgroundCircle = createCircleTextActor(
+src\atoms\atoms_template.cpp:5395:            VtkViewer::Instance().AddActor2D(atomBackgroundCircle, false);
+src\atoms\atoms_template.cpp:5398:        vtkSmartPointer<vtkActor2D> atomPlusText = createPlusTextActor(
+src\atoms\atoms_template.cpp:5409:            VtkViewer::Instance().AddActor2D(atomPlusText, false);
+src\atoms\atoms_template.cpp:5414:        VtkViewer::Instance().AddActor2D(measurement.centerBackgroundCircleActor, false);
+src\atoms\atoms_template.cpp:5417:        VtkViewer::Instance().AddActor2D(measurement.centerPlusTextActor, false);
+src\atoms\atoms_template.cpp:5420:        VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
+src\atoms\atoms_template.cpp:5462:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5479:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5516:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
+src\atoms\atoms_template.cpp:5519:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5586:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5589:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5592:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:5595:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5668:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5671:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5674:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor34, false);
+src\atoms\atoms_template.cpp:5677:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5680:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5683:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.helperArcActor, false);
+src\atoms\atoms_template.cpp:5686:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5794:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5799:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor);
+src\atoms\atoms_template.cpp:5803:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5810:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5814:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5818:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:5822:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5829:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5833:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5837:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor34);
+src\atoms\atoms_template.cpp:5841:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5845:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5849:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.helperArcActor);
+src\atoms\atoms_template.cpp:5853:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5860:        VtkViewer::Instance().RemoveActor2D(measurement.centerBackgroundCircleActor);
+src\atoms\atoms_template.cpp:5864:        VtkViewer::Instance().RemoveActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5868:        VtkViewer::Instance().RemoveActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5875:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:5883:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:6203:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6212:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6221:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6230:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6246:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6267:            VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6282:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6289:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6311:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6466:            vtkSmartPointer<vtkDataSet> surfaceDataSet;
+src\atoms\atoms_template.cpp:6467:            vtkSmartPointer<vtkDataSet> mediumSurfaceDataSet;
+src\atoms\atoms_template.cpp:6468:            vtkSmartPointer<vtkDataSet> lowSurfaceDataSet;
+src\atoms\atoms_template.cpp:6469:            vtkSmartPointer<vtkDataSet> volumeDataSet;
+src\atoms\atoms_template.cpp:6470:            vtkSmartPointer<vtkDataSet> mediumVolumeDataSet;
+src\atoms\atoms_template.cpp:6471:            vtkSmartPointer<vtkDataSet> lowVolumeDataSet;
+src\atoms\atoms_template.cpp:6715:        std::vector<vtkSmartPointer<vtkTransform>> transforms;
+src\atoms\atoms_template.cpp:6848:        std::vector<vtkSmartPointer<vtkTransform>> transforms1;
+src\atoms\atoms_template.cpp:6849:        std::vector<vtkSmartPointer<vtkTransform>> transforms2;
+src\atoms\atoms_template.cpp:6928:        std::vector<vtkSmartPointer<vtkTransform>> transforms;
+src\atoms\atoms_template.cpp:7061:        std::vector<vtkSmartPointer<vtkTransform>> transforms1;
+src\atoms\atoms_template.cpp:7062:        std::vector<vtkSmartPointer<vtkTransform>> transforms2;
+src\atoms\atoms_template.cpp:7197:    VtkViewer::Instance().RequestRender();
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:20:    void AddActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:21:    void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:23:        vtkSmartPointer<vtkActor2D> actor2D,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:26:    void AddVolume(vtkSmartPointer<vtkVolume> volume, bool resetCamera = true) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:28:    void RemoveActor(vtkSmartPointer<vtkActor> actor) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:29:    void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:30:    void RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:31:    void RemoveVolume(vtkSmartPointer<vtkVolume> volume) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:3: * @brief viewer port 구현을 VtkViewer::Instance() 호출로 위임한다.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:12:void LegacyVtkViewerAdapter::AddActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:13:    VtkViewer::Instance().AddActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:17:    vtkSmartPointer<vtkActor> actor,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:19:    VtkViewer::Instance().AddMeasurementOverlayActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:23:    vtkSmartPointer<vtkActor2D> actor2D,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:29:void LegacyVtkViewerAdapter::AddVolume(vtkSmartPointer<vtkVolume> volume, bool resetCamera) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:30:    VtkViewer::Instance().AddVolume(volume, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:33:void LegacyVtkViewerAdapter::RemoveActor(vtkSmartPointer<vtkActor> actor) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:34:    VtkViewer::Instance().RemoveActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:37:void LegacyVtkViewerAdapter::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:38:    VtkViewer::Instance().RemoveMeasurementOverlayActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:41:void LegacyVtkViewerAdapter::RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:42:    VtkViewer::Instance().RemoveActor2D(actor2D);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:45:void LegacyVtkViewerAdapter::RemoveVolume(vtkSmartPointer<vtkVolume> volume) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:46:    VtkViewer::Instance().RemoveVolume(volume);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:50:    VtkViewer::Instance().RequestRender();
+src\viewer\application\scene_actor_gateway.h:12:class vtkSmartPointer;
+src\viewer\application\scene_actor_gateway.h:14:class vtkActor;
+src\viewer\application\scene_actor_gateway.h:15:class vtkActor2D;
+src\viewer\application\scene_actor_gateway.h:24:    virtual void AddActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) = 0;
+src\viewer\application\scene_actor_gateway.h:25:    virtual void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) = 0;
+src\viewer\application\scene_actor_gateway.h:27:        vtkSmartPointer<vtkActor2D> actor2D,
+src\viewer\application\scene_actor_gateway.h:30:    virtual void AddVolume(vtkSmartPointer<vtkVolume> volume, bool resetCamera = true) = 0;
+src\viewer\application\scene_actor_gateway.h:32:    virtual void RemoveActor(vtkSmartPointer<vtkActor> actor) = 0;
+src\viewer\application\scene_actor_gateway.h:33:    virtual void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) = 0;
+src\viewer\application\scene_actor_gateway.h:34:    virtual void RemoveActor2D(vtkSmartPointer<vtkActor2D> actor2D) = 0;
+src\viewer\application\scene_actor_gateway.h:35:    virtual void RemoveVolume(vtkSmartPointer<vtkVolume> volume) = 0;

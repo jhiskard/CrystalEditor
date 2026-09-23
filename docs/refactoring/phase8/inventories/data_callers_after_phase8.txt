@@ -1,0 +1,270 @@
+﻿src\toolbar.cpp:6: * 버튼 클릭은 MeshManager, VtkViewer, AtomsTemplate, DataActions 호출로 이어진다.
+src\toolbar.cpp:108:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\toolbar.cpp:136:    if (data::application::DataActions::ShouldShowSimpleToolbarControls()) {
+src\toolbar.cpp:137:        data::application::DataActions::UpdateSimpleAnimation();
+src\toolbar.cpp:200:    // Phase 8 책임 분리: 실제 simple charge density control은 ui/data 패널과 DataActions가 담당한다.
+src\app.cpp:435:        data::application::DataActions::OpenDataMenu(
+src\app.cpp:563:        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:566:        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:569:        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\model_tree.cpp:42:using DataActions = data::application::DataActions;
+src\model_tree.cpp:238:    if (structures.empty() && !DataActions::HasChargeDensity()) {
+src\model_tree.cpp:257:        DataActions::SetStructureContext(structureId);
+src\model_tree.cpp:262:        DataActions::RequestDataMenuForStructure(structureId, request);
+src\model_tree.cpp:268:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::Plane);
+src\model_tree.cpp:274:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::MagnetizationArrow);
+src\model_tree.cpp:280:        DataActions::ActivateIsosurfaceGridFromTree(structureId, gridName);
+src\model_tree.cpp:286:        DataActions::ActivateSliceGridFromTree(structureId, gridName);
+src\model_tree.cpp:343:                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
+src\model_tree.cpp:356:                    DataActions::HideGridDataForStructure(entry.id);
+src\model_tree.cpp:357:                    if (DataActions::HasChargeDensityForStructure(entry.id)) {
+src\model_tree.cpp:1238:                    DataActions::HasChargeDensityForStructure(entry.id);
+src\model_tree.cpp:1240:                    ? DataActions::GetSimpleGridEntries()
+src\model_tree.cpp:1243:                    ? DataActions::GetSliceGridEntries()
+src\model_tree.cpp:1247:                    DataActions::HasMagnetizationArrowData();
+src\model_tree.cpp:1249:                    ? DataActions::GetMagnetizationArrowEntries()
+src\model_tree.cpp:1252:                    ? DataActions::GetMagnetizationArrowElementGroups()
+src\model_tree.cpp:1290:                            anySimpleGridVisible = DataActions::IsChargeDensityVisible();
+src\model_tree.cpp:1306:                        const bool surfaceVisible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1311:                        const bool volumeVisible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1321:                            anyPlaneVisible = DataActions::IsSliceVisible();
+src\model_tree.cpp:1384:                                    DataActions::SetAllSimpleGridVisible(false);
+src\model_tree.cpp:1386:                                    DataActions::SetChargeDensityVisible(false);
+src\model_tree.cpp:1389:                                    DataActions::SetAllSliceGridVisible(false);
+src\model_tree.cpp:1391:                                        DataActions::SetMagnetizationArrowGroupVisible(false);
+src\model_tree.cpp:1396:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, false);
+src\model_tree.cpp:1397:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, false);
+src\model_tree.cpp:1407:                                    DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1409:                                    DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1412:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1414:                                        DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1419:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+src\model_tree.cpp:1420:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
+src\model_tree.cpp:1430:                                    DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1432:                                    DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1435:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1437:                                        DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1442:                                DataActions::SetAllAdvancedGridVisible(entry.id, false, true);
+src\model_tree.cpp:1443:                                DataActions::SetAllAdvancedGridVisible(entry.id, true, true);
+src\model_tree.cpp:1481:                                        DataActions::SetAllSimpleGridVisible(false);
+src\model_tree.cpp:1483:                                        DataActions::SetChargeDensityVisible(false);
+src\model_tree.cpp:1492:                                        DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1494:                                        DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1503:                                        DataActions::SetAllSimpleGridVisible(true);
+src\model_tree.cpp:1505:                                        DataActions::SetChargeDensityVisible(true);
+src\model_tree.cpp:1545:                                            DataActions::SetSimpleGridVisible(simpleEntry.name, false);
+src\model_tree.cpp:1552:                                            DataActions::SetSimpleGridVisible(simpleEntry.name, true);
+src\model_tree.cpp:1596:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1604:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1612:                                        DataActions::SetAllAdvancedGridVisible(
+src\model_tree.cpp:1633:                                    const char* gridName = gridMesh ? gridMesh->GetName() : "Grid";
+src\model_tree.cpp:1648:                                        DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1654:                                    const bool visible = DataActions::IsAdvancedGridVisible(
+src\model_tree.cpp:1660:                                            DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1669:                                            DataActions::SetAdvancedGridVisible(
+src\model_tree.cpp:1717:                                    DataActions::SetAllSliceGridVisible(false);
+src\model_tree.cpp:1724:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1731:                                    DataActions::SetAllSliceGridVisible(true);
+src\model_tree.cpp:1772:                                            DataActions::SetSliceGridVisible(sliceEntry.name, false);
+src\model_tree.cpp:1780:                                            DataActions::SetSliceGridVisible(sliceEntry.name, true);
+src\model_tree.cpp:1829:                                    DataActions::SetMagnetizationArrowGroupVisible(false);
+src\model_tree.cpp:1838:                                    DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1847:                                    DataActions::SetMagnetizationArrowGroupVisible(true);
+src\model_tree.cpp:1918:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1929:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1940:                                            DataActions::SetMagnetizationArrowEntriesVisible(
+src\model_tree.cpp:1981:                                                DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:1996:                                                    DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2007:                                                    DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2048:                                                        DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2061:                                                            DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2072:                                                            DataActions::SetMagnetizationArrowEntryVisible(
+src\model_tree.cpp:2108:            DataActions::SyncViewTypeState();
+src\model_tree.cpp:2319:                    DataActions::HideGridDataForStructure(node->GetId());
+src\data\application\charge_density_service.cpp:10:    gateway.RequestDataMenu(request);
+src\data\application\charge_density_service.cpp:37:void ChargeDensityService::SetChargeDensityVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\charge_density_service.cpp:38:    gateway.SetChargeDensityVisible(visible);
+src\data\application\charge_density_service.cpp:49:void ChargeDensityService::SetAdvancedGridVisible(
+src\data\application\charge_density_service.cpp:54:    gateway.SetAdvancedGridVisible(meshId, volumeMode, visible);
+src\data\application\charge_density_service.cpp:57:void ChargeDensityService::SetAllAdvancedGridVisible(
+src\data\application\charge_density_service.cpp:62:    gateway.SetAllAdvancedGridVisible(structureId, volumeMode, visible);
+src\data\application\charge_density_service.cpp:70:ChargeDensityService::GetSimpleGridEntries(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:71:    return gateway.GetSimpleGridEntries();
+src\data\application\charge_density_service.cpp:74:bool ChargeDensityService::SetSimpleGridVisible(
+src\data\application\charge_density_service.cpp:78:    return gateway.SetSimpleGridVisible(gridName, visible);
+src\data\application\charge_density_service.cpp:81:void ChargeDensityService::SetAllSimpleGridVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\charge_density_service.cpp:82:    gateway.SetAllSimpleGridVisible(visible);
+src\data\application\charge_density_service.h:23:    static void SetChargeDensityVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\charge_density_service.h:26:    static void SetAdvancedGridVisible(DataAtomsGateway& gateway, int32_t meshId, bool volumeMode, bool visible);
+src\data\application\charge_density_service.h:27:    static void SetAllAdvancedGridVisible(DataAtomsGateway& gateway, int32_t structureId, bool volumeMode, bool visible);
+src\data\application\charge_density_service.h:29:    static std::vector<data::domain::GridVisibilityEntry> GetSimpleGridEntries(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:30:    static bool SetSimpleGridVisible(DataAtomsGateway& gateway, const std::string& gridName, bool visible);
+src\data\application\charge_density_service.h:31:    static void SetAllSimpleGridVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\data_actions.cpp:68:void DataActions::OpenDataMenu(
+src\data\application\data_actions.cpp:81:void DataActions::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:86:void DataActions::RenderSliceViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:91:void DataActions::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:96:void DataActions::SetStructureContext(int32_t structureId) {
+src\data\application\data_actions.cpp:101:bool DataActions::HasChargeDensity() {
+src\data\application\data_actions.cpp:106:bool DataActions::HasChargeDensityForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:111:bool DataActions::IsSimpleViewActive() {
+src\data\application\data_actions.cpp:116:int32_t DataActions::GetChargeDensityStructureId() {
+src\data\application\data_actions.cpp:121:bool DataActions::IsChargeDensityVisible() {
+src\data\application\data_actions.cpp:126:void DataActions::SetChargeDensityVisible(bool visible) {
+src\data\application\data_actions.cpp:128:    ChargeDensityService::SetChargeDensityVisible(gateway, visible);
+src\data\application\data_actions.cpp:131:void DataActions::SyncViewTypeState() {
+src\data\application\data_actions.cpp:136:void DataActions::RequestDataMenuForStructure(
+src\data\application\data_actions.cpp:144:bool DataActions::IsAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+src\data\application\data_actions.cpp:149:void DataActions::SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:151:    ChargeDensityService::SetAdvancedGridVisible(gateway, meshId, volumeMode, visible);
+src\data\application\data_actions.cpp:154:void DataActions::SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:156:    ChargeDensityService::SetAllAdvancedGridVisible(gateway, structureId, volumeMode, visible);
+src\data\application\data_actions.cpp:159:void DataActions::HideGridDataForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:164:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSimpleGridEntries() {
+src\data\application\data_actions.cpp:166:    return ChargeDensityService::GetSimpleGridEntries(gateway);
+src\data\application\data_actions.cpp:169:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSliceGridEntries() {
+src\data\application\data_actions.cpp:171:    return SliceViewService::GetSliceGridEntries(gateway);
+src\data\application\data_actions.cpp:174:bool DataActions::SetSimpleGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:176:    return ChargeDensityService::SetSimpleGridVisible(gateway, gridName, visible);
+src\data\application\data_actions.cpp:179:bool DataActions::SetSliceGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:181:    return SliceViewService::SetSliceGridVisible(gateway, gridName, visible);
+src\data\application\data_actions.cpp:184:void DataActions::SetAllSimpleGridVisible(bool visible) {
+src\data\application\data_actions.cpp:186:    ChargeDensityService::SetAllSimpleGridVisible(gateway, visible);
+src\data\application\data_actions.cpp:189:void DataActions::SetAllSliceGridVisible(bool visible) {
+src\data\application\data_actions.cpp:191:    SliceViewService::SetAllSliceGridVisible(gateway, visible);
+src\data\application\data_actions.cpp:194:bool DataActions::IsSliceVisible() {
+src\data\application\data_actions.cpp:199:bool DataActions::ActivateIsosurfaceGridFromTree(
+src\data\application\data_actions.cpp:208:bool DataActions::ActivateSliceGridFromTree(
+src\data\application\data_actions.cpp:217:bool DataActions::HasMagnetizationArrowData() {
+src\data\application\data_actions.cpp:222:void DataActions::SetMagnetizationArrowGroupVisible(bool visible) {
+src\data\application\data_actions.cpp:227:bool DataActions::SetMagnetizationArrowEntriesVisible(
+src\data\application\data_actions.cpp:234:bool DataActions::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+src\data\application\data_actions.cpp:240:DataActions::GetMagnetizationArrowEntries() {
+src\data\application\data_actions.cpp:246:DataActions::GetMagnetizationArrowElementGroups() {
+src\data\application\data_actions.cpp:251:data::domain::SimpleChargeDensityToolbarState DataActions::GetSimpleToolbarState() {
+src\data\application\data_actions.cpp:256:bool DataActions::ShouldShowSimpleToolbarControls() {
+src\data\application\data_actions.cpp:260:void DataActions::UpdateSimpleAnimation() {
+src\data\application\data_actions.cpp:265:void DataActions::StartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:270:void DataActions::StopSimpleAnimation() {
+src\data\application\data_actions.cpp:275:void DataActions::RestartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:282:void DataActions::SetSimpleLevelPercent(float percent, bool stopAnimation) {
+src\data\application\data_actions.h:26:class DataActions {
+src\data\application\data_actions.h:35:    static void RenderChargeDensityViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:36:    static void RenderSliceViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:37:    static void RenderMagnetizationArrowViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:45:    static void SetChargeDensityVisible(bool visible);
+src\data\application\data_actions.h:48:    static void RequestDataMenuForStructure(
+src\data\application\data_actions.h:53:    static void SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible);
+src\data\application\data_actions.h:54:    static void SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible);
+src\data\application\data_actions.h:57:    static std::vector<data::domain::GridVisibilityEntry> GetSimpleGridEntries();
+src\data\application\data_actions.h:58:    static std::vector<data::domain::GridVisibilityEntry> GetSliceGridEntries();
+src\data\application\data_actions.h:59:    static bool SetSimpleGridVisible(const std::string& gridName, bool visible);
+src\data\application\data_actions.h:60:    static bool SetSliceGridVisible(const std::string& gridName, bool visible);
+src\data\application\data_actions.h:61:    static void SetAllSimpleGridVisible(bool visible);
+src\data\application\data_actions.h:62:    static void SetAllSliceGridVisible(bool visible);
+src\data\application\data_actions.h:68:    static void SetMagnetizationArrowGroupVisible(bool visible);
+src\data\application\data_actions.h:69:    static bool SetMagnetizationArrowEntriesVisible(
+src\data\application\data_actions.h:72:    static bool SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible);
+src\data\application\data_actions.h:73:    static std::vector<data::domain::MagnetizationArrowEntry> GetMagnetizationArrowEntries();
+src\data\application\data_actions.h:74:    static std::vector<data::domain::MagnetizationArrowElementGroupEntry> GetMagnetizationArrowElementGroups();
+src\data\application\data_atoms_gateway.h:6: * 직접 include하지 않고 DataActions facade를 호출한다. 이 port는 기존 동작 계약을 보존하기 위해
+src\data\application\data_atoms_gateway.h:29:    virtual void RequestDataMenu(data::domain::DataMenuRequest request) = 0;
+src\data\application\data_atoms_gateway.h:32:    virtual void RenderChargeDensityViewerWindow(bool* openWindow) = 0;
+src\data\application\data_atoms_gateway.h:35:    virtual void RenderSliceViewerWindow(bool* openWindow) = 0;
+src\data\application\data_atoms_gateway.h:38:    virtual void RenderMagnetizationArrowViewerWindow(bool* openWindow) = 0;
+src\data\application\data_atoms_gateway.h:59:    virtual void SetChargeDensityVisible(bool visible) = 0;
+src\data\application\data_atoms_gateway.h:68:    virtual void SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible) = 0;
+src\data\application\data_atoms_gateway.h:71:    virtual void SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible) = 0;
+src\data\application\data_atoms_gateway.h:77:    virtual std::vector<data::domain::GridVisibilityEntry> GetSimpleGridEntries() const = 0;
+src\data\application\data_atoms_gateway.h:80:    virtual std::vector<data::domain::GridVisibilityEntry> GetSliceGridEntries() const = 0;
+src\data\application\data_atoms_gateway.h:83:    virtual bool SetSimpleGridVisible(const std::string& gridName, bool visible) = 0;
+src\data\application\data_atoms_gateway.h:86:    virtual bool SetSliceGridVisible(const std::string& gridName, bool visible) = 0;
+src\data\application\data_atoms_gateway.h:89:    virtual void SetAllSimpleGridVisible(bool visible) = 0;
+src\data\application\data_atoms_gateway.h:92:    virtual void SetAllSliceGridVisible(bool visible) = 0;
+src\data\application\data_atoms_gateway.h:107:    virtual void SetMagnetizationArrowGroupVisible(bool visible) = 0;
+src\data\application\data_atoms_gateway.h:110:    virtual bool SetMagnetizationArrowEntriesVisible(
+src\data\application\data_atoms_gateway.h:115:    virtual bool SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) = 0;
+src\data\application\data_atoms_gateway.h:118:    virtual std::vector<data::domain::MagnetizationArrowEntry> GetMagnetizationArrowEntries() const = 0;
+src\data\application\data_atoms_gateway.h:121:    virtual std::vector<data::domain::MagnetizationArrowElementGroupEntry> GetMagnetizationArrowElementGroups() const = 0;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:76:void LegacyAtomsTemplateDataGateway::RequestDataMenu(data::domain::DataMenuRequest request) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:77:    atomsTemplate().RequestDataMenu(ToLegacyRequest(request));
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:80:void LegacyAtomsTemplateDataGateway::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:81:    atomsTemplate().RenderChargeDensityViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:84:void LegacyAtomsTemplateDataGateway::RenderSliceViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:85:    atomsTemplate().RenderSliceViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:88:void LegacyAtomsTemplateDataGateway::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:89:    atomsTemplate().RenderMagnetizationArrowViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:95:    owner.SetChargeDensityStructureId(structureId);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:119:void LegacyAtomsTemplateDataGateway::SetChargeDensityVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:120:    atomsTemplate().SetChargeDensityVisible(visible);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:131:void LegacyAtomsTemplateDataGateway::SetAdvancedGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:135:    atomsTemplate().SetChargeDensityAdvancedGridVisible(meshId, volumeMode, visible);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:138:void LegacyAtomsTemplateDataGateway::SetAllAdvancedGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:142:    atomsTemplate().SetAllChargeDensityAdvancedGridVisible(structureId, volumeMode, visible);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:150:LegacyAtomsTemplateDataGateway::GetSimpleGridEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:152:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:165:LegacyAtomsTemplateDataGateway::GetSliceGridEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:167:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:179:bool LegacyAtomsTemplateDataGateway::SetSimpleGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:182:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:186:bool LegacyAtomsTemplateDataGateway::SetSliceGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:189:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:193:void LegacyAtomsTemplateDataGateway::SetAllSimpleGridVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:194:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:199:void LegacyAtomsTemplateDataGateway::SetAllSliceGridVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:200:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:206:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:211:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:216:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:221:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:225:void LegacyAtomsTemplateDataGateway::SetMagnetizationArrowGroupVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:226:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:231:bool LegacyAtomsTemplateDataGateway::SetMagnetizationArrowEntriesVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:234:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:238:bool LegacyAtomsTemplateDataGateway::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:239:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:244:LegacyAtomsTemplateDataGateway::GetMagnetizationArrowEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:246:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:259:LegacyAtomsTemplateDataGateway::GetMagnetizationArrowElementGroups() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:261:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:284:    const auto* chargeDensityUI = owner.chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:296:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:302:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:308:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:314:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\application\data_gateway_factory.h:3: * @brief DataActions가 사용할 기본 gateway provider 계약을 선언한다.
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:23:    void RequestDataMenu(data::domain::DataMenuRequest request) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:24:    void RenderChargeDensityViewerWindow(bool* openWindow) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:25:    void RenderSliceViewerWindow(bool* openWindow) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:26:    void RenderMagnetizationArrowViewerWindow(bool* openWindow) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:33:    void SetChargeDensityVisible(bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:36:    void SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:37:    void SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:39:    std::vector<data::domain::GridVisibilityEntry> GetSimpleGridEntries() const override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:40:    std::vector<data::domain::GridVisibilityEntry> GetSliceGridEntries() const override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:41:    bool SetSimpleGridVisible(const std::string& gridName, bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:42:    bool SetSliceGridVisible(const std::string& gridName, bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:43:    void SetAllSimpleGridVisible(bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:44:    void SetAllSliceGridVisible(bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:49:    void SetMagnetizationArrowGroupVisible(bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:50:    bool SetMagnetizationArrowEntriesVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:53:    bool SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:54:    std::vector<data::domain::MagnetizationArrowEntry> GetMagnetizationArrowEntries() const override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:55:    std::vector<data::domain::MagnetizationArrowElementGroupEntry> GetMagnetizationArrowElementGroups() const override;
+src\data\application\data_window_controller.cpp:10:    gateway.RenderChargeDensityViewerWindow(openWindow);
+src\data\application\data_window_controller.cpp:14:    gateway.RenderSliceViewerWindow(openWindow);
+src\data\application\data_window_controller.cpp:18:    gateway.RenderMagnetizationArrowViewerWindow(openWindow);
+src\data\application\magnetization_arrow_service.cpp:14:    gateway.SetMagnetizationArrowGroupVisible(visible);
+src\data\application\magnetization_arrow_service.cpp:21:    return gateway.SetMagnetizationArrowEntriesVisible(atomIds, visible);
+src\data\application\magnetization_arrow_service.cpp:28:    return gateway.SetMagnetizationArrowEntryVisible(atomId, visible);
+src\data\application\magnetization_arrow_service.cpp:33:    return gateway.GetMagnetizationArrowEntries();
+src\data\application\magnetization_arrow_service.cpp:38:    return gateway.GetMagnetizationArrowElementGroups();
+src\data\application\slice_view_service.cpp:10:SliceViewService::GetSliceGridEntries(DataAtomsGateway& gateway) {
+src\data\application\slice_view_service.cpp:11:    return gateway.GetSliceGridEntries();
+src\data\application\slice_view_service.cpp:14:bool SliceViewService::SetSliceGridVisible(
+src\data\application\slice_view_service.cpp:18:    return gateway.SetSliceGridVisible(gridName, visible);
+src\data\application\slice_view_service.cpp:21:void SliceViewService::SetAllSliceGridVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\slice_view_service.cpp:22:    gateway.SetAllSliceGridVisible(visible);
+src\data\application\slice_view_service.h:16:    static std::vector<data::domain::GridVisibilityEntry> GetSliceGridEntries(DataAtomsGateway& gateway);
+src\data\application\slice_view_service.h:17:    static bool SetSliceGridVisible(DataAtomsGateway& gateway, const std::string& gridName, bool visible);
+src\data\application\slice_view_service.h:18:    static void SetAllSliceGridVisible(DataAtomsGateway& gateway, bool visible);

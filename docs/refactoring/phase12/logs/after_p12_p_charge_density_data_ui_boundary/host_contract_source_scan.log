@@ -1,0 +1,69 @@
+﻿CMakeLists.txt:463:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:464:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:470:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:471:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:473:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:476:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:477:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:480:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:481:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+app\workbench\page.tsx:22:  _malloc?: (size: number) => number;
+app\workbench\page.tsx:23:  _free?: (ptr: number) => void;
+app\workbench\page.tsx:24:  HEAPU8?: Uint8Array;
+app\workbench\page.tsx:26:  initIdbfs: () => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:100:      const ptr = vm._malloc(chunk.length);
+app\workbench\page.tsx:101:      vm.HEAPU8.set(chunk, ptr);
+app\workbench\page.tsx:103:      vm._free(ptr);
+app\workbench\page.tsx:152:    if (!vm?.FS || !vm.FS.createDataFile) {
+app\workbench\page.tsx:157:      vm.FS.unlink?.(`/${safeName}`);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:169:      vm.FS.createDataFile("/", safeName, bytes, true, false, true);
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+app\workbench\page.tsx:413:      module.initIdbfs();
+src\bind_function.cpp:77:    emscripten::function("initIdbfs", &host_api::InitIdbfs);
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\data\infrastructure\slice_png_export_bridge.cpp:11:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\data\infrastructure\slice_png_export_bridge.cpp:12:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\data\infrastructure\slice_png_export_bridge.cpp:13:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\data\infrastructure\slice_png_export_bridge.cpp:15:        console.error("HEAPU8 is not available for PNG download.");
+src\file\infrastructure\host_import_bridge.h:19: * @post 선택 파일은 `VtkModule.FS.createDataFile('/', file.name, ...)`로 생성되고
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.cpp:44:                        if (VtkModule.FS.analyzePath(memfsPath).exists) {
+src\file\infrastructure\host_import_bridge.cpp:45:                            VtkModule.FS.unlink(memfsPath);
+src\file\infrastructure\host_import_bridge.cpp:49:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:91:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:151:                    const buffer = VtkModule._malloc(value.length);
+src\file\infrastructure\host_import_bridge.cpp:152:                    VtkModule.HEAPU8.set(value, buffer);
+src\file\infrastructure\host_import_bridge.cpp:154:                    VtkModule._free(buffer);
+src\file\infrastructure\host_import_bridge.cpp:201:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:242:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:284:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:21:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:22:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:23:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:125:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:126:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:127:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:129:        console.error("HEAPU8 is not available for integrate request.");
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\file\application\structure_export_coordinator.h:59:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\ui\app_shell\app_runtime.cpp:168:        VtkModule.FS.mkdir(path);
+src\ui\app_shell\app_runtime.cpp:169:        VtkModule.FS.mount(IDBFS, {}, path);
+src\ui\widgets\image.cpp:20:        stbi_image_free(m_Data);
+src\ui\widgets\image.h:25: * 맞는 buffer를 가리킨다. destructor에서 stbi_image_free()로 buffer를 해제한다.
+src\ui\menu\main_menu_bar.cpp:103:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.

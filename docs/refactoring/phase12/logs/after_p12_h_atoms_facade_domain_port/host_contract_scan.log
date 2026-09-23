@@ -1,0 +1,124 @@
+﻿## createViewer
+CMakeLists.txt
+app\workbench\page.tsx
+src\platform\build_profile.h
+LASTEXITCODE=0
+## callMain
+CMakeLists.txt
+LASTEXITCODE=0
+## _onBrowserResize
+CMakeLists.txt
+src\platform\vscode_webview_bridge.h
+src\platform\vscode_webview_bridge.cpp
+src\platform\host_capabilities.h
+src\platform\build_profile.h
+LASTEXITCODE=0
+## FS
+CMakeLists.txt
+app\workbench\page.tsx
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\domain\import_error.h
+src\file\domain\import_request.h
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+src\file\application\file_format_registry.h
+src\file\application\structure_import_coordinator.h
+LASTEXITCODE=-1
+## WORKERFS
+CMakeLists.txt
+LASTEXITCODE=0
+## _malloc
+CMakeLists.txt
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## _free
+CMakeLists.txt
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.cpp
+src\ui\widgets\image.cpp
+src\ui\widgets\image.h
+LASTEXITCODE=0
+## HEAPU8
+app\workbench\page.tsx
+src\atoms\ui\charge_density_ui.cpp
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_export_bridge.cpp
+LASTEXITCODE=0
+## VtkModule
+app\workbench\page.tsx
+src\atoms\ui\charge_density_ui.cpp
+src\file\infrastructure\host_export_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_import_bridge.h
+src\ui\app_shell\app_runtime.cpp
+src\ui\app_shell\app_runtime.h
+LASTEXITCODE=0
+## initIdbfs
+src\bind_function.cpp
+app\workbench\page.tsx
+LASTEXITCODE=0
+## loadArrayBuffer
+app\workbench\page.tsx
+src\bind_function.cpp
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## loadChgcarFile
+src\bind_function.cpp
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## handleXSFGridFile
+src\bind_function.cpp
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_import_bridge.h
+LASTEXITCODE=0
+## handleStructureFile
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+LASTEXITCODE=0
+## writeChunk
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_import_bridge.h
+LASTEXITCODE=0
+## closeFile
+src\bind_function.cpp
+app\workbench\page.tsx
+LASTEXITCODE=0
+## processFileInBackground
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_import_bridge.h
+LASTEXITCODE=0
+## showProgressPopup
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\host_import_bridge.cpp
+src\file\application\structure_import_coordinator.cpp
+src\file\application\structure_import_coordinator.h
+src\ui\app_shell\app_runtime.cpp
+src\ui\app_shell\app_runtime.h
+LASTEXITCODE=0
+## setProgressPopupText
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.cpp
+src\ui\app_shell\app_runtime.cpp
+src\ui\app_shell\app_runtime.h
+LASTEXITCODE=0

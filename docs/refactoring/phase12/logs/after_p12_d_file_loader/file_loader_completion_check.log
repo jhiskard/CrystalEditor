@@ -1,0 +1,26 @@
+﻿src/file_loader.cpp=False
+src/file_loader.h=False
+src/file/infrastructure/file_loader_runtime_adapter.cpp=True
+src/file/infrastructure/file_loader_runtime_adapter.h=True
+PASS: no old root file_loader include or CMake paths found.
+--- FileLoader::Instance whitelist scan ---
+src\file\infrastructure\file_loader_runtime_adapter.cpp:844:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1219:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1302:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1520:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1609:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1691:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1775:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1858:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1933:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:3: * @brief file port 구현을 FileLoader::Instance() 호출로 위임한다.
+src\file\infrastructure\legacy_file_loader_adapter.cpp:29:    FileLoader::Instance().OpenStructureFileBrowser();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:33:    FileLoader::Instance().RequestOpenStructureImport();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:41:    FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+src\file\infrastructure\legacy_file_action_handlers.cpp:33:        FileLoader::Instance().RequestOpenStructureImport();
+src\file\infrastructure\legacy_file_action_handlers.cpp:36:        FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+src\file\infrastructure\legacy_file_action_handlers.cpp:39:        FileLoader::Instance().IntegrateXSF();
+src\file\infrastructure\legacy_file_action_handlers.cpp:42:        FileLoader::Instance().RenderXsfGridImportPopups();
+src\file\infrastructure\legacy_file_action_handlers.cpp:43:        FileLoader::Instance().RenderExportWarningPopup();
+
+LASTEXITCODE=0

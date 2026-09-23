@@ -1,0 +1,28 @@
+﻿15:    App::InitIdbfs();
+19:    App::SaveImGuiIniFile();
+23:    App::LoadImGuiIniFile();
+27:    FileLoader::LoadArrayBuffer(fileName, deleteFile);
+31:    FileLoader::LoadChgcarFile(fileName);
+35:    FileLoader::HandleXSFGridFile(fileName);
+39:    FileLoader::HandleStructureFile(fileName);
+44:    MeshManager::PrintMeshTree();
+54:    FileLoader::WriteChunk(fileName, offset, data, length);
+58:    FileLoader::CloseFile(fileName);
+62:    FileLoader::ProcessFileInBackground(fileName, deleteFile);
+66:    App::ShowProgressPopup(show);
+70:    App::SetProgressPopupText(title, text);
+77:    emscripten::function("initIdbfs", &host_api::InitIdbfs);
+78:    emscripten::function("saveImGuiIniFile", &host_api::SaveImGuiIniFile);
+79:    emscripten::function("loadImGuiIniFile", &host_api::LoadImGuiIniFile);
+80:    emscripten::function("loadArrayBuffer", &host_api::LoadArrayBuffer);
+82:    emscripten::function("loadChgcarFile", &host_api::LoadChgcarFile);
+84:    emscripten::function("handleXSFGridFile", &host_api::HandleXSFGridFile);
+85:    emscripten::function("handleStructureFile", &host_api::HandleStructureFile);
+87:    emscripten::function("printMeshTree", &host_api::PrintMeshTree);
+89:    emscripten::function("writeChunk", &host_api::WriteChunk);
+90:    emscripten::function("closeFile", &host_api::CloseFile);
+91:    emscripten::function("processFileInBackground", &host_api::ProcessFileInBackground);
+92:    emscripten::function("showProgressPopup", &host_api::ShowProgressPopup);
+93:    emscripten::function("setProgressPopupText", &host_api::SetProgressPopupText);
+
+LASTEXITCODE=0

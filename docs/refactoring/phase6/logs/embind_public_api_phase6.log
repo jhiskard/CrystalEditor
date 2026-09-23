@@ -1,0 +1,21 @@
+﻿CMakeLists.txt:328:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:329:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:338:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:341:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:342:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:345:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:346:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+src\bind_function.cpp:9:EMSCRIPTEN_BINDINGS(Constant) {
+src\bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+src\bind_function.cpp:11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+src\bind_function.cpp:12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);

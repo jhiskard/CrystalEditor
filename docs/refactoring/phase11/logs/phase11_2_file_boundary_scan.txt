@@ -1,0 +1,108 @@
+# Phase 11-2 File Boundary Scan
+
+Date: 2026-08-28
+Scope: Phase 11-2 File feature legacy facade closure
+
+Baseline:
+- `docs/refactoring/phase11/inventories/final_residual_closure_matrix_before_phase11.md`
+- `docs/refactoring/transitional_residuals_tracking.md`
+
+## Source Boundary Evidence
+
+### FileActions -> FileActionService
+
+Command:
+`rg -n "DefaultFileActionService|FileActionService|FileLoader::Instance|RequestHandleStructureFile|RenderFileDialogs|ExportStructure" src/file/application/file_actions.cpp src/file/application/file_action_service.cpp src/file/application/file_action_service.h src/file/infrastructure/file_loader_application_adapter.cpp src/file/infrastructure/file_loader_application_adapter.h`
+
+Observed evidence:
+- `src/file/application/file_actions.cpp:16-17` resolves the default application service.
+- `src/file/application/file_actions.cpp:27`, `:31`, `:35`, `:43` dispatch menu actions through `FileActionService`.
+- `src/file/application/file_action_service.h:19-49` declares the File use-case service and import/export/dialog ports.
+- `src/file/application/file_action_service.cpp:18-31` delegates only to application port interfaces.
+- `src/file/infrastructure/file_loader_application_adapter.cpp:21-41` is the compatibility adapter that still reaches `FileLoader::Instance()`.
+- `src/file/infrastructure/file_loader_application_adapter.cpp:44-51` creates the process-lifetime default service.
+
+Conclusion:
+- `P5-FILE-01` direct `FileActions -> FileLoader` dependency is closed.
+- `P5-FILE-02` legacy adapter name/source is replaced by a narrow compatibility adapter.
+
+### Removed Legacy File Loader Adapter And Old Popup/Transaction Names
+
+Command:
+`rg -n "legacy_file_loader_adapter|LegacyFileLoaderAdapter|RenderXsfGridImportPopups|RenderExportWarningPopup|m_ShowStructureReplacePopup|m_DeferredStructureFileName|m_ReplaceSceneImportTransactionActive|rollbackFailedStructureImport|finalizeReplaceSceneImportSuccess" src CMakeLists.txt`
+
+Observed result:
+- No matches.
+
+Conclusion:
+- Legacy adapter files and old popup/transaction owner names are absent from source/CMake.
+
+### Import State And Transaction Boundary
+
+Command:
+`rg -n "StructureImportUiState|StructureImportTransactionState|StructureExportUiState|StructureImportTransactionService|rollbackStructureImportIfActive|finalizeStructureImportIfActive|removeImportedStructure|RenderFileDialogs|renderExportWarningPopup" src/file_loader.h src/file_loader.cpp src/file/application/structure_import_state.h src/file/application/structure_import_transaction_service.cpp src/file/application/structure_import_transaction_service.h src/file/infrastructure/structure_import_scene_gateway.cpp src/file/infrastructure/structure_import_scene_gateway.h`
+
+Observed evidence:
+- `src/file/application/structure_import_state.h:19-52` owns import popup/deferred and export warning DTO state.
+- `src/file/application/structure_import_transaction_service.h:48-79` declares transaction begin/clear/finalize/rollback use cases.
+- `src/file/application/structure_import_transaction_service.cpp:9-54` implements replace-import transaction transitions.
+- `src/file/infrastructure/structure_import_scene_gateway.cpp:55-143` isolates `AtomsTemplate`/`MeshManager` scene access.
+- `src/file_loader.h:311-313` holds application DTO state in the compatibility facade.
+- `src/file_loader.cpp:452-482` narrows rollback/finalize/remove helpers to transaction service and scene gateway calls.
+- `src/file_loader.cpp:1841-1900` renders File dialogs from application DTO state, then `src/file_loader.cpp:1915` renders export warning popup.
+
+Conclusion:
+- `P5-FILE-03`, `P5-FILE-04`, and `P5-FILE-06` are no longer tracked as raw `FileLoader` member-field responsibilities.
+- `FileLoader` still preserves embind/public callback order as a compatibility facade.
+
+### Parser Detection And Parser Worker Boundary
+
+Command:
+`rg -n "StructureParserWorker|ProcessFileInBackground|ApplyCIFParseResult|ApplyMOLParseResult|CifParseTask|MolParseTask|m_CifLoadingThread|m_MolLoadingThread|VaspStructureParser|FdfStructureParser|ClassifyStructureFileKind|DetectStructureFileKind|StructureFileFormatProbe" src/file_loader.h src/file_loader.cpp src/file/application/file_format_registry.cpp src/file/application/file_format_registry.h src/file/application/structure_import_coordinator.cpp src/file/application/structure_import_coordinator.h src/file/infrastructure/structure_parser_worker.cpp src/file/infrastructure/structure_parser_worker.h src/file/infrastructure/structure_file_format_detector.cpp src/file/infrastructure/structure_file_format_detector.h`
+
+Observed evidence:
+- `src/file/application/file_format_registry.h:19-37` exposes a pure format probe and classifier.
+- `src/file/application/file_format_registry.cpp:12-43` classifies format without concrete parser includes.
+- `src/file/infrastructure/structure_file_format_detector.cpp:105`, `:160`, `:162`, `:168-171` contain concrete parser probes in infrastructure.
+- `src/file/infrastructure/structure_parser_worker.cpp:24-63` owns concrete parse dispatch.
+- `src/file_loader.cpp:836` routes import through `DetectStructureFileKind`.
+- `src/file_loader.cpp:847-1077` delegates parse bodies to `StructureParserWorker`.
+- `src/file_loader.cpp:995-1051` uses dedicated MOL/CIF parse tasks and `ApplyMOLParseResult`/`ApplyCIFParseResult`.
+- `src/file_loader.h:302-303`, `:429`, `:434` preserve named thread/callback slots.
+
+Conclusion:
+- `P5-FILE-05`, `P5-FILE-08`, and `P5-FILE-09` parser/apply/detection ownership is split to File infrastructure while public embind names remain unchanged.
+
+### Export Coordinator And Host Port Boundary
+
+Command:
+`rg -n "IStructureExportSceneGateway|IHostExportPort|StructureExportSceneGateway|HostExportPort|DownloadTextFileToHost|PostXsfToIntegrateApi|exportFile|/api/integrate-xsf|window\\.vscodeApi|IntegrateXsf" src/file/application/structure_export_coordinator.cpp src/file/application/structure_export_coordinator.h src/file/infrastructure/structure_export_scene_gateway.cpp src/file/infrastructure/structure_export_scene_gateway.h src/file/infrastructure/host_export_port.cpp src/file/infrastructure/host_export_port.h src/file/infrastructure/host_export_bridge.cpp src/file_loader.cpp app/workbench/page.tsx`
+
+Observed evidence:
+- `src/file/application/structure_export_coordinator.h:28-76` defines scene gateway and host export port interfaces.
+- `src/file/application/structure_export_coordinator.cpp:28-79` formats export/integrate content and delegates host delivery through `IHostExportPort`.
+- `src/file/infrastructure/structure_export_scene_gateway.cpp:16-50` owns current structure snapshot access.
+- `src/file/infrastructure/host_export_port.cpp:11-16` adapts to the existing host bridge.
+- `src/file_loader.cpp:1943-1960` composes the export scene gateway and host port.
+- `src/file/infrastructure/host_export_bridge.cpp:81-87` preserves `window.vscodeApi.postMessage({ type: 'exportFile', ... })` priority.
+- `src/file/infrastructure/host_export_bridge.cpp:175-176` preserves `/api/integrate-xsf`.
+
+Conclusion:
+- `P5-FILE-07` host bridge contracts are preserved.
+- `P5-FILE-10` coordinator ownership is split into application orchestration plus infrastructure scene/host ports.
+
+## CMake Boundary Evidence
+
+Command:
+`rg -n "legacy_file_loader_adapter|file_loader_application_adapter|file_action_service|structure_parser_worker|structure_file_format_detector|structure_import_scene_gateway|structure_export_scene_gateway|host_export_port" CMakeLists.txt`
+
+Observed evidence:
+- `CMakeLists.txt:94-95` includes `file_loader_application_adapter`.
+- `CMakeLists.txt:128-129` includes `file_action_service`.
+- `CMakeLists.txt:143-152` includes new host/export/import/detector/parser worker boundary files.
+- No `legacy_file_loader_adapter` match remains.
+
+## Result
+
+No Phase 11-2 blocker was found in source scans.
+Phase 11 completed is intentionally not judged here.

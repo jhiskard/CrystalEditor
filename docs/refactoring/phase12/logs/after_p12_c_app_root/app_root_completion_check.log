@@ -1,0 +1,7 @@
+﻿src/app.cpp=False
+src/app.h=False
+src/ui/app_shell/app_runtime.cpp=True
+src/ui/app_shell/app_runtime.h=True
+PASS: no old app.h include paths found.
+
+LASTEXITCODE=0

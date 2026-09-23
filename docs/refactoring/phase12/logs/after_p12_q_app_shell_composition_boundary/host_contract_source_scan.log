@@ -1,0 +1,19 @@
+﻿SOURCE_HOST_CONTRACT_SCAN
+TARGET=src/bind_function.cpp
+FOUND: initIdbfs
+TARGET=src/ui/app_shell/app_runtime.cpp
+FOUND: FS
+TARGET=src/platform/vscode_webview_bridge.cpp
+FOUND: _onBrowserResize
+TARGET=src/file/infrastructure/host_import_bridge.cpp
+FOUND: FS
+FOUND: _malloc
+FOUND: _free
+FOUND: HEAPU8
+TARGET=src/file/infrastructure/host_export_bridge.cpp
+FOUND: HEAPU8
+FOUND: /api/integrate-xsf
+TARGET=src/ui/menu/main_menu_bar.cpp
+FOUND: Open Structure File
+FOUND: /api/integrate-xsf
+EXIT_CODE=0

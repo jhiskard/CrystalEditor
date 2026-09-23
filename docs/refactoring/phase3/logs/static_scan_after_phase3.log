@@ -1,0 +1,589 @@
+﻿# Phase 3 after static scan
+
+## CMake export and build profile contract
+rg -n "EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|EXPORT_NAME|createViewer|callMain|WB_USE_PTHREADS|WB_VSCODE_EXTENSION" CMakeLists.txt
+10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+16:if (WB_USE_PTHREADS)
+225:if (WB_USE_PTHREADS)
+250:if (WB_USE_PTHREADS)
+251:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+252:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+258:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+259:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+261:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+264:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+268:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+269:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+282:if (WB_USE_PTHREADS)
+285:      WB_USE_PTHREADS=1
+286:      WB_VSCODE_EXTENSION=0
+291:      WB_USE_PTHREADS=0
+292:      WB_VSCODE_EXTENSION=1
+
+## Resize callback and host bridge touchpoints
+rg -n "EMSCRIPTEN_KEEPALIVE|extern "C"|onBrowserResize|_onBrowserResize|RegisterVscodeResizeWindow|g_vscodeResizeWindow" src CMakeLists.txt
+CMakeLists.txt:265:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:268:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+src\main.cpp:117:    platform::RegisterVscodeResizeWindow(window);
+src\atoms\domain\cell_manager.h:57:extern CellInfo cellInfo; ///< atoms 기능이 공유하는 현재 unit cell domain 상태.
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\platform\vscode_webview_bridge.h:28:void RegisterVscodeResizeWindow(GLFWwindow* window);
+src\platform\vscode_webview_bridge.cpp:5: * @details `main.cpp`는 GLFW window 생성 직후 RegisterVscodeResizeWindow()만 호출하고,
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:7: * Phase 3에서는 C linkage, `EMSCRIPTEN_KEEPALIVE`, build guard, resize 갱신 순서를
+src\platform\vscode_webview_bridge.cpp:22:GLFWwindow* g_vscodeResizeWindow = nullptr;
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\platform\vscode_webview_bridge.cpp:30: * `onBrowserResize`로 유지한다. 기존 callback의 GLFW window resize, ImGui display state,
+src\platform\vscode_webview_bridge.cpp:33:EMSCRIPTEN_KEEPALIVE
+src\platform\vscode_webview_bridge.cpp:34:void onBrowserResize(int w, int h) {
+src\platform\vscode_webview_bridge.cpp:36:        console.log("onBrowserResize called:", $0, $1);
+src\platform\vscode_webview_bridge.cpp:39:    if (!g_vscodeResizeWindow) {
+src\platform\vscode_webview_bridge.cpp:43:    glfwSetWindowSize(g_vscodeResizeWindow, w, h);
+src\platform\vscode_webview_bridge.cpp:56:void RegisterVscodeResizeWindow(GLFWwindow* window) {
+src\platform\vscode_webview_bridge.cpp:58:    g_vscodeResizeWindow = window;
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+
+## Embind public API
+rg -n "EMSCRIPTEN_BINDINGS|emscripten::function" src/bind_function.cpp
+9:EMSCRIPTEN_BINDINGS(Constant) {
+10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+
+## main.cpp bootstrap sequence anchors
+rg -n "emscripten_set_main_loop|EMSCRIPTEN_MAINLOOP|glfwInit|glfwCreateWindow|ImGui::CreateContext|InitImGuiWindows|App::Instance|MeshManager::Instance" src/main.cpp
+35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+36:#define EMSCRIPTEN_MAINLOOP_BEGIN       MainLoopForEmscriptenP = [&]() { do
+37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+40:// 가이드 기준으로는 callback 등록 시점이 중요하며, 일반적으로 glfwInit() 이전 등록을 고려할 수 있다.
+83:    App& app = App::Instance();
+87:    MeshManager& meshManager = MeshManager::Instance();
+90:    if (!glfwInit()) {
+108:    auto window = glfwCreateWindow(width, height, "VTK-Workbench", nullptr, nullptr);
+115:    // Phase 3 계약 보호: 이 호출은 glfwCreateWindow() 직후, context current 설정 전에 유지한다.
+130:    ImGui::CreateContext();
+164:    app.InitImGuiWindows();
+169:    EMSCRIPTEN_MAINLOOP_BEGIN
+207:    EMSCRIPTEN_MAINLOOP_END;
+
+## Singleton direct calls
+rg -n "::Instance\(" src
+src\app.cpp:494:    VtkViewer& viewer = VtkViewer::Instance();
+src\app.cpp:495:    // VtkViewer& viewer2 = VtkViewer::Instance();
+src\app.cpp:496:    TestWindow& testWindow = TestWindow::Instance();
+src\app.cpp:497:    ModelTree& modelTree = ModelTree::Instance();
+src\app.cpp:498:    MeshDetail& meshDetail = MeshDetail::Instance();
+src\app.cpp:499:    MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
+src\app.cpp:502:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\app.cpp:512:    FontManager& fontManager = FontManager::Instance();
+src\app.cpp:716:                    FileLoader::Instance().RequestOpenStructureImport();
+src\app.cpp:729:                    FileLoader::Instance().ExportStructure(
+src\app.cpp:734:                    FileLoader::Instance().ExportStructure(
+src\app.cpp:739:                    FileLoader::Instance().ExportStructure(
+src\app.cpp:751:        //        FileLoader::Instance().IntegrateXSF();
+src\app.cpp:765:                AtomsTemplate::Instance().RequestEditorSection(
+src\app.cpp:771:                AtomsTemplate::Instance().RequestEditorSection(
+src\app.cpp:777:                AtomsTemplate::Instance().RequestEditorSection(
+src\app.cpp:787:                AtomsTemplate::Instance().RequestBuilderSection(
+src\app.cpp:793:                AtomsTemplate::Instance().RequestBuilderSection(
+src\app.cpp:800:            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\app.cpp:834:                AtomsTemplate::Instance().RequestDataMenu(
+src\app.cpp:841:                AtomsTemplate::Instance().RequestDataMenu(
+src\app.cpp:848:                AtomsTemplate::Instance().RequestDataMenu(
+src\app.cpp:855:                AtomsTemplate::Instance().RequestDataMenu(
+src\app.cpp:862:                AtomsTemplate::Instance().RequestDataMenu(
+src\app.cpp:872:                AtomsTemplate::Instance().RequestBuilderSection(
+src\app.cpp:880:            bool nodeInfoEnabled = AtomsTemplate::Instance().IsNodeInfoEnabled();
+src\app.cpp:881:            VtkViewer& viewer = VtkViewer::Instance();
+src\app.cpp:885:                AtomsTemplate::Instance().SetNodeInfoEnabled(nodeInfoEnabled);
+src\app.cpp:993:            VtkViewer::Instance().RequestForcedWindowLayout(resetLayout.viewerPos, resetLayout.viewerSize);
+src\app.cpp:995:            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\app.cpp:1003:        VtkViewer::Instance().Render();
+src\app.cpp:1008:    //     VtkViewer::Instance().Render();
+src\app.cpp:1022:        ModelTree::Instance().Render(&m_bShowModelTree);
+src\app.cpp:1025:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\app.cpp:1054:    const int32_t selectedMeshId = ModelTree::Instance().GetSelectedMeshId();
+src\app.cpp:1056:        MeshDetail::Instance().Render(selectedMeshId, &m_bShowMeshDetail);
+src\app.cpp:1058:    const Mesh* mesh = MeshManager::Instance().GetMeshById(selectedMeshId);
+src\app.cpp:1061:            MeshGroupDetail::Instance().Render(selectedMeshId);
+src\app.cpp:1065:    //     TestWindow::Instance().Render(&m_bShowTestWindow);
+src\app.cpp:1074:        FontManager::Instance().Render();
+src\app.cpp:1078:        VtkViewer::Instance().RenderBgColorPopup(&m_bShowBgColorPopup);
+src\app.cpp:1083:    FileLoader::Instance().RenderXsfGridImportPopups();
+src\app.cpp:1084:    FileLoader::Instance().RenderExportWarningPopup();
+src\app.cpp:1316:    VtkViewer::Instance().SetRenderPaused(show);
+src\batchOnly.md:211:    //     if (bond.actor1) VtkViewer::Instance().RemoveActor(bond.actor1);
+src\batchOnly.md:212:    //     if (bond.actor2) VtkViewer::Instance().RemoveActor(bond.actor2);
+src\batchOnly.md:224:    // if (atom.actor) { VtkViewer::Instance().RemoveActor(atom.actor); }
+src\file_loader.cpp:177:    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:234:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:904:    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:926:    const LcrsTreeUPtr& meshTree = MeshManager::Instance().GetMeshTree();
+src\file_loader.cpp:948:    const AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:979:    MeshManager& meshManager = MeshManager::Instance();
+src\file_loader.cpp:980:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:1012:    MeshManager& meshManager = MeshManager::Instance();
+src\file_loader.cpp:1013:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\file_loader.cpp:1209:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1220:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1234:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1317:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file_loader.cpp:1335:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file_loader.cpp:1353:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), 
+src\file_loader.cpp:1462:    App::Instance().SetProgress(static_cast<float>(progress));
+src\file_loader.cpp:1467:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file_loader.cpp:1476:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1479:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1494:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1497:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1599:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1601:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:1619:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1621:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1639:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1641:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:1659:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1661:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1682:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1702:                App::Instance().SetProgress(progress);
+src\file_loader.cpp:1718:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1720:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1736:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1738:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1753:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1755:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1770:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1772:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1787:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1790:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1805:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1807:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1822:    atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1824:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1840:        atoms::infrastructure::FileIOManager loader(&AtomsTemplate::Instance());
+src\file_loader.cpp:1842:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1854:    VtkViewer::Instance().AddActor(newMesh->GetVolumeMeshActor(), true);
+src\file_loader.cpp:1870:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1874:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:1900:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:1904:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:1905:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:1906:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:1907:        applySuccess = AtomsTemplate::Instance().LoadXSFParsedData(task->result);
+src\file_loader.cpp:1924:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:1925:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:1936:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:1953:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1957:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:1983:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:1988:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:1989:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:1990:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:1992:        MeshManager& meshManager = MeshManager::Instance();
+src\file_loader.cpp:2087:            if (auto* cdUI = AtomsTemplate::Instance().chargeDensityUI()) {
+src\file_loader.cpp:2093:            AtomsTemplate::Instance().SetAllChargeDensityAdvancedGridVisible(
+src\file_loader.cpp:2095:            AtomsTemplate::Instance().SetAllChargeDensityAdvancedGridVisible(
+src\file_loader.cpp:2142:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2143:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2154:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2171:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2175:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2201:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:2205:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2206:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:2208:        applySuccess = AtomsTemplate::Instance().LoadChgcarParsedData(task->result);
+src\file_loader.cpp:2210:            AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:2231:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2232:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2243:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2260:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2264:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2290:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:2294:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2295:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:2296:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:2297:        applySuccess = AtomsTemplate::Instance().LoadPOSCARParsedData(task->result);
+src\file_loader.cpp:2313:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2314:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2325:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2342:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2346:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2373:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:2377:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2378:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:2379:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:2380:        applySuccess = AtomsTemplate::Instance().LoadPOSCARParsedData(task->result);
+src\file_loader.cpp:2396:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2397:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2408:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2426:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2430:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2456:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:2460:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2461:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:2462:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:2463:        applySuccess = AtomsTemplate::Instance().LoadCIFParsedData(task->result);
+src\file_loader.cpp:2479:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2480:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2491:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2509:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2513:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2539:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file_loader.cpp:2543:        AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2544:        AtomsTemplate::Instance().RegisterStructure(structureId, fileNameOnly);
+src\file_loader.cpp:2545:        AtomsTemplate::Instance().SetLoadedFileName(fileNameOnly);
+src\file_loader.cpp:2546:        applySuccess = AtomsTemplate::Instance().LoadMOLParsedData(task->result);
+src\file_loader.cpp:2562:            AtomsTemplate::Instance().RemoveStructure(structureId);
+src\file_loader.cpp:2563:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file_loader.cpp:2574:    VtkViewer::Instance().ResetView();
+src\file_loader.cpp:2588:    FileLoader& loader = FileLoader::Instance();
+src\file_loader.cpp:2597:    App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2613:        structureId = MeshManager::Instance().RegisterXsfStructure(structureName);
+src\file_loader.cpp:2620:    AtomsTemplate::Instance().SetCurrentStructureId(structureId);
+src\file_loader.cpp:2621:    AtomsTemplate::Instance().RegisterStructure(structureId, structureName);
+src\file_loader.cpp:2637:        return AtomsTemplate::Instance().LoadXSFParsedData(parse, renderCell);
+src\file_loader.cpp:2659:                App::Instance().SetProgressPopupText(
+src\file_loader.cpp:2662:                App::Instance().ShowProgressPopup(true);
+src\file_loader.cpp:2682:            App::Instance().ShowProgressPopup(false);
+src\atoms\ui\bz_plot_ui.cpp:531:        VtkViewer::Instance().RequestRender();
+src\atoms\ui\bz_plot_ui.cpp:558:            VtkViewer::Instance().RequestRender();
+src\main.cpp:83:    App& app = App::Instance();
+src\main.cpp:87:    MeshManager& meshManager = MeshManager::Instance();
+src\main.cpp:145:    FontManager& fontManager = FontManager::Instance();
+src\atoms\atoms_template.cpp:1352:    AtomsTemplate::Instance().initializeUnifiedAtomGroupVTK(symbol, radius);
+src\atoms\atoms_template.cpp:1359:    AtomsTemplate::Instance().updateUnifiedAtomGroupVTK(symbol);
+src\atoms\atoms_template.cpp:1371:        if (auto* batch = AtomsTemplate::Instance().batchSystem()) {
+src\atoms\atoms_template.cpp:1407:    AtomsTemplate::Instance().initializeBondGroupVTK(key, radius);
+src\atoms\atoms_template.cpp:1418:        AtomsTemplate::Instance().clearAllBondGroupsVTK();
+src\atoms\atoms_template.cpp:1517:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1564:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1591:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1610:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1631:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1650:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1660:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1670:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1698:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1717:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1738:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1757:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:1813:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\atoms\atoms_template.cpp:1841:    const TreeNode* node = MeshManager::Instance().GetMeshTree()->GetTreeNodeById(meshId);
+src\atoms\atoms_template.cpp:1855:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1863:        MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+src\atoms\atoms_template.cpp:1892:    const TreeNode* node = MeshManager::Instance().GetMeshTree()->GetTreeNodeById(meshId);
+src\atoms\atoms_template.cpp:1922:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\atoms\atoms_template.cpp:1935:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1970:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1999:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:2027:    const Mesh* mesh = MeshManager::Instance().GetMeshById(meshId);
+src\atoms\atoms_template.cpp:2256:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:2299:    int32_t treeSelected = ModelTree::Instance().GetSelectedMeshId();
+src\atoms\atoms_template.cpp:2337:    MeshDetail::Instance().RenderVolumeControls(
+src\atoms\atoms_template.cpp:2350:                MeshManager::Instance().GetMeshById(m_ActiveChargeDensityGridMeshId);
+src\atoms\atoms_template.cpp:2596:                MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:2631:                    int32_t treeSelected = ModelTree::Instance().GetSelectedMeshId();
+src\atoms\atoms_template.cpp:2657:                    MeshDetail::Instance().RenderVolumeControls(
+src\atoms\atoms_template.cpp:2713:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:2722:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:2760:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:3025:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3187:        VtkViewer::Instance().ResetView();
+src\atoms\atoms_template.cpp:4010:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4067:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4083:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4089:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4130:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4139:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4151:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4158:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4337:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4366:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4373:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4400:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4409:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4413:            VtkViewer::Instance().RemoveActor2D(visual.orderTextActor);
+src\atoms\atoms_template.cpp:4453:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4457:            VtkViewer::Instance().AddActor2D(visual.orderTextActor, false);
+src\atoms\atoms_template.cpp:4546:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4556:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4566:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4574:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4584:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4653:                VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:4948:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:4951:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:4960:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4963:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5203:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5418:            VtkViewer::Instance().AddActor2D(atomBackgroundCircle, false);
+src\atoms\atoms_template.cpp:5432:            VtkViewer::Instance().AddActor2D(atomPlusText, false);
+src\atoms\atoms_template.cpp:5437:        VtkViewer::Instance().AddActor2D(measurement.centerBackgroundCircleActor, false);
+src\atoms\atoms_template.cpp:5440:        VtkViewer::Instance().AddActor2D(measurement.centerPlusTextActor, false);
+src\atoms\atoms_template.cpp:5443:        VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
+src\atoms\atoms_template.cpp:5485:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5502:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5539:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
+src\atoms\atoms_template.cpp:5542:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5609:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5612:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5615:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:5618:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5691:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5694:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5697:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor34, false);
+src\atoms\atoms_template.cpp:5700:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5703:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5706:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.helperArcActor, false);
+src\atoms\atoms_template.cpp:5709:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5817:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:5822:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor);
+src\atoms\atoms_template.cpp:5826:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5833:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5837:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5841:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:5845:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5852:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5856:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5860:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor34);
+src\atoms\atoms_template.cpp:5864:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5868:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5872:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.helperArcActor);
+src\atoms\atoms_template.cpp:5876:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5883:        VtkViewer::Instance().RemoveActor2D(measurement.centerBackgroundCircleActor);
+src\atoms\atoms_template.cpp:5887:        VtkViewer::Instance().RemoveActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5891:        VtkViewer::Instance().RemoveActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5898:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:5906:        VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\atoms_template.cpp:6226:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6235:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6244:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6253:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6269:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6290:            VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6305:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6312:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6334:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:6466:        MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:6579:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:7220:    VtkViewer::Instance().RequestRender();
+src\atoms\ui\charge_density_ui.cpp:443:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:1114:                MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:1125:                            MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+src\atoms\ui\charge_density_ui.cpp:3492:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:3504:            MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+src\atoms\ui\charge_density_ui.cpp:3570:            const Mesh* mesh = MeshManager::Instance().GetMeshById(entry.id);
+src\atoms\ui\charge_density_ui.cpp:3590:        const Mesh* mesh = MeshManager::Instance().GetMeshById(gridMeshes.front().id);
+src\file\infrastructure\legacy_file_loader_adapter.cpp:3: * @brief file port 구현을 FileLoader::Instance() 호출로 위임한다.
+src\file\infrastructure\legacy_file_loader_adapter.cpp:29:    FileLoader::Instance().OpenStructureFileBrowser();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:33:    FileLoader::Instance().RequestOpenStructureImport();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:41:    FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+src\mesh_group_detail.cpp:27:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:50:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:145:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:251:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:320:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:429:        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:447:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:467:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:483:        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:501:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:521:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:541:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\mesh_detail.cpp:558:        MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:609:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:628:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:653:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:670:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:693:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:712:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:750:            MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:792:            MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:816:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:845:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:863:            MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:889:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1244:            MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1277:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1296:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1320:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1343:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1373:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1396:                MeshManager& meshManager = MeshManager::Instance();
+src\mesh_detail.cpp:1430:        MeshManager::Instance().GetGlobalVolumeDataRange(rangeMin, rangeMax);
+src\model_tree.cpp:130:            const Mesh* mesh = MeshManager::Instance().GetMeshById(s_PendingDeleteMeshId);
+src\model_tree.cpp:154:                    AtomsTemplate::Instance().RemoveStructure(s_PendingDeleteMeshId);
+src\model_tree.cpp:155:                    MeshManager::Instance().DeleteXsfStructure(s_PendingDeleteMeshId);
+src\model_tree.cpp:160:                    MeshManager::Instance().DeleteMesh(s_PendingDeleteMeshId);
+src\model_tree.cpp:202:                AtomsTemplate::Instance().RemoveMeasurementsByStructure(
+src\model_tree.cpp:222:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\model_tree.cpp:335:                    MeshManager::Instance().HideMesh(entry.id);
+src\model_tree.cpp:345:                    MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+src\model_tree.cpp:346:                    MeshManager::Instance().ShowMesh(entry.id);
+src\model_tree.cpp:1277:                MeshManager& meshManager = MeshManager::Instance();
+src\model_tree.cpp:2164:        MeshManager& meshManager = MeshManager::Instance();
+src\model_tree.cpp:2173:    MeshDetail& meshDetail = MeshDetail::Instance();
+src\model_tree.cpp:2176:            MeshManager::Instance().DeleteMesh(s_DeleteMeshId);
+src\model_tree.cpp:2209:    MeshManager& meshManager = MeshManager::Instance();
+src\model_tree.cpp:2261:        MeshDetail& meshDetail = MeshDetail::Instance();
+src\model_tree.cpp:2321:            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\model_tree.cpp:2334:                    MeshDetail::Instance().SetUiVolumeMeshVisibility(true);
+src\mesh.cpp:140:    VtkViewer& vtkViewer = VtkViewer::Instance();   
+src\mesh.cpp:229:    SetDisplayMode(Toolbar::Instance().GetMeshDisplayMode());
+src\mesh.cpp:387:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:395:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:403:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:411:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:513:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:521:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:529:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:538:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:544:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:558:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:564:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:593:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:601:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:609:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:617:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:679:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:685:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:704:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:715:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:724:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:733:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:747:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:764:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:826:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:854:        VtkViewer::Instance().AddActor(meshGroup->GetGroupActor());
+src\mesh.cpp:866:        VtkViewer::Instance().RemoveActor((*it)->GetGroupActor());
+src\mesh.cpp:907:        SetDisplayMode(Toolbar::Instance().GetMeshDisplayMode());
+src\mesh.cpp:951:        VtkViewer::Instance().AddVolume(m_VolumeRenderActor, false);
+src\mesh_manager.cpp:155:    VtkViewer& vtkViewer = VtkViewer::Instance();
+src\mesh_manager.cpp:215:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh_manager.cpp:219:        MeshDetail& meshDetail = MeshDetail::Instance();
+src\mesh_manager.cpp:377:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\domain\bond_manager.cpp:74:        VtkViewer::Instance().RequestRender();
+src\atoms\domain\bond_manager.cpp:78:    VtkViewer::Instance().RequestRender();
+src\atoms\domain\bz_plot.cpp:409:            vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\atoms\domain\bz_plot.cpp:459:        VtkViewer::Instance().FitViewToVisibleProps();
+src\atoms\domain\bz_plot.cpp:491:        vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\atoms\domain\bz_plot.cpp:519:    VtkViewer::Instance().RequestRender();
+src\test_window.cpp:65:        VtkViewer::Instance().AddActor(actor);
+src\test_window.cpp:102:        VtkViewer::Instance().AddActor(actor);
+src\mouse_interactor_style.cpp:107:    VtkViewer& viewer = VtkViewer::Instance();
+src\mouse_interactor_style.cpp:123:    VtkViewer& viewer = VtkViewer::Instance();
+src\atoms\infrastructure\magnetization_arrow_renderer.h:48: * polydata actor에 병합한다. 생성된 actor는 VtkViewer::Instance().AddActor()로 scene에 등록되고,
+src\toolbar.cpp:107:    if (AtomsTemplate::Instance().HasChargeDensity() &&
+src\toolbar.cpp:108:        AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
+src\toolbar.cpp:136:    if (AtomsTemplate::Instance().HasChargeDensity() &&
+src\toolbar.cpp:137:        AtomsTemplate::Instance().IsChargeDensitySimpleViewActive()) {
+src\toolbar.cpp:138:        auto* cdUI = AtomsTemplate::Instance().chargeDensityUI();
+src\toolbar.cpp:146:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\toolbar.cpp:178:    int stepDeg = static_cast<int>(VtkViewer::Instance().GetArrowRotateStepDeg());
+src\toolbar.cpp:197:        VtkViewer::Instance().SetArrowRotateStepDeg(static_cast<float>(stepDeg));
+src\toolbar.cpp:204:    auto* cdUI = AtomsTemplate::Instance().chargeDensityUI();
+src\toolbar.cpp:404:        MeshManager& meshManager = MeshManager::Instance();
+src\toolbar.cpp:499:                VtkViewer::Instance().SetProjectionMode(ProjectionMode::PERSPECTIVE);
+src\toolbar.cpp:506:                VtkViewer::Instance().SetProjectionMode(ProjectionMode::PARALLEL);
+src\toolbar.cpp:525:        VtkViewer::Instance().ResetView();
+src\toolbar.cpp:533:    const bool isBzMode = AtomsTemplate::Instance().IsBZPlotMode();
+src\toolbar.cpp:541:            VtkViewer::Instance().AlignCameraToIcellAxis(0);
+src\toolbar.cpp:544:            VtkViewer::Instance().AlignCameraToCellAxis(0);
+src\toolbar.cpp:552:            VtkViewer::Instance().AlignCameraToIcellAxis(1);
+src\toolbar.cpp:555:            VtkViewer::Instance().AlignCameraToCellAxis(1);
+src\toolbar.cpp:563:            VtkViewer::Instance().AlignCameraToIcellAxis(2);
+src\toolbar.cpp:566:            VtkViewer::Instance().AlignCameraToCellAxis(2);
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:99:    VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:129:    VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:223:    VtkViewer::Instance().AddActor(m_actor, false);
+src\atoms\infrastructure\magnetization_arrow_renderer.cpp:229:        VtkViewer::Instance().RemoveActor(m_actor);
+src\atoms\infrastructure\charge_density_renderer.h:47:     * @param[in] vtkRenderer 상위 VTK renderer. 현재 구현은 actor 등록에 VtkViewer::Instance()를 직접 사용한다.
+src\atoms\infrastructure\charge_density_renderer.cpp:9: * @warning 이 구현은 VtkViewer::Instance()에 actor를 직접 등록/제거한다. update 함수에서 기존 actor를
+src\atoms\infrastructure\charge_density_renderer.cpp:449:    VtkViewer::Instance().AddActor(actor, false);
+src\atoms\infrastructure\charge_density_renderer.cpp:467:            VtkViewer::Instance().RemoveActor(iso.actor);
+src\atoms\infrastructure\charge_density_renderer.cpp:483:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:540:    VtkViewer::Instance().AddActor(m_isosurfaceActor, false);
+src\atoms\infrastructure\charge_density_renderer.cpp:547:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:552:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:973:    const bool captured = VtkViewer::Instance().CaptureActorImage(
+src\atoms\infrastructure\charge_density_renderer.cpp:997:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\atoms\infrastructure\charge_density_renderer.cpp:1101:    VtkViewer::Instance().AddActor(m_sliceActor, false);
+src\atoms\infrastructure\batch_update_system.cpp:66:        VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\batch_update_system.cpp:95:            VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\vtk_renderer.cpp:7: * visibility 제어를 수행한다. 실제 scene 등록/제거는 VtkViewer::Instance() 호출을 통해 이루어진다.
+src\atoms\infrastructure\vtk_renderer.cpp:134:        VtkViewer::Instance().AddActor(group.actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:269:            VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:296:                VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:365:        VtkViewer::Instance().AddActor(group.actor1, false);
+src\atoms\infrastructure\vtk_renderer.cpp:366:        VtkViewer::Instance().AddActor(group.actor2, false);
+src\atoms\infrastructure\vtk_renderer.cpp:557:            VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:562:            VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:595:                VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:598:                VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:780:        VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:797:                VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:816:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:976:            VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:993:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:999:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1099:                VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1301:        VtkViewer::Instance().AddActor(arrowActor);
+src\atoms\infrastructure\vtk_renderer.cpp:1316:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1373:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1421:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1456:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1724:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1737:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1759:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1772:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1785:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1795:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:31:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:122:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:134:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:143:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:152:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:161:    VtkViewer::Instance().AddActor(actor);
+src\unv_reader.cpp:78:                App::Instance().SetProgress(static_cast<float>(progress));  // Update progress in the app
+src\atoms\infrastructure\vtk_renderer.h:9: * @warning 이 클래스는 VtkViewer::Instance()를 통해 actor를 직접 추가/제거한다. VTK object 수명,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:3: * @brief viewer port 구현을 VtkViewer::Instance() 호출로 위임한다.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:13:    VtkViewer::Instance().AddActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:19:    VtkViewer::Instance().AddMeasurementOverlayActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:30:    VtkViewer::Instance().AddVolume(volume, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:34:    VtkViewer::Instance().RemoveActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:38:    VtkViewer::Instance().RemoveMeasurementOverlayActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:42:    VtkViewer::Instance().RemoveActor2D(actor2D);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:46:    VtkViewer::Instance().RemoveVolume(volume);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:50:    VtkViewer::Instance().RequestRender();
+src\vtk_viewer.cpp:206:    Toolbar& toolbar = Toolbar::Instance();
+src\vtk_viewer.cpp:1288:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src\vtk_viewer.cpp:1809:    Toolbar::Instance().Render(windowSize);
+src\vtk_viewer.cpp:1810:    AtomsTemplate::Instance().RenderMeasurementModeOverlay();
+src\vtk_viewer.cpp:1818:        const bool nodeInfoEnabled = AtomsTemplate::Instance().IsNodeInfoEnabled();
+src\vtk_viewer.cpp:1852:                    AtomsTemplate::Instance().UpdateHoveredAtomByPicker(pickedActor, pickPos);
+src\vtk_viewer.cpp:1854:                    AtomsTemplate::Instance().ClearHover();
+src\vtk_viewer.cpp:1862:            AtomsTemplate::Instance().ClearHover();
+src\vtk_viewer.cpp:1865:        AtomsTemplate::Instance().ClearHover();
+src\vtk_viewer.cpp:1882:    AtomsTemplate::Instance().RenderAtomTooltip(tooltipMouseX, tooltipMouseY);
+src\vtk_viewer.cpp:1913:    MeshManager& meshManager = MeshManager::Instance();
+src\vtk_viewer.cpp:1963:    MeshManager& meshManager = MeshManager::Instance();
+src\windows\infrastructure\legacy_app_window_controller.cpp:77:    App::Instance().SetProgress(progress);
+
+## ImGui direct usage
+rg -n "#include <imgui.h>|#include "imgui|ImGui::" src
+(no matches)

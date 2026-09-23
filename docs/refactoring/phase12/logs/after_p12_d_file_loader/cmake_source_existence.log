@@ -1,0 +1,3 @@
+﻿PASS: all non-comment CMake webassembly/src entries exist under src.
+
+LASTEXITCODE=0

@@ -1,0 +1,12 @@
+﻿# CMake source list scan after P11-6
+Command: parse add_executable webassembly/src entries and map them to src/*
+Total unique entries: 297
+PASS: all CMake add_executable webassembly/src source/header entries map to existing src files
+
+ui_color_utils entries:
+CMakeLists.txt:353:  webassembly/src/ui/widgets/ui_color_utils.h
+src\atoms\domain\element_database.h:10: * 저장하고 UI 변환은 ui::widgets::ui_color_utils.h에서 처리한다.
+src\atoms\domain\color.h:7: * contrast 계산은 ui::widgets::ui_color_utils.h가 담당한다.
+src\ui\widgets\ui_color_utils.h:1:// webassembly/src/ui/widgets/ui_color_utils.h
+src\ui\edit\atom_editor_ui.cpp:19:#include "../widgets/ui_color_utils.h"
+src\ui\build\periodic_table_ui.cpp:16:#include "../widgets/ui_color_utils.h"

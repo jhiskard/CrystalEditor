@@ -1,0 +1,13 @@
+﻿TARGET=build-wasm-output/vscode/VTK-Workbench.js
+FOUND_IN_ARTIFACT: callMain
+FOUND_IN_ARTIFACT: _onBrowserResize
+FOUND_IN_ARTIFACT: FS
+FOUND_IN_ARTIFACT: WORKERFS
+FOUND_IN_ARTIFACT: _malloc
+FOUND_IN_ARTIFACT: _free
+FOUND_IN_ARTIFACT: HEAPU8
+FOUND_IN_SOURCE_OWNER: initIdbfs => src/bind_function.cpp
+FOUND_IN_ARTIFACT: download_text_file
+FOUND_IN_ARTIFACT: post_xsf_to_api
+FOUND_IN_ARTIFACT: /api/integrate-xsf
+EXIT_CODE=0

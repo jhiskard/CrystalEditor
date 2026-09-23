@@ -1,0 +1,7 @@
+95:  webassembly/src/viewer/application/render_invalidator.h
+96:  webassembly/src/viewer/application/scene_actor_gateway.h
+97:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+98:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+183:  webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
+205:  webassembly/src/atoms/atoms_template.cpp 
+206:  webassembly/src/atoms/atoms_template.h 

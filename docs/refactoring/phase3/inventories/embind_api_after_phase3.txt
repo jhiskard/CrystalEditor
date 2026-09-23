@@ -1,0 +1,29 @@
+# Phase 3 embind API after
+작성일: 2026-08-13
+기준 파일: src/bind_function.cpp
+
+before/after 판정
+- `src/bind_function.cpp` 수정 없음
+- embind binding block 이름 변경 없음
+- public embind function 이름 변경 없음
+- debug-only binding 조건 변경 없음
+
+EMSCRIPTEN_BINDINGS block name
+- Constant
+
+Public embind functions
+- initIdbfs -> App::InitIdbfs
+- saveImGuiIniFile -> App::SaveImGuiIniFile
+- loadImGuiIniFile -> App::LoadImGuiIniFile
+- loadArrayBuffer -> FileLoader::LoadArrayBuffer
+- loadChgcarFile -> FileLoader::LoadChgcarFile
+- handleXSFGridFile -> FileLoader::HandleXSFGridFile
+- handleStructureFile -> FileLoader::HandleStructureFile
+- writeChunk -> FileLoader::WriteChunk
+- closeFile -> FileLoader::CloseFile
+- processFileInBackground -> FileLoader::ProcessFileInBackground
+- showProgressPopup -> App::ShowProgressPopup
+- setProgressPopupText -> App::SetProgressPopupText
+
+Debug-only embind function
+- printMeshTree -> MeshManager::PrintMeshTree, DEBUG_BUILD에서만 등록

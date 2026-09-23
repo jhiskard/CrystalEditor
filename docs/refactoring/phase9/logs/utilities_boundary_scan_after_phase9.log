@@ -1,0 +1,111 @@
+﻿=== utilities domain/application/brillouin_zone forbidden include refs ===
+src\utilities\brillouin_zone\bz_plot.cpp:7:#include "../../atoms/atoms_template.h"
+src\utilities\brillouin_zone\bz_plot.cpp:8:#include "../../atoms/infrastructure/vtk_renderer.h"
+src\utilities\brillouin_zone\bz_plot.cpp:9:#include "../../vtk_viewer.h"
+src\utilities\brillouin_zone\bz_plot.cpp:12:#include <vtkCamera.h>
+src\utilities\brillouin_zone\bz_plot_layer.cpp:9:#include "../../vtk_viewer.h"
+src\utilities\brillouin_zone\bz_plot_layer.h:14:#include <vtkSmartPointer.h>
+src\utilities\brillouin_zone\bz_plot_layer.h:15:#include <vtkActor.h>
+=== utilities application concrete legacy type refs ===
+src\utilities\application\brillouin_zone_visibility_gateway.h:12: * @brief Data/Measurement visibility suppress와 restore를 감싸는 gateway.
+src\utilities\application\brillouin_zone_visibility_gateway.h:15: * Data grid/volume과 Measurement actor의 기존 suppress/restore 순서를 보존한다.
+src\utilities\application\brillouin_zone_visibility_gateway.h:39:     * @brief BZ mode용 Measurement actor suppress 또는 restore를 적용한다.
+src\utilities\application\brillouin_zone_visibility_gateway.h:41:    virtual void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) = 0;
+src\utilities\application\utilities_actions.h:20: * @details Phase 9 책임 분리: App/Menu/Toolbar/BZ UI는 legacy AtomsTemplate section,
+src\utilities\application\utilities_actions.h:41:     * @brief BZ mode 진입과 Data/Measurement suppression을 요청한다.
+src\utilities\application\utilities_actions.h:48:     * @brief BZ mode 종료와 Data/Measurement restore를 요청한다.
+src\utilities\application\utilities_gateway_factory.h:18: * @brief Brillouin Zone Data/Measurement visibility gateway singleton을 반환한다.
+src\utilities\application\brillouin_zone_service.cpp:28:    // Phase 9 계약 보존: BZ actor 생성 전에 Measurement와 Data grid/volume을 먼저 suppress하고,
+src\utilities\application\brillouin_zone_service.cpp:30:    visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(true);
+src\utilities\application\brillouin_zone_service.cpp:38:        visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(false);
+src\utilities\application\brillouin_zone_service.cpp:57:    visibilityGateway.SetMeasurementVisibilitySuppressedForBZ(false);
+src\utilities\application\brillouin_zone_service.h:19: * legacy scene, Data suppression, Measurement suppression은 gateway 뒤에서 수행한다.
+src\utilities\application\brillouin_zone_service.h:29:     * @brief BZ mode에 진입하고 Data/Measurement suppression 계약을 함께 적용한다.
+src\utilities\application\brillouin_zone_service.h:40:     * @brief BZ mode를 종료하고 Data/Measurement visibility를 복원한다.
+src\utilities\application\brillouin_zone_scene_gateway.h:16: * @details Phase 9 책임 분리: application layer는 AtomsTemplate, VTKRenderer, VtkViewer concrete
+=== BZ residual direct refs ===
+src\app.cpp:552:        utilities::application::UtilitiesActions::RenderBrillouinZonePlotWindow(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:21:        atomsTemplate().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:24:        atomsTemplate().RequestBuilderSection(
+src\atoms\ui\atoms_template_main_window_ui.h:9:class BZPlotUI;
+src\atoms\ui\atoms_template_main_window_ui.h:40:    std::unique_ptr<::ui::utilities::BZPlotUI> m_bzPlotUI;
+src\atoms\atoms_template.h:55:    class BZPlotUI;
+src\atoms\atoms_template.h:60:        class BZPlotController;
+src\atoms\atoms_template.h:587:    void RequestBuilderSection(BuilderSectionRequest section);
+src\atoms\atoms_template.h:623:    void RenderBrillouinZonePlotWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:749:    bool IsBZPlotMode() const;
+src\atoms\atoms_template.h:1216:    bool m_MeasurementVisibilitySuppressedByBZ = false; ///< BZ plot mode에서 measurement actor를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1289:    bool m_ChargeDensityGridDataSuppressedByBZ = false; ///< BZ plot mode에서 grid data를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1509:    void setMeasurementVisibilitySuppressedByBZ(bool suppressed);
+src\atoms\atoms_template.h:1605:    bool enterBZPlotMode(const std::string& path,
+src\atoms\atoms_template.h:1614:    void exitBZPlotMode();
+src\atoms\atoms_template.h:1661:    std::unique_ptr<utilities::brillouin_zone::BZPlotController> m_bzPlotController; ///< BZ plot mode controller 소유.
+src\atoms\atoms_template.h:1664:    std::unique_ptr<ui::utilities::BZPlotUI> m_bzPlotUI; ///< Brillouin Zone Plot UI 소유.
+src\atoms\ui\atoms_template_main_window_ui.cpp:19:    m_bzPlotUI = std::make_unique<::ui::utilities::BZPlotUI>();
+src\atoms\atoms_template.cpp:1100:    m_bzPlotUI = std::make_unique<ui::utilities::BZPlotUI>();
+src\atoms\atoms_template.cpp:1101:    m_bzPlotController = std::make_unique<utilities::brillouin_zone::BZPlotController>();
+src\atoms\atoms_template.cpp:1417:void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+src\atoms\atoms_template.cpp:1799:void AtomsTemplate::RenderBrillouinZonePlotWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2336:    if (!m_ChargeDensityGridDataSuppressedByBZ) {
+src\atoms\atoms_template.cpp:2443:    m_ChargeDensityGridDataSuppressedByBZ = suppressed;
+src\atoms\atoms_template.cpp:2461:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2517:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2662:bool AtomsTemplate::IsBZPlotMode() const {
+src\atoms\atoms_template.cpp:2677:        exitBZPlotMode();
+src\atoms\atoms_template.cpp:2787:bool AtomsTemplate::enterBZPlotMode(
+src\atoms\atoms_template.cpp:2804:void AtomsTemplate::exitBZPlotMode() {
+src\atoms\atoms_template.cpp:2813:        outErrorMessage = "BZPlotController not initialized";
+src\atoms\atoms_template.cpp:2820:    return m_bzPlotController->enterBZPlotMode(
+src\atoms\atoms_template.cpp:2833:        SPDLOG_ERROR("BZPlotController not initialized");
+src\atoms\atoms_template.cpp:2836:    m_bzPlotController->exitBZPlotMode(this);
+src\atoms\atoms_template.cpp:4071:        const bool visible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5099:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5111:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5129:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5156:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5180:void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
+src\atoms\atoms_template.cpp:5181:    if (m_MeasurementVisibilitySuppressedByBZ == suppressed) {
+src\atoms\atoms_template.cpp:5184:    m_MeasurementVisibilitySuppressedByBZ = suppressed;
+src\atoms\domain\cell_manager.h:12: * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZPlotController, file I/O parser 경로를
+src\atoms\infrastructure\vtk_renderer.h:300:    void clearBZPlot();
+src\atoms\infrastructure\vtk_renderer.h:305:    void setBZPlotVisible(bool visible);
+src\atoms\infrastructure\vtk_renderer.h:315:    void createCompleteBZPlot(
+src\atoms\infrastructure\vtk_renderer.cpp:91:        clearBZPlot(); 
+src\atoms\infrastructure\vtk_renderer.cpp:935:    clearBZPlot();
+src\atoms\infrastructure\vtk_renderer.cpp:988:void VTKRenderer::clearBZPlot() {
+src\atoms\infrastructure\vtk_renderer.cpp:1010:void VTKRenderer::setBZPlotVisible(bool visible) {
+src\atoms\infrastructure\vtk_renderer.cpp:1040:void VTKRenderer::createCompleteBZPlot(
+src\atoms\infrastructure\vtk_renderer.cpp:1049:    clearBZPlot();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.h:29:    void RenderBrillouinZonePlotWindow(bool* openWindow) override;
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:22:    atomsTemplate().RequestBuilderSection(
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:26:void LegacyAtomsTemplateUtilitiesGateway::RenderBrillouinZonePlotWindow(bool* openWindow) {
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:27:    atomsTemplate().RenderBrillouinZonePlotWindow(openWindow);
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:41:    return atomsTemplate().IsBZPlotMode();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:79:    atomsTemplate().setMeasurementVisibilitySuppressedByBZ(suppressed);
+src\utilities\application\utilities_window_controller.cpp:14:    sceneGateway.RenderBrillouinZonePlotWindow(openWindow);
+src\utilities\brillouin_zone\bz_plot.h:215: * 계산 자체는 @ref BZCalculator, actor 생성은 `VTKRenderer::createCompleteBZPlot()`에
+src\utilities\brillouin_zone\bz_plot.h:218:class BZPlotController {
+src\utilities\brillouin_zone\bz_plot.h:236:    bool enterBZPlotMode(
+src\utilities\brillouin_zone\bz_plot.h:251:    void exitBZPlotMode(AtomsTemplate* parent);
+src\utilities\brillouin_zone\bz_plot.cpp:352:bool BZPlotController::enterBZPlotMode(
+src\utilities\brillouin_zone\bz_plot.cpp:448:        renderer->createCompleteBZPlot(
+src\utilities\brillouin_zone\bz_plot.cpp:471:void BZPlotController::exitBZPlotMode(AtomsTemplate* parent) {
+src\utilities\brillouin_zone\bz_plot.cpp:478:        renderer->setBZPlotVisible(false);
+src\utilities\brillouin_zone\bz_plot.cpp:479:        renderer->clearBZPlot();
+src\utilities\application\utilities_actions.cpp:39:void UtilitiesActions::RenderBrillouinZonePlotWindow(bool* openWindow) {
+src\utilities\application\utilities_actions.h:21: * BZPlotController, renderer concrete API를 직접 호출하지 않고 이 facade만 사용한다.
+src\utilities\application\utilities_actions.h:38:    static void RenderBrillouinZonePlotWindow(bool* openWindow);
+src\utilities\application\brillouin_zone_scene_gateway.h:31:    virtual void RenderBrillouinZonePlotWindow(bool* openWindow) = 0;
+src\ui\utilities\bz_plot_ui.h:20:class BZPlotUI {
+src\ui\utilities\bz_plot_ui.h:25:    BZPlotUI();
+src\ui\utilities\bz_plot_ui.cpp:17:BZPlotUI::BZPlotUI() {
+src\ui\utilities\bz_plot_ui.cpp:18:    SPDLOG_DEBUG("BZPlotUI initialized");
+src\ui\utilities\bz_plot_ui.cpp:21:void BZPlotUI::SetShowingBZ(bool showing) {
+src\ui\utilities\bz_plot_ui.cpp:29:void BZPlotUI::syncModeState() {
+src\ui\utilities\bz_plot_ui.cpp:39:::utilities::brillouin_zone::BrillouinZoneOptions BZPlotUI::currentOptions() const {
+src\ui\utilities\bz_plot_ui.cpp:48:void BZPlotUI::render() {
+src\ui\utilities\bz_plot_ui.cpp:67:void BZPlotUI::renderBandpathConfig() {
+src\ui\utilities\bz_plot_ui.cpp:107:void BZPlotUI::renderOptions() {
+src\ui\utilities\bz_plot_ui.cpp:141:void BZPlotUI::renderToggleAndClearButtons() {
+src\ui\utilities\bz_plot_ui.cpp:184:void BZPlotUI::renderStatus() {
+src\ui\utilities\bz_plot_ui.cpp:207:void BZPlotUI::renderSpecialPointsTable() {

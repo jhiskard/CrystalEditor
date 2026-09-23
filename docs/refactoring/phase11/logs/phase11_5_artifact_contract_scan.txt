@@ -1,0 +1,61 @@
+﻿# Phase 11-5 WASM Artifact Contract Scan
+Generated: 2026-08-28
+Regenerated after About Phase 11-5 status update.
+
+ARTIFACT: build-wasm-output\web\VTK-Workbench.js 286223 bytes 2026-08-28 15:56:45
+ARTIFACT: build-wasm-output\web\VTK-Workbench.wasm 19012729 bytes 2026-08-28 15:56:45
+ARTIFACT: build-wasm-output\web\VTK-Workbench.data 18374950 bytes 2026-08-28 15:56:45
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.js 257177 bytes 2026-08-28 15:58:29
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.wasm 18854101 bytes 2026-08-28 15:58:29
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.data 18374950 bytes 2026-08-28 15:58:29
+
+## Web JS host contract
+FOUND: web-js :: createViewer :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: window.vscodeApi :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: postMessage :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: exportFile :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: /api/integrate-xsf :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: FS_createDataFile :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: createObjectURL :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: showProgressPopup :: build-wasm-output\web\VTK-Workbench.js
+FOUND: web-js :: setProgressPopupText :: build-wasm-output\web\VTK-Workbench.js
+
+## VSCode JS host contract
+FOUND: vscode-js :: callMain :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: onBrowserResize :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: window.vscodeApi :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: postMessage :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: exportFile :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: /api/integrate-xsf :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: FS_createDataFile :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: createObjectURL :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: showProgressPopup :: build-wasm-output\vscode\VTK-Workbench.js
+FOUND: vscode-js :: setProgressPopupText :: build-wasm-output\vscode\VTK-Workbench.js
+
+## Web WASM embind contract
+FOUND: web-wasm :: initIdbfs :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: saveImGuiIniFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: loadImGuiIniFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: loadArrayBuffer :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: loadChgcarFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: handleXSFGridFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: handleStructureFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: writeChunk :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: closeFile :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: processFileInBackground :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: showProgressPopup :: build-wasm-output\web\VTK-Workbench.wasm
+FOUND: web-wasm :: setProgressPopupText :: build-wasm-output\web\VTK-Workbench.wasm
+
+## VSCode WASM embind contract
+FOUND: vscode-wasm :: initIdbfs :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: saveImGuiIniFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: loadImGuiIniFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: loadArrayBuffer :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: loadChgcarFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: handleXSFGridFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: handleStructureFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: writeChunk :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: closeFile :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: processFileInBackground :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: showProgressPopup :: build-wasm-output\vscode\VTK-Workbench.wasm
+FOUND: vscode-wasm :: setProgressPopupText :: build-wasm-output\vscode\VTK-Workbench.wasm

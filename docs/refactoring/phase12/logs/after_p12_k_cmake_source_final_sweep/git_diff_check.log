@@ -1,0 +1,6 @@
+﻿warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/infrastructure/atoms_scene_runtime.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/infrastructure/atoms_scene_runtime.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/domain/grid_data_entry.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/file/infrastructure/file_loader_runtime_adapter.cpp', LF will be replaced by CRLF the next time Git touches it
+LASTEXITCODE=0

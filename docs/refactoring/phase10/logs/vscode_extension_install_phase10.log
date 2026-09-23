@@ -1,0 +1,15 @@
+BLOCKED: VSCode extension install smoke was not run.
+
+Reason:
+- VSCode package creation was blocked because the vscode WASM build did not complete.
+- Docker Desktop daemon endpoint was unavailable:
+  failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine
+  open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+
+Impact:
+- No fresh Phase 10 extension package was installed.
+- VSCode WebView runtime checks remain not run.
+
+Upstream evidence:
+- docs/refactoring/phase10/logs/build_vscode_phase10.log
+- docs/refactoring/phase10/logs/vscode_extension_package_phase10.log

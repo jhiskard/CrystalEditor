@@ -1,0 +1,17 @@
+﻿Existing targets:
+src/build/application
+src/build/domain
+src/edit/application
+src/edit/domain
+src/windows/application
+src/windows/domain
+src/data/application
+src/data/domain
+src/measurement/application
+src/measurement/domain
+src/viewer/application
+src/atoms/domain
+Missing targets:
+src/viewer/domain
+NO MATCH
+LASTEXITCODE=1

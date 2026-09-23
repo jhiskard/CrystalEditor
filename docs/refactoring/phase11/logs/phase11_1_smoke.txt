@@ -1,0 +1,106 @@
+Phase 11-1 Smoke / Build Log
+Date: 2026-08-28
+Scope: related smoke for App/Window/Web shell cleanup. No Phase 11 completed judgment.
+
+1. Next app build smoke
+
+Command:
+npm run build
+
+Result:
+- FAIL before build start.
+- PowerShell blocked npm.ps1 by local execution policy.
+
+Retry command:
+cmd /c npm.cmd run build
+
+Result:
+- FAIL before build start.
+- `next` is not recognized as an internal or external command.
+- Environment check: `Test-Path package-lock.json` => False, `Test-Path node_modules` => False.
+
+Interpretation:
+- The Next build smoke is unavailable in the current workspace because dependencies are not installed and no package lock exists.
+- No dependency install was performed during Phase 11-1 to avoid broad workspace churn outside the requested responsibility separation.
+
+2. Web WASM build smoke
+
+Command:
+cmd /c .\build-wasm-windows.bat
+
+Result:
+- PASS.
+- BUILD_TARGET=web
+- WB_USE_PTHREADS=ON
+- Built 151/151 targets and linked VTK-Workbench.js.
+- Output files:
+  - build-wasm-output/web/VTK-Workbench.data: 18,374,950 bytes
+  - build-wasm-output/web/VTK-Workbench.js: 284,249 bytes
+  - build-wasm-output/web/VTK-Workbench.wasm: 18,997,140 bytes
+
+3. VSCode WASM build smoke
+
+Command:
+$env:BUILD_TARGET='vscode'; cmd /c .\build-wasm-windows.bat
+
+First result:
+- FAIL before build start due Docker API/config access restriction in sandbox:
+  - `open C:\Users\user\.docker\config.json: Access is denied`
+  - `permission denied while trying to connect to the docker API`
+
+Retry:
+- Same command was rerun with escalated permissions.
+
+Result:
+- PASS.
+- BUILD_TARGET=vscode
+- WB_USE_PTHREADS=OFF
+- Built 151/151 targets and linked VTK-Workbench.js.
+- Output files:
+  - build-wasm-output/vscode/VTK-Workbench.data: 18,374,950 bytes
+  - build-wasm-output/vscode/VTK-Workbench.js: 255,227 bytes
+  - build-wasm-output/vscode/VTK-Workbench.wasm: 18,838,246 bytes
+
+4. Artifact contract smoke
+
+Command:
+rg -a --no-filename --no-line-number -o "createViewer|initIdbfs|handleStructureFile|handleXSFGridFile|loadChgcarFile|writeChunk|closeFile|processFileInBackground|showProgressPopup|setProgressPopupText" build-wasm-output/web/VTK-Workbench.js
+
+Observed key strings:
+- createViewer
+- setProgressPopupText
+- showProgressPopup
+- handleStructureFile
+- writeChunk
+
+Command:
+rg -a --no-filename --no-line-number -o "callMain|_onBrowserResize|onBrowserResize|window\.vscodeApi|exportFile" build-wasm-output/vscode/VTK-Workbench.js
+
+Observed key strings:
+- onBrowserResize
+- window.vscodeApi
+- exportFile
+- _onBrowserResize
+- callMain
+
+Result:
+- Web createViewer/progress/import chunk strings remain present.
+- VSCode callMain/_onBrowserResize/window.vscodeApi/exportFile strings remain present.
+- This is not a browser click/manual UI smoke.
+
+5. Protected contracts
+
+Preserved:
+- main.cpp bootstrap order was not modified.
+- web/vscode Emscripten export options were not modified.
+- embind public API names were not modified.
+- File menu visibility policy was not modified.
+- progress popup App entry points were not modified.
+- MemFS file delivery was not modified.
+- `window.vscodeApi` `exportFile` postMessage priority was not modified.
+- browser download fallback was not modified.
+- `/api/integrate-xsf` route contract was not modified.
+
+Open verification limitation:
+- Next app build smoke remains unavailable until JavaScript dependencies are installed.
+- Phase 11 completed is not judged here.

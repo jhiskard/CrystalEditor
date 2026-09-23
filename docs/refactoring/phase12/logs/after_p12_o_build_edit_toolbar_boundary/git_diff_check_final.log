@@ -1,0 +1,16 @@
+﻿warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/build/bravais_lattice_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/build/bravais_lattice_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/build/periodic_table_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/build/periodic_table_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/atom_editor_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/atom_editor_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/bond_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/bond_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/cell_info_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/cell_info_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/viewer/toolbar.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/viewer/toolbar.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/viewer/application/viewer_actions.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/viewer/application/viewer_actions.h', LF will be replaced by CRLF the next time Git touches it
+EXIT_CODE=0

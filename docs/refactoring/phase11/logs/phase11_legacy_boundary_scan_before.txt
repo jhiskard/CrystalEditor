@@ -1,0 +1,329 @@
+Phase 11-0 Legacy Boundary Scan Before Phase 11
+Date: 2026-08-28
+Scope: source-level boundary and recurrence scan only. No functionality code was changed. No Phase 11 completed judgment is made here.
+
+Path availability:
+- Test-Path webassembly/src => False
+- Test-Path vscode-extension => False
+- Present related paths: app/workbench/page.tsx, src/platform/vscode_webview_bridge.cpp, src/platform/vscode_webview_bridge.h
+
+1. Open/carried residual extraction
+
+Command:
+rg -n "\| P.*\|.*열림|\| P.*\|.*인계|\| CARRY-.*\|.*열림|\| CARRY-.*\|.*인계" docs/refactoring/transitional_residuals_tracking.md
+
+Current open/carried residual anchors:
+- docs/refactoring/transitional_residuals_tracking.md:42 P1-VAL-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:44 P2-WIN-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:45 P3-WEB-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:46 P3-UTIL-LOG-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:47 P4-WIN-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:48 P4-APP-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:54-63 P5-FILE-01 through P5-FILE-10 열림
+- docs/refactoring/transitional_residuals_tracking.md:69-74 P6-BE-01 through P6-BE-06 열림
+- docs/refactoring/transitional_residuals_tracking.md:76 P6-BE-08 열림
+- docs/refactoring/transitional_residuals_tracking.md:82 P7-MEAS-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:83 P7-MEAS-02 열림
+- docs/refactoring/transitional_residuals_tracking.md:85 P7-MEAS-04 열림
+- docs/refactoring/transitional_residuals_tracking.md:94 P8-DATA-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:95 P8-DATA-02 열림
+- docs/refactoring/transitional_residuals_tracking.md:98 P8-DATA-05 열림
+- docs/refactoring/transitional_residuals_tracking.md:99 P8-DATA-06 인계
+- docs/refactoring/transitional_residuals_tracking.md:105 CARRY-01 인계
+- docs/refactoring/transitional_residuals_tracking.md:106 CARRY-02 인계
+- docs/refactoring/transitional_residuals_tracking.md:112 P9-UTIL-01 열림
+- docs/refactoring/transitional_residuals_tracking.md:116 P9-UTIL-05 열림
+- docs/refactoring/transitional_residuals_tracking.md:118 P9-UTIL-07 열림
+
+Summary:
+- 열림: 32
+- 인계: 3
+- Phase 11 execution targets: 35 total residual rows when carried rows are included.
+
+2. Phase 11-1 App/Window/Web shell boundary scan
+
+P1-VAL-01:
+- src/windows/application/window_visibility_store.h:5,25,32
+- src/windows/application/window_visibility_store.cpp:28,55,129
+- docs/refactoring/feature_based_solid_refactoring_plan_integrated.md:1269 legacy settings direct-access exception
+
+P2-WIN-01:
+- src/windows/infrastructure/legacy_app_window_controller.cpp:12-40 Show window routing
+- src/windows/infrastructure/legacy_app_window_controller.cpp:43-67 Focus window routing
+- src/windows/infrastructure/legacy_app_window_controller.cpp:70,76,80 progress methods
+- src/app.h:252,259,266,273,280,287,294,301,309 App wrapper surface
+
+P3-WEB-01:
+- app/workbench/page.tsx:400 cache-busted wasm path helper
+- app/workbench/page.tsx:406 createViewer
+- app/workbench/page.tsx:492 VTK-Workbench.js cache-busted script
+- docs/refactoring/phase3_detailed_work_result.md:141-142 historical preload warning residual
+
+P3-UTIL-LOG-01:
+- src/ui/utilities/bz_plot_ui.cpp:64,207,218,231 special points table/UI
+- src/utilities/application/brillouin_zone_service.cpp:74,76 lattice/special point service calls
+- src/utilities/domain/special_points.h:218,226,242,279-381 detectLatticeType and repeated SPDLOG_INFO paths
+
+P4-WIN-01:
+- src/windows/application/layout_preset_service.h:13 includes imgui.h
+- src/windows/application/layout_preset_service.cpp:16-27 DockBuilder mapping
+- src/windows/application/layout_preset_service.cpp:104-174 ImGui viewport/DockBuilder calls
+- src/windows/application/focus_service.cpp:10 includes imgui.h
+- src/windows/application/focus_service.cpp:129,150 ImGui::SetWindowFocus
+
+P4-APP-01:
+- src/app.cpp:342-350 singleton wiring
+- src/app.cpp:358 renderDockSpaceAndMenu
+- src/app.cpp:376 MainMenuBarState
+- src/app.cpp:386-482 menu callback wiring
+- src/app.cpp:489 About popup call
+- src/app.cpp:522-603 window rendering and File dialog glue
+- src/app.cpp:618 renderAboutPopup
+- src/app.cpp:662 showProgressPopup
+- src/app.cpp:664 VtkViewer render pause
+- src/app.h:345,431,445,458 App-owned state/helpers
+
+P9-UTIL-05 App/Window side:
+- src/app.cpp:441-444 utilities menu callbacks
+- src/app.cpp:551-553 utilities window rendering
+- src/ui/menu/main_menu_bar.cpp:277 utilities menu item
+
+3. Phase 11-2 File boundary scan
+
+P5-FILE-01:
+- src/file/application/file_actions.cpp:15 RequestOpenStructureImport
+- src/file/application/file_actions.cpp:19 Export XSF
+- src/file/application/file_actions.cpp:23 Export CIF
+- src/file/application/file_actions.cpp:27 Export MOL
+- src/file/application/file_actions.cpp:31 IntegrateXSF
+- src/file/application/file_actions.cpp:35-36 popup render calls
+
+P5-FILE-02:
+- src/file/infrastructure/legacy_file_loader_adapter.h:16,23,24
+- src/file/infrastructure/legacy_file_loader_adapter.cpp:3,28-33,36-41
+- src/file_loader.cpp:843 static ProcessFileInBackground path
+
+P5-FILE-03:
+- src/file/application/structure_import_coordinator.h:60
+- src/file_loader.cpp:403-422 dialog/runtime progress/coordinator setup
+- src/file_loader.cpp:474,487-488 transaction state
+- src/file_loader.cpp:618,627,638 static handle/rollback paths
+- src/file_loader.cpp:653-672 popup/deferred state and coordinator path
+- src/file_loader.cpp:842-846 processFileInBackground bridge
+- src/file_loader.cpp:933 RouteStructureFile
+
+P5-FILE-04:
+- src/ui/file/export_warning_dialog.h:25
+- src/file_loader.h:91,213,220,299,303,318-319
+- src/file_loader.cpp:1988-2020 XSF grid import popup/deferred flow
+- src/file_loader.cpp:2061-2064 RenderExportWarningPopup
+- src/file_loader.cpp:2087-2096 warning state
+
+P5-FILE-05:
+- src/bind_function.cpp:9-26 embind File/HostImport API surface
+- src/file_loader.h:170,178,350,364-449
+- src/file_loader.cpp:842-846 background process bridge
+- src/file_loader.cpp:943-1189 parser/background callbacks
+- src/file_loader.cpp:1201,1284,1502,1591,1673,1756,1839,1941,1968,1981 apply/progress paths
+
+P5-FILE-06:
+- src/file_loader.h:301,311
+- src/file_loader.cpp:433,443,455,474,477-479,487-491
+- src/file_loader.cpp:508-542,575-578
+- src/file_loader.cpp:1222-1981 transaction, rollback, and apply parse result paths
+
+P5-FILE-07:
+- src/file/infrastructure/host_import_bridge.h:10,19-20,28,37,48
+- src/file/infrastructure/host_import_bridge.cpp:33-50,91,99,153,166,201,242-243
+- src/file/infrastructure/host_export_bridge.h:7-12,25
+- src/file/infrastructure/host_export_bridge.cpp:81-87,95,103,175-176
+- app/workbench/page.tsx:8,19-21,25,29-30,89,102,107,111,152,162-173
+
+P5-FILE-08:
+- src/file_loader.h:386,388,393,395,435,437,442,444
+- src/file_loader.cpp:97,105
+- src/file_loader.cpp:1091-1106 MOL path uses POSCAR callback naming
+- src/file_loader.cpp:1125-1141 CIF path uses POSCAR callback naming
+- src/file_loader.cpp:1756-1807 ApplyCIFParseResult
+- src/file_loader.cpp:1839-1890 ApplyMOLParseResult
+
+P5-FILE-09:
+- src/file/application/file_format_registry.cpp:107 VaspStructureParser::parse
+- src/file/application/file_format_registry.cpp:147 DetectStructureFileKind
+- src/file/application/file_format_registry.cpp:176 FDF detection
+- src/file/application/file_format_registry.cpp:185 POSCAR detection
+
+P5-FILE-10:
+- src/file/application/structure_export_coordinator.cpp:37 AtomsTemplate::Instance
+- src/file/application/structure_export_coordinator.cpp:41 warning id
+- src/file/application/structure_export_coordinator.cpp:54 collectExportData
+- src/file/application/structure_export_coordinator.cpp:83 ExportStructure
+- src/file/application/structure_export_coordinator.cpp:97-106 format switch
+- src/file/application/structure_export_coordinator.cpp:116-118 DownloadTextFileToHost
+- src/file/application/structure_export_coordinator.cpp:122,133,139-141 IntegrateXSF/PostXsfToIntegrateApi
+- src/file/infrastructure/host_export_bridge.cpp:198,207,211
+
+CARRY-01:
+- docs/refactoring/transitional_residuals_tracking.md:105
+- Treat with P5-FILE-01 through P5-FILE-10 to avoid duplicate closure accounting.
+
+4. Phase 11-3 Build/Edit/Measurement boundary scan
+
+Build/Edit gateway and UI surfaces:
+- src/atoms/atoms_template.h:75,79,1645-1655 friend declarations
+- src/build/infrastructure/legacy_atoms_template_build_gateway.h:19,21-32
+- src/build/infrastructure/legacy_atoms_template_build_gateway.cpp:11,14,18,30-35,38,42,50
+- src/build/application/build_actions.cpp:14,22-26,34-44
+- src/build/application/build_service.cpp:9-29
+- src/ui/build/periodic_table_ui.h:47,160
+- src/ui/build/periodic_table_ui.cpp:28-29,350
+- src/ui/build/bravais_lattice_ui.h:30,35,41,191
+- src/ui/build/bravais_lattice_ui.cpp:47-48,448,471,508-530
+- src/edit/infrastructure/legacy_atoms_template_edit_gateway.h:16,18-25
+- src/edit/infrastructure/legacy_atoms_template_edit_gateway.cpp:11,14,18,32-48
+- src/edit/application/edit_actions.cpp:19,27-31,39-43,51-66
+- src/edit/application/atom_edit_service.cpp:12
+- src/edit/application/cell_edit_service.cpp:12
+- src/ui/edit/atom_editor_ui.h:41,54
+- src/ui/edit/atom_editor_ui.cpp:11,33-34,62-90,110,132,216-217,577-625,637-660,746-787,836-837,885-886
+- src/ui/edit/bond_ui.h:37,51
+- src/ui/edit/bond_ui.cpp:20-21,54-55,72-73,111-112,138-139,170-173,199-202,233
+- src/ui/edit/cell_info_ui.h:34,47
+- src/ui/edit/cell_info_ui.cpp:23-42
+- src/atoms/atoms_template.h:621,624,630,633,636,1238-1239,1513
+- src/atoms/atoms_template.cpp:1313-1414,1698-1731,3126,3167-3174,3183,3223-3231,3275-3276,3352,3498
+
+Measurement surfaces:
+- src/atoms/atoms_template.h:267-280,317,332,1182-1188,1342,1358,1449-1482
+- src/atoms/atoms_template.cpp:667-670,2151-2154,3262-3333,3438-3499,3541,3572-3977,4187-4238,4281,4342,4414,4458-4927,5258-5261,5810-5836
+- src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.h:21,24
+- src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp:19-20,24,31-36,69
+- src/ui/measurement/measurement_overlay_panel.h:18,27,73-77
+- src/ui/measurement/measurement_overlay_panel.cpp:13-15,93
+- src/measurement/infrastructure/vtk_measurement_actor_factory.h:29
+- src/measurement/infrastructure/vtk_measurement_actor_factory.cpp:63,92,150,172,198,210,242,281,307,336,366,397,402,408,416,434,445
+- src/measurement/infrastructure/vtk_measurement_overlay_session.h:61-153
+- src/measurement/infrastructure/vtk_measurement_overlay_session.cpp:28-249 upsert/create/add overlay paths
+- src/measurement/infrastructure/vtk_measurement_overlay_session.cpp:259-400 style application paths
+- src/measurement/infrastructure/vtk_measurement_overlay_session.cpp:406-627 visibility/remove/clear/sync paths
+- src/viewer/infrastructure/vtk_scene_gateway.h:29,46,53,58,60
+- src/vtk_viewer.h:222,247,305,320
+- src/vtk_viewer.cpp:2418-2452,2667-2693
+
+5. Phase 11-4 Data/Utilities/ModelTree boundary scan
+
+P8-DATA-01:
+- src/atoms/atoms_template.h:377,639,642,645,1211
+- src/atoms/atoms_template.cpp:657-658,692,1422-1437,1473-1474,1516-1519,1537-1571,1593,1606
+- src/data/infrastructure/legacy_atoms_template_data_gateway.h:16-24
+- src/data/infrastructure/legacy_atoms_template_data_gateway.cpp:68-89
+
+P8-DATA-02:
+- src/atoms/ui/charge_density_ui.h:472-477,506-514,519-522,543,566,578,580,617-633,666-724,729-742,795-805,808-827,845-853,858-930
+- src/atoms/ui/charge_density_ui.cpp:256-333,382-430,1915-1935,3078-3107,3496-3509,3522-3548,3719-3998,4062-4151
+
+P8-DATA-05:
+- src/model_tree.cpp:257-286,1238-1265,1384-1443,1481-1552,1572-1669,1717-1780,1801-2072,2108,2319
+
+P8-DATA-06 / P9-UTIL-07:
+- src/utilities/application/brillouin_zone_service.cpp:24,30-38,52,55-57
+- src/utilities/application/brillouin_zone_visibility_gateway.h:24,34,41
+- src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.h:59,61-64
+- src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.cpp:187,199-207
+- src/atoms/atoms_template.h:1192,1265,1327,1485,1598-1608
+- src/atoms/atoms_template.cpp:1886,1991-2003,2358-2371,3592,4418-4457
+
+P9-UTIL-01:
+- src/atoms/atoms_template.h:627,752-753,1572-1608,1640,1655
+- src/atoms/atoms_template.cpp:651,1349-1354,2212-2228,2337-2371
+- src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.cpp:37-58
+- src/ui/utilities/bz_plot_ui.cpp:17-21,29,39-48,132-168,207
+
+P9-UTIL-05 Utilities side:
+- src/utilities/application/utilities_actions.cpp:24-40
+- src/utilities/application/utilities_window_controller.cpp:11-14
+
+CARRY-02:
+- docs/refactoring/transitional_residuals_tracking.md:106
+- Treat with P8-DATA-06 and P9-UTIL-07 to avoid duplicate closure accounting.
+
+6. Broad legacy/concrete boundary summary
+
+ImGui/DockBuilder broad scan:
+- Broad scan for "#include <imgui.h>|ImGui::" produced a large set of UI and infrastructure hits.
+- Key non-UI application hits relevant to Phase 11-1:
+  - src/windows/application/focus_service.cpp:10,129,150
+  - src/windows/application/layout_preset_service.h:13
+  - src/windows/application/layout_preset_service.cpp:16-27,104-174
+
+Legacy facade/gateway broad scan:
+- Broad scan for "::Instance|Legacy..." produced a large set of singleton and legacy gateway hits.
+- Phase 11-relevant legacy boundary types:
+  - LegacyAppWindowController
+  - LegacyFileLoaderAdapter
+  - LegacyAtomsTemplateBuildGateway
+  - LegacyAtomsTemplateEditGateway
+  - LegacyAtomsTemplateMeasurementGateway
+  - LegacyAtomsTemplateDataGateway
+  - LegacyAtomsTemplateUtilitiesGateway
+  - LegacyVtkViewerAdapter
+  - LegacyMeshVolumeSettingsGateway
+
+7. Phase 10 / 10-1 closed residual recurrence scan
+
+P6-BE-07:
+- Command: rg -n "App::(UiScale|TextBaseWidth)" src/ui/build src/build src/ui/common
+- Hits limited to src/ui/common/ui_metrics.h:24,29 and src/ui/common/ui_metrics.cpp:16,20.
+- No direct Build UI/Application recurrence.
+
+P7-MEAS-03:
+- Existing Phase 10-1 inventory file docs/refactoring/phase10_1/inventories/p7_meas_03_atoms_forbidden_actor_scan_after_phase10_1.txt says: No matches.
+- Current source scan keeps measurement actor factory/session in src/measurement/infrastructure.
+- No recurrence found.
+
+P7-MEAS-05:
+- Command: rg -n "vtkActor|vtkRenderer|vtkSmartPointer<vtkActor|vtkSmartPointer<vtkRenderer" src/measurement/application src/viewer/domain
+- Only notable hit is src/viewer/domain/picking_result.h:6 comment that Measurement application public API does not expose vtkActor*.
+- No recurrence found.
+
+P7-MEAS-06:
+- Existing Phase 10-1 inventory file docs/refactoring/phase10_1/inventories/p7_meas_06_forbidden_api_scan_after_phase10_1.txt says: No matches.
+- Current scan found no old AddMeasurementOverlay/RemoveMeasurementOverlay/measurementOverlay API strings.
+- No recurrence found.
+
+P7-MEAS-07:
+- Command: rg -n "MeasurementActions|measurement::application::MeasurementActions" src/vtk_viewer.cpp src/viewer/application/viewer_input_dispatcher.cpp src/viewer/application/viewer_input_dispatcher.h src/ui/viewer/viewer_window.cpp
+- Hits limited to src/viewer/application/viewer_input_dispatcher.cpp:12,16,21,25,30,34.
+- No VtkViewer direct recurrence found.
+
+P8-DATA-03:
+- Command: rg -n "VtkViewer::Instance|DefaultVtkSceneGateway|VtkSceneGateway|LegacyVtkViewerAdapter" src/data/infrastructure/charge_density_renderer.cpp src/data/infrastructure/magnetization_arrow_renderer.cpp
+- Hits use DefaultVtkSceneGateway at src/data/infrastructure/charge_density_renderer.cpp:42-43 and src/data/infrastructure/magnetization_arrow_renderer.cpp:34-35.
+- No direct VtkViewer recurrence found.
+
+P8-DATA-04:
+- Command: rg -n "VolumeDisplaySettingsService|MeshVolumeSettingsGateway|LegacyMeshVolumeSettingsGateway|SetUiVolumeMeshVisibility|RenderVolumeControls" src/mesh src/data src/atoms/atoms_template.cpp src/atoms/ui/charge_density_ui.cpp src/model_tree.cpp
+- Mesh service/gateway remains under src/mesh/application and src/mesh/infrastructure.
+- Callers use gateway/service paths in model_tree.cpp, charge_density_ui.cpp, and atoms_template.cpp.
+- No ownership regression found.
+
+P9-UTIL-02 / P9-UTIL-03 / P9-UTIL-04:
+- Command: rg -n "VtkViewer::Instance|AtomsTemplate::Instance|VTKRenderer|vtk|LegacyAtomsTemplateUtilitiesGateway|VtkBrillouinZonePlotSession" src/utilities/application src/utilities/domain src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.cpp src/utilities/infrastructure/vtk_brillouin_zone_plot_session.cpp
+- VTK concrete remains in infrastructure/session files.
+- src/utilities/application and src/utilities/domain do not expose concrete VTK viewer implementation.
+- No recurrence found in forbidden source layers.
+
+P9-UTIL-06:
+- Command: rg -n "VtkViewer::Instance|ViewerActions|ViewerCameraService|DefaultViewerCameraGateway|LegacyVtkViewerAdapter|SetProjectionMode|ResetView|AlignCamera|ArrowRotateStep" src/ui/viewer/toolbar.cpp src/viewer/application/viewer_actions.cpp src/viewer/application/viewer_camera_service.cpp src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+- Toolbar uses ViewerActions at src/ui/viewer/toolbar.cpp:177,196,417,424,443,460,463,471,474,482,485.
+- Direct VtkViewer access is limited to src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp.
+- No recurrence found.
+
+P9-UTIL-08:
+- Test-Path src/utilities/brillouin_zone => False.
+- Old BZPlotLayer/source folder recurrence absent.
+
+Result:
+- All open/carried residuals were mapped to Phase 11-1 through Phase 11-5 execution units.
+- Phase 10 and Phase 10-1 closed residuals were scanned for source-level recurrence; no recurrence was found.
+- This is a baseline inventory/logging step only, not a code change or completion judgment.

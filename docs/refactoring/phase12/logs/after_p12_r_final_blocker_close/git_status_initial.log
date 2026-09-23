@@ -1,0 +1,13 @@
+﻿ M CMakeLists.txt
+ D src/atoms/application/model_tree_structure_actions.h
+ M src/atoms/infrastructure/model_tree_structure_actions.cpp
+ M src/mesh/application/mesh_ui_actions.h
+ M src/mesh/infrastructure/mesh_ui_actions.cpp
+ M src/ui/app_shell/app_runtime.cpp
+ M src/ui/app_shell/app_runtime.h
+ M src/ui/dialogs/about_dialog.cpp
+ M src/ui/windows/model_tree_window.cpp
+ M src/viewer/application/viewer_actions.cpp
+?? src/atoms/infrastructure/atom_scene_actions.cpp
+?? src/common/atom_scene_actions.h
+?? src/common/model_tree_structure_actions.h

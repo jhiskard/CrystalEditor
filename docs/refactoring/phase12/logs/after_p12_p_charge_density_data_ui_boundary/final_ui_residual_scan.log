@@ -1,0 +1,2 @@
+﻿src/ui\app_shell\app_runtime.cpp:15:#include "mesh/infrastructure/mesh.h"
+src/ui\app_shell\app_runtime.cpp:37:#include "atoms/infrastructure/atoms_scene_runtime.h"

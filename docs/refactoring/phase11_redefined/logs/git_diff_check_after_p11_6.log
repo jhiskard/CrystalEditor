@@ -1,0 +1,13 @@
+﻿# git diff --check after P11-6
+Command: git diff --check
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/domain/color.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/domain/element_database.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/build/periodic_table_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/dialogs/about_dialog.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/edit/atom_editor_ui.cpp', LF will be replaced by CRLF the next time Git touches it
+LASTEXITCODE=0
+
+Command: rg -n '[ \t]+$' src\ui\widgets\ui_color_utils.h
+rg exit code: 1
+PASS: no trailing whitespace in new untracked ui_color_utils.h

@@ -1,0 +1,483 @@
+﻿CMakeLists.txt:101:  webassembly/src/windows/application/progress_reporter.h
+CMakeLists.txt:229:  webassembly/src/ui/dialogs/progress_popup.cpp
+CMakeLists.txt:230:  webassembly/src/ui/dialogs/progress_popup.h
+CMakeLists.txt:387:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:388:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:397:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:400:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:401:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:404:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:405:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+types\vtk.d.ts:18:  const createViewer: (config: VtkModuleConfig) => Promise<VtkModuleInstance>;
+app\workbench\page.tsx:29:  showProgressPopup?: (show: boolean) => void;
+app\workbench\page.tsx:30:  setProgressPopupText?: (title: string, text: string) => void;
+app\workbench\page.tsx:107:      vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading... ${percent}%`);
+app\workbench\page.tsx:162:    vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading, please wait...`);
+app\workbench\page.tsx:163:    vm.showProgressPopup?.(true);
+app\workbench\page.tsx:269:              console.debug('[WorkbenchBridge][child] structure imported via MemFS', fileName, 'bytes=', bytes.length);
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+src\bind_function.cpp:9:EMSCRIPTEN_BINDINGS(Constant) {
+src\bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+src\bind_function.cpp:11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+src\bind_function.cpp:12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+src\app.cpp:25:#include "ui/dialogs/progress_popup.h"
+src\app.cpp:387:        file::application::FileActions::OpenStructureFile();
+src\app.cpp:390:        file::application::FileActions::ExportXsf();
+src\app.cpp:393:        file::application::FileActions::ExportCif();
+src\app.cpp:396:        file::application::FileActions::ExportMol();
+src\app.cpp:400:        edit::application::EditActions::OpenAtoms(
+src\app.cpp:405:        edit::application::EditActions::OpenBonds(
+src\app.cpp:410:        edit::application::EditActions::OpenCell(
+src\app.cpp:415:        build::application::BuildActions::OpenAddAtoms(
+src\app.cpp:420:        build::application::BuildActions::OpenBravaisLatticeTemplates(
+src\app.cpp:426:        return measurement::application::MeasurementActions::IsModeActive(
+src\app.cpp:430:        measurement::application::MeasurementActions::EnterMode(
+src\app.cpp:544:        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src\app.cpp:547:        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src\app.cpp:554:        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src\app.cpp:557:        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src\app.cpp:560:        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
+src\app.cpp:598:    if (m_ProgressPopupState.show) {
+src\app.cpp:599:        renderProgressPopup();
+src\app.cpp:601:    file::application::FileActions::RenderFileDialogs();
+src\app.cpp:655:void App::renderProgressPopup() {
+src\app.cpp:657:    ui::dialogs::ProgressPopup::Render(m_ProgressPopupState);
+src\app.cpp:660:void App::showProgressPopup(bool show) {
+src\app.cpp:661:    m_ProgressPopupState.show = show;
+src\app.cpp:664:        ui::dialogs::ProgressPopup::ResetForShow(m_ProgressPopupState);
+src\app.cpp:667:        ui::dialogs::ProgressPopup::ResetForHide(m_ProgressPopupState);
+src\app.cpp:671:void App::SetProgressPopupText(const std::string& title, const std::string& text) {
+src\app.cpp:672:    Instance().setProgressPopupText(title, text);
+src\app.cpp:693:void App::setProgressPopupText(const std::string& title, const std::string& text) {
+src\app.cpp:694:    m_ProgressPopupState.title = title;
+src\app.cpp:695:    m_ProgressPopupState.text = text;
+src\file_loader.cpp:5: * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
+src\file_loader.cpp:367:    m_ProgressCallback(vtkSmartPointer<vtkCallbackCommand>::New()) {
+src\file_loader.cpp:368:    // VTK reader는 ProgressEvent만 알려주므로 FileLoader instance를 clientData로 연결해
+src\file_loader.cpp:369:    // App progress popup의 0.0~1.0 진행률로 변환한다.
+src\file_loader.cpp:370:    m_ProgressCallback->SetClientData(this);
+src\file_loader.cpp:371:    m_ProgressCallback->SetCallback(FileLoader::progressCallback);
+src\file_loader.cpp:418:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:419:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:631:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:642:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:668:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:669:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:716:    // JS streaming handle과 MemFS 임시 파일은 reader가 데이터를 읽은 뒤 정리한다.
+src\file_loader.cpp:732:    // legacy VTK reader progress를 App popup에 연결하고, output은 MeshManager의 volume mesh로 등록한다.
+src\file_loader.cpp:735:    genericReader->AddObserver(vtkCommand::ProgressEvent, m_ProgressCallback);
+src\file_loader.cpp:753:    reader->AddObserver(vtkCommand::ProgressEvent, m_ProgressCallback);
+src\file_loader.cpp:832:void FileLoader::progressCallback(vtkObject* caller, long unsigned int eventId, void* clientData, void* callData) {
+src\file_loader.cpp:833:    // VTK reader progress는 0.0~1.0 double이며 App popup과 log에 동시에 반영한다.
+src\file_loader.cpp:837:    double progress = reader->GetProgress();
+src\file_loader.cpp:838:    App::Instance().SetProgress(static_cast<float>(progress));
+src\file_loader.cpp:839:    SPDLOG_INFO("Loading object - Progress: {:.2f}%", progress * 100.0);
+src\file_loader.cpp:849:    // loading을 끝내고 progress popup을 닫는다.
+src\file_loader.cpp:852:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:855:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:870:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:873:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:944:    loader.SetProgressCallback([](float progress) {
+src\file_loader.cpp:945:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:964:        loader.SetProgressCallback([](float progress) {
+src\file_loader.cpp:965:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:984:    loader.SetProgressCallback([](float progress) {
+src\file_loader.cpp:985:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:1004:        loader.SetProgressCallback([](float progress) {
+src\file_loader.cpp:1005:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1019:    // CHGCAR는 구조 block과 volumetric block을 함께 파싱하며 parser progress를 App popup에 전달한다.
+src\file_loader.cpp:1025:        [](float progress) {
+src\file_loader.cpp:1026:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1045:            [](float progress) {
+src\file_loader.cpp:1046:                App::Instance().SetProgress(progress);
+src\file_loader.cpp:1064:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1082:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1099:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1116:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1134:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1151:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1168:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1186:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1208:    // 모든 성공/실패 경로에서 MemFS 임시 파일과 progress popup을 정리한다.
+src\file_loader.cpp:1214:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1229:    // MemFS absolute path에서 표시용 파일명만 추출한다.
+src\file_loader.cpp:1297:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1515:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1598:    // parser/apply 모든 경로에서 MemFS 파일과 progress popup을 정리한다.
+src\file_loader.cpp:1604:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1680:    // FDF 임시 파일과 progress popup은 모든 종료 경로에서 정리한다.
+src\file_loader.cpp:1686:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1764:    // 모든 종료 경로에서 CIF 임시 파일과 progress popup을 정리한다.
+src\file_loader.cpp:1770:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1847:    // 모든 종료 경로에서 MOL 임시 파일과 progress popup을 정리한다.
+src\file_loader.cpp:1853:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1941:    App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2003:            App::Instance().SetProgressPopupText(
+src\file_loader.cpp:2006:            App::Instance().ShowProgressPopup(true);
+src\file_loader.cpp:2022:        App::Instance().ShowProgressPopup(false);
+src\app.h:6: * WindowState, layout preset, focus request, progress popup 상태를 관리한다.
+src\app.h:14:#include "ui/dialogs/progress_popup.h"
+src\app.h:223:     * @brief progress popup의 진행률을 갱신한다.
+src\app.h:225:     * @param[in] progress 0.0f에서 1.0f 사이의 진행률 값.
+src\app.h:226:     * @post progress popup state의 진행률이 갱신된다.
+src\app.h:228:    void SetProgress(float progress) { m_ProgressPopupState.progress = progress; }
+src\app.h:231:     * @brief loading progress popup 표시 여부를 변경한다.
+src\app.h:234:     * @post progress popup 표시 상태와 VtkViewer render pause 상태가 갱신된다.
+src\app.h:236:    static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
+src\app.h:239:     * @brief loading progress popup에 표시할 title/text를 설정한다.
+src\app.h:244:    static void SetProgressPopupText(const std::string& title, const std::string& text);
+src\app.h:361:    /// @name Progress popup state
+src\app.h:363:    ui::dialogs::ProgressPopupState m_ProgressPopupState;              ///< Phase 4 책임 분리: loading progress popup 상태.
+src\app.h:434:     * @brief loading progress modal popup을 렌더링한다.
+src\app.h:436:     * @pre progress popup 표시 상태가 true인 frame에서 호출한다.
+src\app.h:438:    void renderProgressPopup();
+src\app.h:441:     * @brief progress popup 표시 여부와 viewer render pause 상태를 갱신한다.
+src\app.h:445:    void showProgressPopup(bool show);
+src\app.h:448:     * @brief progress popup title/text 상태를 갱신한다.
+src\app.h:453:    void setProgressPopupText(const std::string& title, const std::string& text);
+src\atoms\ui\charge_density_ui.h:803:     * @brief slice preview/popup/download cache와 GL texture를 해제한다.
+src\atoms\ui\charge_density_ui.cpp:47:EM_JS(void, download_slice_png, (const uint8_t* data, int width, int height, const char* filename, int nameLength), {
+src\atoms\ui\charge_density_ui.cpp:52:        console.error("HEAPU8 is not available for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:58:        console.error("Invalid slice size for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:64:        console.error("Invalid slice data for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:105:        link.download = name || 'slice.png';
+src\atoms\ui\charge_density_ui.cpp:610:        ImGui::TextDisabled("Use menu: File > Open Structure File");
+src\atoms\ui\charge_density_ui.cpp:1575:            download_slice_png(m_sliceDownloadPixels.data(),
+src\atoms\ui\charge_density_ui.cpp:4247:    // 1. 시작 시각 이후 경과 시간을 duration 대비 progress로 환산한다.
+src\atoms\ui\charge_density_ui.cpp:4251:    float progress = elapsed / m_animationDuration;
+src\atoms\ui\charge_density_ui.cpp:4253:    if (progress >= 1.0f) {
+src\atoms\ui\charge_density_ui.cpp:4255:        progress = 1.0f;
+src\atoms\ui\charge_density_ui.cpp:4261:    float targetLevel = m_animationStartLevel + (1.0f - m_animationStartLevel) * progress;
+src\atoms\ui\charge_density_ui.cpp:4264:    // float targetLevel = progress;
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:17: * @brief 구조 파일 선택용 browser file input을 열고 선택 파일을 MemFS와 embind 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:25: * @brief 일반 mesh 파일 선택 dialog를 열고 `.vtk/.vtu/.unv` MemFS 전달 계약을 실행한다.
+src\file\infrastructure\host_import_bridge.h:38: * MemFS `FILE*`로 전달되고 기존 close/load callback 이름을 유지한다.
+src\file\application\file_actions.cpp:14:void FileActions::OpenStructureFile() {
+src\file\application\file_actions.cpp:18:void FileActions::ExportXsf() {
+src\file\application\file_actions.cpp:22:void FileActions::ExportCif() {
+src\file\application\file_actions.cpp:26:void FileActions::ExportMol() {
+src\file\application\file_actions.cpp:30:void FileActions::IntegrateXsf() {
+src\file\application\file_actions.cpp:34:void FileActions::RenderFileDialogs() {
+src\file\infrastructure\host_import_bridge.cpp:33:            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:34:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:36:            // 같은 이름의 MemFS 파일이 이미 있으면 unlink 후 새 bytes를 올려 stale data를 피한다.
+src\file\infrastructure\host_import_bridge.cpp:54:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:59:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:82:            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:83:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:85:            // 선택 파일은 먼저 MemFS root에 올린 뒤 C++ loader에 파일명만 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:96:                        VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:140:                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:141:                VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:163:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:192:            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:193:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:206:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:211:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:234:            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:235:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:247:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:252:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:275:            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:276:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:278:            // 선택 파일을 MemFS에 올린 뒤 CHGCAR parser wrapper로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:289:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:294:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.h:22: * @param[in] fileName 저장 dialog 또는 download fallback에 사용할 파일명.
+src\file\infrastructure\host_export_bridge.h:26: * Blob download fallback을 실행한다.
+src\file\infrastructure\host_export_bridge.cpp:3: * @brief Export/download와 integrate host bridge의 Emscripten JavaScript 호출부를 구현한다.
+src\file\infrastructure\host_export_bridge.cpp:6: * WebAssembly heap decoding, VSCode WebView postMessage 우선 경로, browser Blob download fallback,
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:17: * @brief WebAssembly heap의 text buffer를 host 환경에 맞게 파일 download 요청으로 전달한다.
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:36:        console.error("Invalid filename for file download.");
+src\file\infrastructure\host_export_bridge.cpp:41:        console.error("Invalid content for file download.");
+src\file\infrastructure\host_export_bridge.cpp:81:    // extension.js에서 window.vscodeApi로 노출한 객체를 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+src\file\infrastructure\host_export_bridge.cpp:86:            window.vscodeApi.postMessage({
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:106:        link.download = name;
+src\file\infrastructure\host_export_bridge.cpp:114:        console.log("[export] browser download triggered:", name);
+src\file\infrastructure\host_export_bridge.cpp:116:        console.error("[export] browser download failed.", e);
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\file\infrastructure\host_export_bridge.cpp:200:    download_text_file(fileName.c_str(),
+src\file\application\file_format_registry.h:19: * @param[in] filePath MemFS absolute path. 예: `/CHGCAR`.
+src\file\application\structure_export_coordinator.h:35:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\file\application\file_actions.h:15:class FileActions {
+src\file\application\structure_import_coordinator.cpp:34:        if (runtime.showProgressPopup) {
+src\file\application\structure_import_coordinator.cpp:35:            runtime.showProgressPopup(false);
+src\file\application\structure_import_coordinator.h:6: * scene replace 결정, deferred MemFS 파일 처리, format별 routing switch는 application 경계로 옮긴다.
+src\file\application\structure_import_coordinator.h:24:    std::string& deferredStructureFileName;  ///< 확인 전 보관한 MemFS 파일명.
+src\file\application\structure_import_coordinator.h:30:    std::function<void(bool)> showProgressPopup; ///< progress popup 표시 상태를 바꾼다.
+src\file\application\structure_import_coordinator.h:58:     * @brief MemFS 파일명을 받아 replace 확인 또는 parser routing 시작을 결정한다.
+src\file\domain\import_error.h:17:    std::string filePath; ///< cleanup 대상 MemFS path. 예: `/POSCAR`.
+src\file\domain\import_request.h:5: * @details Phase 5에서는 embind public API와 MemFS file name 계약을 유지하기 위해
+src\file\domain\import_request.h:6: * request가 MemFS root 기준 파일명만 소유한다. 실제 parser와 scene 적용은 legacy
+src\file\domain\import_request.h:16: * @brief MemFS에 이미 올라간 structure file import 요청.
+src\file\domain\import_request.h:19:    std::string fileName; ///< MemFS root 기준 파일명. 앞의 '/'는 포함하지 않는다.
+src\model_tree.cpp:215:                measurement::application::MeasurementActions::RemoveMeasurementsByStructure(
+src\model_tree.cpp:1050:                    measurement::application::MeasurementActions::GetMeasurementsForStructure(entry.id);
+src\model_tree.cpp:1083:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, false);
+src\model_tree.cpp:1090:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
+src\model_tree.cpp:1097:                                measurement::application::MeasurementActions::SetMeasurementVisible(measurement.id, true);
+src\model_tree.cpp:1158:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
+src\model_tree.cpp:1165:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1172:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1210:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, false);
+src\model_tree.cpp:1215:                                        measurement::application::MeasurementActions::SetMeasurementVisible(measurement->id, true);
+src\model_tree.cpp:1228:                                    measurement::application::MeasurementActions::RemoveMeasurement(measurement->id);
+src\build\application\build_actions.h:17: * @details Phase 6 책임 분리: App은 BuildActions만 알고 AtomsTemplate section enum과 render wrapper를
+src\build\application\build_actions.h:20:class BuildActions {
+src\build\application\build_actions.cpp:14:void BuildActions::OpenAddAtoms(
+src\build\application\build_actions.cpp:26:void BuildActions::OpenBravaisLatticeTemplates(
+src\build\application\build_actions.cpp:38:void BuildActions::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:43:void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\toolbar.cpp:135:    // Keep charge density animation progressing while the toolbar is visible.
+src\edit\application\edit_actions.h:17:class EditActions {
+src\edit\application\edit_actions.cpp:19:void EditActions::OpenAtoms(
+src\edit\application\edit_actions.cpp:31:void EditActions::OpenBonds(
+src\edit\application\edit_actions.cpp:43:void EditActions::OpenCell(
+src\edit\application\edit_actions.cpp:55:void EditActions::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:60:void EditActions::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:65:void EditActions::RenderCellInformationWindow(bool* openWindow) {
+src\file_loader.h:6: * glue를 유지한다. File menu action은 file/application/FileActions로, structure dialog host 호출은
+src\file_loader.h:13: * WASM FS 적재 흐름, progress popup, background thread에서 main runtime thread로 돌아오는 apply
+src\file_loader.h:38: * @details 브라우저 file input 또는 JS에서 넘긴 MemFS 파일명을 받아 일반 mesh 파일과 atomistic
+src\file_loader.h:72:     * @post 선택된 파일은 MemFS root에 생성되고 mesh loading 경로로 전달된다.
+src\file_loader.h:115:     * @post 선택 파일은 MemFS에 생성되고 HandleXSFGridFile()로 전달된다.
+src\file_loader.h:120:     * @brief MemFS에 올라간 일반 mesh 파일 또는 XSF 파일을 읽는다.
+src\file_loader.h:122:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:134:     * @param[in] fileName streaming 대상 MemFS 파일명.
+src\file_loader.h:152:     * @param[in] fileName 닫을 MemFS 파일명.
+src\file_loader.h:159:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:166:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:175:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:186:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:193:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:200:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:233:     * @param[in] filename MemFS root 기준 파일명.
+src\file_loader.h:279:    static std::unordered_map<std::string, FILE*> s_FileMap; ///< WriteChunk()/CloseFile() 사이에 열린 MemFS FILE* handle map.
+src\file_loader.h:282:    /// @name Progress and thread state
+src\file_loader.h:284:    vtkSmartPointer<vtkCallbackCommand> m_ProgressCallback; ///< VTK reader progress를 App progress popup으로 전달하는 callback.
+src\file_loader.h:303:    std::string m_DeferredStructureFileName; ///< replace 확인 전 이미 MemFS에 올라온 구조 파일명.
+src\file_loader.h:338:     * @brief VTK reader ProgressEvent를 App progress popup 값으로 변환한다.
+src\file_loader.h:340:    static void progressCallback(
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\platform\vscode_webview_bridge.cpp:30: * `onBrowserResize`로 유지한다. 기존 callback의 GLFW window resize, ImGui display state,
+src\platform\vscode_webview_bridge.cpp:34:void onBrowserResize(int w, int h) {
+src\platform\vscode_webview_bridge.cpp:36:        console.log("onBrowserResize called:", $0, $1);
+src\platform\host_capabilities.h:29:    bool canUseVscodePostMessage = false; ///< `window.vscodeApi.postMessage` bridge 사용 가능 여부.
+src\platform\host_capabilities.h:30:    bool canUseBrowserDownload = true;    ///< Browser Blob download fallback 사용 가능 여부.
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\atoms\infrastructure\chgcar_parser.h:37:     * @brief 긴 CHGCAR parsing 중 progress를 보고하는 callback.
+src\atoms\infrastructure\chgcar_parser.h:39:     * @param[in] progress 0.0~1.0 범위의 파일 읽기 진행률.
+src\atoms\infrastructure\chgcar_parser.h:41:    using ProgressCallback = std::function<void(float)>;
+src\atoms\infrastructure\chgcar_parser.h:110:     * @param[in] progressCallback 선택 progress callback.
+src\atoms\infrastructure\chgcar_parser.h:113:    static ParseResult parse(const std::string& filePath, ProgressCallback progressCallback = nullptr);
+src\atoms\infrastructure\chgcar_parser.h:136:     * @param[in] progressCallback 선택 progress callback.
+src\atoms\infrastructure\chgcar_parser.h:137:     * @param[in] totalSize 파일 기반 progress 계산에 사용할 전체 크기. 문자열 parser에서는 0이다.
+src\atoms\infrastructure\chgcar_parser.h:142:                                 const ProgressCallback& progressCallback = nullptr,
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\atoms\infrastructure\chgcar_parser.cpp:28: * @brief progress callback을 너무 자주 호출하지 않기 위한 최소 시간 간격.
+src\atoms\infrastructure\chgcar_parser.cpp:30:constexpr int kMinProgressIntervalMs = 1000;
+src\atoms\infrastructure\chgcar_parser.cpp:33: * @brief density parser에서 progress 위치를 sampling하는 line 간격.
+src\atoms\infrastructure\chgcar_parser.cpp:35:constexpr uint64_t kProgressLineStep = 256;
+src\atoms\infrastructure\chgcar_parser.cpp:147: * @brief stream 위치를 기준으로 progress callback을 throttling해 호출한다.
+src\atoms\infrastructure\chgcar_parser.cpp:149:void reportProgress(std::istream& stream,
+src\atoms\infrastructure\chgcar_parser.cpp:151:                    const ChgcarParser::ProgressCallback& progressCallback,
+src\atoms\infrastructure\chgcar_parser.cpp:152:                    float& lastProgress,
+src\atoms\infrastructure\chgcar_parser.cpp:153:                    std::chrono::steady_clock::time_point& lastProgressTime,
+src\atoms\infrastructure\chgcar_parser.cpp:155:    if (!progressCallback || totalSize <= 0) {
+src\atoms\infrastructure\chgcar_parser.cpp:160:    if (!force && lastProgressTime.time_since_epoch().count() != 0) {
+src\atoms\infrastructure\chgcar_parser.cpp:161:        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - lastProgressTime);
+src\atoms\infrastructure\chgcar_parser.cpp:162:        if (elapsed.count() < kMinProgressIntervalMs) {
+src\atoms\infrastructure\chgcar_parser.cpp:177:    float progress = static_cast<float>(pos) / static_cast<float>(totalSize);
+src\atoms\infrastructure\chgcar_parser.cpp:178:    progress = std::clamp(progress, 0.0f, 1.0f);
+src\atoms\infrastructure\chgcar_parser.cpp:179:    if (!force && lastProgress >= 0.0f && progress - lastProgress < 0.01f && progress < 1.0f) {
+src\atoms\infrastructure\chgcar_parser.cpp:183:    lastProgress = progress;
+src\atoms\infrastructure\chgcar_parser.cpp:184:    lastProgressTime = now;
+src\atoms\infrastructure\chgcar_parser.cpp:185:    progressCallback(progress);
+src\atoms\infrastructure\chgcar_parser.cpp:318:ChgcarParser::ParseResult ChgcarParser::parse(const std::string& filePath, ProgressCallback progressCallback) {
+src\atoms\infrastructure\chgcar_parser.cpp:319:    // 1. 파일을 열고 progress 계산을 위해 전체 크기를 구한다.
+src\atoms\infrastructure\chgcar_parser.cpp:332:    float lastProgress = -1.0f;
+src\atoms\infrastructure\chgcar_parser.cpp:333:    std::chrono::steady_clock::time_point lastProgressTime{};
+src\atoms\infrastructure\chgcar_parser.cpp:334:    reportProgress(file, fileSize, progressCallback, lastProgress, lastProgressTime, true);
+src\atoms\infrastructure\chgcar_parser.cpp:342:    if (!parseDensityData(file, result, progressCallback, fileSize)) {
+src\atoms\infrastructure\chgcar_parser.cpp:346:    // 4. 파일 기반 parser는 마지막 progress를 명시적으로 1.0까지 밀어준다.
+src\atoms\infrastructure\chgcar_parser.cpp:347:    reportProgress(file, fileSize, progressCallback, lastProgress, lastProgressTime, true);
+src\atoms\infrastructure\chgcar_parser.cpp:348:    if (progressCallback) {
+src\atoms\infrastructure\chgcar_parser.cpp:349:        progressCallback(1.0f);
+src\atoms\infrastructure\chgcar_parser.cpp:362:    // 1. 문자열 기반 parser는 test/helper 경로라 file size 기반 progress 없이 같은 parsing 단계를 재사용한다.
+src\atoms\infrastructure\chgcar_parser.cpp:403:                                    const ProgressCallback& progressCallback,
+src\atoms\infrastructure\chgcar_parser.cpp:416:    float lastProgress = -1.0f;
+src\atoms\infrastructure\chgcar_parser.cpp:417:    std::chrono::steady_clock::time_point lastProgressTime{};
+src\atoms\infrastructure\chgcar_parser.cpp:418:    reportProgress(stream, totalSize, progressCallback, lastProgress, lastProgressTime, true);
+src\atoms\infrastructure\chgcar_parser.cpp:432:                if (lineCounter % kProgressLineStep == 0) {
+src\atoms\infrastructure\chgcar_parser.cpp:433:                    reportProgress(stream, totalSize, progressCallback, lastProgress, lastProgressTime);
+src\atoms\infrastructure\chgcar_parser.cpp:461:            if (lineCounter % kProgressLineStep == 0) {
+src\atoms\infrastructure\chgcar_parser.cpp:462:                reportProgress(stream, totalSize, progressCallback, lastProgress, lastProgressTime);
+src\atoms\infrastructure\chgcar_parser.cpp:505:            if (lineCounter % kProgressLineStep == 0) {
+src\atoms\infrastructure\chgcar_parser.cpp:506:                reportProgress(stream, totalSize, progressCallback, lastProgress, lastProgressTime);
+src\atoms\infrastructure\chgcar_parser.cpp:545:    reportProgress(stream, totalSize, progressCallback, lastProgress, lastProgressTime, true);
+src\atoms\infrastructure\file_io_manager.h:221:     * @brief 긴 파일 parsing 중 App progress popup에 전달할 callback을 설정한다.
+src\atoms\infrastructure\file_io_manager.h:223:     * @param[in] callback 0.0~1.0 progress 값을 받을 함수.
+src\atoms\infrastructure\file_io_manager.h:224:     * @post progress throttle 상태가 초기화된다.
+src\atoms\infrastructure\file_io_manager.h:226:    void SetProgressCallback(std::function<void(float)> callback);
+src\atoms\infrastructure\file_io_manager.h:254:    /// @name Apply target and progress state
+src\atoms\infrastructure\file_io_manager.h:257:    std::function<void(float)> m_progressCallback; ///< 긴 parser가 FileLoader/App에 progress를 보고하는 callback.
+src\atoms\infrastructure\file_io_manager.h:258:    float m_lastProgress { -1.0f }; ///< 마지막으로 callback에 보낸 progress 값.
+src\atoms\infrastructure\file_io_manager.h:259:    std::chrono::steady_clock::time_point m_lastProgressTime { }; ///< progress throttle 기준 시각.
+src\atoms\infrastructure\file_io_manager.h:260:    uint64_t m_progressCounter { 0 }; ///< line/token/value 단위 progress sampling counter.
+src\atoms\infrastructure\file_io_manager.h:294:     * @brief 파일 stream 위치를 기준으로 progress callback을 throttling해 호출한다.
+src\atoms\infrastructure\file_io_manager.h:300:    void reportProgress(std::ifstream& file, std::streampos totalSize, bool force = false);
+src\atoms\infrastructure\file_io_manager.cpp:3: * @brief FileIOManager의 구조 파일 parser, XSF DATAGRID_3D parser, progress reporting helper를 구현한다.
+src\atoms\infrastructure\file_io_manager.cpp:9: * progress throttling만 다룬다.
+src\atoms\infrastructure\file_io_manager.cpp:33: * @brief progress callback을 너무 자주 호출하지 않기 위한 최소 시간 간격.
+src\atoms\infrastructure\file_io_manager.cpp:35:constexpr int kMinProgressIntervalMs = 1000;
+src\atoms\infrastructure\file_io_manager.cpp:38: * @brief line 기반 parser에서 progress 위치를 sampling하는 간격.
+src\atoms\infrastructure\file_io_manager.cpp:43: * @brief token 기반 XSF grid parser에서 progress 위치를 sampling하는 간격.
+src\atoms\infrastructure\file_io_manager.cpp:48: * @brief 대형 grid value block에서 progress 위치를 sampling하는 간격.
+src\atoms\infrastructure\file_io_manager.cpp:494:void FileIOManager::SetProgressCallback(std::function<void(float)> callback) {
+src\atoms\infrastructure\file_io_manager.cpp:495:    // 새 parser run의 progress가 이전 파일 진행률과 섞이지 않도록 throttling 상태를 함께 초기화한다.
+src\atoms\infrastructure\file_io_manager.cpp:496:    m_progressCallback = std::move(callback);
+src\atoms\infrastructure\file_io_manager.cpp:497:    m_lastProgress = -1.0f;
+src\atoms\infrastructure\file_io_manager.cpp:498:    m_lastProgressTime = std::chrono::steady_clock::time_point{};
+src\atoms\infrastructure\file_io_manager.cpp:499:    m_progressCounter = 0;
+src\atoms\infrastructure\file_io_manager.cpp:588:    // 1. 파일을 열고 progress 계산을 위해 전체 크기와 throttle 상태를 초기화한다.
+src\atoms\infrastructure\file_io_manager.cpp:601:    m_lastProgress = -1.0f;
+src\atoms\infrastructure\file_io_manager.cpp:602:    m_lastProgressTime = std::chrono::steady_clock::time_point{};
+src\atoms\infrastructure\file_io_manager.cpp:603:    m_progressCounter = 0;
+src\atoms\infrastructure\file_io_manager.cpp:614:        reportProgress(file, fileSize, true);
+src\atoms\infrastructure\file_io_manager.cpp:616:            ++m_progressCounter;
+src\atoms\infrastructure\file_io_manager.cpp:617:            if (m_progressCounter % kLineStep == 0) {
+src\atoms\infrastructure\file_io_manager.cpp:618:                reportProgress(file, fileSize);
+src\atoms\infrastructure\file_io_manager.cpp:685:        // 3. EOF에 도달하면 progress를 완료로 밀어주고, 필수 section이 모두 채워졌는지 검증한다.
+src\atoms\infrastructure\file_io_manager.cpp:686:        reportProgress(file, fileSize, true);
+src\atoms\infrastructure\file_io_manager.cpp:688:        if (m_progressCallback) {
+src\atoms\infrastructure\file_io_manager.cpp:689:            m_progressCallback(1.0f);
+src\atoms\infrastructure\file_io_manager.cpp:1216:    // 4. grid 본문은 대형 value block을 포함하므로 token stream으로 읽고 file position 기반 progress를 보고한다.
+src\atoms\infrastructure\file_io_manager.cpp:1229:    m_lastProgress = -1.0f;
+src\atoms\infrastructure\file_io_manager.cpp:1230:    m_lastProgressTime = std::chrono::steady_clock::time_point{};
+src\atoms\infrastructure\file_io_manager.cpp:1231:    m_progressCounter = 0;
+src\atoms\infrastructure\file_io_manager.cpp:1236:    reportProgress(file, fileSize, true);
+src\atoms\infrastructure\file_io_manager.cpp:1247:        ++m_progressCounter;
+src\atoms\infrastructure\file_io_manager.cpp:1248:        if (m_progressCounter % kTokenStep == 0) {
+src\atoms\infrastructure\file_io_manager.cpp:1249:            reportProgress(file, fileSize);
+src\atoms\infrastructure\file_io_manager.cpp:1415:                reportProgress(file, fileSize);
+src\atoms\infrastructure\file_io_manager.cpp:1456:    // 14. 전체 token scan이 끝나면 progress를 완료 처리하고 최소 하나의 grid를 찾았는지 검증한다.
+src\atoms\infrastructure\file_io_manager.cpp:1457:    reportProgress(file, fileSize, true);
+src\atoms\infrastructure\file_io_manager.cpp:1459:    if (m_progressCallback) {
+src\atoms\infrastructure\file_io_manager.cpp:1460:        m_progressCallback(1.0f);
+src\atoms\infrastructure\file_io_manager.cpp:1594:void FileIOManager::reportProgress(std::ifstream& file, std::streampos totalSize, bool force) {
+src\atoms\infrastructure\file_io_manager.cpp:1595:    // 1. progress callback이 없거나 file size를 모르면 parser hot path 비용을 피한다.
+src\atoms\infrastructure\file_io_manager.cpp:1596:    if (!m_progressCallback) {
+src\atoms\infrastructure\file_io_manager.cpp:1606:        if (m_lastProgressTime.time_since_epoch().count() != 0) {
+src\atoms\infrastructure\file_io_manager.cpp:1607:            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_lastProgressTime);
+src\atoms\infrastructure\file_io_manager.cpp:1608:            if (elapsed.count() < kMinProgressIntervalMs) {
+src\atoms\infrastructure\file_io_manager.cpp:1614:    // 3. tellg()가 실패한 EOF/stream 상태에서는 force 호출일 때만 완료 progress로 처리한다.
+src\atoms\infrastructure\file_io_manager.cpp:1626:    float progress = static_cast<float>(pos) / static_cast<float>(totalSize);
+src\atoms\infrastructure\file_io_manager.cpp:1627:    if (progress > 1.0f) {
+src\atoms\infrastructure\file_io_manager.cpp:1628:        progress = 1.0f;
+src\atoms\infrastructure\file_io_manager.cpp:1630:    if (progress < 0.0f) {
+src\atoms\infrastructure\file_io_manager.cpp:1631:        progress = 0.0f;
+src\atoms\infrastructure\file_io_manager.cpp:1636:        if (m_lastProgress >= 0.0f && progress - m_lastProgress < 0.01f && progress < 1.0f) {
+src\atoms\infrastructure\file_io_manager.cpp:1641:    m_lastProgress = progress;
+src\atoms\infrastructure\file_io_manager.cpp:1642:    m_lastProgressTime = now;
+src\atoms\infrastructure\file_io_manager.cpp:1643:    m_progressCallback(progress);
+src\windows\infrastructure\legacy_app_window_controller.h:3: * @brief window/progress application port를 legacy App singleton에 연결하는 adapter를 선언한다.
+src\windows\infrastructure\legacy_app_window_controller.h:10:#include "../application/progress_reporter.h"
+src\windows\infrastructure\legacy_app_window_controller.h:17:    , public windows::application::IProgressReporter {
+src\windows\infrastructure\legacy_app_window_controller.h:22:    void SetProgressText(const std::string& title, const std::string& text) override;
+src\windows\infrastructure\legacy_app_window_controller.h:23:    void SetProgress(float progress) override;
+src\windows\infrastructure\legacy_app_window_controller.h:24:    void ShowProgress(bool show) override;
+src\windows\infrastructure\legacy_app_window_controller.cpp:3: * @brief window/progress port 구현을 App public wrapper 호출로 위임한다.
+src\windows\infrastructure\legacy_app_window_controller.cpp:70:void LegacyAppWindowController::SetProgressText(
+src\windows\infrastructure\legacy_app_window_controller.cpp:73:    App::SetProgressPopupText(title, text);
+src\windows\infrastructure\legacy_app_window_controller.cpp:76:void LegacyAppWindowController::SetProgress(float progress) {
+src\windows\infrastructure\legacy_app_window_controller.cpp:77:    App::Instance().SetProgress(progress);
+src\windows\infrastructure\legacy_app_window_controller.cpp:80:void LegacyAppWindowController::ShowProgress(bool show) {
+src\windows\infrastructure\legacy_app_window_controller.cpp:81:    App::ShowProgressPopup(show);
+src\ui\dialogs\progress_popup.cpp:2: * @file progress_popup.cpp
+src\ui\dialogs\progress_popup.cpp:3: * @brief loading progress modal renderer 구현.
+src\ui\dialogs\progress_popup.cpp:6:#include "progress_popup.h"
+src\ui\dialogs\progress_popup.cpp:14:void ProgressPopup::Render(const ProgressPopupState& state) {
+src\ui\dialogs\progress_popup.cpp:26:        char progressText[32];
+src\ui\dialogs\progress_popup.cpp:27:        std::snprintf(progressText, sizeof(progressText), "%.1f%%", state.progress * 100.0f);
+src\ui\dialogs\progress_popup.cpp:29:        ImGui::ProgressBar(state.progress, ImVec2(-1, 0), progressText);
+src\ui\dialogs\progress_popup.cpp:34:void ProgressPopup::ResetForShow(ProgressPopupState& state) {
+src\ui\dialogs\progress_popup.cpp:35:    state.progress = 0.0f;
+src\ui\dialogs\progress_popup.cpp:38:void ProgressPopup::ResetForHide(ProgressPopupState& state) {
+src\ui\dialogs\progress_popup.h:2: * @file progress_popup.h
+src\ui\dialogs\progress_popup.h:3: * @brief loading progress modal renderer와 상태 구조를 선언한다.
+src\ui\dialogs\progress_popup.h:5: * @details Phase 4 책임 분리로 progress popup UI와 popup state 묶음을 App에서
+src\ui\dialogs\progress_popup.h:15: * @brief loading progress popup에 필요한 표시 상태.
+src\ui\dialogs\progress_popup.h:17:struct ProgressPopupState {
+src\ui\dialogs\progress_popup.h:19:    float progress = 0.0f;                     ///< 0.0f~1.0f 진행률.
+src\ui\dialogs\progress_popup.h:25: * @brief loading progress modal popup renderer.
+src\ui\dialogs\progress_popup.h:27:class ProgressPopup {
+src\ui\dialogs\progress_popup.h:30:     * @brief progress modal popup을 렌더링한다.
+src\ui\dialogs\progress_popup.h:32:    static void Render(const ProgressPopupState& state);
+src\ui\dialogs\progress_popup.h:37:    static void ResetForShow(ProgressPopupState& state);
+src\ui\dialogs\progress_popup.h:42:    static void ResetForHide(ProgressPopupState& state);
+src\measurement\application\measurement_actions.h:24:class MeasurementActions {
+src\ui\menu\main_menu_bar.cpp:73:            if (ImGui::MenuItem("Open Structure File")) {
+src\ui\menu\main_menu_bar.cpp:78:            AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");
+src\ui\menu\main_menu_bar.cpp:102:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
+src\measurement\application\measurement_actions.cpp:19:bool MeasurementActions::IsModeActive(domain::MeasurementMode mode) {
+src\measurement\application\measurement_actions.cpp:24:bool MeasurementActions::IsAnyModeActive() {
+src\measurement\application\measurement_actions.cpp:29:bool MeasurementActions::IsDragSelectionEnabled() {
+src\measurement\application\measurement_actions.cpp:34:void MeasurementActions::EnterMode(domain::MeasurementMode mode) {
+src\measurement\application\measurement_actions.cpp:39:void MeasurementActions::HandleClickByPicker(vtkActor* actor, double pickPos[3]) {
+src\measurement\application\measurement_actions.cpp:44:void MeasurementActions::HandleEmptyClick() {
+src\measurement\application\measurement_actions.cpp:49:void MeasurementActions::HandleDragSelectionInScreenRect(
+src\measurement\application\measurement_actions.cpp:67:void MeasurementActions::RenderModeOverlay() {
+src\measurement\application\measurement_actions.cpp:72:std::vector<domain::MeasurementListItem> MeasurementActions::GetMeasurementsForStructure(int32_t structureId) {
+src\measurement\application\measurement_actions.cpp:77:void MeasurementActions::SetMeasurementVisible(uint32_t measurementId, bool visible) {
+src\measurement\application\measurement_actions.cpp:82:void MeasurementActions::RemoveMeasurement(uint32_t measurementId) {
+src\measurement\application\measurement_actions.cpp:87:void MeasurementActions::RemoveMeasurementsByStructure(int32_t structureId) {
+src\vtk_viewer.cpp:1291:        measurement::application::MeasurementActions::IsAnyModeActive();
+src\vtk_viewer.cpp:1293:        measurementModeActive && measurement::application::MeasurementActions::IsDragSelectionEnabled();
+src\vtk_viewer.cpp:1397:                    measurement::application::MeasurementActions::HandleDragSelectionInScreenRect(
+src\vtk_viewer.cpp:1423:                        measurement::application::MeasurementActions::HandleClickByPicker(
+src\vtk_viewer.cpp:1427:                        measurement::application::MeasurementActions::HandleEmptyClick();
+src\vtk_viewer.cpp:1475:                measurement::application::MeasurementActions::HandleClickByPicker(
+src\vtk_viewer.cpp:1479:                measurement::application::MeasurementActions::HandleEmptyClick();
+src\vtk_viewer.cpp:1826:    measurement::application::MeasurementActions::RenderModeOverlay();
+src\unv_reader.cpp:69:    float prevProgress = 0.0f;
+src\unv_reader.cpp:72:        // Get the current position in the file to calculate progress
+src\unv_reader.cpp:75:            float progress = (float)currentPos / m_FileSize;
+src\unv_reader.cpp:76:            if (progress - prevProgress > 0.01f) {  // Update progress every 1%
+src\unv_reader.cpp:77:                // SPDLOG_INFO("Progress: {:.2f}", 100.0f * progress);
+src\unv_reader.cpp:78:                App::Instance().SetProgress(static_cast<float>(progress));  // Update progress in the app
+src\unv_reader.cpp:79:                prevProgress = progress;
+src\vtk_viewer.h:140:     * @details App progress popup은 파일 로딩 중 viewer가 불필요하게 렌더링되지 않도록 이 API를 사용한다.
+src\vtk_viewer.h:333:    bool m_RenderPaused = false;            ///< progress popup 등에서 VTK render와 event 처리를 멈추는 flag.
+src\windows\application\progress_reporter.h:2: * @file progress_reporter.h
+src\windows\application\progress_reporter.h:3: * @brief loading progress 보고 port를 선언한다.
+src\windows\application\progress_reporter.h:5: * @details import/export use case가 App에 직접 의존하지 않고 progress UI를
+src\windows\application\progress_reporter.h:15:class IProgressReporter {
+src\windows\application\progress_reporter.h:17:    virtual ~IProgressReporter() = default;
+src\windows\application\progress_reporter.h:19:    virtual void SetProgressText(const std::string& title, const std::string& text) = 0;
+src\windows\application\progress_reporter.h:20:    virtual void SetProgress(float progress) = 0;
+src\windows\application\progress_reporter.h:21:    virtual void ShowProgress(bool show) = 0;

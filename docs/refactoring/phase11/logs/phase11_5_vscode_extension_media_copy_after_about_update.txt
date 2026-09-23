@@ -1,0 +1,7 @@
+﻿# Phase 11-5 VSCode Extension Media Copy After About Update
+Generated: 2026-08-28
+
+MEDIA: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\media\VTK-Workbench.js 257177 bytes 2026-08-28 15:58:29
+MEDIA: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\media\VTK-Workbench.wasm 18854101 bytes 2026-08-28 15:58:29
+MEDIA: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\media\VTK-Workbench.data 18374950 bytes 2026-08-28 15:58:29
+PASS: updated vscode WASM artifacts copied into extension media after About update.

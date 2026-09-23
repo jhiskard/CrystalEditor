@@ -1,0 +1,16 @@
+BLOCKED: Docker /workbench smoke was not run.
+
+Reason:
+- Both Phase 10 web and vscode WASM builds failed before producing fresh artifacts.
+- Docker Desktop daemon endpoint was unavailable:
+  failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine
+  open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+
+Impact:
+- No fresh Phase 10 Docker image was built.
+- /workbench HTTP 200 smoke could not be performed.
+
+Upstream evidence:
+- docs/refactoring/phase10/logs/build_web_phase10.log
+- docs/refactoring/phase10/logs/build_vscode_phase10.log
+- docs/refactoring/phase10/logs/docker_context_phase10.log

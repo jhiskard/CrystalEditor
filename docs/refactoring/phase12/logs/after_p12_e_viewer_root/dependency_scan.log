@@ -1,0 +1,148 @@
+﻿Viewer dependency residual scan:
+CMakeLists.txt:111:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+CMakeLists.txt:112:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+CMakeLists.txt:116:  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp
+CMakeLists.txt:117:  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.h
+src\batchOnly.md:211:    //     if (bond.actor1) VtkViewer::Instance().RemoveActor(bond.actor1);
+src\batchOnly.md:212:    //     if (bond.actor2) VtkViewer::Instance().RemoveActor(bond.actor2);
+src\batchOnly.md:224:    // if (atom.actor) { VtkViewer::Instance().RemoveActor(atom.actor); }
+src\atoms\atoms_template.cpp:13:#include "vtk_viewer_runtime_adapter.h"
+src\atoms\atoms_template.cpp:707:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:754:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:781:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:800:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:821:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:840:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:850:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:860:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:888:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:907:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:928:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:947:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:2209:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:2479:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3184:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3241:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3257:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3263:    VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3528:        VtkViewer::Instance().RequestRender();
+src\atoms\atoms_template.cpp:3535:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:3562:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:5809:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:13:#include "vtk_viewer_runtime_adapter.h"
+src\mesh.cpp:140:    VtkViewer& vtkViewer = VtkViewer::Instance();   
+src\mesh.cpp:387:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:395:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:403:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:411:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:513:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:521:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:529:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:538:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:544:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:558:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:564:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:593:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:601:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:609:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:617:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:679:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:685:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:704:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:715:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:724:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:733:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:747:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:764:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:826:    VtkViewer::Instance().RequestRender();
+src\mesh.cpp:854:        VtkViewer::Instance().AddActor(meshGroup->GetGroupActor());
+src\mesh.cpp:866:        VtkViewer::Instance().RemoveActor((*it)->GetGroupActor());
+src\mesh.cpp:951:        VtkViewer::Instance().AddVolume(m_VolumeRenderActor, false);
+src\atoms\infrastructure\batch_update_system.cpp:7:#include "vtk_viewer_runtime_adapter.h"
+src\atoms\infrastructure\batch_update_system.cpp:66:        VtkViewer::Instance().RequestRender();
+src\atoms\infrastructure\batch_update_system.cpp:95:            VtkViewer::Instance().RequestRender();
+src\mesh_manager.cpp:11:#include "vtk_viewer_runtime_adapter.h"
+src\mesh_manager.cpp:155:    VtkViewer& vtkViewer = VtkViewer::Instance();
+src\test_window.cpp:2:#include "vtk_viewer_runtime_adapter.h"
+src\test_window.cpp:65:        VtkViewer::Instance().AddActor(actor);
+src\test_window.cpp:102:        VtkViewer::Instance().AddActor(actor);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:13:#include "vtk_viewer_runtime_adapter.h"
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1199:    VtkViewer::Instance().AddActor(newMesh->GetVolumeMeshActor(), true);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1281:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1499:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1588:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1670:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1753:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1836:    VtkViewer::Instance().ResetView();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1919:    VtkViewer::Instance().ResetView();
+src\mesh\infrastructure\unv_reader.cpp:13:#include "vtk_viewer_runtime_adapter.h"  // Test
+src\atoms\infrastructure\vtk_renderer.h:9: * @warning 이 클래스는 VtkViewer::Instance()를 통해 actor를 직접 추가/제거한다. VTK object 수명,
+src\atoms\infrastructure\vtk_renderer.h:14:#include "vtk_viewer_runtime_adapter.h"
+src\atoms\infrastructure\vtk_renderer.cpp:7: * visibility 제어를 수행한다. 실제 scene 등록/제거는 VtkViewer::Instance() 호출을 통해 이루어진다.
+src\atoms\infrastructure\vtk_renderer.cpp:122:        VtkViewer::Instance().AddActor(group.actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:257:            VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:284:                VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:353:        VtkViewer::Instance().AddActor(group.actor1, false);
+src\atoms\infrastructure\vtk_renderer.cpp:354:        VtkViewer::Instance().AddActor(group.actor2, false);
+src\atoms\infrastructure\vtk_renderer.cpp:545:            VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:550:            VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:583:                VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:586:                VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:768:        VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:785:                VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:804:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1011:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1024:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1046:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1059:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1072:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1082:            VtkViewer::Instance().RemoveActor2D(actor);
+src\measurement\infrastructure\vtk_measurement_overlay_renderer.cpp:7:#include "../../viewer/infrastructure/legacy_vtk_viewer_adapter.h"
+src\ui\app_shell\app_runtime.cpp:11:#include "vtk_viewer_runtime_adapter.h"
+src\ui\app_shell\app_runtime.cpp:345:    VtkViewer& viewer = VtkViewer::Instance();
+src\ui\app_shell\app_runtime.cpp:346:    // VtkViewer& viewer2 = VtkViewer::Instance();
+src\ui\app_shell\app_runtime.cpp:457:        return VtkViewer::Instance().IsPerformanceOverlayEnabled();
+src\ui\app_shell\app_runtime.cpp:460:        VtkViewer::Instance().SetPerformanceOverlayEnabled(enabled);
+src\ui\app_shell\app_runtime.cpp:507:            VtkViewer::Instance().RequestForcedWindowLayout(
+src\ui\app_shell\app_runtime.cpp:525:        VtkViewer::Instance().Render();
+src\ui\app_shell\app_runtime.cpp:530:    //     VtkViewer::Instance().Render();
+src\ui\app_shell\app_runtime.cpp:600:        VtkViewer::Instance().RenderBgColorPopup(&m_bShowBgColorPopup);
+src\ui\app_shell\app_runtime.cpp:666:    VtkViewer::Instance().SetRenderPaused(show);
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.h:2: * @file vtk_viewer_runtime_adapter.h
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2: * @file vtk_viewer_runtime_adapter.cpp
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:10:#include "vtk_viewer_runtime_adapter.h"
+src\viewer\infrastructure\vtk_scene_gateway_factory.cpp:7:#include "legacy_vtk_viewer_adapter.h"
+src\viewer\infrastructure\viewer_gateway_factory.cpp:7:#include "legacy_vtk_viewer_adapter.h"
+src\viewer\infrastructure\mouse_interactor_style.cpp:14:#include "vtk_viewer_runtime_adapter.h"
+src\viewer\infrastructure\mouse_interactor_style.cpp:107:    VtkViewer& viewer = VtkViewer::Instance();
+src\viewer\infrastructure\mouse_interactor_style.cpp:123:    VtkViewer& viewer = VtkViewer::Instance();
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:2: * @file legacy_vtk_viewer_adapter.cpp
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:3: * @brief viewer port 구현을 VtkViewer::Instance() 호출로 위임한다.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:6:#include "legacy_vtk_viewer_adapter.h"
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:8:#include "vtk_viewer_runtime_adapter.h"
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:13:    VtkViewer::Instance().AddActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:20:    VtkViewer::Instance().AddActor(actor, layer, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:33:    VtkViewer::Instance().AddActor2D(actor2D, layer, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:37:    VtkViewer::Instance().AddVolume(volume, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:41:    VtkViewer::Instance().RemoveActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:45:    VtkViewer::Instance().RemoveActor(actor, layer);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:49:    VtkViewer::Instance().RemoveActor2D(actor2D);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:53:    VtkViewer::Instance().RemoveActor2D(actor2D, layer);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:57:    VtkViewer::Instance().RemoveVolume(volume);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:69:    return VtkViewer::Instance().CaptureActorImage(
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:81:    VtkViewer::Instance().RequestRender();
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:85:    VtkViewer::Instance().SetProjectionMode(mode);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:89:    VtkViewer::Instance().ResetView();
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:96:        VtkViewer::Instance().AlignCameraToIcellAxis(command.axisIndex);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:99:    VtkViewer::Instance().AlignCameraToCellAxis(command.axisIndex);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:103:    return VtkViewer::Instance().GetArrowRotateStepDeg();
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:107:    VtkViewer::Instance().SetArrowRotateStepDeg(stepDeg);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:2: * @file legacy_vtk_viewer_adapter.h
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:9:#include "vtk_viewer_runtime_adapter.h"
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:74:    VtkViewer::Instance().ResetView();
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:117:    vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:148:    vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:180:    VtkViewer::Instance().FitViewToVisibleProps();
+src\utilities\brillouin_zone\legacy_atoms_template_utilities_gateway.cpp:184:    VtkViewer::Instance().RequestRender();
+LASTEXITCODE=0

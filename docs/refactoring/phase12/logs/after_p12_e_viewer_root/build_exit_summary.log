@@ -1,0 +1,9 @@
+﻿Build exit summary
+
+docs\refactoring\phase12\logs\after_p12_e_viewer_root\wasm_build_web.log:384:[INFO] WASM build completed.
+docs\refactoring\phase12\logs\after_p12_e_viewer_root\wasm_build_web.log:389:LASTEXITCODE=0  
+docs\refactoring\phase12\logs\after_p12_e_viewer_root\wasm_build_vscode.log:381:[INFO] WASM build completed.
+docs\refactoring\phase12\logs\after_p12_e_viewer_root\wasm_build_vscode.log:386:LASTEXITCODE=0  
+RESULT=PASS
+
+

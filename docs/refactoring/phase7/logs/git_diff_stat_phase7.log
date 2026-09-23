@@ -1,0 +1,8 @@
+ CMakeLists.txt                  |  25 +
+ src/app.cpp                     |  27 +-
+ src/atoms/atoms_template.cpp    | 983 ++++++++--------------------------------
+ src/atoms/atoms_template.h      |  69 +--
+ src/model_tree.cpp              |  62 ++-
+ src/ui/dialogs/about_dialog.cpp |  10 +-
+ src/vtk_viewer.cpp              |  46 +-
+ 7 files changed, 295 insertions(+), 927 deletions(-)

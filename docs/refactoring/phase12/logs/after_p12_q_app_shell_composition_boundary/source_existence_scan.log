@@ -1,0 +1,9 @@
+﻿src/atoms/application/atom_scene_actions.h : True
+src/atoms/infrastructure/atom_scene_actions.cpp : True
+src/mesh/application/mesh_ui_actions.h : True
+src/mesh/infrastructure/mesh_ui_actions.cpp : True
+src/viewer/application/viewer_actions.cpp : True
+src/ui/app_shell/app_runtime.cpp : True
+src/ui/app_shell/app_runtime.h : True
+src/ui/dialogs/about_dialog.cpp : True
+EXIT_CODE=0

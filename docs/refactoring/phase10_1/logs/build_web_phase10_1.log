@@ -1,0 +1,383 @@
+[INFO] PROJECT_DIR=C:\Users\user\Downloads\CrystalViewer-master
+[INFO] SRC_DIR=src
+[INFO] BUILD_TARGET=web
+[INFO] IMAGE=crystalviewer-wasm-builder:emsdk-4.0.3
+[INFO] OUTPUT_DIR=C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\web
+[INFO] SRC_DIR=src
+[INFO] BUILD_TARGET=web
+[INFO] WB_USE_PTHREADS=ON
+configure: cmake -GNinja -S/work -B/tmp/vtk-workbench-build -DCMAKE_BUILD_TYPE=Release -DWB_USE_PTHREADS=ON -DVTK_DIR=/work/webassembly/dependencies/VTK/Release/lib/cmake/vtk -DCMAKE_TOOLCHAIN_FILE=/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake -DCMAKE_CROSSCOMPILING_EMULATOR=/emsdk/node/20.18.0_64bit/bin/node
+-- The C compiler identification is Clang 21.0.0
+-- The CXX compiler identification is Clang 21.0.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /emsdk/upstream/emscripten/emcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /emsdk/upstream/emscripten/em++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenGL: /emsdk/upstream/emscripten/cache/sysroot/include  found components: GLES3 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Build type: Release mode
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/vtk-workbench-build
+[1/148] Creating directories for 'dep_stb'
+[2/148] Creating directories for 'dep-spdlog'
+[3/148] Performing download step (git clone) for 'dep-spdlog'
+Cloning into 'dep-spdlog'...
+Already on 'v1.x'
+Your branch is up to date with 'origin/v1.x'.
+[4/148] No update step for 'dep-spdlog'
+[5/148] No patch step for 'dep-spdlog'
+[6/148] Performing download step (git clone) for 'dep_stb'
+Cloning into 'dep_stb'...
+Your branch is up to date with 'origin/master'.
+Already on 'master'
+[7/148] No update step for 'dep_stb'
+[8/148] No patch step for 'dep_stb'
+[9/148] No configure step for 'dep_stb'
+[10/148] No build step for 'dep_stb'
+[11/148] Performing install step for 'dep_stb'
+[12/148] No test step for 'dep_stb'
+[13/148] Completed 'dep_stb'
+[14/148] Performing configure step for 'dep-spdlog'
+-- The CXX compiler identification is Clang 21.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /emsdk/upstream/emscripten/em++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Build spdlog: 1.17.0
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Build type: Release
+-- Looking for fwrite_unlocked
+-- Looking for fwrite_unlocked - found
+-- Generating install
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/vtk-workbench-build/dep-spdlog-prefix/src/dep-spdlog-build
+[15/148] Performing build step for 'dep-spdlog'
+[1/8] Building CXX object CMakeFiles/spdlog.dir/src/cfg.cpp.o
+[2/8] Building CXX object CMakeFiles/spdlog.dir/src/file_sinks.cpp.o
+[3/8] Building CXX object CMakeFiles/spdlog.dir/src/stdout_sinks.cpp.o
+[4/8] Building CXX object CMakeFiles/spdlog.dir/src/color_sinks.cpp.o
+[5/8] Building CXX object CMakeFiles/spdlog.dir/src/async.cpp.o
+[6/8] Building CXX object CMakeFiles/spdlog.dir/src/bundled_fmtlib_format.cpp.o
+[7/8] Building CXX object CMakeFiles/spdlog.dir/src/spdlog.cpp.o
+[8/8] Linking CXX static library libspdlog.a
+[16/148] Performing install step for 'dep-spdlog'
+[0/1] Install the project...
+-- Install configuration: "Release"
+-- Up-to-date: /tmp/vtk-workbench-build/install/include
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/stopwatch.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/async.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/file_helper.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/null_mutex.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/log_msg.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/backtracer.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/udp_client-windows.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/registry-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/fmt_helper.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/windows_include.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/backtracer-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/os.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/synchronous_factory.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/os-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/registry.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/console_globals.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/periodic_worker-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/log_msg-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/log_msg_buffer-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/udp_client.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/circular_q.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/log_msg_buffer.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/tcp_client-windows.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/mpmc_blocking_q.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/tcp_client.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/thread_pool.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/periodic_worker.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/file_helper-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/details/thread_pool-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/logger-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/tweakme.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/common.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/common-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/async_logger.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fwd.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/async_logger-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/version.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/mdc.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/cfg
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/cfg/helpers-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/cfg/helpers.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/cfg/argv.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/cfg/env.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/pattern_formatter.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/spdlog-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/logger.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/namespace.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/spdlog.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/fmt.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/ranges.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/xchar.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/std.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/ostr.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/compile.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bin_to_hex.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/chrono.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/pattern_formatter-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/formatter.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/null_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/callback_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/basic_file_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/win_eventlog_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/wincolor_sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/ansicolor_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/basic_file_sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/mongo_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/tcp_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/daily_file_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/base_sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/stdout_color_sinks-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/syslog_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/qt_sinks.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/systemd_namespace_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/kafka_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/rotating_file_sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/msvc_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/dist_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/android_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/base_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/udp_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/ansicolor_sink-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/stdout_sinks-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/ostream_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/stdout_color_sinks.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/wincolor_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/ringbuffer_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/systemd_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/dup_filter_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/rotating_file_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/loki_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/hourly_file_sink.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/sinks/stdout_sinks.h
+-- Installing: /tmp/vtk-workbench-build/install/lib/libspdlog.a
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled/
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//format-inl.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//core.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//ranges.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//xchar.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//color.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//fmt.license.rst
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//std.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//printf.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//os.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//format.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//compile.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//ostream.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//args.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//base.h
+-- Installing: /tmp/vtk-workbench-build/install/include/spdlog/fmt/bundled//chrono.h
+-- Installing: /tmp/vtk-workbench-build/install/lib/pkgconfig/spdlog.pc
+-- Installing: /tmp/vtk-workbench-build/install/lib/pkgconfig/spdlog_header_only.pc
+-- Installing: /tmp/vtk-workbench-build/install/lib/cmake/spdlog/spdlogConfigTargets.cmake
+-- Installing: /tmp/vtk-workbench-build/install/lib/cmake/spdlog/spdlogConfigTargets-release.cmake
+-- Installing: /tmp/vtk-workbench-build/install/lib/cmake/spdlog/spdlogConfig.cmake
+-- Installing: /tmp/vtk-workbench-build/install/lib/cmake/spdlog/spdlogConfigVersion.cmake
+[17/148] No test step for 'dep-spdlog'
+[18/148] Completed 'dep-spdlog'
+[19/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/menu/menu_visibility_policy.cpp.o
+[20/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/application/viewer_actions.cpp.o
+[21/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/application/atom_edit_service.cpp.o
+[22/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/application/bond_edit_service.cpp.o
+[23/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/application/cell_edit_service.cpp.o
+[24/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/application/edit_window_controller.cpp.o
+[25/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/platform/vscode_webview_bridge.cpp.o
+[26/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/domain/measurement_mode.cpp.o
+[27/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/domain/measurement_type.cpp.o
+[28/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/application/viewer_camera_service.cpp.o
+[29/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/file/export_warning_dialog.cpp.o
+[30/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/infrastructure/viewer_gateway_factory.cpp.o
+[31/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/build/application/build_window_controller.cpp.o
+[32/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/build/application/build_service.cpp.o
+[33/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.cpp.o
+[34/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/application/viewer_input_dispatcher.cpp.o
+[35/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/file/structure_import_dialogs.cpp.o
+[36/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/build/application/build_actions.cpp.o
+[37/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/application/edit_actions.cpp.o
+[38/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/application/file_actions.cpp.o
+[39/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp.o
+[40/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/application/measurement_service.cpp.o
+[41/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/application/file_format_registry.cpp.o
+[42/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/application/structure_export_formatter.cpp.o
+[43/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/domain/measurement_calculator.cpp.o
+[44/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp.o
+[45/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/application/measurement_actions.cpp.o
+[46/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/data/data_menu_mapper.cpp.o
+[47/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh/application/volume_display_settings_service.cpp.o
+[48/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/infrastructure/host_import_bridge.cpp.o
+[49/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/infrastructure/host_export_bridge.cpp.o
+[50/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/windows/infrastructure/legacy_app_window_controller.cpp.o
+[51/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/application/data_window_controller.cpp.o
+[52/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/application/charge_density_service.cpp.o
+[53/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/measurement/measurement_menu_mapper.cpp.o
+[54/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/application/slice_view_service.cpp.o
+[55/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/application/magnetization_arrow_service.cpp.o
+[56/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp.o
+[57/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/infrastructure/data_gateway_factory.cpp.o
+[58/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/utilities/utilities_menu_mapper.cpp.o
+[59/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/application/data_actions.cpp.o
+[60/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/build/infrastructure/legacy_atoms_template_build_gateway.cpp.o
+[61/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/measurement/measurement_overlay_panel.cpp.o
+[62/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/edit/infrastructure/legacy_atoms_template_edit_gateway.cpp.o
+[63/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/application/utilities_window_controller.cpp.o
+[64/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/application/utilities_actions.cpp.o
+[65/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/dialogs/about_dialog.cpp.o
+[66/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/infrastructure/utilities_gateway_factory.cpp.o
+[67/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/build/build_windows.cpp.o
+[68/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/edit/edit_windows.cpp.o
+[69/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/application/structure_import_coordinator.cpp.o
+[70/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/windows/application/focus_service.cpp.o
+[71/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/settings/application/default_ui_settings_provider.cpp.o
+[72/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/app_shell/dockspace_shell.cpp.o
+[73/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.cpp.o
+[74/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/data/charge_density_toolbar_panel.cpp.o
+[75/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/windows/application/layout_preset_service.cpp.o
+[76/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp.o
+[77/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/main.cpp.o
+[78/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.cpp.o
+[79/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/dialogs/progress_popup.cpp.o
+[80/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp.o
+[81/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp.o
+[82/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/menu/main_menu_bar.cpp.o
+[83/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/app_shell/layout_bar.cpp.o
+[84/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.cpp.o
+[85/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file/application/structure_export_coordinator.cpp.o
+[86/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/windows/application/window_visibility_store.cpp.o
+[87/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/texture.cpp.o
+[88/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/common/ui_metrics.cpp.o
+[89/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/infrastructure/legacy_atoms_template_utilities_gateway.cpp.o
+[90/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/viewer/viewer_window.cpp.o
+[91/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/application/brillouin_zone_controller.cpp.o
+[92/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/font_manager.cpp.o
+[93/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/application/brillouin_zone_service.cpp.o
+[94/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/domain/brillouin_zone_calculator.cpp.o
+[95/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/lcrs_tree.cpp.o
+[96/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/custom_ui.cpp.o
+[97/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/common/string_utils.cpp.o
+[98/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/utilities/bz_plot_ui.cpp.o
+[99/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mouse_interactor_style.cpp.o
+[100/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/bind_function.cpp.o
+[101/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/data/infrastructure/charge_density_renderer.cpp.o
+[102/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/app.cpp.o
+[103/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/common/colormap.cpp.o
+[104/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh_group.cpp.o
+[105/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/utilities/infrastructure/vtk_brillouin_zone_plot_session.cpp.o
+[106/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/crystal_system.cpp.o
+[107/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/element_database.cpp.o
+[108/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/viewer/toolbar.cpp.o
+[109/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh_detail.cpp.o
+[110/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh_group_detail.cpp.o
+[111/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/test_window.cpp.o
+[112/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/crystal_structure.cpp.o
+[113/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh.cpp.o
+[114/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/mesh_manager.cpp.o
+[115/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/image.cpp.o
+[116/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/bond_renderer.cpp.o
+[117/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/vtk_viewer.cpp.o
+[118/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/model_tree.cpp.o
+[119/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_tables.cpp.o
+[120/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/unv_reader.cpp.o
+[121/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_impl_glfw.cpp.o
+[122/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_impl_opengl3.cpp.o
+[123/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/vasp_structure_parser.cpp.o
+[124/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_demo.cpp.o
+[125/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_draw.cpp.o
+[126/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui_widgets.cpp.o
+[127/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/poscar_parser.cpp.o
+[128/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/batch_update_system.cpp.o
+[129/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/cell_manager.cpp.o
+[130/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/file_loader.cpp.o
+[131/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp.o
+[132/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/atom_manager.cpp.o
+[133/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/vtk_renderer.cpp.o
+[134/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/surrounding_atom_manager.cpp.o
+[135/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/file_io_manager.cpp.o
+[136/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/bond_manager.cpp.o
+[137/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/build/periodic_table_ui.cpp.o
+[138/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/domain/charge_density.cpp.o
+[139/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/infrastructure/chgcar_parser.cpp.o
+[140/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/build/bravais_lattice_ui.cpp.o
+[141/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/edit/bond_ui.cpp.o
+[142/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/edit/cell_info_ui.cpp.o
+[143/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/ui/edit/atom_editor_ui.cpp.o
+[144/148] Building CXX object CMakeFiles/imgui.dir/webassembly/dependencies/imgui-1.91.8-docking/imgui.cpp.o
+[145/148] Linking CXX static library libimgui.a
+[146/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/atoms_template.cpp.o
+[147/148] Building CXX object CMakeFiles/VTK-Workbench.dir/webassembly/src/atoms/ui/charge_density_ui.cpp.o
+[148/148] Linking CXX executable VTK-Workbench.js
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libembind-rtti.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libembind-rtti.a" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.56s
+cache:INFO:  - ok
+cache:INFO: generating system asset: sysroot/lib/wasm64-emscripten/lto/crtbegin.o... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/crtbegin.o" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.06s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libGL-mt-webgl2-full_es3-getprocaddr.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libGL-mt-webgl2-full_es3-getprocaddr.a" for subsequent builds)
+system_libs:INFO: compiled 4 inputs in 0.12s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libal.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libal.a" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.06s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libhtml5.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libhtml5.a" for subsequent builds)
+system_libs:INFO: compiled 5 inputs in 0.07s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libstubs.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libstubs.a" for subsequent builds)
+system_libs:INFO: compiled 2 inputs in 0.06s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libnoexit.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libnoexit.a" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.06s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libc-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libc-mt.a" for subsequent builds)
+system_libs:INFO: compiled 1129 inputs in 1.16s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libdlmalloc-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libdlmalloc-mt.a" for subsequent builds)
+system_libs:INFO: compiled 2 inputs in 0.20s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libcompiler_rt-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libcompiler_rt-mt.a" for subsequent builds)
+system_libs:INFO: compiled 162 inputs in 0.35s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libc++-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libc++-mt.a" for subsequent builds)
+system_libs:INFO: compiled 57 inputs in 1.74s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libc++abi-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libc++abi-mt.a" for subsequent builds)
+system_libs:INFO: compiled 16 inputs in 0.75s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm64-emscripten/lto/libsockets-mt.a... (this will be cached in "/emsdk/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten/lto/libsockets-mt.a" for subsequent builds)
+system_libs:INFO: compiled 27 inputs in 0.15s
+cache:INFO:  - ok
+cache:INFO: generating system asset: symbol_lists/60a3778f279b1ff21739ad686e23961995bad695.json... (this will be cached in "/emsdk/upstream/emscripten/cache/symbol_lists/60a3778f279b1ff21739ad686e23961995bad695.json" for subsequent builds)
+cache:INFO:  - ok
+=== /out ===
+total 36M
+-rw-r--r-- 1 root root  18M Aug 27 06:49 VTK-Workbench.data
+-rw-r--r-- 1 root root 278K Aug 27 06:49 VTK-Workbench.js
+-rwxr-xr-x 1 root root  19M Aug 27 06:49 VTK-Workbench.wasm
+[INFO] WASM build completed.
+[INFO] Output:
+  build-wasm-output\web\VTK-Workbench.js
+  build-wasm-output\web\VTK-Workbench.wasm
+  build-wasm-output\web\VTK-Workbench.data

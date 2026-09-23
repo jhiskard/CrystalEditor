@@ -1,0 +1,36 @@
+﻿P12-F root file completion check
+src/lcrs_tree.cpp = False
+src/lcrs_tree.h = False
+src/mesh.cpp = False
+src/mesh.h = False
+src/mesh_manager.cpp = False
+src/mesh_manager.h = False
+src/mesh_group.cpp = False
+src/mesh_group.h = False
+src/model_tree.cpp = False
+src/model_tree.h = False
+src/mesh_detail.cpp = False
+src/mesh_detail.h = False
+src/mesh_group_detail.cpp = False
+src/mesh_group_detail.h = False
+src/test_window.cpp = False
+src/test_window.h = False
+
+Target files:
+src/mesh/domain/lcrs_tree.cpp = True
+src/mesh/domain/lcrs_tree.h = True
+src/mesh/infrastructure/mesh.cpp = True
+src/mesh/infrastructure/mesh.h = True
+src/mesh/infrastructure/mesh_group.cpp = True
+src/mesh/infrastructure/mesh_group.h = True
+src/mesh/application/mesh_manager.cpp = True
+src/mesh/application/mesh_manager.h = True
+src/ui/windows/model_tree_window.cpp = True
+src/ui/windows/model_tree_window.h = True
+src/ui/windows/mesh_detail_window.cpp = True
+src/ui/windows/mesh_detail_window.h = True
+src/ui/windows/mesh_group_detail_window.cpp = True
+src/ui/windows/mesh_group_detail_window.h = True
+
+Old root include/path/test window scan:
+LASTEXITCODE(old_root_scan)=1

@@ -1,0 +1,85 @@
+﻿src\app.cpp:665:void App::showProgressPopup(bool show) {
+src\app.cpp:677:    Instance().setProgressPopupText(title, text);
+src\app.cpp:698:void App::setProgressPopupText(const std::string& title, const std::string& text) {
+src\app.h:236:    static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
+src\app.h:445:    void showProgressPopup(bool show);
+src\app.h:453:    void setProgressPopupText(const std::string& title, const std::string& text);
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+app\workbench\page.tsx:18:  loadArrayBuffer: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:19:  handleStructureFile?: (name: string) => void;
+app\workbench\page.tsx:20:  writeChunk?: (name: string, offset: number, ptr: number, length: number) => void;
+app\workbench\page.tsx:21:  closeFile?: (name: string) => void;
+app\workbench\page.tsx:25:  processFileInBackground?: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:29:  showProgressPopup?: (show: boolean) => void;
+app\workbench\page.tsx:30:  setProgressPopupText?: (title: string, text: string) => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:102:      vm.writeChunk(safeName, offset, ptr, chunk.length);
+app\workbench\page.tsx:107:      vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading... ${percent}%`);
+app\workbench\page.tsx:111:    vm.closeFile?.(safeName);
+app\workbench\page.tsx:162:    vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading, please wait...`);
+app\workbench\page.tsx:163:    vm.showProgressPopup?.(true);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:172:    if (typeof vm.handleStructureFile === "function") {
+app\workbench\page.tsx:173:      vm.handleStructureFile(safeName);
+app\workbench\page.tsx:176:    if (typeof vm.loadArrayBuffer === "function") {
+app\workbench\page.tsx:177:      vm.loadArrayBuffer(safeName, true);
+src\atoms\ui\charge_density_ui.cpp:610:        ImGui::TextDisabled("Use menu: File > Open Structure File");
+src\file_loader.h:69:     * false이면 processFileInBackground()를 통해 pthread 빌드에서 background loading을 시도한다.
+src\file_loader.h:80:     * false이면 processFileInBackground()로 전달한다.
+src\file_loader.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file_loader.h:204:    void handleStructureFile(const std::string& fileName);
+src\file_loader.h:350:    void processFileInBackground(
+src\file_loader.cpp:419:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:601:    // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
+src\file_loader.cpp:623:        Instance().handleStructureFile(fileName);
+src\file_loader.cpp:651:void FileLoader::handleStructureFile(const std::string& fileName) {
+src\file_loader.cpp:669:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:844:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file_loader.cpp:847:void FileLoader::processFileInBackground(const std::string& fileName, bool deleteFile) {
+src\file_loader.cpp:2010:            handleStructureFile(deferredFileName);
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:20: * `VtkModule.handleStructureFile(file.name)`이 호출된다.
+src\file\infrastructure\host_import_bridge.h:27: * @param[in] useMainThread true이면 `loadArrayBuffer(file.name, true)`, false이면
+src\file\infrastructure\host_import_bridge.h:28: * `processFileInBackground(file.name, true)`로 전달한다.
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:43: * @brief legacy XSF 전용 file dialog를 열고 기존 `loadArrayBuffer(file.name, true)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:33:            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:34:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:50:                    VtkModule.handleStructureFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:54:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:59:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:82:            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:83:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:95:                        VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:96:                        VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:99:                        VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:140:                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:141:                VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:153:                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
+src\file\infrastructure\host_import_bridge.cpp:162:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:163:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:166:                    VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:192:            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:193:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:202:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:206:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:211:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:234:            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:235:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:247:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:252:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:275:            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:276:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:289:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:294:                VtkModule.showProgressPopup(false);
+src\file\application\structure_import_coordinator.h:30:    std::function<void(bool)> showProgressPopup; ///< progress popup 표시 상태를 바꾼다.
+src\file\application\structure_import_coordinator.cpp:34:        if (runtime.showProgressPopup) {
+src\file\application\structure_import_coordinator.cpp:35:            runtime.showProgressPopup(false);
+src\ui\menu\main_menu_bar.cpp:74:            if (ImGui::MenuItem("Open Structure File")) {
+src\ui\menu\main_menu_bar.cpp:79:            AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");

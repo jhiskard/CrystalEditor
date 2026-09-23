@@ -1,0 +1,27 @@
+﻿ M CMakeLists.txt
+ D src/app.cpp
+ D src/app.h
+ M src/atoms/atoms_template.cpp
+ M src/bind_function.cpp
+ M src/file/application/file_actions.h
+ M src/file/infrastructure/legacy_file_action_handlers.cpp
+ M src/file_loader.cpp
+ M src/font_manager.cpp
+ M src/main.cpp
+ M src/mesh.cpp
+ M src/mesh/infrastructure/unv_reader.cpp
+ M src/mesh_detail.cpp
+ M src/mesh_group_detail.cpp
+ M src/model_tree.cpp
+ M src/ui/data/charge_density_toolbar_panel.cpp
+ M src/ui/dialogs/about_dialog.cpp
+ M src/ui/measurement/measurement_overlay_panel.cpp
+ M src/ui/utilities/bz_plot_ui.cpp
+ M src/ui/viewer/toolbar.cpp
+ M src/ui/widgets/custom_ui.h
+ M src/ui/widgets/ui_metrics.cpp
+ M src/vtk_viewer.cpp
+?? src/ui/app_shell/app_runtime.cpp
+?? src/ui/app_shell/app_runtime.h
+
+LASTEXITCODE=0

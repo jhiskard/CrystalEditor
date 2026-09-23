@@ -1,0 +1,12 @@
+﻿PASS_SOURCE: createViewer
+PASS_SOURCE: callMain
+PASS_SOURCE: _onBrowserResize
+PASS_SOURCE: EMSCRIPTEN_KEEPALIVE
+PASS_SOURCE: g_window
+PASS_SOURCE: window.VtkModule
+PASS_SOURCE: initIdbfs
+PASS_SOURCE: Open Structure File
+PASS_SOURCE: /api/integrate-xsf
+PASS_SOURCE: Phase 12 completed
+PASS_SOURCE: Manual smoke test passed with no issues
+EXIT_CODE=0

@@ -1,0 +1,15 @@
+﻿Root active-source CMake residual scan:
+233:  webassembly/src/mesh/application/mesh_volume_settings_gateway.h
+234:  webassembly/src/mesh/application/volume_display_settings_service.cpp
+235:  webassembly/src/mesh/application/volume_display_settings_service.h
+236:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+237:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+305:  webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+306:  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+307:  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+315:  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
+318:  webassembly/src/mesh/infrastructure/mesh_group.cpp                webassembly/src/mesh/infrastructure/mesh_group.h
+322:  webassembly/src/atoms/atoms_template.cpp 
+323:  webassembly/src/atoms/atoms_template.h 
+365:  webassembly/src/atoms/ui/charge_density_ui.cpp
+LASTEXITCODE=0

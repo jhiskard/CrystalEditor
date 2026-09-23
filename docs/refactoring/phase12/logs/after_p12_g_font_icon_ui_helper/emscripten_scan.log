@@ -1,0 +1,224 @@
+﻿Emscripten/source host contract scan:
+CMakeLists.txt:28:# EMSCRIPTEN only
+CMakeLists.txt:29:if (NOT EMSCRIPTEN)
+CMakeLists.txt:405:# Declare emscripten option variables
+CMakeLists.txt:406:set(EMSCRIPTEN_COMPILE_OPTIONS)
+CMakeLists.txt:407:set(EMSCRIPTEN_LINK_OPTIONS)
+CMakeLists.txt:408:set(EMSCRIPTEN_OPTIMIZATIONS)
+CMakeLists.txt:409:set(EMSCRIPTEN_DEBUG_OPTIONS)
+CMakeLists.txt:411:list(APPEND EMSCRIPTEN_COMPILE_OPTIONS
+CMakeLists.txt:416:  list(APPEND EMSCRIPTEN_COMPILE_OPTIONS
+CMakeLists.txt:421:list(APPEND EMSCRIPTEN_LINK_OPTIONS
+CMakeLists.txt:441:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:442:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:443:  list(APPEND EMSCRIPTEN_LINK_OPTIONS
+CMakeLists.txt:448:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:449:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:451:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:454:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:455:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:456:  list(APPEND EMSCRIPTEN_LINK_OPTIONS
+CMakeLists.txt:458:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:459:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+CMakeLists.txt:488:  list(APPEND EMSCRIPTEN_OPTIMIZATIONS "-O3")
+CMakeLists.txt:489:  list(APPEND EMSCRIPTEN_DEBUG_OPTIONS "-g0")
+CMakeLists.txt:490:  # list(APPEND EMSCRIPTEN_LINK_OPTIONS
+CMakeLists.txt:495:  list(APPEND EMSCRIPTEN_OPTIMIZATIONS "-O0")
+CMakeLists.txt:496:  list(APPEND EMSCRIPTEN_DEBUG_OPTIONS "-g3")
+CMakeLists.txt:497:  list(APPEND EMSCRIPTEN_LINK_OPTIONS
+CMakeLists.txt:510:    ${EMSCRIPTEN_COMPILE_OPTIONS}
+CMakeLists.txt:511:    ${EMSCRIPTEN_OPTIMIZATIONS}
+CMakeLists.txt:512:    ${EMSCRIPTEN_DEBUG_OPTIONS}
+CMakeLists.txt:517:    ${EMSCRIPTEN_LINK_OPTIONS}
+CMakeLists.txt:518:    ${EMSCRIPTEN_OPTIMIZATIONS}
+CMakeLists.txt:519:    ${EMSCRIPTEN_DEBUG_OPTIONS}
+CMakeLists.txt:523:if (EMSCRIPTEN)
+src\bind_function.cpp:6:#include <emscripten/bind.h>
+src\bind_function.cpp:76:EMSCRIPTEN_BINDINGS(Constant) {
+src\bind_function.cpp:77:    emscripten::function("initIdbfs", &host_api::InitIdbfs);
+src\bind_function.cpp:78:    emscripten::function("saveImGuiIniFile", &host_api::SaveImGuiIniFile);
+src\bind_function.cpp:79:    emscripten::function("loadImGuiIniFile", &host_api::LoadImGuiIniFile);
+src\bind_function.cpp:80:    emscripten::function("loadArrayBuffer", &host_api::LoadArrayBuffer);
+src\bind_function.cpp:82:    emscripten::function("loadChgcarFile", &host_api::LoadChgcarFile);
+src\bind_function.cpp:84:    emscripten::function("handleXSFGridFile", &host_api::HandleXSFGridFile);
+src\bind_function.cpp:85:    emscripten::function("handleStructureFile", &host_api::HandleStructureFile);
+src\bind_function.cpp:87:    emscripten::function("printMeshTree", &host_api::PrintMeshTree);
+src\bind_function.cpp:89:    emscripten::function("writeChunk", &host_api::WriteChunk);
+src\bind_function.cpp:90:    emscripten::function("closeFile", &host_api::CloseFile);
+src\bind_function.cpp:91:    emscripten::function("processFileInBackground", &host_api::ProcessFileInBackground);
+src\bind_function.cpp:92:    emscripten::function("showProgressPopup", &host_api::ShowProgressPopup);
+src\bind_function.cpp:93:    emscripten::function("setProgressPopupText", &host_api::SetProgressPopupText);
+app\workbench\page.tsx:7:  FS: {
+app\workbench\page.tsx:22:  _malloc?: (size: number) => number;
+app\workbench\page.tsx:23:  _free?: (ptr: number) => void;
+app\workbench\page.tsx:24:  HEAPU8?: Uint8Array;
+app\workbench\page.tsx:26:  initIdbfs: () => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:100:      const ptr = vm._malloc(chunk.length);
+app\workbench\page.tsx:101:      vm.HEAPU8.set(chunk, ptr);
+app\workbench\page.tsx:103:      vm._free(ptr);
+app\workbench\page.tsx:152:    if (!vm?.FS || !vm.FS.createDataFile) {
+app\workbench\page.tsx:153:      throw new Error("VtkModule FS is not ready");
+app\workbench\page.tsx:157:      vm.FS.unlink?.(`/${safeName}`);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:169:      vm.FS.createDataFile("/", safeName, bytes, true, false, true);
+app\workbench\page.tsx:269:              console.debug('[WorkbenchBridge][child] structure imported via MemFS', fileName, 'bytes=', bytes.length);
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+app\workbench\page.tsx:412:      // Mount IDBFS
+app\workbench\page.tsx:413:      module.initIdbfs();
+src\main.cpp:22:#include <emscripten/emscripten.h>
+src\main.cpp:23:#include <emscripten/html5.h>
+src\main.cpp:35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+src\main.cpp:36:#define EMSCRIPTEN_MAINLOOP_BEGIN       MainLoopForEmscriptenP = [&]() { do
+src\main.cpp:37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+src\main.cpp:105:    emscripten_get_canvas_element_size("#canvas", &width, &height);
+src\main.cpp:169:    EMSCRIPTEN_MAINLOOP_BEGIN
+src\main.cpp:207:    EMSCRIPTEN_MAINLOOP_END;
+src\atoms\ui\charge_density_ui.cpp:24:#ifdef __EMSCRIPTEN__
+src\atoms\ui\charge_density_ui.cpp:25:#include <emscripten/emscripten.h>
+src\atoms\ui\charge_density_ui.cpp:45:#ifdef __EMSCRIPTEN__
+src\atoms\ui\charge_density_ui.cpp:48:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:49:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:50:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\atoms\ui\charge_density_ui.cpp:52:        console.error("HEAPU8 is not available for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:1497:#ifdef __EMSCRIPTEN__
+src\settings\application\settings_store.h:5: * @details Phase 2에서는 계약만 정의한다. localStorage, IDBFS, legacy
+src\file\application\file_format_registry.h:19: * @param[in] filePath MemFS absolute path. 예: `/CHGCAR`.
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:17: * @brief 구조 파일 선택용 browser file input을 열고 선택 파일을 MemFS와 embind 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:19: * @post 선택 파일은 `VtkModule.FS.createDataFile('/', file.name, ...)`로 생성되고
+src\file\infrastructure\host_import_bridge.h:25: * @brief 일반 mesh 파일 선택 dialog를 열고 `.vtk/.vtu/.unv` MemFS 전달 계약을 실행한다.
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:38: * MemFS `FILE*`로 전달되고 기존 close/load callback 이름을 유지한다.
+src\file\application\structure_import_coordinator.h:6: * scene replace 결정, deferred MemFS 파일 처리, format별 routing switch는 application 경계로 옮긴다.
+src\file\application\structure_import_coordinator.h:24:    std::string& deferredStructureFileName;  ///< 확인 전 보관한 MemFS 파일명.
+src\file\application\structure_import_coordinator.h:58:     * @brief MemFS 파일명을 받아 replace 확인 또는 parser routing 시작을 결정한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:13: * WASM FS 적재 흐름, progress popup, background thread에서 main runtime thread로 돌아오는 apply
+src\file\infrastructure\file_loader_runtime_adapter.h:38: * @details 브라우저 file input 또는 JS에서 넘긴 MemFS 파일명을 받아 일반 mesh 파일과 atomistic
+src\file\infrastructure\file_loader_runtime_adapter.h:71:     * @pre Emscripten module과 VtkModule.FS가 준비되어 있어야 한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:72:     * @post 선택된 파일은 MemFS root에 생성되고 mesh loading 경로로 전달된다.
+src\file\infrastructure\file_loader_runtime_adapter.h:115:     * @post 선택 파일은 MemFS에 생성되고 HandleXSFGridFile()로 전달된다.
+src\file\infrastructure\file_loader_runtime_adapter.h:120:     * @brief MemFS에 올라간 일반 mesh 파일 또는 XSF 파일을 읽는다.
+src\file\infrastructure\file_loader_runtime_adapter.h:122:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:134:     * @param[in] fileName streaming 대상 MemFS 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:152:     * @param[in] fileName 닫을 MemFS 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:159:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:166:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:175:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:186:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:193:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:200:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:233:     * @param[in] filename MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:279:    static std::unordered_map<std::string, FILE*> s_FileMap; ///< WriteChunk()/CloseFile() 사이에 열린 MemFS FILE* handle map.
+src\file\infrastructure\file_loader_runtime_adapter.h:303:    std::string m_DeferredStructureFileName; ///< replace 확인 전 이미 MemFS에 올라온 구조 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:5: * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
+src\file\infrastructure\file_loader_runtime_adapter.cpp:29:#include <emscripten/emscripten.h>
+src\file\infrastructure\file_loader_runtime_adapter.cpp:30:#include <emscripten/threading.h>
+src\file\infrastructure\file_loader_runtime_adapter.cpp:132:#if defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:133:    emscripten_sync_run_in_main_runtime_thread(
+src\file\infrastructure\file_loader_runtime_adapter.cpp:147:#if defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:148:    emscripten_async_run_in_main_runtime_thread(
+src\file\infrastructure\file_loader_runtime_adapter.cpp:717:    // JS streaming handle과 MemFS 임시 파일은 reader가 데이터를 읽은 뒤 정리한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:848:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:882:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:938:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:979:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1019:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1058:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1093:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1127:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1162:#if !defined(__EMSCRIPTEN_PTHREADS__)
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1209:    // 모든 성공/실패 경로에서 MemFS 임시 파일과 progress popup을 정리한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1230:    // MemFS absolute path에서 표시용 파일명만 추출한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1599:    // parser/apply 모든 경로에서 MemFS 파일과 progress popup을 정리한다.
+src\file\infrastructure\host_import_bridge.cpp:12:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:13:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_import_bridge.cpp:19:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:20:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:36:            // 같은 이름의 MemFS 파일이 이미 있으면 unlink 후 새 bytes를 올려 stale data를 피한다.
+src\file\infrastructure\host_import_bridge.cpp:44:                        if (VtkModule.FS.analyzePath(memfsPath).exists) {
+src\file\infrastructure\host_import_bridge.cpp:45:                            VtkModule.FS.unlink(memfsPath);
+src\file\infrastructure\host_import_bridge.cpp:49:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:70:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:71:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:85:            // 선택 파일은 먼저 MemFS root에 올린 뒤 C++ loader에 파일명만 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:91:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:119:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:120:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:151:                    const buffer = VtkModule._malloc(value.length);
+src\file\infrastructure\host_import_bridge.cpp:152:                    VtkModule.HEAPU8.set(value, buffer);
+src\file\infrastructure\host_import_bridge.cpp:154:                    VtkModule._free(buffer);
+src\file\infrastructure\host_import_bridge.cpp:180:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:181:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:201:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:222:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:223:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:242:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:263:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_import_bridge.cpp:264:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:278:            // 선택 파일을 MemFS에 올린 뒤 CHGCAR parser wrapper로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:284:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_export_bridge.cpp:13:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_export_bridge.cpp:14:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_export_bridge.cpp:21:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:22:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:23:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:125:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:126:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:127:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:129:        console.error("HEAPU8 is not available for integrate request.");
+src\file\infrastructure\host_export_bridge.cpp:199:#ifdef __EMSCRIPTEN__
+src\file\infrastructure\host_export_bridge.cpp:212:#ifdef __EMSCRIPTEN__
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:7: * Phase 3에서는 C linkage, `EMSCRIPTEN_KEEPALIVE`, build guard, resize 갱신 순서를
+src\platform\vscode_webview_bridge.cpp:18:#include <emscripten/emscripten.h>
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\platform\vscode_webview_bridge.cpp:33:EMSCRIPTEN_KEEPALIVE
+src\platform\vscode_webview_bridge.cpp:35:    EM_ASM({
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\file\domain\import_error.h:17:    std::string filePath; ///< cleanup 대상 MemFS path. 예: `/POSCAR`.
+src\file\domain\import_request.h:5: * @details Phase 5에서는 embind public API와 MemFS file name 계약을 유지하기 위해
+src\file\domain\import_request.h:6: * request가 MemFS root 기준 파일명만 소유한다. 실제 parser와 scene 적용은 legacy
+src\file\domain\import_request.h:16: * @brief MemFS에 이미 올라간 structure file import 요청.
+src\file\domain\import_request.h:19:    std::string fileName; ///< MemFS root 기준 파일명. 앞의 '/'는 포함하지 않는다.
+src\mesh\infrastructure\unv_reader.cpp:25:#include <emscripten/emscripten.h>
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:26:#include <emscripten/emscripten.h>
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:27:#include <emscripten/html5.h>
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:1165:    emscripten_get_canvas_element_size("canvas", &canvasWidth, &canvasHeight);
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:1169:    emscripten_get_element_css_size("canvas", &css_width, &css_height);
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:1186:    emscripten_set_element_css_size("canvas", css_width, css_height);       // Set css size
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2383:    EM_ASM({
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2392:    EM_ASM({
+src\ui\app_shell\app_runtime.h:47:     * @brief ImGui 설정 저장에 사용할 IDBFS 경로를 mount한다.
+src\ui\app_shell\app_runtime.h:49:     * @details Emscripten FS에서 /settings를 IDBFS로 mount한다.
+src\ui\app_shell\app_runtime.h:51:     * @pre Emscripten module과 VtkModule.FS가 초기화되어 있어야 한다.
+src\ui\app_shell\app_runtime.h:180:     * @return emscripten_get_device_pixel_ratio()가 반환한 배율.
+src\ui\app_shell\app_runtime.h:321:    const char* IDBFS_MOUNT_PATH { "/settings" };                      ///< IDBFS mount 경로.
+src\ui\app_shell\app_runtime.cpp:46:#include <emscripten/emscripten.h>
+src\ui\app_shell\app_runtime.cpp:165:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:167:        VtkModule.FS.mkdir(path);
+src\ui\app_shell\app_runtime.cpp:168:        VtkModule.FS.mount(IDBFS, {}, path);
+src\ui\app_shell\app_runtime.cpp:169:        console.log(`IDBFS mounted on "${path}"`);
+src\ui\app_shell\app_runtime.cpp:170:    }, Instance().IDBFS_MOUNT_PATH);
+src\ui\app_shell\app_runtime.cpp:245:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:258:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:301:    int colorStyle = EM_ASM_INT({
+src\ui\app_shell\app_runtime.cpp:325:    int fontSizePreset = EM_ASM_INT({
+src\ui\app_shell\app_runtime.cpp:473:        EM_ASM({
+src\ui\app_shell\app_runtime.cpp:621:    return emscripten_get_device_pixel_ratio();
+src\ui\icons\ForkAwesome.h:822:#define ICON_FK_IPFS "\xef\x8d\xb2"	// U+f372
+src\ui\icons\FontAwesome6.h:641:#define ICON_FA6_HANDCUFFS "\xee\x93\xb8"	// U+e4f8
+src\ui\icons\MaterialDesignIcons.h:3658:#define ICON_MDI_HANDCUFFS "\xf3\xb1\x84\xbe"	// U+F113E
+src\ui\fonts\font_manager.cpp:1228:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\ui\fonts\font_manager.cpp:2923:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\ui\fonts\font_manager.cpp:10166:        ImGui::TableSetColumnIndex(3); ImGui::Text(ICON_FK_IPFS"  ICON_FK_IPFS");
+src\ui\fonts\font_manager.cpp:19418://         ImGui::TableSetColumnIndex(4); ImGui::Text(ICON_MDI_HANDCUFFS"  ICON_MDI_HANDCUFFS");
+src\ui\widgets\image.cpp:20:        stbi_image_free(m_Data);
+src\ui\widgets\image.h:25: * 맞는 buffer를 가리킨다. destructor에서 stbi_image_free()로 buffer를 해제한다.
+LASTEXITCODE=0

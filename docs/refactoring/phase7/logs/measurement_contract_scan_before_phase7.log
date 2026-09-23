@@ -1,0 +1,1357 @@
+src\vtk_viewer.cpp:50:constexpr int kInteractionSampleDistanceIndex = 5;
+src\vtk_viewer.cpp:131:    , m_MeasurementOverlayRenderer(vtkSmartPointer<vtkRenderer>::New())
+src\vtk_viewer.cpp:153:    m_MeasurementOverlayRenderer->SetLayer(1);
+src\vtk_viewer.cpp:154:    m_MeasurementOverlayRenderer->InteractiveOff();
+src\vtk_viewer.cpp:155:    m_MeasurementOverlayRenderer->SetPreserveColorBuffer(true);
+src\vtk_viewer.cpp:156:    m_MeasurementOverlayRenderer->SetPreserveDepthBuffer(false);
+src\vtk_viewer.cpp:157:    m_MeasurementOverlayRenderer->SetActiveCamera(m_Renderer->GetActiveCamera());
+src\vtk_viewer.cpp:160:    m_RenderWindow->AddRenderer(m_MeasurementOverlayRenderer);
+src\vtk_viewer.cpp:929:        // Distance between camera and focal point
+src\vtk_viewer.cpp:930:        double dist = sqrt(vtkMath::Distance2BetweenPoints(cameraPos, focalPoint));
+src\vtk_viewer.cpp:1286:    static bool pendingMeasurementPick = false;
+src\vtk_viewer.cpp:1289:    const bool measurementModeActive = atomsTemplate.IsMeasurementModeActive();
+src\vtk_viewer.cpp:1290:    const bool measurementDragSelectionEnabled =
+src\vtk_viewer.cpp:1291:        measurementModeActive && atomsTemplate.IsMeasurementDragSelectionEnabled();
+src\vtk_viewer.cpp:1294:        selectionModifierDown && (!measurementModeActive || measurementDragSelectionEnabled);
+src\vtk_viewer.cpp:1317:            pendingMeasurementPick = false;
+src\vtk_viewer.cpp:1327:                m_DragSelection.measurementModeAtStart = measurementModeActive;
+src\vtk_viewer.cpp:1332:            } else if (measurementModeActive) {
+src\vtk_viewer.cpp:1335:                pendingMeasurementPick = true;
+src\vtk_viewer.cpp:1407:                if (m_DragSelection.measurementModeAtStart) {
+src\vtk_viewer.cpp:1411:                        atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+src\vtk_viewer.cpp:1413:                        atomsTemplate.HandleMeasurementEmptyClick();
+src\vtk_viewer.cpp:1430:            pendingMeasurementPick = false;
+src\vtk_viewer.cpp:1442:            if (!measurementModeActive && movedDist <= 4) {
+src\vtk_viewer.cpp:1453:        if (pendingMeasurementPick && movedDist <= 4) {
+src\vtk_viewer.cpp:1461:                atomsTemplate.HandleMeasurementClickByPicker(pickedActor, pickPos);
+src\vtk_viewer.cpp:1463:                atomsTemplate.HandleMeasurementEmptyClick();
+src\vtk_viewer.cpp:1469:            pendingMeasurementPick = false;
+src\vtk_viewer.cpp:1810:    AtomsTemplate::Instance().RenderMeasurementModeOverlay();
+src\vtk_viewer.cpp:1928:        state.sampleDistanceIndex = mesh->GetVolumeSampleDistanceIndex();
+src\vtk_viewer.cpp:1929:        state.autoAdjustSampleDistances = mesh->IsVolumeAutoAdjustSampleDistances();
+src\vtk_viewer.cpp:1930:        state.interactiveAdjustSampleDistances = mesh->IsVolumeInteractiveAdjustSampleDistances();
+src\vtk_viewer.cpp:1936:        if (!state.autoAdjustSampleDistances || !state.interactiveAdjustSampleDistances) {
+src\vtk_viewer.cpp:1937:            mesh->SetVolumeSampleDistanceAutoMode(true, true);
+src\vtk_viewer.cpp:1939:        if (state.sampleDistanceIndex != kInteractionSampleDistanceIndex) {
+src\vtk_viewer.cpp:1940:            mesh->SetVolumeSampleDistanceIndex(kInteractionSampleDistanceIndex);
+src\vtk_viewer.cpp:1972:            const bool currentAutoAdjust = mesh->IsVolumeAutoAdjustSampleDistances();
+src\vtk_viewer.cpp:1973:            const bool currentInteractiveAdjust = mesh->IsVolumeInteractiveAdjustSampleDistances();
+src\vtk_viewer.cpp:1974:            if (currentAutoAdjust != it->second.autoAdjustSampleDistances ||
+src\vtk_viewer.cpp:1975:                currentInteractiveAdjust != it->second.interactiveAdjustSampleDistances) {
+src\vtk_viewer.cpp:1976:                mesh->SetVolumeSampleDistanceAutoMode(
+src\vtk_viewer.cpp:1977:                    it->second.autoAdjustSampleDistances,
+src\vtk_viewer.cpp:1978:                    it->second.interactiveAdjustSampleDistances);
+src\vtk_viewer.cpp:1981:            if (!it->second.autoAdjustSampleDistances &&
+src\vtk_viewer.cpp:1982:                !it->second.interactiveAdjustSampleDistances &&
+src\vtk_viewer.cpp:1983:                mesh->GetVolumeSampleDistanceIndex() != it->second.sampleDistanceIndex) {
+src\vtk_viewer.cpp:1984:                mesh->SetVolumeSampleDistanceIndex(it->second.sampleDistanceIndex);
+src\vtk_viewer.cpp:2023:    double dist = std::sqrt(vtkMath::Distance2BetweenPoints(cameraPos, focalPoint));
+src\vtk_viewer.cpp:2376:void VtkViewer::AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
+src\vtk_viewer.cpp:2377:    if (!actor || !m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2380:    m_MeasurementOverlayRenderer->AddActor(actor);
+src\vtk_viewer.cpp:2390:    bool measurementOverlay) {
+src\vtk_viewer.cpp:2396:    if (measurementOverlay && m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2397:        targetRenderer = m_MeasurementOverlayRenderer;
+src\vtk_viewer.cpp:2611:void VtkViewer::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
+src\vtk_viewer.cpp:2612:    if (!m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2615:    m_MeasurementOverlayRenderer->RemoveActor(actor);
+src\vtk_viewer.cpp:2623:    if (m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2624:        m_MeasurementOverlayRenderer->RemoveActor2D(actor2D);
+src\vtk_viewer.cpp:2672:    const double savedViewAngleDeg = std::clamp(camera->GetViewAngle(), 1.0, 179.0);
+src\vtk_viewer.cpp:2678:            const double halfAngleRad = 0.5 * savedViewAngleDeg * kDegToRad;
+src\vtk_viewer.cpp:2679:            targetParallelScale = distance * std::tan(halfAngleRad);
+src\vtk_viewer.cpp:2688:        double targetViewAngleDeg = savedViewAngleDeg;
+src\vtk_viewer.cpp:2690:            targetViewAngleDeg =
+src\vtk_viewer.cpp:2693:        targetViewAngleDeg = std::clamp(targetViewAngleDeg, 1.0, 179.0);
+src\vtk_viewer.cpp:2696:        camera->SetViewAngle(targetViewAngleDeg);
+src\app.cpp:101: * @brief MainMenuBar measurement item을 AtomsTemplate measurement mode로 변환한다.
+src\app.cpp:103:AtomsTemplate::MeasurementMode toMeasurementMode(ui::menu::MeasurementCommand item) {
+src\app.cpp:105:    case ui::menu::MeasurementCommand::Distance:
+src\app.cpp:106:        return AtomsTemplate::MeasurementMode::Distance;
+src\app.cpp:107:    case ui::menu::MeasurementCommand::Angle:
+src\app.cpp:108:        return AtomsTemplate::MeasurementMode::Angle;
+src\app.cpp:109:    case ui::menu::MeasurementCommand::Dihedral:
+src\app.cpp:110:        return AtomsTemplate::MeasurementMode::Dihedral;
+src\app.cpp:111:    case ui::menu::MeasurementCommand::GeometricCenter:
+src\app.cpp:112:        return AtomsTemplate::MeasurementMode::GeometricCenter;
+src\app.cpp:113:    case ui::menu::MeasurementCommand::CenterOfMass:
+src\app.cpp:114:        return AtomsTemplate::MeasurementMode::CenterOfMass;
+src\app.cpp:116:    return AtomsTemplate::MeasurementMode::Distance;
+src\app.cpp:441:    actions.isMeasurementModeActive = [](ui::menu::MeasurementCommand item) {
+src\app.cpp:442:        return AtomsTemplate::Instance().GetMeasurementMode() == toMeasurementMode(item);
+src\app.cpp:444:    actions.enterMeasurementMode = [](ui::menu::MeasurementCommand item) {
+src\app.cpp:445:        AtomsTemplate::Instance().EnterMeasurementMode(toMeasurementMode(item));
+src\ui\menu\main_menu_bar.h:21: * @brief Measurement menu item 식별자.
+src\ui\menu\main_menu_bar.h:23:enum class MeasurementCommand {
+src\ui\menu\main_menu_bar.h:24:    Distance,        ///< Distance mode.
+src\ui\menu\main_menu_bar.h:25:    Angle,           ///< Angle mode.
+src\ui\menu\main_menu_bar.h:26:    Dihedral,        ///< Dihedral mode.
+src\ui\menu\main_menu_bar.h:27:    GeometricCenter, ///< Geometric Center mode.
+src\ui\menu\main_menu_bar.h:28:    CenterOfMass,    ///< Center of Mass mode.
+src\ui\menu\main_menu_bar.h:68:    std::function<bool(MeasurementCommand)> isMeasurementModeActive; ///< measurement checked state 조회.
+src\ui\menu\main_menu_bar.h:69:    std::function<void(MeasurementCommand)> enterMeasurementMode;    ///< measurement mode 진입.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:21:    void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:25:        bool measurementOverlay = false) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:29:    void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) override;
+src\ui\menu\main_menu_bar.cpp:31:bool IsMeasurementActive(
+src\ui\menu\main_menu_bar.cpp:33:    MeasurementCommand item) {
+src\ui\menu\main_menu_bar.cpp:34:    return actions.isMeasurementModeActive && actions.isMeasurementModeActive(item);
+src\ui\menu\main_menu_bar.cpp:37:void EnterMeasurement(
+src\ui\menu\main_menu_bar.cpp:39:    MeasurementCommand item) {
+src\ui\menu\main_menu_bar.cpp:40:    if (actions.enterMeasurementMode) {
+src\ui\menu\main_menu_bar.cpp:41:        actions.enterMeasurementMode(item);
+src\ui\menu\main_menu_bar.cpp:145:void RenderMeasurementMenu(const MainMenuBarActions& actions) {
+src\ui\menu\main_menu_bar.cpp:146:    if (ImGui::BeginMenu("  Measurement")) {
+src\ui\menu\main_menu_bar.cpp:147:        if (ImGui::MenuItem("Distance", nullptr, IsMeasurementActive(actions, MeasurementCommand::Distance))) {
+src\ui\menu\main_menu_bar.cpp:148:            EnterMeasurement(actions, MeasurementCommand::Distance);
+src\ui\menu\main_menu_bar.cpp:150:        if (ImGui::MenuItem("Angle", nullptr, IsMeasurementActive(actions, MeasurementCommand::Angle))) {
+src\ui\menu\main_menu_bar.cpp:151:            EnterMeasurement(actions, MeasurementCommand::Angle);
+src\ui\menu\main_menu_bar.cpp:153:        if (ImGui::MenuItem("Dihedral", nullptr, IsMeasurementActive(actions, MeasurementCommand::Dihedral))) {
+src\ui\menu\main_menu_bar.cpp:154:            EnterMeasurement(actions, MeasurementCommand::Dihedral);
+src\ui\menu\main_menu_bar.cpp:156:        if (ImGui::MenuItem("Geometric Center", nullptr, IsMeasurementActive(actions, MeasurementCommand::GeometricCenter))) {
+src\ui\menu\main_menu_bar.cpp:157:            EnterMeasurement(actions, MeasurementCommand::GeometricCenter);
+src\ui\menu\main_menu_bar.cpp:159:        if (ImGui::MenuItem("Center of Mass", nullptr, IsMeasurementActive(actions, MeasurementCommand::CenterOfMass))) {
+src\ui\menu\main_menu_bar.cpp:160:            EnterMeasurement(actions, MeasurementCommand::CenterOfMass);
+src\ui\menu\main_menu_bar.cpp:312:    RenderMeasurementMenu(actions);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:16:void LegacyVtkViewerAdapter::AddMeasurementOverlayActor(
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:19:    VtkViewer::Instance().AddMeasurementOverlayActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:25:    bool measurementOverlay) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:37:void LegacyVtkViewerAdapter::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:38:    VtkViewer::Instance().RemoveMeasurementOverlayActor(actor);
+src\atoms\atoms_template.h:10: * @warning atom/bond/cell, charge density, BZ plot, measurement 흐름은 같은 structure id와
+src\atoms\atoms_template.h:143: * 파일 parse 결과 적용, structure registry, atom/bond/cell visibility, measurement actor,
+src\atoms\atoms_template.h:216:    /// 현재 measurement mode가 drag rectangle selection을 허용하면 true를 반환한다.
+src\atoms\atoms_template.h:217:    bool IsMeasurementDragSelectionEnabled() const;
+src\atoms\atoms_template.h:223:     * @brief Viewer picking으로 생성할 measurement workflow 종류.
+src\atoms\atoms_template.h:225:     * @details Distance/Angle/Dihedral은 고정 개수 atom을 클릭하면 즉시 생성하고,
+src\atoms\atoms_template.h:228:    enum class MeasurementMode {
+src\atoms\atoms_template.h:230:        Distance = 1,
+src\atoms\atoms_template.h:231:        Angle = 2,
+src\atoms\atoms_template.h:232:        Dihedral = 3,
+src\atoms\atoms_template.h:238:     * @brief 저장된 measurement item의 표시/삭제/visibility 분기 타입.
+src\atoms\atoms_template.h:240:    enum class MeasurementType {
+src\atoms\atoms_template.h:241:        Distance = 0,
+src\atoms\atoms_template.h:242:        Angle = 1,
+src\atoms\atoms_template.h:243:        Dihedral = 2,
+src\atoms\atoms_template.h:249:     * @brief ModelTree와 measurement list UI에 전달하는 measurement 요약 정보.
+src\atoms\atoms_template.h:251:    struct MeasurementListItem {
+src\atoms\atoms_template.h:252:        uint32_t id = 0; ///< measurement id. AtomsTemplate 생명주기 동안 증가한다.
+src\atoms\atoms_template.h:253:        MeasurementType type = MeasurementType::Distance; ///< 삭제/표시 분기에 사용할 measurement 종류.
+src\atoms\atoms_template.h:259:     * @brief 기존 distance 전용 UI와 호환하기 위한 measurement 요약 정보.
+src\atoms\atoms_template.h:261:    struct DistanceMeasurementListItem {
+src\atoms\atoms_template.h:262:        uint32_t id = 0; ///< distance measurement id.
+src\atoms\atoms_template.h:268:     * @brief measurement picking 모드로 진입한다.
+src\atoms\atoms_template.h:270:     * @param[in] mode 새 measurement mode.
+src\atoms\atoms_template.h:273:    void EnterMeasurementMode(MeasurementMode mode);
+src\atoms\atoms_template.h:276:     * @brief measurement picking 모드를 종료하고 임시 pick 표시를 제거한다.
+src\atoms\atoms_template.h:278:    void ExitMeasurementMode();
+src\atoms\atoms_template.h:280:    /// measurement mode가 활성 상태이면 true를 반환한다.
+src\atoms\atoms_template.h:281:    bool IsMeasurementModeActive() const { return m_MeasurementMode != MeasurementMode::None; }
+src\atoms\atoms_template.h:283:    /// 현재 measurement mode 값을 반환한다.
+src\atoms\atoms_template.h:284:    MeasurementMode GetMeasurementMode() const { return m_MeasurementMode; }
+src\atoms\atoms_template.h:287:     * @brief Viewer picking 결과를 measurement 선택/생성 workflow에 반영한다.
+src\atoms\atoms_template.h:289:     * @details 같은 structure의 atom만 하나의 measurement에 포함한다. 고정 개수 measurement는
+src\atoms\atoms_template.h:292:    void HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]);
+src\atoms\atoms_template.h:294:    /// 빈 공간 클릭 시 현재 measurement pick list와 임시 visual을 정리한다.
+src\atoms\atoms_template.h:295:    void HandleMeasurementEmptyClick();
+src\atoms\atoms_template.h:298:     * @brief screen rectangle 안의 atom을 수집해 일반 선택 또는 measurement 선택에 적용한다.
+src\atoms\atoms_template.h:318:     * @brief Viewer 위 measurement mode overlay와 style control을 렌더링한다.
+src\atoms\atoms_template.h:320:    void RenderMeasurementModeOverlay();
+src\atoms\atoms_template.h:322:    /// structure id에 속한 measurement 목록을 UI 표시용으로 정렬해 반환한다.
+src\atoms\atoms_template.h:323:    std::vector<MeasurementListItem> GetMeasurementsForStructure(int32_t structureId);
+src\atoms\atoms_template.h:325:    /// measurement id의 user visibility를 바꾸고 연결된 VTK actor 표시를 갱신한다.
+src\atoms\atoms_template.h:326:    void SetMeasurementVisible(uint32_t measurementId, bool visible);
+src\atoms\atoms_template.h:328:    /// measurement id에 연결된 VTK actor들을 제거하고 내부 목록에서 삭제한다.
+src\atoms\atoms_template.h:329:    void RemoveMeasurement(uint32_t measurementId);
+src\atoms\atoms_template.h:331:    /// structure id에 속한 모든 measurement actor와 목록 item을 제거한다.
+src\atoms\atoms_template.h:332:    void RemoveMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:334:    /// distance 전용 legacy UI가 사용할 structure별 distance measurement 목록을 반환한다.
+src\atoms\atoms_template.h:335:    std::vector<DistanceMeasurementListItem> GetDistanceMeasurementsForStructure(int32_t structureId);
+src\atoms\atoms_template.h:337:    /// distance 전용 legacy API. 내부적으로 SetMeasurementVisible()을 호출한다.
+src\atoms\atoms_template.h:338:    void SetDistanceMeasurementVisible(uint32_t measurementId, bool visible);
+src\atoms\atoms_template.h:340:    /// distance 전용 legacy API. 내부적으로 RemoveMeasurement()를 호출한다.
+src\atoms\atoms_template.h:341:    void RemoveDistanceMeasurement(uint32_t measurementId);
+src\atoms\atoms_template.h:448:    /// structure id에 속한 atom/bond/cell/measurement/charge density 상태를 제거한다.
+src\atoms\atoms_template.h:457:    /// structure id별 visibility와 연결된 cell/grid/label/measurement actor를 갱신한다.
+src\atoms\atoms_template.h:1021:    /// 현재 atom/bond/cell/measurement/charge density 상태를 초기 구조 상태로 되돌린다.
+src\atoms\atoms_template.h:1114:    /// distance measurement와 연결된 VTK line/text actor 상태.
+src\atoms\atoms_template.h:1115:    struct DistanceMeasurement {
+src\atoms\atoms_template.h:1127:    /// angle measurement와 연결된 두 line, arc, text actor 상태.
+src\atoms\atoms_template.h:1128:    struct AngleMeasurement {
+src\atoms\atoms_template.h:1143:    /// dihedral measurement와 연결된 base lines, helper planes, helper arc, text actor 상태.
+src\atoms\atoms_template.h:1144:    struct DihedralMeasurement {
+src\atoms\atoms_template.h:1164:    struct CenterMeasurement {
+src\atoms\atoms_template.h:1167:        MeasurementType type = MeasurementType::GeometricCenter;
+src\atoms\atoms_template.h:1183:    /// measurement 생성 중 선택 순서를 보여 주는 임시 actor 묶음.
+src\atoms\atoms_template.h:1184:    struct MeasurementPickVisual {
+src\atoms\atoms_template.h:1191:    /// distance measurement style snapshot.
+src\atoms\atoms_template.h:1192:    struct DistanceStyle {
+src\atoms\atoms_template.h:1198:    /// angle measurement style snapshot.
+src\atoms\atoms_template.h:1199:    struct AngleStyle {
+src\atoms\atoms_template.h:1206:    /// dihedral measurement style snapshot.
+src\atoms\atoms_template.h:1207:    struct DihedralStyle {
+src\atoms\atoms_template.h:1217:    /// center measurement marker and label style snapshot.
+src\atoms\atoms_template.h:1232:    MeasurementMode m_MeasurementMode { MeasurementMode::None }; ///< 현재 measurement picking workflow.
+src\atoms\atoms_template.h:1233:    std::vector<uint32_t> m_MeasurementPickedAtomIds; ///< measurement 생성 중 선택된 atom id 목록.
+src\atoms\atoms_template.h:1234:    std::vector<DistanceMeasurement> m_DistanceMeasurements; ///< distance measurement와 actor 소유 상태.
+src\atoms\atoms_template.h:1235:    std::vector<AngleMeasurement> m_AngleMeasurements; ///< angle measurement와 actor 소유 상태.
+src\atoms\atoms_template.h:1236:    std::vector<DihedralMeasurement> m_DihedralMeasurements; ///< dihedral measurement와 actor 소유 상태.
+src\atoms\atoms_template.h:1237:    std::vector<CenterMeasurement> m_CenterMeasurements; ///< center measurement와 actor 소유 상태.
+src\atoms\atoms_template.h:1238:    std::vector<MeasurementPickVisual> m_MeasurementPickVisuals; ///< measurement 생성 중 임시 pick 표시 actor.
+src\atoms\atoms_template.h:1240:    uint32_t m_NextMeasurementId = 1; ///< 새 measurement id counter.
+src\atoms\atoms_template.h:1242:    bool m_MeasurementVisibilitySuppressedByBZ = false; ///< BZ plot mode에서 measurement actor를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1243:    DistanceStyle m_DistanceStyle {};
+src\atoms\atoms_template.h:1244:    AngleStyle m_AngleStyle {};
+src\atoms\atoms_template.h:1245:    DihedralStyle m_DihedralStyle {};
+src\atoms\atoms_template.h:1248:    bool m_DistanceStylePanelExpanded = false;
+src\atoms\atoms_template.h:1249:    bool m_AngleStylePanelExpanded = false;
+src\atoms\atoms_template.h:1250:    bool m_DihedralStylePanelExpanded = false;
+src\atoms\atoms_template.h:1328:    /// atom/bond/label/measurement/selection renderer state를 domain visibility와 다시 맞춘다.
+src\atoms\atoms_template.h:1388:    /// 현재 measurement mode가 geometric center 또는 center of mass이면 true를 반환한다.
+src\atoms\atoms_template.h:1389:    bool isCenterMeasurementMode() const;
+src\atoms\atoms_template.h:1399:    /// measurement 표시 이름에 사용할 atom label을 만든다.
+src\atoms\atoms_template.h:1400:    std::string buildMeasurementAtomLabel(const atoms::domain::AtomInfo* atom) const;
+src\atoms\atoms_template.h:1402:    /// 현재 measurement mode가 요구하는 fixed pick count를 반환한다.
+src\atoms\atoms_template.h:1403:    size_t measurementTargetPickCount() const;
+src\atoms\atoms_template.h:1405:    /// m_MeasurementPickedAtomIds와 현재 mode에 맞는 measurement를 생성한다.
+src\atoms\atoms_template.h:1406:    void createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.h:1408:    /// distance measurement actor와 state를 생성한다.
+src\atoms\atoms_template.h:1409:    void createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2);
+src\atoms\atoms_template.h:1411:    /// angle measurement actor와 state를 생성한다.
+src\atoms\atoms_template.h:1412:    void createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3);
+src\atoms\atoms_template.h:1414:    /// dihedral measurement actor와 state를 생성한다.
+src\atoms\atoms_template.h:1415:    void createDihedralMeasurement(
+src\atoms\atoms_template.h:1421:    /// center 계열 pick 목록을 measurement로 확정한다.
+src\atoms\atoms_template.h:1422:    bool commitCenterMeasurementFromPickedAtoms();
+src\atoms\atoms_template.h:1424:    /// geometric center measurement를 생성한다.
+src\atoms\atoms_template.h:1425:    bool createGeometricCenterMeasurement(const std::vector<uint32_t>& atomIds);
+src\atoms\atoms_template.h:1427:    /// center of mass measurement를 생성한다.
+src\atoms\atoms_template.h:1428:    bool createCenterOfMassMeasurement(const std::vector<uint32_t>& atomIds);
+src\atoms\atoms_template.h:1430:    /// center 계열 measurement actor와 state를 생성한다.
+src\atoms\atoms_template.h:1431:    bool createCenterMeasurement(MeasurementType type, const std::vector<uint32_t>& atomIds);
+src\atoms\atoms_template.h:1433:    /// measurement style 값을 허용 범위로 clamp한다.
+src\atoms\atoms_template.h:1434:    void clampMeasurementStyles();
+src\atoms\atoms_template.h:1436:    /// measurement overlay 안의 style control을 렌더링한다.
+src\atoms\atoms_template.h:1437:    void renderMeasurementStyleOptionsOverlay();
+src\atoms\atoms_template.h:1439:    /// distance measurement에 현재 style을 적용한다.
+src\atoms\atoms_template.h:1440:    void applyDistanceStyleToMeasurement(DistanceMeasurement& measurement);
+src\atoms\atoms_template.h:1442:    /// angle measurement에 현재 style을 적용한다.
+src\atoms\atoms_template.h:1443:    void applyAngleStyleToMeasurement(AngleMeasurement& measurement);
+src\atoms\atoms_template.h:1445:    /// dihedral measurement에 현재 style을 적용한다.
+src\atoms\atoms_template.h:1446:    void applyDihedralStyleToMeasurement(DihedralMeasurement& measurement);
+src\atoms\atoms_template.h:1448:    /// center measurement에 현재 style을 적용한다.
+src\atoms\atoms_template.h:1449:    void applyCenterStyleToMeasurement(CenterMeasurement& measurement);
+src\atoms\atoms_template.h:1451:    /// 모든 distance measurement style과 visibility를 갱신한다.
+src\atoms\atoms_template.h:1452:    void applyDistanceStyleToAllMeasurements();
+src\atoms\atoms_template.h:1454:    /// 모든 angle measurement style과 visibility를 갱신하고 필요하면 arc geometry를 재생성한다.
+src\atoms\atoms_template.h:1455:    void applyAngleStyleToAllMeasurements(bool rebuildGeometry);
+src\atoms\atoms_template.h:1457:    /// 모든 dihedral measurement style과 visibility를 갱신한다.
+src\atoms\atoms_template.h:1458:    void applyDihedralStyleToAllMeasurements();
+src\atoms\atoms_template.h:1460:    /// 모든 center measurement style과 visibility를 갱신한다.
+src\atoms\atoms_template.h:1461:    void applyCenterStyleToAllMeasurements();
+src\atoms\atoms_template.h:1464:    bool rebuildAngleMeasurementGeometry(AngleMeasurement& measurement);
+src\atoms\atoms_template.h:1466:    /// center measurement display name을 만든다.
+src\atoms\atoms_template.h:1467:    std::string buildCenterMeasurementDisplayName(
+src\atoms\atoms_template.h:1468:        MeasurementType type,
+src\atoms\atoms_template.h:1471:    /// distance measurement의 effective visibility를 actor에 적용한다.
+src\atoms\atoms_template.h:1472:    void applyDistanceMeasurementVisibility(DistanceMeasurement& measurement);
+src\atoms\atoms_template.h:1474:    /// angle measurement의 effective visibility를 actor에 적용한다.
+src\atoms\atoms_template.h:1475:    void applyAngleMeasurementVisibility(AngleMeasurement& measurement);
+src\atoms\atoms_template.h:1477:    /// dihedral measurement의 effective visibility를 actor에 적용한다.
+src\atoms\atoms_template.h:1478:    void applyDihedralMeasurementVisibility(DihedralMeasurement& measurement);
+src\atoms\atoms_template.h:1480:    /// center measurement의 effective visibility를 actor에 적용한다.
+src\atoms\atoms_template.h:1481:    void applyCenterMeasurementVisibility(CenterMeasurement& measurement);
+src\atoms\atoms_template.h:1483:    /// distance measurement actor를 Viewer에서 제거한다.
+src\atoms\atoms_template.h:1484:    void removeDistanceMeasurementActors(DistanceMeasurement& measurement);
+src\atoms\atoms_template.h:1486:    /// angle measurement actor를 Viewer에서 제거한다.
+src\atoms\atoms_template.h:1487:    void removeAngleMeasurementActors(AngleMeasurement& measurement);
+src\atoms\atoms_template.h:1489:    /// dihedral measurement actor를 Viewer에서 제거한다.
+src\atoms\atoms_template.h:1490:    void removeDihedralMeasurementActors(DihedralMeasurement& measurement);
+src\atoms\atoms_template.h:1492:    /// center measurement actor를 Viewer에서 제거한다.
+src\atoms\atoms_template.h:1493:    void removeCenterMeasurementActors(CenterMeasurement& measurement);
+src\atoms\atoms_template.h:1495:    /// 모든 distance measurement와 actor를 제거한다.
+src\atoms\atoms_template.h:1496:    void clearAllDistanceMeasurements();
+src\atoms\atoms_template.h:1498:    /// 모든 angle measurement와 actor를 제거한다.
+src\atoms\atoms_template.h:1499:    void clearAllAngleMeasurements();
+src\atoms\atoms_template.h:1501:    /// 모든 dihedral measurement와 actor를 제거한다.
+src\atoms\atoms_template.h:1502:    void clearAllDihedralMeasurements();
+src\atoms\atoms_template.h:1504:    /// 모든 center measurement와 actor를 제거한다.
+src\atoms\atoms_template.h:1505:    void clearAllCenterMeasurements();
+src\atoms\atoms_template.h:1507:    /// 특정 structure의 distance measurement를 제거한다.
+src\atoms\atoms_template.h:1508:    void removeDistanceMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1510:    /// 특정 structure의 angle measurement를 제거한다.
+src\atoms\atoms_template.h:1511:    void removeAngleMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1513:    /// 특정 structure의 dihedral measurement를 제거한다.
+src\atoms\atoms_template.h:1514:    void removeDihedralMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1516:    /// 특정 structure의 center measurement를 제거한다.
+src\atoms\atoms_template.h:1517:    void removeCenterMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1519:    /// atom 참조가 깨진 distance measurement를 제거한다.
+src\atoms\atoms_template.h:1520:    void pruneInvalidDistanceMeasurements();
+src\atoms\atoms_template.h:1522:    /// atom 참조가 깨진 angle measurement를 제거한다.
+src\atoms\atoms_template.h:1523:    void pruneInvalidAngleMeasurements();
+src\atoms\atoms_template.h:1525:    /// atom 참조가 깨진 dihedral measurement를 제거한다.
+src\atoms\atoms_template.h:1526:    void pruneInvalidDihedralMeasurements();
+src\atoms\atoms_template.h:1528:    /// atom 참조가 깨진 center measurement를 제거한다.
+src\atoms\atoms_template.h:1529:    void pruneInvalidCenterMeasurements();
+src\atoms\atoms_template.h:1531:    /// BZ plot mode에서 measurement actor 표시를 임시 suppress한다.
+src\atoms\atoms_template.h:1532:    void setMeasurementVisibilitySuppressedByBZ(bool suppressed);
+src\atoms\atoms_template.h:1534:    /// measurement 생성 중인 pick visual actor를 제거한다.
+src\atoms\atoms_template.h:1535:    void clearMeasurementPickVisuals();
+src\atoms\atoms_template.h:1537:    /// measurement pick 목록을 임시 visual actor와 동기화한다.
+src\atoms\atoms_template.h:1538:    void syncMeasurementPickVisuals();
+src\atoms\atoms_template.h:1556:    /// drag selection 결과를 measurement pick 목록에 적용한다.
+src\atoms\atoms_template.h:1557:    void applyDragSelectionToMeasurement(const std::vector<uint32_t>& atomIds, bool additive);
+src\atoms\atoms_template.h:1619:     * @brief BZ plot mode로 진입하고 기존 grid/measurement 표시를 임시 suppress한다.
+src\atoms\atoms_template.h:1635:     * @brief BZ plot mode를 종료하고 suppress했던 grid/measurement 표시를 복원한다.
+src\viewer\application\scene_actor_gateway.h:25:    virtual void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) = 0;
+src\viewer\application\scene_actor_gateway.h:29:        bool measurementOverlay = false) = 0;
+src\viewer\application\scene_actor_gateway.h:33:    virtual void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) = 0;
+src\atoms\atoms_template.cpp:7: * ChargeDensityUI, measurement overlay actor를 함께 맞춘다. 헤더에는 API 계약을 두고,
+src\atoms\atoms_template.cpp:8: * 이 파일에는 CHGCAR dataset 변환, measurement geometry, structure 삭제/정리처럼 구현 순서가
+src\atoms\atoms_template.cpp:89:/// @name Measurement style bounds
+src\atoms\atoms_template.cpp:91:constexpr float kMinMeasurementLineWidth = 2.0f;
+src\atoms\atoms_template.cpp:92:constexpr float kMaxMeasurementLineWidth = 18.0f;
+src\atoms\atoms_template.cpp:93:constexpr float kMinMeasurementLabelScale = 1.0f;
+src\atoms\atoms_template.cpp:94:constexpr float kMaxMeasurementLabelScale = 3.0f;
+src\atoms\atoms_template.cpp:95:constexpr float kMinAngleArcRadiusScale = 0.6f;
+src\atoms\atoms_template.cpp:96:constexpr float kMaxAngleArcRadiusScale = 2.0f;
+src\atoms\atoms_template.cpp:97:constexpr float kMinDihedralPlaneOpacity = 0.05f;
+src\atoms\atoms_template.cpp:98:constexpr float kMaxDihedralPlaneOpacity = 0.60f;
+src\atoms\atoms_template.cpp:99:constexpr int kMeasurementValueBaseFontSize = static_cast<int>(14 * 1.5f);
+src\atoms\atoms_template.cpp:539:double calcDistance(const float lhs[3], const float rhs[3]) {
+src\atoms\atoms_template.cpp:547: * @brief measurement overlay에 사용할 pick 불가 VTK line actor를 만든다.
+src\atoms\atoms_template.cpp:549:vtkSmartPointer<vtkActor> createMeasurementLineActor(
+src\atoms\atoms_template.cpp:615:bool computeAngleMeasurementGeometry(
+src\atoms\atoms_template.cpp:703: * @brief distance measurement를 끊어진 선분 스타일의 VTK actor로 만든다.
+src\atoms\atoms_template.cpp:705:vtkSmartPointer<vtkActor> createSegmentedDistanceLineActor(
+src\atoms\atoms_template.cpp:762: * @brief angle measurement arc actor를 만든다.
+src\atoms\atoms_template.cpp:764:vtkSmartPointer<vtkActor> createAngleArcActor(
+src\atoms\atoms_template.cpp:787: * @brief measurement 값 label을 world 좌표 기준 vtkTextActor로 만든다.
+src\atoms\atoms_template.cpp:789:vtkSmartPointer<vtkActor2D> createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:797:        property->SetFontSize(kMeasurementValueBaseFontSize);
+src\atoms\atoms_template.cpp:816: * @brief distance measurement label을 두 atom의 midpoint에 배치한다.
+src\atoms\atoms_template.cpp:818:vtkSmartPointer<vtkActor2D> createDistanceTextActor(const std::string& text, const float lhs[3], const float rhs[3]) {
+src\atoms\atoms_template.cpp:824:    return createMeasurementValueTextActor(text, midpoint);
+src\atoms\atoms_template.cpp:830:std::string formatDistanceText(double distance) {
+src\atoms\atoms_template.cpp:839:std::string formatAngleText(double angleDeg) {
+src\atoms\atoms_template.cpp:848:std::string formatDihedralText(double angleDeg) {
+src\atoms\atoms_template.cpp:855: * @brief center 계열 measurement의 좌표 표시 문자열을 만든다.
+src\atoms\atoms_template.cpp:858:    AtomsTemplate::MeasurementType type,
+src\atoms\atoms_template.cpp:861:    if (type == AtomsTemplate::MeasurementType::CenterOfMass) {
+src\atoms\atoms_template.cpp:926: * @brief dihedral measurement actor 생성에 필요한 계산 결과 묶음.
+src\atoms\atoms_template.cpp:928:struct DihedralGeometry {
+src\atoms\atoms_template.cpp:942:bool computeDihedralMeasurementGeometry(
+src\atoms\atoms_template.cpp:947:    DihedralGeometry& geometry) {
+src\atoms\atoms_template.cpp:1054:vtkSmartPointer<vtkActor> createDihedralHelperPlaneActor(
+src\atoms\atoms_template.cpp:1089:vtkSmartPointer<vtkActor> createDihedralHelperArcActor(
+src\atoms\atoms_template.cpp:1129: * @brief measurement pick 순서에 사용할 overlay 색상을 반환한다.
+src\atoms\atoms_template.cpp:1131:std::array<double, 3> measurementOrderColor(size_t order) {
+src\atoms\atoms_template.cpp:1147:std::array<double, 3> measurementStyleColor(size_t styleIndex) {
+src\atoms\atoms_template.cpp:1149:    return measurementOrderColor((styleIndex % kPaletteSize) + 1);
+src\atoms\atoms_template.cpp:1168: * @brief center measurement 위치에 표시할 '+' text actor를 만든다.
+src\atoms\atoms_template.cpp:1197: * @brief center measurement 위치에 표시할 원형 text actor를 만든다.
+src\atoms\atoms_template.cpp:1229: * @brief measurement pick 후보 atom을 감싸는 wireframe shell actor를 만든다.
+src\atoms\atoms_template.cpp:1231:vtkSmartPointer<vtkActor> createMeasurementPickShellActor(
+src\atoms\atoms_template.cpp:1251:        const auto color = measurementStyleColor(order > 0 ? (order - 1) : 0);
+src\atoms\atoms_template.cpp:1293: * @brief measurement pick 순서를 표시하는 world-anchored text actor를 만든다.
+src\atoms\atoms_template.cpp:1295:vtkSmartPointer<vtkActor2D> createMeasurementOrderTextActor(
+src\atoms\atoms_template.cpp:1304:        const auto color = measurementStyleColor(order > 0 ? (order - 1) : 0);
+src\atoms\atoms_template.cpp:1467:        // 1) Viewer에 등록된 selection/measurement overlay actor를 먼저 제거한다.
+src\atoms\atoms_template.cpp:1469:        clearAllCenterMeasurements();
+src\atoms\atoms_template.cpp:1470:        clearAllDihedralMeasurements();
+src\atoms\atoms_template.cpp:1471:        clearAllAngleMeasurements();
+src\atoms\atoms_template.cpp:1472:        clearAllDistanceMeasurements();
+src\atoms\atoms_template.cpp:2943:    // 1) measurement/selection actor는 atom container를 비우기 전에 먼저 제거한다.
+src\atoms\atoms_template.cpp:2944:    clearAllCenterMeasurements();
+src\atoms\atoms_template.cpp:2945:    clearAllDihedralMeasurements();
+src\atoms\atoms_template.cpp:2946:    clearAllAngleMeasurements();
+src\atoms\atoms_template.cpp:2947:    clearAllDistanceMeasurements();
+src\atoms\atoms_template.cpp:3149:    setMeasurementVisibilitySuppressedByBZ(true);
+src\atoms\atoms_template.cpp:3162:        setMeasurementVisibilitySuppressedByBZ(false);
+src\atoms\atoms_template.cpp:3178:    setMeasurementVisibilitySuppressedByBZ(false);
+src\atoms\atoms_template.cpp:4069:bool AtomsTemplate::isCenterMeasurementMode() const {
+src\atoms\atoms_template.cpp:4070:    return m_MeasurementMode == MeasurementMode::GeometricCenter ||
+src\atoms\atoms_template.cpp:4071:        m_MeasurementMode == MeasurementMode::CenterOfMass;
+src\atoms\atoms_template.cpp:4074:bool AtomsTemplate::IsMeasurementDragSelectionEnabled() const {
+src\atoms\atoms_template.cpp:4075:    switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:4076:        case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:4077:        case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:4078:        case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:4080:        case MeasurementMode::GeometricCenter:
+src\atoms\atoms_template.cpp:4081:        case MeasurementMode::CenterOfMass:
+src\atoms\atoms_template.cpp:4083:        case MeasurementMode::None:
+src\atoms\atoms_template.cpp:4098:void AtomsTemplate::EnterMeasurementMode(MeasurementMode mode) {
+src\atoms\atoms_template.cpp:4099:    if (mode == MeasurementMode::None) {
+src\atoms\atoms_template.cpp:4100:        ExitMeasurementMode();
+src\atoms\atoms_template.cpp:4103:    if (m_MeasurementMode == mode) {
+src\atoms\atoms_template.cpp:4104:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4105:        clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4111:    m_MeasurementMode = mode;
+src\atoms\atoms_template.cpp:4112:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4113:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4119:void AtomsTemplate::ExitMeasurementMode() {
+src\atoms\atoms_template.cpp:4120:    if (m_MeasurementMode == MeasurementMode::None && m_MeasurementPickedAtomIds.empty()) {
+src\atoms\atoms_template.cpp:4123:    m_MeasurementMode = MeasurementMode::None;
+src\atoms\atoms_template.cpp:4124:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4125:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4131:void AtomsTemplate::HandleMeasurementEmptyClick() {
+src\atoms\atoms_template.cpp:4132:    if (!m_MeasurementPickedAtomIds.empty()) {
+src\atoms\atoms_template.cpp:4133:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4134:        clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4152:    const bool measurementModeActive = IsMeasurementModeActive();
+src\atoms\atoms_template.cpp:4153:    if (measurementModeActive && !IsMeasurementDragSelectionEnabled()) {
+src\atoms\atoms_template.cpp:4165:        measurementModeActive);
+src\atoms\atoms_template.cpp:4167:    // 3) measurement mode와 일반 selection mode의 적용 규칙을 분리한다.
+src\atoms\atoms_template.cpp:4168:    if (measurementModeActive) {
+src\atoms\atoms_template.cpp:4169:        applyDragSelectionToMeasurement(atomIds, additive);
+src\atoms\atoms_template.cpp:4243:    // 3) 일반 selection은 original atom만, center measurement drag는 surrounding atom까지 포함할 수 있다.
+src\atoms\atoms_template.cpp:4256:void AtomsTemplate::applyDragSelectionToMeasurement(const std::vector<uint32_t>& atomIds, bool additive) {
+src\atoms\atoms_template.cpp:4257:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4261:    const bool centerMode = isCenterMeasurementMode();
+src\atoms\atoms_template.cpp:4262:    const size_t targetPickCount = measurementTargetPickCount();
+src\atoms\atoms_template.cpp:4269:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4271:    if (!centerMode && m_MeasurementPickedAtomIds.size() >= targetPickCount && !atomIds.empty()) {
+src\atoms\atoms_template.cpp:4272:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4281:                m_MeasurementPickedAtomIds.begin(),
+src\atoms\atoms_template.cpp:4282:                m_MeasurementPickedAtomIds.end(),
+src\atoms\atoms_template.cpp:4283:                atomId) != m_MeasurementPickedAtomIds.end()) {
+src\atoms\atoms_template.cpp:4292:        if (m_MeasurementPickedAtomIds.empty()) {
+src\atoms\atoms_template.cpp:4293:            m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4295:            const atoms::domain::AtomInfo* firstAtom = findAtomById(m_MeasurementPickedAtomIds.front());
+src\atoms\atoms_template.cpp:4297:                m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4298:                m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4299:            } else if (centerMode || m_MeasurementPickedAtomIds.size() < targetPickCount) {
+src\atoms\atoms_template.cpp:4300:                m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4304:        if (!centerMode && m_MeasurementPickedAtomIds.size() >= targetPickCount) {
+src\atoms\atoms_template.cpp:4309:    // 3) pick visual을 갱신하고 fixed count가 채워지면 measurement를 즉시 생성한다.
+src\atoms\atoms_template.cpp:4310:    syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4311:    if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
+src\atoms\atoms_template.cpp:4312:        createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:4318:    if (IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4360:    if (IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4383:void AtomsTemplate::clearMeasurementPickVisuals() {
+src\atoms\atoms_template.cpp:4384:    for (auto& visual : m_MeasurementPickVisuals) {
+src\atoms\atoms_template.cpp:4394:    m_MeasurementPickVisuals.clear();
+src\atoms\atoms_template.cpp:4397:void AtomsTemplate::syncMeasurementPickVisuals() {
+src\atoms\atoms_template.cpp:4399:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4400:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4404:    const bool centerMode = isCenterMeasurementMode();
+src\atoms\atoms_template.cpp:4406:    validPickedAtomIds.reserve(m_MeasurementPickedAtomIds.size());
+src\atoms\atoms_template.cpp:4409:    for (size_t index = 0; index < m_MeasurementPickedAtomIds.size(); ++index) {
+src\atoms\atoms_template.cpp:4410:        const uint32_t atomId = m_MeasurementPickedAtomIds[index];
+src\atoms\atoms_template.cpp:4417:        MeasurementPickVisual visual;
+src\atoms\atoms_template.cpp:4420:        visual.shellActor = createMeasurementPickShellActor(*atom, visual.order);
+src\atoms\atoms_template.cpp:4422:            visual.orderTextActor = createMeasurementOrderTextActor(*atom, visual.order);
+src\atoms\atoms_template.cpp:4425:        const bool visible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4436:        m_MeasurementPickVisuals.push_back(std::move(visual));
+src\atoms\atoms_template.cpp:4438:    m_MeasurementPickedAtomIds = std::move(validPickedAtomIds);
+src\atoms\atoms_template.cpp:4441:size_t AtomsTemplate::measurementTargetPickCount() const {
+src\atoms\atoms_template.cpp:4442:    switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:4443:    case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:4445:    case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:4447:    case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:4449:    case MeasurementMode::GeometricCenter:
+src\atoms\atoms_template.cpp:4450:    case MeasurementMode::CenterOfMass:
+src\atoms\atoms_template.cpp:4457:void AtomsTemplate::createMeasurementFromPickedAtoms() {
+src\atoms\atoms_template.cpp:4458:    switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:4459:    case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:4460:        if (m_MeasurementPickedAtomIds.size() == 2) {
+src\atoms\atoms_template.cpp:4461:            createDistanceMeasurement(m_MeasurementPickedAtomIds[0], m_MeasurementPickedAtomIds[1]);
+src\atoms\atoms_template.cpp:4464:    case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:4465:        if (m_MeasurementPickedAtomIds.size() == 3) {
+src\atoms\atoms_template.cpp:4466:            createAngleMeasurement(
+src\atoms\atoms_template.cpp:4467:                m_MeasurementPickedAtomIds[0],
+src\atoms\atoms_template.cpp:4468:                m_MeasurementPickedAtomIds[1],
+src\atoms\atoms_template.cpp:4469:                m_MeasurementPickedAtomIds[2]);
+src\atoms\atoms_template.cpp:4472:    case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:4473:        if (m_MeasurementPickedAtomIds.size() == 4) {
+src\atoms\atoms_template.cpp:4474:            createDihedralMeasurement(
+src\atoms\atoms_template.cpp:4475:                m_MeasurementPickedAtomIds[0],
+src\atoms\atoms_template.cpp:4476:                m_MeasurementPickedAtomIds[1],
+src\atoms\atoms_template.cpp:4477:                m_MeasurementPickedAtomIds[2],
+src\atoms\atoms_template.cpp:4478:                m_MeasurementPickedAtomIds[3]);
+src\atoms\atoms_template.cpp:4481:    case MeasurementMode::GeometricCenter:
+src\atoms\atoms_template.cpp:4482:    case MeasurementMode::CenterOfMass:
+src\atoms\atoms_template.cpp:4483:        commitCenterMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:4490:void AtomsTemplate::HandleMeasurementClickByPicker(vtkActor* actor, double pickPos[3]) {
+src\atoms\atoms_template.cpp:4491:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4495:    const bool centerMode = isCenterMeasurementMode();
+src\atoms\atoms_template.cpp:4496:    const size_t targetPickCount = measurementTargetPickCount();
+src\atoms\atoms_template.cpp:4506:        HandleMeasurementEmptyClick();
+src\atoms\atoms_template.cpp:4514:    // 2) fixed count mode에서 이미 완료된 pick 목록이 있으면 새 measurement 입력으로 다시 시작한다.
+src\atoms\atoms_template.cpp:4515:    if (!centerMode && m_MeasurementPickedAtomIds.size() >= targetPickCount) {
+src\atoms\atoms_template.cpp:4516:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4520:    if (m_MeasurementPickedAtomIds.empty()) {
+src\atoms\atoms_template.cpp:4521:        m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4522:        syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4529:            m_MeasurementPickedAtomIds.begin(),
+src\atoms\atoms_template.cpp:4530:            m_MeasurementPickedAtomIds.end(),
+src\atoms\atoms_template.cpp:4531:            atomId) != m_MeasurementPickedAtomIds.end()) {
+src\atoms\atoms_template.cpp:4532:        syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4538:    const atoms::domain::AtomInfo* firstAtom = findAtomById(m_MeasurementPickedAtomIds.front());
+src\atoms\atoms_template.cpp:4540:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4541:        m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4542:        syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4547:    if (!centerMode && m_MeasurementPickedAtomIds.size() >= targetPickCount) {
+src\atoms\atoms_template.cpp:4548:        m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4549:        m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4550:        syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4555:    // 6) pick이 완성되면 mode별 measurement 생성 함수로 넘긴다.
+src\atoms\atoms_template.cpp:4556:    m_MeasurementPickedAtomIds.push_back(atomId);
+src\atoms\atoms_template.cpp:4557:    syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4558:    if (!centerMode && m_MeasurementPickedAtomIds.size() == targetPickCount) {
+src\atoms\atoms_template.cpp:4559:        createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:4564:void AtomsTemplate::RenderMeasurementModeOverlay() {
+src\atoms\atoms_template.cpp:4565:    if (!IsMeasurementModeActive()) {
+src\atoms\atoms_template.cpp:4569:    // 1) 현재 measurement mode에 맞는 overlay title을 정한다.
+src\atoms\atoms_template.cpp:4570:    const char* modeLabel = "Measurement Mode";
+src\atoms\atoms_template.cpp:4571:    const bool centerMode = isCenterMeasurementMode();
+src\atoms\atoms_template.cpp:4572:    if (m_MeasurementMode == MeasurementMode::Distance) {
+src\atoms\atoms_template.cpp:4573:        modeLabel = "Distance Mode";
+src\atoms\atoms_template.cpp:4574:    } else if (m_MeasurementMode == MeasurementMode::Angle) {
+src\atoms\atoms_template.cpp:4575:        modeLabel = "Angle Mode";
+src\atoms\atoms_template.cpp:4576:    } else if (m_MeasurementMode == MeasurementMode::Dihedral) {
+src\atoms\atoms_template.cpp:4577:        modeLabel = "Dihedral Mode";
+src\atoms\atoms_template.cpp:4578:    } else if (m_MeasurementMode == MeasurementMode::GeometricCenter) {
+src\atoms\atoms_template.cpp:4579:        modeLabel = "Geometric Center Mode";
+src\atoms\atoms_template.cpp:4580:    } else if (m_MeasurementMode == MeasurementMode::CenterOfMass) {
+src\atoms\atoms_template.cpp:4581:        modeLabel = "Center of Mass Mode";
+src\atoms\atoms_template.cpp:4601:            "##MeasurementModeOverlay",
+src\atoms\atoms_template.cpp:4609:            ExitMeasurementMode();
+src\atoms\atoms_template.cpp:4613:            const size_t pickedCount = m_MeasurementPickedAtomIds.size();
+src\atoms\atoms_template.cpp:4628:                m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:4629:                clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:4642:                commitCenterMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:4648:        switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:4649:        case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:4650:            stylePanelExpanded = &m_DistanceStylePanelExpanded;
+src\atoms\atoms_template.cpp:4652:        case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:4653:            stylePanelExpanded = &m_AngleStylePanelExpanded;
+src\atoms\atoms_template.cpp:4655:        case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:4656:            stylePanelExpanded = &m_DihedralStylePanelExpanded;
+src\atoms\atoms_template.cpp:4658:        case MeasurementMode::GeometricCenter:
+src\atoms\atoms_template.cpp:4661:        case MeasurementMode::CenterOfMass:
+src\atoms\atoms_template.cpp:4673:                renderMeasurementStyleOptionsOverlay();
+src\atoms\atoms_template.cpp:4682:void AtomsTemplate::clampMeasurementStyles() {
+src\atoms\atoms_template.cpp:4690:    clampColor(m_DistanceStyle.lineColor);
+src\atoms\atoms_template.cpp:4691:    m_DistanceStyle.lineWidth = clampFloatRange(
+src\atoms\atoms_template.cpp:4692:        m_DistanceStyle.lineWidth,
+src\atoms\atoms_template.cpp:4693:        kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:4694:        kMaxMeasurementLineWidth);
+src\atoms\atoms_template.cpp:4695:    m_DistanceStyle.labelScale = snapToOneDecimal(clampFloatRange(
+src\atoms\atoms_template.cpp:4696:        m_DistanceStyle.labelScale,
+src\atoms\atoms_template.cpp:4697:        kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4698:        kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4700:    clampColor(m_AngleStyle.lineColor);
+src\atoms\atoms_template.cpp:4701:    m_AngleStyle.lineWidth = clampFloatRange(
+src\atoms\atoms_template.cpp:4702:        m_AngleStyle.lineWidth,
+src\atoms\atoms_template.cpp:4703:        kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:4704:        kMaxMeasurementLineWidth);
+src\atoms\atoms_template.cpp:4705:    m_AngleStyle.arcRadiusScale = snapToOneDecimal(clampFloatRange(
+src\atoms\atoms_template.cpp:4706:        m_AngleStyle.arcRadiusScale,
+src\atoms\atoms_template.cpp:4707:        kMinAngleArcRadiusScale,
+src\atoms\atoms_template.cpp:4708:        kMaxAngleArcRadiusScale));
+src\atoms\atoms_template.cpp:4709:    m_AngleStyle.labelScale = snapToOneDecimal(clampFloatRange(
+src\atoms\atoms_template.cpp:4710:        m_AngleStyle.labelScale,
+src\atoms\atoms_template.cpp:4711:        kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4712:        kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4714:    clampColor(m_DihedralStyle.baseLineColor);
+src\atoms\atoms_template.cpp:4715:    m_DihedralStyle.baseLineWidth = clampFloatRange(
+src\atoms\atoms_template.cpp:4716:        m_DihedralStyle.baseLineWidth,
+src\atoms\atoms_template.cpp:4717:        kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:4718:        kMaxMeasurementLineWidth);
+src\atoms\atoms_template.cpp:4719:    clampColor(m_DihedralStyle.helperPlane1Color);
+src\atoms\atoms_template.cpp:4720:    m_DihedralStyle.helperPlane1Opacity = clampFloatRange(
+src\atoms\atoms_template.cpp:4721:        m_DihedralStyle.helperPlane1Opacity,
+src\atoms\atoms_template.cpp:4722:        kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:4723:        kMaxDihedralPlaneOpacity);
+src\atoms\atoms_template.cpp:4724:    clampColor(m_DihedralStyle.helperPlane2Color);
+src\atoms\atoms_template.cpp:4725:    m_DihedralStyle.helperPlane2Opacity = clampFloatRange(
+src\atoms\atoms_template.cpp:4726:        m_DihedralStyle.helperPlane2Opacity,
+src\atoms\atoms_template.cpp:4727:        kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:4728:        kMaxDihedralPlaneOpacity);
+src\atoms\atoms_template.cpp:4729:    m_DihedralStyle.labelScale = snapToOneDecimal(clampFloatRange(
+src\atoms\atoms_template.cpp:4730:        m_DihedralStyle.labelScale,
+src\atoms\atoms_template.cpp:4731:        kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4732:        kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4739:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4740:            kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4744:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4745:            kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4748:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:4749:            kMaxMeasurementLabelScale));
+src\atoms\atoms_template.cpp:4755:void AtomsTemplate::applyDistanceStyleToMeasurement(DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:4757:        measurement.lineActor,
+src\atoms\atoms_template.cpp:4758:        m_DistanceStyle.lineColor,
+src\atoms\atoms_template.cpp:4759:        m_DistanceStyle.lineWidth);
+src\atoms\atoms_template.cpp:4761:        measurement.textActor,
+src\atoms\atoms_template.cpp:4762:        m_DistanceStyle.labelScale,
+src\atoms\atoms_template.cpp:4763:        kMeasurementValueBaseFontSize);
+src\atoms\atoms_template.cpp:4766:void AtomsTemplate::applyAngleStyleToMeasurement(AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:4768:        measurement.lineActor12,
+src\atoms\atoms_template.cpp:4769:        m_AngleStyle.lineColor,
+src\atoms\atoms_template.cpp:4770:        m_AngleStyle.lineWidth);
+src\atoms\atoms_template.cpp:4772:        measurement.lineActor23,
+src\atoms\atoms_template.cpp:4773:        m_AngleStyle.lineColor,
+src\atoms\atoms_template.cpp:4774:        m_AngleStyle.lineWidth);
+src\atoms\atoms_template.cpp:4776:        measurement.arcActor,
+src\atoms\atoms_template.cpp:4777:        m_AngleStyle.lineColor,
+src\atoms\atoms_template.cpp:4778:        m_AngleStyle.lineWidth);
+src\atoms\atoms_template.cpp:4780:        measurement.textActor,
+src\atoms\atoms_template.cpp:4781:        m_AngleStyle.labelScale,
+src\atoms\atoms_template.cpp:4782:        kMeasurementValueBaseFontSize);
+src\atoms\atoms_template.cpp:4785:void AtomsTemplate::applyDihedralStyleToMeasurement(DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:4788:        measurement.lineActor12,
+src\atoms\atoms_template.cpp:4789:        m_DihedralStyle.baseLineColor,
+src\atoms\atoms_template.cpp:4790:        m_DihedralStyle.baseLineWidth);
+src\atoms\atoms_template.cpp:4792:        measurement.lineActor23,
+src\atoms\atoms_template.cpp:4793:        m_DihedralStyle.baseLineColor,
+src\atoms\atoms_template.cpp:4794:        m_DihedralStyle.baseLineWidth);
+src\atoms\atoms_template.cpp:4796:        measurement.lineActor34,
+src\atoms\atoms_template.cpp:4797:        m_DihedralStyle.baseLineColor,
+src\atoms\atoms_template.cpp:4798:        m_DihedralStyle.baseLineWidth);
+src\atoms\atoms_template.cpp:4801:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:4802:        vtkProperty* property = measurement.helperPlaneActor1->GetProperty();
+src\atoms\atoms_template.cpp:4805:                static_cast<double>(m_DihedralStyle.helperPlane1Color[0]),
+src\atoms\atoms_template.cpp:4806:                static_cast<double>(m_DihedralStyle.helperPlane1Color[1]),
+src\atoms\atoms_template.cpp:4807:                static_cast<double>(m_DihedralStyle.helperPlane1Color[2]));
+src\atoms\atoms_template.cpp:4808:            property->SetOpacity(static_cast<double>(m_DihedralStyle.helperPlane1Opacity));
+src\atoms\atoms_template.cpp:4813:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:4814:        vtkProperty* property = measurement.helperPlaneActor2->GetProperty();
+src\atoms\atoms_template.cpp:4817:                static_cast<double>(m_DihedralStyle.helperPlane2Color[0]),
+src\atoms\atoms_template.cpp:4818:                static_cast<double>(m_DihedralStyle.helperPlane2Color[1]),
+src\atoms\atoms_template.cpp:4819:                static_cast<double>(m_DihedralStyle.helperPlane2Color[2]));
+src\atoms\atoms_template.cpp:4820:            property->SetOpacity(static_cast<double>(m_DihedralStyle.helperPlane2Opacity));
+src\atoms\atoms_template.cpp:4828:        measurement.textActor,
+src\atoms\atoms_template.cpp:4829:        m_DihedralStyle.labelScale,
+src\atoms\atoms_template.cpp:4830:        kMeasurementValueBaseFontSize);
+src\atoms\atoms_template.cpp:4833:void AtomsTemplate::applyCenterStyleToMeasurement(CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:4835:        measurement.type == MeasurementType::CenterOfMass
+src\atoms\atoms_template.cpp:4840:    if (measurement.centerPlusTextActor) {
+src\atoms\atoms_template.cpp:4841:        vtkTextProperty* property = textPropertyFromActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:4847:            const int baseFontSize = measurement.centerPlusBaseFontSize > 0
+src\atoms\atoms_template.cpp:4848:                ? measurement.centerPlusBaseFontSize
+src\atoms\atoms_template.cpp:4855:    for (size_t i = 0; i < measurement.selectedAtomPlusTextActors.size(); ++i) {
+src\atoms\atoms_template.cpp:4856:        vtkSmartPointer<vtkActor2D>& actor = measurement.selectedAtomPlusTextActors[i];
+src\atoms\atoms_template.cpp:4866:            (i < measurement.selectedAtomPlusBaseFontSizes.size() &&
+src\atoms\atoms_template.cpp:4867:             measurement.selectedAtomPlusBaseFontSizes[i] > 0)
+src\atoms\atoms_template.cpp:4868:            ? measurement.selectedAtomPlusBaseFontSizes[i]
+src\atoms\atoms_template.cpp:4874:    if (measurement.centerCoordinateTextActor) {
+src\atoms\atoms_template.cpp:4875:        vtkTextProperty* property = textPropertyFromActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:4877:            const int baseFontSize = measurement.centerCoordinateBaseFontSize > 0
+src\atoms\atoms_template.cpp:4878:                ? measurement.centerCoordinateBaseFontSize
+src\atoms\atoms_template.cpp:4879:                : kMeasurementValueBaseFontSize;
+src\atoms\atoms_template.cpp:4885:bool AtomsTemplate::rebuildAngleMeasurementGeometry(AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:4887:    const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
+src\atoms\atoms_template.cpp:4888:    const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
+src\atoms\atoms_template.cpp:4889:    const atoms::domain::AtomInfo* atom3 = findAtomById(measurement.atomId3);
+src\atoms\atoms_template.cpp:4896:        atom1->structureId != measurement.structureId) {
+src\atoms\atoms_template.cpp:4906:    if (!computeAngleMeasurementGeometry(
+src\atoms\atoms_template.cpp:4910:            static_cast<double>(m_AngleStyle.arcRadiusScale),
+src\atoms\atoms_template.cpp:4920:    vtkSmartPointer<vtkActor> newArcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
+src\atoms\atoms_template.cpp:4922:        createMeasurementValueTextActor(formatAngleText(angleDeg), textPos);
+src\atoms\atoms_template.cpp:4924:    if (measurement.arcActor) {
+src\atoms\atoms_template.cpp:4925:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:4927:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:4928:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:4931:    measurement.angleDeg = angleDeg;
+src\atoms\atoms_template.cpp:4932:    measurement.arcActor = std::move(newArcActor);
+src\atoms\atoms_template.cpp:4933:    measurement.textActor = std::move(newTextActor);
+src\atoms\atoms_template.cpp:4936:    if (measurement.arcActor) {
+src\atoms\atoms_template.cpp:4937:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4939:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:4940:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:4946:void AtomsTemplate::applyDistanceStyleToAllMeasurements() {
+src\atoms\atoms_template.cpp:4947:    for (auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:4948:        applyDistanceStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:4949:        applyDistanceMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:4953:void AtomsTemplate::applyAngleStyleToAllMeasurements(bool rebuildGeometry) {
+src\atoms\atoms_template.cpp:4954:    for (auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:4956:            rebuildAngleMeasurementGeometry(measurement);
+src\atoms\atoms_template.cpp:4958:        applyAngleStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:4959:        applyAngleMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:4963:void AtomsTemplate::applyDihedralStyleToAllMeasurements() {
+src\atoms\atoms_template.cpp:4964:    for (auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:4965:        applyDihedralStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:4966:        applyDihedralMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:4970:void AtomsTemplate::applyCenterStyleToAllMeasurements() {
+src\atoms\atoms_template.cpp:4971:    for (auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:4972:        applyCenterStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:4973:        applyCenterMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:4977:void AtomsTemplate::renderMeasurementStyleOptionsOverlay() {
+src\atoms\atoms_template.cpp:4979:    bool rebuildAngleGeometry = false;
+src\atoms\atoms_template.cpp:4987:    // 1) 현재 measurement mode에 맞는 style control만 표시한다.
+src\atoms\atoms_template.cpp:4988:    switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:4989:    case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:4991:            "Line Color##DistanceStyle",
+src\atoms\atoms_template.cpp:4992:            m_DistanceStyle.lineColor.data(),
+src\atoms\atoms_template.cpp:4995:            "Line Width (px)##DistanceStyle",
+src\atoms\atoms_template.cpp:4996:            &m_DistanceStyle.lineWidth,
+src\atoms\atoms_template.cpp:4997:            kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:4998:            kMaxMeasurementLineWidth,
+src\atoms\atoms_template.cpp:5001:            "Value Label Size##DistanceStyle",
+src\atoms\atoms_template.cpp:5002:            &m_DistanceStyle.labelScale,
+src\atoms\atoms_template.cpp:5003:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5004:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5006:        if (ImGui::Button("Reset Style##DistanceStyle")) {
+src\atoms\atoms_template.cpp:5007:            m_DistanceStyle = DistanceStyle {};
+src\atoms\atoms_template.cpp:5011:    case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:5013:            "Line(1,2) Color##AngleStyle",
+src\atoms\atoms_template.cpp:5014:            m_AngleStyle.lineColor.data(),
+src\atoms\atoms_template.cpp:5017:            "Line Width (px)##AngleStyle",
+src\atoms\atoms_template.cpp:5018:            &m_AngleStyle.lineWidth,
+src\atoms\atoms_template.cpp:5019:            kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:5020:            kMaxMeasurementLineWidth,
+src\atoms\atoms_template.cpp:5023:                "Arc Radius Scale##AngleStyle",
+src\atoms\atoms_template.cpp:5024:                &m_AngleStyle.arcRadiusScale,
+src\atoms\atoms_template.cpp:5025:                kMinAngleArcRadiusScale,
+src\atoms\atoms_template.cpp:5026:                kMaxAngleArcRadiusScale,
+src\atoms\atoms_template.cpp:5029:            rebuildAngleGeometry = true;
+src\atoms\atoms_template.cpp:5032:            "Value Label Size##AngleStyle",
+src\atoms\atoms_template.cpp:5033:            &m_AngleStyle.labelScale,
+src\atoms\atoms_template.cpp:5034:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5035:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5037:        if (ImGui::Button("Reset Style##AngleStyle")) {
+src\atoms\atoms_template.cpp:5038:            m_AngleStyle = AngleStyle {};
+src\atoms\atoms_template.cpp:5040:            rebuildAngleGeometry = true;
+src\atoms\atoms_template.cpp:5043:    case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:5045:            "Base Line Color##DihedralStyle",
+src\atoms\atoms_template.cpp:5046:            m_DihedralStyle.baseLineColor.data(),
+src\atoms\atoms_template.cpp:5049:            "Base Line Width (px)##DihedralStyle",
+src\atoms\atoms_template.cpp:5050:            &m_DihedralStyle.baseLineWidth,
+src\atoms\atoms_template.cpp:5051:            kMinMeasurementLineWidth,
+src\atoms\atoms_template.cpp:5052:            kMaxMeasurementLineWidth,
+src\atoms\atoms_template.cpp:5055:            "Helper Plane 1 Color##DihedralStyle",
+src\atoms\atoms_template.cpp:5056:            m_DihedralStyle.helperPlane1Color.data(),
+src\atoms\atoms_template.cpp:5059:            "Helper Plane 1 Opacity##DihedralStyle",
+src\atoms\atoms_template.cpp:5060:            &m_DihedralStyle.helperPlane1Opacity,
+src\atoms\atoms_template.cpp:5061:            kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:5062:            kMaxDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:5065:            "Helper Plane 2 Color##DihedralStyle",
+src\atoms\atoms_template.cpp:5066:            m_DihedralStyle.helperPlane2Color.data(),
+src\atoms\atoms_template.cpp:5069:            "Helper Plane 2 Opacity##DihedralStyle",
+src\atoms\atoms_template.cpp:5070:            &m_DihedralStyle.helperPlane2Opacity,
+src\atoms\atoms_template.cpp:5071:            kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:5072:            kMaxDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:5075:            "Value Label Size##DihedralStyle",
+src\atoms\atoms_template.cpp:5076:            &m_DihedralStyle.labelScale,
+src\atoms\atoms_template.cpp:5077:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5078:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5080:        if (ImGui::Button("Reset Style##DihedralStyle")) {
+src\atoms\atoms_template.cpp:5081:            m_DihedralStyle = DihedralStyle {};
+src\atoms\atoms_template.cpp:5085:    case MeasurementMode::GeometricCenter: {
+src\atoms\atoms_template.cpp:5094:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5095:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5104:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5105:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5110:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5111:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5119:    case MeasurementMode::CenterOfMass: {
+src\atoms\atoms_template.cpp:5128:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5129:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5138:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5139:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5144:            kMinMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5145:            kMaxMeasurementLabelScale,
+src\atoms\atoms_template.cpp:5161:    // 2) 변경값을 clamp한 뒤 해당 measurement type의 기존 actor에 즉시 반영한다.
+src\atoms\atoms_template.cpp:5162:    clampMeasurementStyles();
+src\atoms\atoms_template.cpp:5163:    switch (m_MeasurementMode) {
+src\atoms\atoms_template.cpp:5164:    case MeasurementMode::Distance:
+src\atoms\atoms_template.cpp:5165:        applyDistanceStyleToAllMeasurements();
+src\atoms\atoms_template.cpp:5167:    case MeasurementMode::Angle:
+src\atoms\atoms_template.cpp:5168:        applyAngleStyleToAllMeasurements(rebuildAngleGeometry);
+src\atoms\atoms_template.cpp:5170:    case MeasurementMode::Dihedral:
+src\atoms\atoms_template.cpp:5171:        applyDihedralStyleToAllMeasurements();
+src\atoms\atoms_template.cpp:5173:    case MeasurementMode::GeometricCenter:
+src\atoms\atoms_template.cpp:5174:    case MeasurementMode::CenterOfMass:
+src\atoms\atoms_template.cpp:5175:        applyCenterStyleToAllMeasurements();
+src\atoms\atoms_template.cpp:5183:std::string AtomsTemplate::buildMeasurementAtomLabel(const atoms::domain::AtomInfo* atom) const {
+src\atoms\atoms_template.cpp:5206:std::string AtomsTemplate::buildCenterMeasurementDisplayName(
+src\atoms\atoms_template.cpp:5207:    MeasurementType type,
+src\atoms\atoms_template.cpp:5210:    if (type == MeasurementType::GeometricCenter) {
+src\atoms\atoms_template.cpp:5211:        prefix = "Geometric Center";
+src\atoms\atoms_template.cpp:5212:    } else if (type == MeasurementType::CenterOfMass) {
+src\atoms\atoms_template.cpp:5213:        prefix = "Center of Mass";
+src\atoms\atoms_template.cpp:5228:            oss << buildMeasurementAtomLabel(atom);
+src\atoms\atoms_template.cpp:5238:bool AtomsTemplate::createGeometricCenterMeasurement(const std::vector<uint32_t>& atomIds) {
+src\atoms\atoms_template.cpp:5239:    return createCenterMeasurement(MeasurementType::GeometricCenter, atomIds);
+src\atoms\atoms_template.cpp:5242:bool AtomsTemplate::createCenterOfMassMeasurement(const std::vector<uint32_t>& atomIds) {
+src\atoms\atoms_template.cpp:5243:    return createCenterMeasurement(MeasurementType::CenterOfMass, atomIds);
+src\atoms\atoms_template.cpp:5246:bool AtomsTemplate::createCenterMeasurement(
+src\atoms\atoms_template.cpp:5247:    MeasurementType type,
+src\atoms\atoms_template.cpp:5280:    // 2) measurement type에 따라 geometric center 또는 mass-weighted center를 계산한다.
+src\atoms\atoms_template.cpp:5282:    if (type == MeasurementType::GeometricCenter) {
+src\atoms\atoms_template.cpp:5292:    } else if (type == MeasurementType::CenterOfMass) {
+src\atoms\atoms_template.cpp:5321:    std::vector<uint32_t> measurementAtomIds;
+src\atoms\atoms_template.cpp:5322:    measurementAtomIds.reserve(atoms.size());
+src\atoms\atoms_template.cpp:5325:        measurementAtomIds.push_back(atom->id);
+src\atoms\atoms_template.cpp:5332:        type == MeasurementType::CenterOfMass
+src\atoms\atoms_template.cpp:5348:    CenterMeasurement measurement;
+src\atoms\atoms_template.cpp:5349:    measurement.id = m_NextMeasurementId++;
+src\atoms\atoms_template.cpp:5350:    measurement.structureId = structureId;
+src\atoms\atoms_template.cpp:5351:    measurement.type = type;
+src\atoms\atoms_template.cpp:5352:    measurement.atomIds = std::move(measurementAtomIds);
+src\atoms\atoms_template.cpp:5353:    measurement.centerPos = centerPos;
+src\atoms\atoms_template.cpp:5354:    measurement.displayName = buildCenterMeasurementDisplayName(type, measurement.atomIds);
+src\atoms\atoms_template.cpp:5355:    measurement.visible = true;
+src\atoms\atoms_template.cpp:5356:    measurement.styleIndex = styleIndex;
+src\atoms\atoms_template.cpp:5357:    measurement.centerBackgroundCircleActor = createCircleTextActor(
+src\atoms\atoms_template.cpp:5362:    measurement.centerPlusTextActor = createPlusTextActor(
+src\atoms\atoms_template.cpp:5366:    measurement.centerCoordinateTextActor = createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:5369:    if (measurement.centerPlusTextActor) {
+src\atoms\atoms_template.cpp:5370:        vtkTextProperty* property = textPropertyFromActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5372:            measurement.centerPlusBaseFontSize = property->GetFontSize();
+src\atoms\atoms_template.cpp:5375:    if (measurement.centerCoordinateTextActor) {
+src\atoms\atoms_template.cpp:5376:        vtkTextProperty* property = textPropertyFromActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5378:            measurement.centerCoordinateBaseFontSize = property->GetFontSize();
+src\atoms\atoms_template.cpp:5396:            measurement.selectedAtomBackgroundCircleActors.push_back(std::move(atomBackgroundCircle));
+src\atoms\atoms_template.cpp:5405:                measurement.selectedAtomPlusBaseFontSizes.push_back(property->GetFontSize());
+src\atoms\atoms_template.cpp:5407:                measurement.selectedAtomPlusBaseFontSizes.push_back(0);
+src\atoms\atoms_template.cpp:5410:            measurement.selectedAtomPlusTextActors.push_back(std::move(atomPlusText));
+src\atoms\atoms_template.cpp:5413:    if (measurement.centerBackgroundCircleActor) {
+src\atoms\atoms_template.cpp:5414:        VtkViewer::Instance().AddActor2D(measurement.centerBackgroundCircleActor, false);
+src\atoms\atoms_template.cpp:5416:    if (measurement.centerPlusTextActor) {
+src\atoms\atoms_template.cpp:5417:        VtkViewer::Instance().AddActor2D(measurement.centerPlusTextActor, false);
+src\atoms\atoms_template.cpp:5419:    if (measurement.centerCoordinateTextActor) {
+src\atoms\atoms_template.cpp:5420:        VtkViewer::Instance().AddActor2D(measurement.centerCoordinateTextActor, false, true);
+src\atoms\atoms_template.cpp:5424:    applyCenterStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:5425:    applyCenterMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5426:    m_CenterMeasurements.push_back(std::move(measurement));
+src\atoms\atoms_template.cpp:5430:bool AtomsTemplate::commitCenterMeasurementFromPickedAtoms() {
+src\atoms\atoms_template.cpp:5431:    if (!isCenterMeasurementMode()) {
+src\atoms\atoms_template.cpp:5437:    atomIds.reserve(m_MeasurementPickedAtomIds.size());
+src\atoms\atoms_template.cpp:5439:    uniqueAtomIds.reserve(m_MeasurementPickedAtomIds.size());
+src\atoms\atoms_template.cpp:5442:    for (uint32_t atomId : m_MeasurementPickedAtomIds) {
+src\atoms\atoms_template.cpp:5459:        // 2) center measurement는 최소 2개 atom이 필요하다. 부족하면 valid pick만 유지한다.
+src\atoms\atoms_template.cpp:5460:        m_MeasurementPickedAtomIds = std::move(atomIds);
+src\atoms\atoms_template.cpp:5461:        syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5467:    if (m_MeasurementMode == MeasurementMode::GeometricCenter) {
+src\atoms\atoms_template.cpp:5468:        created = createGeometricCenterMeasurement(atomIds);
+src\atoms\atoms_template.cpp:5469:    } else if (m_MeasurementMode == MeasurementMode::CenterOfMass) {
+src\atoms\atoms_template.cpp:5470:        created = createCenterOfMassMeasurement(atomIds);
+src\atoms\atoms_template.cpp:5477:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:5478:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5483:void AtomsTemplate::createDistanceMeasurement(uint32_t atomId1, uint32_t atomId2) {
+src\atoms\atoms_template.cpp:5499:    DistanceMeasurement measurement;
+src\atoms\atoms_template.cpp:5500:    measurement.id = m_NextMeasurementId++;
+src\atoms\atoms_template.cpp:5501:    measurement.structureId = atom1->structureId;
+src\atoms\atoms_template.cpp:5502:    measurement.atomId1 = atomId1;
+src\atoms\atoms_template.cpp:5503:    measurement.atomId2 = atomId2;
+src\atoms\atoms_template.cpp:5504:    measurement.distance = calcDistance(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5505:    measurement.displayName = "Distance (" +
+src\atoms\atoms_template.cpp:5506:        buildMeasurementAtomLabel(atom1) + "-" +
+src\atoms\atoms_template.cpp:5507:        buildMeasurementAtomLabel(atom2) + ")";
+src\atoms\atoms_template.cpp:5508:    measurement.visible = true;
+src\atoms\atoms_template.cpp:5509:    measurement.lineActor = createSegmentedDistanceLineActor(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5510:    measurement.textActor = createDistanceTextActor(
+src\atoms\atoms_template.cpp:5511:        formatDistanceText(measurement.distance), atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5512:    applyDistanceStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:5515:    if (measurement.lineActor) {
+src\atoms\atoms_template.cpp:5516:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor, false);
+src\atoms\atoms_template.cpp:5518:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5519:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5521:    applyDistanceMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5522:    m_DistanceMeasurements.push_back(std::move(measurement));
+src\atoms\atoms_template.cpp:5525:void AtomsTemplate::createAngleMeasurement(uint32_t atomId1, uint32_t atomId2, uint32_t atomId3) {
+src\atoms\atoms_template.cpp:5552:    if (!computeAngleMeasurementGeometry(
+src\atoms\atoms_template.cpp:5556:            static_cast<double>(m_AngleStyle.arcRadiusScale),
+src\atoms\atoms_template.cpp:5566:    AngleMeasurement measurement;
+src\atoms\atoms_template.cpp:5567:    measurement.id = m_NextMeasurementId++;
+src\atoms\atoms_template.cpp:5568:    measurement.structureId = atom1->structureId;
+src\atoms\atoms_template.cpp:5569:    measurement.atomId1 = atomId1;
+src\atoms\atoms_template.cpp:5570:    measurement.atomId2 = atomId2;
+src\atoms\atoms_template.cpp:5571:    measurement.atomId3 = atomId3;
+src\atoms\atoms_template.cpp:5572:    measurement.angleDeg = angleDeg;
+src\atoms\atoms_template.cpp:5573:    measurement.displayName = "Angle (" +
+src\atoms\atoms_template.cpp:5574:        buildMeasurementAtomLabel(atom1) + "-" +
+src\atoms\atoms_template.cpp:5575:        buildMeasurementAtomLabel(atom2) + "-" +
+src\atoms\atoms_template.cpp:5576:        buildMeasurementAtomLabel(atom3) + ")";
+src\atoms\atoms_template.cpp:5577:    measurement.visible = true;
+src\atoms\atoms_template.cpp:5578:    measurement.lineActor12 = createMeasurementLineActor(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5579:    measurement.lineActor23 = createMeasurementLineActor(atom2->position, atom3->position);
+src\atoms\atoms_template.cpp:5580:    measurement.arcActor = createAngleArcActor(arcStart, arcEnd, arcCenter);
+src\atoms\atoms_template.cpp:5581:    measurement.textActor = createMeasurementValueTextActor(formatAngleText(measurement.angleDeg), textPos);
+src\atoms\atoms_template.cpp:5582:    applyAngleStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:5585:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5586:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5588:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5589:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5591:    if (measurement.arcActor) {
+src\atoms\atoms_template.cpp:5592:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:5594:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5595:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5597:    applyAngleMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5598:    m_AngleMeasurements.push_back(std::move(measurement));
+src\atoms\atoms_template.cpp:5601:void AtomsTemplate::createDihedralMeasurement(
+src\atoms\atoms_template.cpp:5630:    DihedralGeometry geometry;
+src\atoms\atoms_template.cpp:5631:    if (!computeDihedralMeasurementGeometry(
+src\atoms\atoms_template.cpp:5641:    DihedralMeasurement measurement;
+src\atoms\atoms_template.cpp:5642:    measurement.id = m_NextMeasurementId++;
+src\atoms\atoms_template.cpp:5643:    measurement.structureId = atom1->structureId;
+src\atoms\atoms_template.cpp:5644:    measurement.atomId1 = atomId1;
+src\atoms\atoms_template.cpp:5645:    measurement.atomId2 = atomId2;
+src\atoms\atoms_template.cpp:5646:    measurement.atomId3 = atomId3;
+src\atoms\atoms_template.cpp:5647:    measurement.atomId4 = atomId4;
+src\atoms\atoms_template.cpp:5648:    measurement.dihedralDeg = geometry.dihedralDeg;
+src\atoms\atoms_template.cpp:5649:    measurement.displayName = "Dihedral (" +
+src\atoms\atoms_template.cpp:5650:        buildMeasurementAtomLabel(atom1) + "-" +
+src\atoms\atoms_template.cpp:5651:        buildMeasurementAtomLabel(atom2) + "-" +
+src\atoms\atoms_template.cpp:5652:        buildMeasurementAtomLabel(atom3) + "-" +
+src\atoms\atoms_template.cpp:5653:        buildMeasurementAtomLabel(atom4) + ")";
+src\atoms\atoms_template.cpp:5654:    measurement.visible = true;
+src\atoms\atoms_template.cpp:5655:    measurement.lineActor12 = createMeasurementLineActor(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5656:    measurement.lineActor23 = createMeasurementLineActor(atom2->position, atom3->position);
+src\atoms\atoms_template.cpp:5657:    measurement.lineActor34 = createMeasurementLineActor(atom3->position, atom4->position);
+src\atoms\atoms_template.cpp:5658:    measurement.helperPlaneActor1 = createDihedralHelperPlaneActor(geometry.helperPlaneQuadA);
+src\atoms\atoms_template.cpp:5659:    measurement.helperPlaneActor2 = createDihedralHelperPlaneActor(geometry.helperPlaneQuadB);
+src\atoms\atoms_template.cpp:5660:    measurement.helperArcActor = createDihedralHelperArcActor(geometry.helperArcPoints);
+src\atoms\atoms_template.cpp:5661:    measurement.textActor = createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:5662:        formatDihedralText(measurement.dihedralDeg),
+src\atoms\atoms_template.cpp:5664:    applyDihedralStyleToMeasurement(measurement);
+src\atoms\atoms_template.cpp:5667:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5668:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5670:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5671:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5673:    if (measurement.lineActor34) {
+src\atoms\atoms_template.cpp:5674:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.lineActor34, false);
+src\atoms\atoms_template.cpp:5676:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5677:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5679:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5680:        VtkViewer::Instance().AddActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5682:    if (measurement.helperArcActor) {
+src\atoms\atoms_template.cpp:5683:        VtkViewer::Instance().AddMeasurementOverlayActor(measurement.helperArcActor, false);
+src\atoms\atoms_template.cpp:5685:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5686:        VtkViewer::Instance().AddActor2D(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5690:    applyDihedralMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5691:    m_DihedralMeasurements.push_back(std::move(measurement));
+src\atoms\atoms_template.cpp:5694:void AtomsTemplate::applyDistanceMeasurementVisibility(DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5695:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5696:        measurement.visible &&
+src\atoms\atoms_template.cpp:5697:        IsStructureVisible(measurement.structureId);
+src\atoms\atoms_template.cpp:5698:    if (measurement.lineActor) {
+src\atoms\atoms_template.cpp:5699:        measurement.lineActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5701:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5702:        measurement.textActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5706:void AtomsTemplate::applyAngleMeasurementVisibility(AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5707:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5708:        measurement.visible &&
+src\atoms\atoms_template.cpp:5709:        IsStructureVisible(measurement.structureId);
+src\atoms\atoms_template.cpp:5710:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5711:        measurement.lineActor12->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5713:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5714:        measurement.lineActor23->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5716:    if (measurement.arcActor) {
+src\atoms\atoms_template.cpp:5717:        measurement.arcActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5719:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5720:        measurement.textActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5724:void AtomsTemplate::applyDihedralMeasurementVisibility(DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5725:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5726:        measurement.visible &&
+src\atoms\atoms_template.cpp:5727:        IsStructureVisible(measurement.structureId);
+src\atoms\atoms_template.cpp:5728:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5729:        measurement.lineActor12->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5731:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5732:        measurement.lineActor23->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5734:    if (measurement.lineActor34) {
+src\atoms\atoms_template.cpp:5735:        measurement.lineActor34->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5737:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5738:        measurement.helperPlaneActor1->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5740:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5741:        measurement.helperPlaneActor2->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5743:    if (measurement.helperArcActor) {
+src\atoms\atoms_template.cpp:5744:        measurement.helperArcActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5746:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5747:        measurement.textActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5751:void AtomsTemplate::applyCenterMeasurementVisibility(CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5752:    const bool effectiveVisible = !m_MeasurementVisibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:5753:        measurement.visible &&
+src\atoms\atoms_template.cpp:5754:        IsStructureVisible(measurement.structureId);
+src\atoms\atoms_template.cpp:5755:    if (measurement.centerBackgroundCircleActor) {
+src\atoms\atoms_template.cpp:5756:        measurement.centerBackgroundCircleActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5758:    if (measurement.centerPlusTextActor) {
+src\atoms\atoms_template.cpp:5759:        measurement.centerPlusTextActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5761:    if (measurement.centerCoordinateTextActor) {
+src\atoms\atoms_template.cpp:5762:        measurement.centerCoordinateTextActor->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5764:    for (auto& actor : measurement.selectedAtomBackgroundCircleActors) {
+src\atoms\atoms_template.cpp:5769:    for (auto& actor : measurement.selectedAtomPlusTextActors) {
+src\atoms\atoms_template.cpp:5776:void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
+src\atoms\atoms_template.cpp:5777:    if (m_MeasurementVisibilitySuppressedByBZ == suppressed) {
+src\atoms\atoms_template.cpp:5780:    m_MeasurementVisibilitySuppressedByBZ = suppressed;
+src\atoms\atoms_template.cpp:5781:    for (auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:5782:        applyDistanceMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5784:    for (auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:5785:        applyAngleMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5787:    for (auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:5788:        applyDihedralMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5790:    for (auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:5791:        applyCenterMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:5793:    syncMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5797:void AtomsTemplate::removeDistanceMeasurementActors(DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5798:    if (measurement.lineActor) {
+src\atoms\atoms_template.cpp:5799:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor);
+src\atoms\atoms_template.cpp:5800:        measurement.lineActor = nullptr;
+src\atoms\atoms_template.cpp:5802:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5803:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5804:        measurement.textActor = nullptr;
+src\atoms\atoms_template.cpp:5808:void AtomsTemplate::removeAngleMeasurementActors(AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5809:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5810:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5811:        measurement.lineActor12 = nullptr;
+src\atoms\atoms_template.cpp:5813:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5814:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5815:        measurement.lineActor23 = nullptr;
+src\atoms\atoms_template.cpp:5817:    if (measurement.arcActor) {
+src\atoms\atoms_template.cpp:5818:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:5819:        measurement.arcActor = nullptr;
+src\atoms\atoms_template.cpp:5821:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5822:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5823:        measurement.textActor = nullptr;
+src\atoms\atoms_template.cpp:5827:void AtomsTemplate::removeDihedralMeasurementActors(DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5828:    if (measurement.lineActor12) {
+src\atoms\atoms_template.cpp:5829:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5830:        measurement.lineActor12 = nullptr;
+src\atoms\atoms_template.cpp:5832:    if (measurement.lineActor23) {
+src\atoms\atoms_template.cpp:5833:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5834:        measurement.lineActor23 = nullptr;
+src\atoms\atoms_template.cpp:5836:    if (measurement.lineActor34) {
+src\atoms\atoms_template.cpp:5837:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.lineActor34);
+src\atoms\atoms_template.cpp:5838:        measurement.lineActor34 = nullptr;
+src\atoms\atoms_template.cpp:5840:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5841:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5842:        measurement.helperPlaneActor1 = nullptr;
+src\atoms\atoms_template.cpp:5844:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5845:        VtkViewer::Instance().RemoveActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5846:        measurement.helperPlaneActor2 = nullptr;
+src\atoms\atoms_template.cpp:5848:    if (measurement.helperArcActor) {
+src\atoms\atoms_template.cpp:5849:        VtkViewer::Instance().RemoveMeasurementOverlayActor(measurement.helperArcActor);
+src\atoms\atoms_template.cpp:5850:        measurement.helperArcActor = nullptr;
+src\atoms\atoms_template.cpp:5852:    if (measurement.textActor) {
+src\atoms\atoms_template.cpp:5853:        VtkViewer::Instance().RemoveActor2D(measurement.textActor);
+src\atoms\atoms_template.cpp:5854:        measurement.textActor = nullptr;
+src\atoms\atoms_template.cpp:5858:void AtomsTemplate::removeCenterMeasurementActors(CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5859:    if (measurement.centerBackgroundCircleActor) {
+src\atoms\atoms_template.cpp:5860:        VtkViewer::Instance().RemoveActor2D(measurement.centerBackgroundCircleActor);
+src\atoms\atoms_template.cpp:5861:        measurement.centerBackgroundCircleActor = nullptr;
+src\atoms\atoms_template.cpp:5863:    if (measurement.centerPlusTextActor) {
+src\atoms\atoms_template.cpp:5864:        VtkViewer::Instance().RemoveActor2D(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5865:        measurement.centerPlusTextActor = nullptr;
+src\atoms\atoms_template.cpp:5867:    if (measurement.centerCoordinateTextActor) {
+src\atoms\atoms_template.cpp:5868:        VtkViewer::Instance().RemoveActor2D(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5869:        measurement.centerCoordinateTextActor = nullptr;
+src\atoms\atoms_template.cpp:5871:    for (auto& actor : measurement.selectedAtomBackgroundCircleActors) {
+src\atoms\atoms_template.cpp:5878:    measurement.selectedAtomBackgroundCircleActors.clear();
+src\atoms\atoms_template.cpp:5879:    for (auto& actor : measurement.selectedAtomPlusTextActors) {
+src\atoms\atoms_template.cpp:5886:    measurement.selectedAtomPlusTextActors.clear();
+src\atoms\atoms_template.cpp:5887:    measurement.selectedAtomPlusBaseFontSizes.clear();
+src\atoms\atoms_template.cpp:5890:void AtomsTemplate::clearAllDistanceMeasurements() {
+src\atoms\atoms_template.cpp:5891:    for (auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:5892:        removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5894:    m_DistanceMeasurements.clear();
+src\atoms\atoms_template.cpp:5895:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:5896:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5897:    if (m_AngleMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5898:        m_DihedralMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5899:        m_CenterMeasurements.empty()) {
+src\atoms\atoms_template.cpp:5900:        m_NextMeasurementId = 1;
+src\atoms\atoms_template.cpp:5905:void AtomsTemplate::clearAllAngleMeasurements() {
+src\atoms\atoms_template.cpp:5906:    for (auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:5907:        removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5909:    m_AngleMeasurements.clear();
+src\atoms\atoms_template.cpp:5910:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:5911:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5912:    if (m_DistanceMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5913:        m_DihedralMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5914:        m_CenterMeasurements.empty()) {
+src\atoms\atoms_template.cpp:5915:        m_NextMeasurementId = 1;
+src\atoms\atoms_template.cpp:5920:void AtomsTemplate::clearAllDihedralMeasurements() {
+src\atoms\atoms_template.cpp:5921:    for (auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:5922:        removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5924:    m_DihedralMeasurements.clear();
+src\atoms\atoms_template.cpp:5925:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:5926:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5927:    if (m_DistanceMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5928:        m_AngleMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5929:        m_CenterMeasurements.empty()) {
+src\atoms\atoms_template.cpp:5930:        m_NextMeasurementId = 1;
+src\atoms\atoms_template.cpp:5935:void AtomsTemplate::clearAllCenterMeasurements() {
+src\atoms\atoms_template.cpp:5936:    for (auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:5937:        removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5939:    m_CenterMeasurements.clear();
+src\atoms\atoms_template.cpp:5940:    m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:5941:    clearMeasurementPickVisuals();
+src\atoms\atoms_template.cpp:5942:    if (m_DistanceMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5943:        m_AngleMeasurements.empty() &&
+src\atoms\atoms_template.cpp:5944:        m_DihedralMeasurements.empty()) {
+src\atoms\atoms_template.cpp:5945:        m_NextMeasurementId = 1;
+src\atoms\atoms_template.cpp:5950:void AtomsTemplate::removeDistanceMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5954:    m_DistanceMeasurements.erase(
+src\atoms\atoms_template.cpp:5956:            m_DistanceMeasurements.begin(),
+src\atoms\atoms_template.cpp:5957:            m_DistanceMeasurements.end(),
+src\atoms\atoms_template.cpp:5958:            [&](DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5959:                if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:5962:                removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5965:        m_DistanceMeasurements.end());
+src\atoms\atoms_template.cpp:5968:void AtomsTemplate::removeAngleMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5972:    m_AngleMeasurements.erase(
+src\atoms\atoms_template.cpp:5974:            m_AngleMeasurements.begin(),
+src\atoms\atoms_template.cpp:5975:            m_AngleMeasurements.end(),
+src\atoms\atoms_template.cpp:5976:            [&](AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5977:                if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:5980:                removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5983:        m_AngleMeasurements.end());
+src\atoms\atoms_template.cpp:5986:void AtomsTemplate::removeDihedralMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5990:    m_DihedralMeasurements.erase(
+src\atoms\atoms_template.cpp:5992:            m_DihedralMeasurements.begin(),
+src\atoms\atoms_template.cpp:5993:            m_DihedralMeasurements.end(),
+src\atoms\atoms_template.cpp:5994:            [&](DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5995:                if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:5998:                removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6001:        m_DihedralMeasurements.end());
+src\atoms\atoms_template.cpp:6004:void AtomsTemplate::removeCenterMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:6008:    m_CenterMeasurements.erase(
+src\atoms\atoms_template.cpp:6010:            m_CenterMeasurements.begin(),
+src\atoms\atoms_template.cpp:6011:            m_CenterMeasurements.end(),
+src\atoms\atoms_template.cpp:6012:            [&](CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6013:                if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6016:                removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6019:        m_CenterMeasurements.end());
+src\atoms\atoms_template.cpp:6022:void AtomsTemplate::pruneInvalidDistanceMeasurements() {
+src\atoms\atoms_template.cpp:6024:    if (!m_MeasurementPickedAtomIds.empty()) {
+src\atoms\atoms_template.cpp:6026:        for (uint32_t pickedAtomId : m_MeasurementPickedAtomIds) {
+src\atoms\atoms_template.cpp:6034:            m_MeasurementPickedAtomIds.clear();
+src\atoms\atoms_template.cpp:6038:    // 2) 저장된 endpoint가 없거나 structure가 달라진 measurement actor를 제거한다.
+src\atoms\atoms_template.cpp:6039:    m_DistanceMeasurements.erase(
+src\atoms\atoms_template.cpp:6041:            m_DistanceMeasurements.begin(),
+src\atoms\atoms_template.cpp:6042:            m_DistanceMeasurements.end(),
+src\atoms\atoms_template.cpp:6043:            [&](DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6044:                const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
+src\atoms\atoms_template.cpp:6045:                const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
+src\atoms\atoms_template.cpp:6047:                                      measurement.structureId < 0 ||
+src\atoms\atoms_template.cpp:6048:                                      atom1->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6049:                                      atom2->structureId != measurement.structureId);
+src\atoms\atoms_template.cpp:6051:                    removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6055:        m_DistanceMeasurements.end());
+src\atoms\atoms_template.cpp:6058:void AtomsTemplate::pruneInvalidAngleMeasurements() {
+src\atoms\atoms_template.cpp:6059:    m_AngleMeasurements.erase(
+src\atoms\atoms_template.cpp:6061:            m_AngleMeasurements.begin(),
+src\atoms\atoms_template.cpp:6062:            m_AngleMeasurements.end(),
+src\atoms\atoms_template.cpp:6063:            [&](AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6064:                const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
+src\atoms\atoms_template.cpp:6065:                const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
+src\atoms\atoms_template.cpp:6066:                const atoms::domain::AtomInfo* atom3 = findAtomById(measurement.atomId3);
+src\atoms\atoms_template.cpp:6068:                                      measurement.structureId < 0 ||
+src\atoms\atoms_template.cpp:6069:                                      atom1->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6070:                                      atom2->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6071:                                      atom3->structureId != measurement.structureId);
+src\atoms\atoms_template.cpp:6073:                    removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6077:        m_AngleMeasurements.end());
+src\atoms\atoms_template.cpp:6080:void AtomsTemplate::pruneInvalidDihedralMeasurements() {
+src\atoms\atoms_template.cpp:6081:    m_DihedralMeasurements.erase(
+src\atoms\atoms_template.cpp:6083:            m_DihedralMeasurements.begin(),
+src\atoms\atoms_template.cpp:6084:            m_DihedralMeasurements.end(),
+src\atoms\atoms_template.cpp:6085:            [&](DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6086:                const atoms::domain::AtomInfo* atom1 = findAtomById(measurement.atomId1);
+src\atoms\atoms_template.cpp:6087:                const atoms::domain::AtomInfo* atom2 = findAtomById(measurement.atomId2);
+src\atoms\atoms_template.cpp:6088:                const atoms::domain::AtomInfo* atom3 = findAtomById(measurement.atomId3);
+src\atoms\atoms_template.cpp:6089:                const atoms::domain::AtomInfo* atom4 = findAtomById(measurement.atomId4);
+src\atoms\atoms_template.cpp:6091:                                      measurement.structureId < 0 ||
+src\atoms\atoms_template.cpp:6092:                                      atom1->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6093:                                      atom2->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6094:                                      atom3->structureId != measurement.structureId ||
+src\atoms\atoms_template.cpp:6095:                                      atom4->structureId != measurement.structureId);
+src\atoms\atoms_template.cpp:6097:                    removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6101:        m_DihedralMeasurements.end());
+src\atoms\atoms_template.cpp:6104:void AtomsTemplate::pruneInvalidCenterMeasurements() {
+src\atoms\atoms_template.cpp:6105:    // center measurement는 2개 이상의 atom과 동일 structure 조건을 유지해야 한다.
+src\atoms\atoms_template.cpp:6106:    m_CenterMeasurements.erase(
+src\atoms\atoms_template.cpp:6108:            m_CenterMeasurements.begin(),
+src\atoms\atoms_template.cpp:6109:            m_CenterMeasurements.end(),
+src\atoms\atoms_template.cpp:6110:            [&](CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6111:                if (measurement.structureId < 0 || measurement.atomIds.size() < 2) {
+src\atoms\atoms_template.cpp:6112:                    removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6116:                for (uint32_t atomId : measurement.atomIds) {
+src\atoms\atoms_template.cpp:6118:                    if (!atom || atom->structureId != measurement.structureId) {
+src\atoms\atoms_template.cpp:6119:                        removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:6125:        m_CenterMeasurements.end());
+src\atoms\atoms_template.cpp:6128:std::vector<AtomsTemplate::MeasurementListItem>
+src\atoms\atoms_template.cpp:6129:AtomsTemplate::GetMeasurementsForStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:6130:    // 1) list를 만들기 전에 삭제된 atom을 참조하는 measurement를 제거한다.
+src\atoms\atoms_template.cpp:6131:    pruneInvalidDistanceMeasurements();
+src\atoms\atoms_template.cpp:6132:    pruneInvalidAngleMeasurements();
+src\atoms\atoms_template.cpp:6133:    pruneInvalidDihedralMeasurements();
+src\atoms\atoms_template.cpp:6134:    pruneInvalidCenterMeasurements();
+src\atoms\atoms_template.cpp:6136:    std::vector<MeasurementListItem> items;
+src\atoms\atoms_template.cpp:6138:        m_DistanceMeasurements.size() +
+src\atoms\atoms_template.cpp:6139:        m_AngleMeasurements.size() +
+src\atoms\atoms_template.cpp:6140:        m_DihedralMeasurements.size() +
+src\atoms\atoms_template.cpp:6141:        m_CenterMeasurements.size());
+src\atoms\atoms_template.cpp:6143:    // 2) 각 measurement container를 공통 list item 형식으로 합친다.
+src\atoms\atoms_template.cpp:6144:    for (const auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:6145:        if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6148:        MeasurementListItem item;
+src\atoms\atoms_template.cpp:6149:        item.id = measurement.id;
+src\atoms\atoms_template.cpp:6150:        item.type = MeasurementType::Distance;
+src\atoms\atoms_template.cpp:6151:        item.displayName = measurement.displayName;
+src\atoms\atoms_template.cpp:6152:        item.visible = measurement.visible;
+src\atoms\atoms_template.cpp:6155:    for (const auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:6156:        if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6159:        MeasurementListItem item;
+src\atoms\atoms_template.cpp:6160:        item.id = measurement.id;
+src\atoms\atoms_template.cpp:6161:        item.type = MeasurementType::Angle;
+src\atoms\atoms_template.cpp:6162:        item.displayName = measurement.displayName;
+src\atoms\atoms_template.cpp:6163:        item.visible = measurement.visible;
+src\atoms\atoms_template.cpp:6166:    for (const auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:6167:        if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6170:        MeasurementListItem item;
+src\atoms\atoms_template.cpp:6171:        item.id = measurement.id;
+src\atoms\atoms_template.cpp:6172:        item.type = MeasurementType::Dihedral;
+src\atoms\atoms_template.cpp:6173:        item.displayName = measurement.displayName;
+src\atoms\atoms_template.cpp:6174:        item.visible = measurement.visible;
+src\atoms\atoms_template.cpp:6177:    for (const auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:6178:        if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6181:        MeasurementListItem item;
+src\atoms\atoms_template.cpp:6182:        item.id = measurement.id;
+src\atoms\atoms_template.cpp:6183:        item.type = measurement.type;
+src\atoms\atoms_template.cpp:6184:        item.displayName = measurement.displayName;
+src\atoms\atoms_template.cpp:6185:        item.visible = measurement.visible;
+src\atoms\atoms_template.cpp:6190:    std::sort(items.begin(), items.end(), [](const MeasurementListItem& lhs, const MeasurementListItem& rhs) {
+src\atoms\atoms_template.cpp:6196:void AtomsTemplate::SetMeasurementVisible(uint32_t measurementId, bool visible) {
+src\atoms\atoms_template.cpp:6197:    for (auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:6198:        if (measurement.id != measurementId) {
+src\atoms\atoms_template.cpp:6201:        measurement.visible = visible;
+src\atoms\atoms_template.cpp:6202:        applyDistanceMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:6206:    for (auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:6207:        if (measurement.id != measurementId) {
+src\atoms\atoms_template.cpp:6210:        measurement.visible = visible;
+src\atoms\atoms_template.cpp:6211:        applyAngleMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:6215:    for (auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:6216:        if (measurement.id != measurementId) {
+src\atoms\atoms_template.cpp:6219:        measurement.visible = visible;
+src\atoms\atoms_template.cpp:6220:        applyDihedralMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:6224:    for (auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:6225:        if (measurement.id != measurementId) {
+src\atoms\atoms_template.cpp:6228:        measurement.visible = visible;
+src\atoms\atoms_template.cpp:6229:        applyCenterMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:6235:void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
+src\atoms\atoms_template.cpp:6236:    // 1) distance measurement는 가장 먼저 검색하고 actor 제거 후 container에서 삭제한다.
+src\atoms\atoms_template.cpp:6238:        m_DistanceMeasurements.begin(),
+src\atoms\atoms_template.cpp:6239:        m_DistanceMeasurements.end(),
+src\atoms\atoms_template.cpp:6240:        [&](const DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6241:            return measurement.id == measurementId;
+src\atoms\atoms_template.cpp:6243:    if (distanceIt != m_DistanceMeasurements.end()) {
+src\atoms\atoms_template.cpp:6244:        removeDistanceMeasurementActors(*distanceIt);
+src\atoms\atoms_template.cpp:6245:        m_DistanceMeasurements.erase(distanceIt);
+src\atoms\atoms_template.cpp:6252:        m_AngleMeasurements.begin(),
+src\atoms\atoms_template.cpp:6253:        m_AngleMeasurements.end(),
+src\atoms\atoms_template.cpp:6254:        [&](const AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6255:            return measurement.id == measurementId;
+src\atoms\atoms_template.cpp:6257:    if (angleIt == m_AngleMeasurements.end()) {
+src\atoms\atoms_template.cpp:6259:            m_DihedralMeasurements.begin(),
+src\atoms\atoms_template.cpp:6260:            m_DihedralMeasurements.end(),
+src\atoms\atoms_template.cpp:6261:            [&](const DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6262:                return measurement.id == measurementId;
+src\atoms\atoms_template.cpp:6264:        if (dihedralIt != m_DihedralMeasurements.end()) {
+src\atoms\atoms_template.cpp:6265:            removeDihedralMeasurementActors(*dihedralIt);
+src\atoms\atoms_template.cpp:6266:            m_DihedralMeasurements.erase(dihedralIt);
+src\atoms\atoms_template.cpp:6272:            m_CenterMeasurements.begin(),
+src\atoms\atoms_template.cpp:6273:            m_CenterMeasurements.end(),
+src\atoms\atoms_template.cpp:6274:            [&](const CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:6275:                return measurement.id == measurementId;
+src\atoms\atoms_template.cpp:6277:        if (centerIt == m_CenterMeasurements.end()) {
+src\atoms\atoms_template.cpp:6280:        removeCenterMeasurementActors(*centerIt);
+src\atoms\atoms_template.cpp:6281:        m_CenterMeasurements.erase(centerIt);
+src\atoms\atoms_template.cpp:6286:    // 3) angle measurement 삭제 경로.
+src\atoms\atoms_template.cpp:6287:    removeAngleMeasurementActors(*angleIt);
+src\atoms\atoms_template.cpp:6288:    m_AngleMeasurements.erase(angleIt);
+src\atoms\atoms_template.cpp:6292:void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:6298:    removeDihedralMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:6299:    removeAngleMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:6300:    removeDistanceMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:6301:    removeCenterMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:6303:    // 2) measurement가 완전히 비면 id/style 순번을 초기 상태로 되돌린다.
+src\atoms\atoms_template.cpp:6304:    if (m_DistanceMeasurements.empty() &&
+src\atoms\atoms_template.cpp:6305:        m_AngleMeasurements.empty() &&
+src\atoms\atoms_template.cpp:6306:        m_DihedralMeasurements.empty() &&
+src\atoms\atoms_template.cpp:6307:        m_CenterMeasurements.empty()) {
+src\atoms\atoms_template.cpp:6308:        m_NextMeasurementId = 1;
+src\atoms\atoms_template.cpp:6314:std::vector<AtomsTemplate::DistanceMeasurementListItem>
+src\atoms\atoms_template.cpp:6315:AtomsTemplate::GetDistanceMeasurementsForStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:6316:    pruneInvalidDistanceMeasurements();
+src\atoms\atoms_template.cpp:6318:    std::vector<DistanceMeasurementListItem> items;
+src\atoms\atoms_template.cpp:6319:    for (const auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:6320:        if (measurement.structureId != structureId) {
+src\atoms\atoms_template.cpp:6323:        DistanceMeasurementListItem item;
+src\atoms\atoms_template.cpp:6324:        item.id = measurement.id;
+src\atoms\atoms_template.cpp:6325:        item.displayName = measurement.displayName;
+src\atoms\atoms_template.cpp:6326:        item.visible = measurement.visible;
+src\atoms\atoms_template.cpp:6332:void AtomsTemplate::SetDistanceMeasurementVisible(uint32_t measurementId, bool visible) {
+src\atoms\atoms_template.cpp:6333:    SetMeasurementVisible(measurementId, visible);
+src\atoms\atoms_template.cpp:6336:void AtomsTemplate::RemoveDistanceMeasurement(uint32_t measurementId) {
+src\atoms\atoms_template.cpp:6337:    RemoveMeasurement(measurementId);
+src\atoms\atoms_template.cpp:6649:    // 1) structure id를 참조하는 overlay/measurement actor를 먼저 제거한다.
+src\atoms\atoms_template.cpp:6650:    removeDihedralMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6651:    removeAngleMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6652:    removeDistanceMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6653:    removeCenterMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6871:    // 10) renderer buffers, labels, measurement/selection visibility를 현재 domain state에 맞춘다.
+src\atoms\atoms_template.cpp:7201:    // 1) atom reference가 사라진 measurement를 제거해 dangling actor 갱신을 막는다.
+src\atoms\atoms_template.cpp:7202:    pruneInvalidCenterMeasurements();
+src\atoms\atoms_template.cpp:7203:    pruneInvalidDihedralMeasurements();
+src\atoms\atoms_template.cpp:7204:    pruneInvalidAngleMeasurements();
+src\atoms\atoms_template.cpp:7205:    pruneInvalidDistanceMeasurements();
+src\atoms\atoms_template.cpp:7217:    // 3) labels, measurement visibility, pick/selection overlay를 모두 현재 상태에 동기화한다.
+src\atoms\atoms_template.cpp:7219:    for (auto& measurement : m_DistanceMeasurements) {
+src\atoms\atoms_template.cpp:7220:        applyDistanceMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:7222:    for (auto& measurement : m_AngleMeasurements) {
+src\atoms\atoms_template.cpp:7223:        applyAngleMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:7225:    for (auto& measurement : m_DihedralMeasurements) {
+src\atoms\atoms_template.cpp:7226:        applyDihedralMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:7228:    for (auto& measurement : m_CenterMeasurements) {
+src\atoms\atoms_template.cpp:7229:        applyCenterMeasurementVisibility(measurement);
+src\atoms\atoms_template.cpp:7231:    syncMeasurementPickVisuals();
+src\atoms\domain\bond_manager.cpp:609:    float maxBondDistance = 0.0f;
+src\atoms\domain\bond_manager.cpp:613:        float estimatedMaxDistance = radius * 2.0f * bondScalingFactor;
+src\atoms\domain\bond_manager.cpp:614:        maxBondDistance = std::max(maxBondDistance, estimatedMaxDistance);
+src\atoms\domain\bond_manager.cpp:616:    maxBondDistance *= 1.2f;
+src\atoms\domain\bond_manager.cpp:618:    SPDLOG_DEBUG("Max bond distance calculated: {:.3f}", maxBondDistance);
+src\atoms\domain\bond_manager.cpp:641:        minPos[i] -= maxBondDistance;
+src\atoms\domain\bond_manager.cpp:642:        maxPos[i] += maxBondDistance;
+src\atoms\domain\bond_manager.cpp:651:        gridDimensions[i] = std::max(1, static_cast<int>(std::ceil(gridSize[i] / maxBondDistance)));
+src\atoms\domain\bond_manager.cpp:658:                totalCells, maxBondDistance);
+src\atoms\domain\bond_manager.cpp:674:        int cellX = static_cast<int>((position[0] - minPos[0]) / maxBondDistance);
+src\atoms\domain\bond_manager.cpp:675:        int cellY = static_cast<int>((position[1] - minPos[1]) / maxBondDistance);
+src\atoms\domain\bond_manager.cpp:676:        int cellZ = static_cast<int>((position[2] - minPos[2]) / maxBondDistance);
+src\atoms\domain\bond_manager.cpp:975:    double bondDistance = radius1 + radius2;
+src\atoms\domain\bond_manager.cpp:976:    double scaledBondDistance = bondDistance * bondScalingFactor * 0.8;
+src\atoms\domain\bond_manager.cpp:979:    double minBondDistance = 0.1;
+src\atoms\domain\bond_manager.cpp:980:    double maxBondDistance = scaledBondDistance * 1.5;
+src\atoms\domain\bond_manager.cpp:982:    bool shouldBond = (distance >= minBondDistance && distance <= maxBondDistance);
+src\atoms\domain\bond_manager.cpp:986:                     atom1.symbol, atom2.symbol, distance, scaledBondDistance);
+src\atoms\domain\bond_manager.cpp:989:                     atom1.symbol, atom2.symbol, distance, scaledBondDistance);
+src\atoms\domain\crystal_structure.h:55:    float alpha = 90.0f; ///< Angle alpha in degrees.
+src\atoms\domain\crystal_structure.h:56:    float beta = 90.0f;  ///< Angle beta in degrees.
+src\atoms\domain\crystal_structure.h:57:    float gamma = 90.0f; ///< Angle gamma in degrees.
+src\atoms\infrastructure\charge_density_renderer.cpp:698:        auto signedDistance = [&](const Vec3& point) -> double {
+src\atoms\infrastructure\charge_density_renderer.cpp:705:            const double d0 = signedDistance(p0);
+src\atoms\infrastructure\charge_density_renderer.cpp:706:            const double d1 = signedDistance(p1);
+src\atoms\domain\special_points.h:290:        SPDLOG_INFO("  Angles:  α = {:.3f}°, β = {:.3f}°, γ = {:.3f}°", alpha, beta, gamma);
+src\atoms\domain\special_points.h:300:            isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:301:            isAngleEqual(beta, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:302:            isAngleEqual(gamma, 90.0, ANGLE_TOL)) {
+src\atoms\domain\special_points.h:313:            isAngleEqual(alpha, 60.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:314:            isAngleEqual(beta, 60.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:315:            isAngleEqual(gamma, 60.0, ANGLE_TOL)) {
+src\atoms\domain\special_points.h:329:            isAngleEqual(alpha, BCC_ANGLE, BCC_ANGLE_TOL) &&
+src\atoms\domain\special_points.h:330:            isAngleEqual(beta, BCC_ANGLE, BCC_ANGLE_TOL) &&
+src\atoms\domain\special_points.h:331:            isAngleEqual(gamma, BCC_ANGLE, BCC_ANGLE_TOL)) {
+src\atoms\domain\special_points.h:342:            isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:343:            isAngleEqual(beta, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:344:            isAngleEqual(gamma, 90.0, ANGLE_TOL)) {
+src\atoms\domain\special_points.h:356:            isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:357:            isAngleEqual(beta, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:358:            isAngleEqual(gamma, 90.0, ANGLE_TOL)) {
+src\atoms\domain\special_points.h:369:            isAngleEqual(alpha, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:370:            isAngleEqual(beta, 90.0, ANGLE_TOL) &&
+src\atoms\domain\special_points.h:371:            isAngleEqual(gamma, 120.0, ANGLE_TOL)) {
+src\atoms\domain\special_points.h:407:    static bool isAngleEqual(double angle1, double angle2, double tolerance) {

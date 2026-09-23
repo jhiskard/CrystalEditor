@@ -1,0 +1,158 @@
+﻿=== data/domain + data/application forbidden include refs ===
+NO_MATCH
+=== data/application concrete legacy type refs ===
+NO_MATCH
+=== data/domain + data/application VTK/ImGui code tokens ===
+src\data\domain\data_menu_request.h:6: * 이 domain 값을 사용한다. 문자열 label과 ImGui 렌더링은 UI 경계가 담당하고,
+src\data\application\data_mesh_gateway.h:21:     * @details ImGui 타입을 application header에 노출하지 않고 기존 label/id 계약만 전달한다.
+=== Direct Data residual refs outside data/application facade ===
+src\app.cpp:563:        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:566:        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:569:        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\batchOnly.md:211:    //     if (bond.actor1) VtkViewer::Instance().RemoveActor(bond.actor1);
+src\batchOnly.md:212:    //     if (bond.actor2) VtkViewer::Instance().RemoveActor(bond.actor2);
+src\batchOnly.md:224:    // if (atom.actor) { VtkViewer::Instance().RemoveActor(atom.actor); }
+src\file_loader.cpp:1198:    VtkViewer::Instance().AddActor(newMesh->GetVolumeMeshActor(), true);
+src\file_loader.cpp:1431:            if (auto* cdUI = AtomsTemplate::Instance().chargeDensityUI()) {
+src\atoms\atoms_template.cpp:1502:        data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(gateway, true);
+src\atoms\atoms_template.cpp:1687:void AtomsTemplate::RequestDataMenu(DataMenuRequest request) {
+src\atoms\atoms_template.cpp:1972:    data::application::VolumeDisplaySettingsService::RenderVolumeControls(
+src\atoms\atoms_template.cpp:2019:void AtomsTemplate::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2041:void AtomsTemplate::RenderSliceViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2054:void AtomsTemplate::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2286:                    data::application::VolumeDisplaySettingsService::RenderVolumeControls(
+src\atoms\atoms_template.cpp:3993:            VtkViewer::Instance().RemoveActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4020:            VtkViewer::Instance().AddActor(visual.shellActor, false);
+src\atoms\atoms_template.h:364:    atoms::ui::ChargeDensityUI* chargeDensityUI() { return m_chargeDensityUI.get(); }
+src\atoms\atoms_template.h:585:    void RequestDataMenu(DataMenuRequest request);
+src\atoms\atoms_template.h:626:    void RenderChargeDensityViewerWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:629:    void RenderSliceViewerWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:632:    void RenderMagnetizationArrowViewerWindow(bool* openWindow = nullptr);
+src\atoms\ui\charge_density_ui.cpp:1127:                            data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+src\atoms\ui\charge_density_ui.cpp:3509:            data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+src\data\application\data_actions.cpp:81:void DataActions::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:86:void DataActions::RenderSliceViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:91:void DataActions::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:136:void DataActions::RequestDataMenuForStructure(
+src\data\application\charge_density_service.cpp:10:    gateway.RequestDataMenu(request);
+src\data\infrastructure\magnetization_arrow_renderer.h:48: * polydata actor에 병합한다. 생성된 actor는 VtkViewer::Instance().AddActor()로 scene에 등록되고,
+src\data\infrastructure\magnetization_arrow_renderer.cpp:223:    VtkViewer::Instance().AddActor(m_actor, false);
+src\data\infrastructure\magnetization_arrow_renderer.cpp:229:        VtkViewer::Instance().RemoveActor(m_actor);
+src\data\application\data_atoms_gateway.h:29:    virtual void RequestDataMenu(data::domain::DataMenuRequest request) = 0;
+src\data\application\data_atoms_gateway.h:32:    virtual void RenderChargeDensityViewerWindow(bool* openWindow) = 0;
+src\data\application\data_atoms_gateway.h:35:    virtual void RenderSliceViewerWindow(bool* openWindow) = 0;
+src\data\application\data_atoms_gateway.h:38:    virtual void RenderMagnetizationArrowViewerWindow(bool* openWindow) = 0;
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.h:16:    void RenderVolumeControls(int32_t meshId, const char* controlId, bool showHeader) override;
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.h:17:    void SetUiVolumeMeshVisibility(bool visible) override;
+src\data\application\data_actions.h:35:    static void RenderChargeDensityViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:36:    static void RenderSliceViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:37:    static void RenderMagnetizationArrowViewerWindow(bool* openWindow);
+src\data\application\data_actions.h:48:    static void RequestDataMenuForStructure(
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.cpp:11:void LegacyMeshVolumeSettingsGateway::RenderVolumeControls(
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.cpp:15:    MeshDetail::Instance().RenderVolumeControls(meshId, controlId, showHeader);
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.cpp:18:void LegacyMeshVolumeSettingsGateway::SetUiVolumeMeshVisibility(bool visible) {
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.cpp:19:    MeshDetail::Instance().SetUiVolumeMeshVisibility(visible);
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:23:    void RequestDataMenu(data::domain::DataMenuRequest request) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:24:    void RenderChargeDensityViewerWindow(bool* openWindow) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:25:    void RenderSliceViewerWindow(bool* openWindow) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:26:    void RenderMagnetizationArrowViewerWindow(bool* openWindow) override;
+src\data\application\data_window_controller.cpp:10:    gateway.RenderChargeDensityViewerWindow(openWindow);
+src\data\application\data_window_controller.cpp:14:    gateway.RenderSliceViewerWindow(openWindow);
+src\data\application\data_window_controller.cpp:18:    gateway.RenderMagnetizationArrowViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:76:void LegacyAtomsTemplateDataGateway::RequestDataMenu(data::domain::DataMenuRequest request) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:77:    atomsTemplate().RequestDataMenu(ToLegacyRequest(request));
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:80:void LegacyAtomsTemplateDataGateway::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:81:    atomsTemplate().RenderChargeDensityViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:84:void LegacyAtomsTemplateDataGateway::RenderSliceViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:85:    atomsTemplate().RenderSliceViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:88:void LegacyAtomsTemplateDataGateway::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:89:    atomsTemplate().RenderMagnetizationArrowViewerWindow(openWindow);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:152:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:167:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:182:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:189:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:194:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:200:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:206:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:211:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:216:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:221:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:226:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:234:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:239:    auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:246:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:261:    const auto* chargeDensityUI = atomsTemplate().chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:284:    const auto* chargeDensityUI = owner.chargeDensityUI();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:296:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:302:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:308:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:314:    if (auto* chargeDensityUI = atomsTemplate().chargeDensityUI()) {
+src\data\application\data_mesh_gateway.h:23:    virtual void RenderVolumeControls(int32_t meshId, const char* controlId, bool showHeader) = 0;
+src\data\application\data_mesh_gateway.h:28:    virtual void SetUiVolumeMeshVisibility(bool visible) = 0;
+src\mesh_detail.h:7: * Atoms/ChargeDensity slice viewer에서 호출하는 RenderVolumeControls()는 특정 grid Mesh 하나만
+src\mesh_detail.h:29: * RenderVolumeControls()는 charge density/slice UI에서 재사용되며, m_VolumeUseSharedSettings를
+src\mesh_detail.h:64:    void RenderVolumeControls(int32_t meshId, const char* tableId, bool showRenderMode = true);
+src\mesh_detail.h:149:    void SetUiVolumeMeshVisibility(bool visibility) { m_UiVolumeMeshVisibility = visibility; }
+src\mesh_detail.cpp:7: * RenderVolumeControls() 경로는 ChargeDensity/Slice UI에서 특정 grid Mesh 하나를 조작한다.
+src\mesh_detail.cpp:245:void MeshDetail::RenderVolumeControls(int32_t meshId, const char* tableId, bool showRenderMode) {
+src\data\application\volume_display_settings_service.h:16:    static void RenderVolumeControls(
+src\data\application\volume_display_settings_service.h:22:    static void SetUiVolumeMeshVisibility(DataMeshGateway& gateway, bool visible);
+src\data\application\volume_display_settings_service.cpp:9:void VolumeDisplaySettingsService::RenderVolumeControls(
+src\data\application\volume_display_settings_service.cpp:14:    gateway.RenderVolumeControls(meshId, controlId, showHeader);
+src\data\application\volume_display_settings_service.cpp:17:void VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+src\data\application\volume_display_settings_service.cpp:20:    gateway.SetUiVolumeMeshVisibility(visible);
+src\atoms\infrastructure\bz_plot_layer.cpp:31:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:122:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:134:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:143:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:152:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\bz_plot_layer.cpp:161:    VtkViewer::Instance().AddActor(actor);
+src\mesh.cpp:854:        VtkViewer::Instance().AddActor(meshGroup->GetGroupActor());
+src\mesh.cpp:866:        VtkViewer::Instance().RemoveActor((*it)->GetGroupActor());
+src\data\infrastructure\charge_density_renderer.cpp:449:    VtkViewer::Instance().AddActor(actor, false);
+src\data\infrastructure\charge_density_renderer.cpp:467:            VtkViewer::Instance().RemoveActor(iso.actor);
+src\data\infrastructure\charge_density_renderer.cpp:483:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\data\infrastructure\charge_density_renderer.cpp:540:    VtkViewer::Instance().AddActor(m_isosurfaceActor, false);
+src\data\infrastructure\charge_density_renderer.cpp:547:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\data\infrastructure\charge_density_renderer.cpp:552:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\data\infrastructure\charge_density_renderer.cpp:997:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\data\infrastructure\charge_density_renderer.cpp:1101:    VtkViewer::Instance().AddActor(m_sliceActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:134:        VtkViewer::Instance().AddActor(group.actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:269:            VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:296:                VtkViewer::Instance().RemoveActor(group.actor);
+src\atoms\infrastructure\vtk_renderer.cpp:365:        VtkViewer::Instance().AddActor(group.actor1, false);
+src\atoms\infrastructure\vtk_renderer.cpp:366:        VtkViewer::Instance().AddActor(group.actor2, false);
+src\atoms\infrastructure\vtk_renderer.cpp:557:            VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:562:            VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:595:                VtkViewer::Instance().RemoveActor(group.actor1);
+src\atoms\infrastructure\vtk_renderer.cpp:598:                VtkViewer::Instance().RemoveActor(group.actor2);
+src\atoms\infrastructure\vtk_renderer.cpp:780:        VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:797:                VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:816:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:976:            VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:993:            VtkViewer::Instance().RemoveActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:999:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1099:                VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1301:        VtkViewer::Instance().AddActor(arrowActor);
+src\atoms\infrastructure\vtk_renderer.cpp:1316:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1373:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1421:    VtkViewer::Instance().AddActor(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1456:        VtkViewer::Instance().AddActor2D(labelActor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1724:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1737:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1759:                VtkViewer::Instance().RemoveActor2D(it->second);
+src\atoms\infrastructure\vtk_renderer.cpp:1772:            VtkViewer::Instance().AddActor2D(actor, false);
+src\atoms\infrastructure\vtk_renderer.cpp:1785:            VtkViewer::Instance().RemoveActor2D(actor);
+src\atoms\infrastructure\vtk_renderer.cpp:1795:            VtkViewer::Instance().RemoveActor2D(actor);
+src\model_tree.cpp:262:        DataActions::RequestDataMenuForStructure(structureId, request);
+src\model_tree.cpp:268:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::Plane);
+src\model_tree.cpp:274:        DataActions::RequestDataMenuForStructure(structureId, DataMenuRequest::MagnetizationArrow);
+src\model_tree.cpp:352:                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+src\model_tree.cpp:2258:                meshDetail.SetUiVolumeMeshVisibility(mesh->GetVolumeMeshVisibility());
+src\model_tree.cpp:2315:                    data::application::VolumeDisplaySettingsService::SetUiVolumeMeshVisibility(
+src\test_window.cpp:65:        VtkViewer::Instance().AddActor(actor);
+src\test_window.cpp:102:        VtkViewer::Instance().AddActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:13:    VtkViewer::Instance().AddActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:34:    VtkViewer::Instance().RemoveActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:42:    VtkViewer::Instance().RemoveActor2D(actor2D);

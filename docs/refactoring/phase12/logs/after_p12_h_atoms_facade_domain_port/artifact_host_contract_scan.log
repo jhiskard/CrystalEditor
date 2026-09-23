@@ -1,0 +1,142 @@
+﻿## createViewer
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+src\platform\build_profile.h
+LASTEXITCODE=0
+## callMain
+build-wasm-output\vscode\VTK-Workbench.js
+build-wasm-output\web\VTK-Workbench.js
+LASTEXITCODE=0
+## _onBrowserResize
+build-wasm-output\vscode\VTK-Workbench.js
+src\platform\vscode_webview_bridge.h
+src\platform\vscode_webview_bridge.cpp
+src\platform\host_capabilities.h
+src\platform\build_profile.h
+LASTEXITCODE=0
+## FS
+build-wasm-output\vscode\VTK-Workbench.js
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\host_import_bridge.h
+src\file\domain\import_error.h
+src\file\domain\import_request.h
+src\settings\application\settings_store.h
+LASTEXITCODE=-1
+## WORKERFS
+build-wasm-output\web\VTK-Workbench.js
+build-wasm-output\vscode\VTK-Workbench.js
+LASTEXITCODE=0
+## _malloc
+build-wasm-output\vscode\VTK-Workbench.js
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## _free
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_import_bridge.cpp
+src\ui\widgets\image.cpp
+src\ui\widgets\image.h
+LASTEXITCODE=0
+## HEAPU8
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+build-wasm-output\vscode\VTK-Workbench.js
+src\atoms\ui\charge_density_ui.cpp
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_export_bridge.cpp
+LASTEXITCODE=0
+## VtkModule
+build-wasm-output\vscode\VTK-Workbench.js
+app\workbench\page.tsx
+build-wasm-output\web\VTK-Workbench.js
+src\atoms\ui\charge_density_ui.cpp
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\host_export_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\host_import_bridge.h
+src\ui\app_shell\app_runtime.cpp
+src\ui\app_shell\app_runtime.h
+LASTEXITCODE=-1
+## initIdbfs
+app\workbench\page.tsx
+src\bind_function.cpp
+LASTEXITCODE=0
+## loadArrayBuffer
+app\workbench\page.tsx
+src\bind_function.cpp
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## handleStructureFile
+src\bind_function.cpp
+build-wasm-output\web\VTK-Workbench.js
+build-wasm-output\vscode\VTK-Workbench.js
+app\workbench\page.tsx
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\host_import_bridge.h
+LASTEXITCODE=0
+## writeChunk
+src\bind_function.cpp
+build-wasm-output\web\VTK-Workbench.js
+app\workbench\page.tsx
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## closeFile
+app\workbench\page.tsx
+src\bind_function.cpp
+LASTEXITCODE=0
+## processFileInBackground
+src\bind_function.cpp
+app\workbench\page.tsx
+src\file\infrastructure\file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\infrastructure\host_import_bridge.h
+src\file\infrastructure\host_import_bridge.cpp
+LASTEXITCODE=0
+## showProgressPopup
+app\workbench\page.tsx
+build-wasm-output\web\VTK-Workbench.js
+src\bind_function.cpp
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_import_bridge.cpp
+src\file\infrastructure\file_loader_runtime_adapter.cpp
+src\file\application\structure_import_coordinator.h
+src\file\application\structure_import_coordinator.cpp
+src\ui\app_shell\app_runtime.h
+src\ui\app_shell\app_runtime.cpp
+LASTEXITCODE=-1
+## setProgressPopupText
+app\workbench\page.tsx
+build-wasm-output\web\VTK-Workbench.js
+src\bind_function.cpp
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_import_bridge.cpp
+src\ui\app_shell\app_runtime.h
+src\ui\app_shell\app_runtime.cpp
+LASTEXITCODE=0
+## exportFile
+build-wasm-output\web\VTK-Workbench.js
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_export_bridge.h
+src\file\infrastructure\host_export_bridge.cpp
+LASTEXITCODE=0
+## /api/integrate-xsf
+build-wasm-output\web\VTK-Workbench.js
+build-wasm-output\vscode\VTK-Workbench.js
+src\file\infrastructure\host_export_bridge.h
+src\file\infrastructure\host_export_bridge.cpp
+src\file\application\structure_export_coordinator.h
+src\ui\menu\main_menu_bar.cpp
+LASTEXITCODE=0

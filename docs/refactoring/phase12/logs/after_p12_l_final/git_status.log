@@ -1,0 +1,14 @@
+﻿ M CMakeLists.txt
+ M src/atoms/infrastructure/atoms_scene_runtime.cpp
+ M src/atoms/infrastructure/atoms_scene_runtime.h
+ D src/atoms/ui/charge_density_ui.cpp
+ D src/atoms/ui/charge_density_ui.h
+ M src/data/domain/grid_data_entry.h
+ M src/data/infrastructure/atoms_scene_data_gateway.cpp
+ M src/data/infrastructure/atoms_scene_data_gateway.h
+ M src/file/infrastructure/file_loader_runtime_adapter.cpp
+ M src/ui/dialogs/about_dialog.cpp
+?? src/data/infrastructure/slice_png_export_bridge.cpp
+?? src/data/infrastructure/slice_png_export_bridge.h
+?? src/ui/data/charge_density_window.cpp
+?? src/ui/data/charge_density_window.h

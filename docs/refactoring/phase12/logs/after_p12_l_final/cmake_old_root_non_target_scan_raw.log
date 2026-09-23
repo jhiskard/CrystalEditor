@@ -1,0 +1,11 @@
+﻿237:  webassembly/src/mesh/application/mesh_volume_settings_gateway.h
+238:  webassembly/src/mesh/application/volume_display_settings_service.cpp
+239:  webassembly/src/mesh/application/volume_display_settings_service.h
+240:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+241:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+309:  webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+310:  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+311:  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+319:  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
+322:  webassembly/src/mesh/infrastructure/mesh_group.cpp                webassembly/src/mesh/infrastructure/mesh_group.h
+LASTEXITCODE=0

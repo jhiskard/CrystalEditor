@@ -1,0 +1,14 @@
+﻿# Phase 2 static scan before
+
+## git status --short --untracked-files=all
+(clean)
+
+## Baseline documents
+phase1_detailed_work_result.md: True
+feature_based_solid_refactoring_plan_integrated.md: True
+CMakeLists_0.0.4.txt preserved reference: True
+
+## Phase 2 protection notes
+- Existing root files are not moved.
+- Existing runtime wiring remains unchanged during Phase 2.
+- CMakeLists_0.0.4.txt is a preserved reference and is not modified.

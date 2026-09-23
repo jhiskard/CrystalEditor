@@ -1,0 +1,964 @@
+﻿src/app.cpp:32:#include <imgui.h>
+src/app.cpp:187:    const char* data = ImGui::SaveIniSettingsToMemory(&dataSize);
+src/app.cpp:221:        ImGui::LoadIniSettingsFromMemory(fileContents.c_str(), fileContents.size());
+src/app.cpp:245:        ImGui::StyleColorsDark();
+src/app.cpp:248:        ImGui::StyleColorsLight();
+src/app.cpp:251:        ImGui::StyleColorsClassic();
+src/app.cpp:277:    ImGuiIO& io = ImGui::GetIO();
+src/app.cpp:282:    ImGuiStyle& style = ImGui::GetStyle();
+src/app.cpp:354:    // ImGui::LoadIniSettingsFromMemory("", 0); // 저장된 레이아웃 무시
+src/app.cpp:531:        const ImGuiViewport* viewport = ImGui::GetMainViewport();
+src/app.cpp:570:            ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src/app.cpp:571:            ImGui::SetNextWindowPos(positionOf(resetLayout.modelTree), ImGuiCond_Always);
+src/app.cpp:572:            ImGui::SetNextWindowSize(sizeOf(resetLayout.panel), ImGuiCond_Always);
+src/app.cpp:575:            ImGui::SetNextWindowFocus();
+src/app.cpp:624:        ImGui::ShowDemoWindow(&m_bShowDemoWindow);
+src/app.cpp:641:        ImGui::MarkIniSettingsDirty();
+src/app.cpp:663:    return ImGui::CalcTextSize("A").x;
+src/app.cpp:667:    return ImGui::GetTextLineHeight();
+src/app.cpp:671:    return ImGui::GetTextLineHeightWithSpacing();
+src/app.cpp:675:    return ImGui::GetFrameHeight();
+src/app.cpp:679:    if (ImGui::IsItemHovered()) {
+src/app.cpp:680:        ImGui::BeginTooltip();
+src/app.cpp:681:        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+src/app.cpp:682:        ImGui::TextUnformatted(label);
+src/app.cpp:684:            ImGui::Separator();
+src/app.cpp:685:            ImGui::TextDisabled("%s", desc);
+src/app.cpp:687:        ImGui::PopTextWrapPos();
+src/app.cpp:688:        ImGui::EndTooltip();
+src/atoms/atoms_template.cpp:2112:    ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2113:    ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2114:    ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2131:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2133:    if (ImGui::Begin("Crystal Templates", openWindow)) {
+src/atoms/atoms_template.cpp:2138:    ImGui::End();
+src/atoms/atoms_template.cpp:2150:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2152:    if (ImGui::Begin("Periodic Table", openWindow)) {
+src/atoms/atoms_template.cpp:2157:    ImGui::End();
+src/atoms/atoms_template.cpp:2169:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2171:    if (ImGui::Begin("Brillouin Zone Plot", openWindow)) {
+src/atoms/atoms_template.cpp:2176:    ImGui::End();
+src/atoms/atoms_template.cpp:2188:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2190:    if (ImGui::Begin("Created Atoms", openWindow)) {
+src/atoms/atoms_template.cpp:2195:    ImGui::End();
+src/atoms/atoms_template.cpp:2207:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2209:    if (ImGui::Begin("Bonds Management", openWindow)) {
+src/atoms/atoms_template.cpp:2214:    ImGui::End();
+src/atoms/atoms_template.cpp:2226:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2228:    if (ImGui::Begin("Cell Information", openWindow)) {
+src/atoms/atoms_template.cpp:2233:    ImGui::End();
+src/atoms/atoms_template.cpp:2244:    ImGui::Spacing();
+src/atoms/atoms_template.cpp:2250:            ImGui::Spacing();
+src/atoms/atoms_template.cpp:2289:            ImGui::Spacing();
+src/atoms/atoms_template.cpp:2291:        ImGui::TextDisabled("No grid volume data loaded");
+src/atoms/atoms_template.cpp:2318:    ImGui::Text("Mesh");
+src/atoms/atoms_template.cpp:2319:    ImGui::SameLine();
+src/atoms/atoms_template.cpp:2320:    ImGui::SetNextItemWidth(-1);
+src/atoms/atoms_template.cpp:2321:    ImGui::Combo("##ChargeDensityMeshSelect", &selectedIndex, nameCstrs.data(),
+src/atoms/atoms_template.cpp:2334:        ImGui::Spacing();
+src/atoms/atoms_template.cpp:2369:        ImGui::TextDisabled("No charge density data loaded");
+src/atoms/atoms_template.cpp:2377:        ImGui::TextDisabled("No magnetization arrow data");
+src/atoms/atoms_template.cpp:2386:    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+src/atoms/atoms_template.cpp:2390:        ImGui::SetNextWindowDockID(0, ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2391:        ImGui::SetNextWindowPos(pos, ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2392:        ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2394:        ImGui::SetNextWindowSize(ImVec2(480, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2397:    if (ImGui::Begin("Charge Density Viewer", openWindow)) {
+src/atoms/atoms_template.cpp:2400:    ImGui::End();
+src/atoms/atoms_template.cpp:2408:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2410:    if (ImGui::Begin("2D Slice Viewer", openWindow)) {
+src/atoms/atoms_template.cpp:2413:    ImGui::End();
+src/atoms/atoms_template.cpp:2421:    ImGui::SetNextWindowSize(ImVec2(460, 420), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2423:    if (ImGui::Begin("Magnetization Arrow Viewer", openWindow)) {
+src/atoms/atoms_template.cpp:2426:    ImGui::End();
+src/atoms/atoms_template.cpp:2440:        ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2441:        ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2442:        ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2453:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2459:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2467:        if (ImGui::CollapsingHeader("Crystal Templates")) {
+src/atoms/atoms_template.cpp:2474:        if (ImGui::CollapsingHeader("Periodic Table")) {
+src/atoms/atoms_template.cpp:2481:        if (ImGui::CollapsingHeader("Brillouin Zone Plot")) {
+src/atoms/atoms_template.cpp:2491:        if (ImGui::CollapsingHeader("Created Atoms")) {
+src/atoms/atoms_template.cpp:2498:        if (ImGui::CollapsingHeader("Bonds Management")) {
+src/atoms/atoms_template.cpp:2505:        if (ImGui::CollapsingHeader("Cell Information")) {
+src/atoms/atoms_template.cpp:2517:            ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2520:            if (ImGui::Begin("Crystal Builder", openBuilder)) {
+src/atoms/atoms_template.cpp:2523:            ImGui::End();
+src/atoms/atoms_template.cpp:2527:        ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2530:        if (ImGui::Begin("Crystal Builder")) {
+src/atoms/atoms_template.cpp:2533:        ImGui::End();
+src/atoms/atoms_template.cpp:2540:            ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2543:            if (ImGui::Begin("Crystal Editor", openEditor)) {
+src/atoms/atoms_template.cpp:2546:            ImGui::End();
+src/atoms/atoms_template.cpp:2550:        ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2553:        if (ImGui::Begin("Crystal Editor")) {
+src/atoms/atoms_template.cpp:2556:        ImGui::End();
+src/atoms/atoms_template.cpp:2567:        ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2568:        ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2569:        ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2580:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2583:        if (ImGui::CollapsingHeader("Charge Density Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src/atoms/atoms_template.cpp:2585:            ImGui::Spacing();
+src/atoms/atoms_template.cpp:2588:                ImGui::Spacing();
+src/atoms/atoms_template.cpp:2626:                    ImGui::TextDisabled("No grid volume data loaded");
+src/atoms/atoms_template.cpp:2650:                    ImGui::Text("Mesh");
+src/atoms/atoms_template.cpp:2651:                    ImGui::SameLine();
+src/atoms/atoms_template.cpp:2652:                    ImGui::SetNextItemWidth(-1);
+src/atoms/atoms_template.cpp:2653:                    ImGui::Combo("##ChargeDensityMeshSelect", &selectedIndex, nameCstrs.data(),
+src/atoms/atoms_template.cpp:2663:        ImGui::Spacing();
+src/atoms/atoms_template.cpp:2665:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src/atoms/atoms_template.cpp:2668:        if (ImGui::CollapsingHeader("2D Slice Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src/atoms/atoms_template.cpp:2672:                ImGui::TextDisabled("No charge density data loaded");
+src/atoms/atoms_template.cpp:2680:            ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2682:            if (ImGui::Begin("Advanced View", openAdvanced)) {
+src/atoms/atoms_template.cpp:2685:            ImGui::End();
+src/atoms/atoms_template.cpp:2688:        ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src/atoms/atoms_template.cpp:2690:        if (ImGui::Begin("Advanced View")) {
+src/atoms/atoms_template.cpp:2693:        ImGui::End();
+src/atoms/atoms_template.cpp:3926:    ImGui::SetNextWindowPos(
+src/atoms/atoms_template.cpp:3931:    ImGui::Begin(
+src/atoms/atoms_template.cpp:3943:    ImGui::SetWindowFontScale(1.2f);
+src/atoms/atoms_template.cpp:3945:    ImGui::Text(
+src/atoms/atoms_template.cpp:3953:    ImGui::End();
+src/atoms/atoms_template.cpp:4608:    const ImVec2 contentMin = ImGui::GetWindowContentRegionMin();
+src/atoms/atoms_template.cpp:4613:    ImGui::SetCursorPos(ImVec2(overlayX, overlayY));
+src/atoms/atoms_template.cpp:4615:    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
+src/atoms/atoms_template.cpp:4616:    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
+src/atoms/atoms_template.cpp:4617:    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, overlayPadding);
+src/atoms/atoms_template.cpp:4618:    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.35f));
+src/atoms/atoms_template.cpp:4623:    if (ImGui::BeginChild(
+src/atoms/atoms_template.cpp:4628:        ImGui::AlignTextToFramePadding();
+src/atoms/atoms_template.cpp:4629:        ImGui::TextUnformatted(modeLabel);
+src/atoms/atoms_template.cpp:4630:        ImGui::SameLine();
+src/atoms/atoms_template.cpp:4631:        if (ImGui::Button("Exit")) {
+src/atoms/atoms_template.cpp:4640:            ImGui::Spacing();
+src/atoms/atoms_template.cpp:4641:            ImGui::Text("Selected: %zu", pickedCount);
+src/atoms/atoms_template.cpp:4644:            ImGui::BeginDisabled(!canApply);
+src/atoms/atoms_template.cpp:4645:            if (ImGui::Button("Apply")) {
+src/atoms/atoms_template.cpp:4648:            ImGui::EndDisabled();
+src/atoms/atoms_template.cpp:4649:            ImGui::SameLine();
+src/atoms/atoms_template.cpp:4650:            if (ImGui::Button("Clear")) {
+src/atoms/atoms_template.cpp:4656:            const ImGuiIO& io = ImGui::GetIO();
+src/atoms/atoms_template.cpp:4657:            const bool typing = io.WantTextInput || ImGui::IsAnyItemActive();
+src/atoms/atoms_template.cpp:4659:                (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+src/atoms/atoms_template.cpp:4660:                 ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
+src/atoms/atoms_template.cpp:4691:            ImGui::Spacing();
+src/atoms/atoms_template.cpp:4692:            if (ImGui::Button(*stylePanelExpanded ? "Preference (Collapse)" : "Preference (Expand)")) {
+src/atoms/atoms_template.cpp:4700:    ImGui::EndChild();
+src/atoms/atoms_template.cpp:4701:    ImGui::PopStyleColor();
+src/atoms/atoms_template.cpp:4702:    ImGui::PopStyleVar(3);
+src/atoms/atoms_template.cpp:5004:    ImGui::Spacing();
+src/atoms/atoms_template.cpp:5005:    ImGui::Separator();
+src/atoms/atoms_template.cpp:5006:    ImGui::TextUnformatted("Style");
+src/atoms/atoms_template.cpp:5013:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5017:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5023:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5029:        if (ImGui::Button("Reset Style##DistanceStyle")) {
+src/atoms/atoms_template.cpp:5035:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5039:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5045:        if (ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5054:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5060:        if (ImGui::Button("Reset Style##AngleStyle")) {
+src/atoms/atoms_template.cpp:5067:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5071:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5077:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5081:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5087:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5091:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5097:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5103:        if (ImGui::Button("Reset Style##DihedralStyle")) {
+src/atoms/atoms_template.cpp:5110:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5114:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5120:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5124:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5130:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5136:        if (ImGui::Button("Reset Style##GeometricCenterStyle")) {
+src/atoms/atoms_template.cpp:5144:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5148:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5154:        styleChanged |= ImGui::ColorEdit3(
+src/atoms/atoms_template.cpp:5158:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5164:        styleChanged |= ImGui::SliderFloat(
+src/atoms/atoms_template.cpp:5170:        if (ImGui::Button("Reset Style##CenterOfMassStyle")) {
+src/ui/menu\main_menu_bar.cpp:12:#include <imgui.h>
+src/ui/menu\main_menu_bar.cpp:18:    if (ImGui::IsItemHovered()) {
+src/ui/menu\main_menu_bar.cpp:19:        ImGui::BeginTooltip();
+src/ui/menu\main_menu_bar.cpp:20:        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+src/ui/menu\main_menu_bar.cpp:21:        ImGui::TextUnformatted(label);
+src/ui/menu\main_menu_bar.cpp:23:            ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:24:            ImGui::TextDisabled("%s", desc);
+src/ui/menu\main_menu_bar.cpp:26:        ImGui::PopTextWrapPos();
+src/ui/menu\main_menu_bar.cpp:27:        ImGui::EndTooltip();
+src/ui/menu\main_menu_bar.cpp:60:    if (ImGui::BeginMenu("  Crystal Viewer")) {
+src/ui/menu\main_menu_bar.cpp:61:        if (ImGui::MenuItem(ICON_FA6_CIRCLE_INFO "  About")) {
+src/ui/menu\main_menu_bar.cpp:64:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:69:    if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT "  File")) {
+src/ui/menu\main_menu_bar.cpp:72:            if (ImGui::MenuItem("Open Structure File")) {
+src/ui/menu\main_menu_bar.cpp:78:            ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:81:        if (ImGui::BeginMenu(ICON_FA6_FILE_EXPORT "  Export Structure")) {
+src/ui/menu\main_menu_bar.cpp:82:            if (ImGui::MenuItem("Export XSF")) {
+src/ui/menu\main_menu_bar.cpp:87:            if (ImGui::MenuItem("Export CIF")) {
+src/ui/menu\main_menu_bar.cpp:92:            if (ImGui::MenuItem("Export MOL")) {
+src/ui/menu\main_menu_bar.cpp:98:            ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:104:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:109:    if (ImGui::BeginMenu("  Edit")) {
+src/ui/menu\main_menu_bar.cpp:110:        if (ImGui::MenuItem("Atoms")) {
+src/ui/menu\main_menu_bar.cpp:115:        if (ImGui::MenuItem("Bonds")) {
+src/ui/menu\main_menu_bar.cpp:120:        if (ImGui::MenuItem("Cell")) {
+src/ui/menu\main_menu_bar.cpp:125:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:130:    if (ImGui::BeginMenu("  Build")) {
+src/ui/menu\main_menu_bar.cpp:131:        if (ImGui::MenuItem("Add atoms")) {
+src/ui/menu\main_menu_bar.cpp:136:        if (ImGui::MenuItem("Bravais Lattice Templates")) {
+src/ui/menu\main_menu_bar.cpp:141:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:146:    if (ImGui::BeginMenu("  Measurement")) {
+src/ui/menu\main_menu_bar.cpp:147:        if (ImGui::MenuItem("Distance", nullptr, IsMeasurementActive(actions, MeasurementCommand::Distance))) {
+src/ui/menu\main_menu_bar.cpp:150:        if (ImGui::MenuItem("Angle", nullptr, IsMeasurementActive(actions, MeasurementCommand::Angle))) {
+src/ui/menu\main_menu_bar.cpp:153:        if (ImGui::MenuItem("Dihedral", nullptr, IsMeasurementActive(actions, MeasurementCommand::Dihedral))) {
+src/ui/menu\main_menu_bar.cpp:156:        if (ImGui::MenuItem("Geometric Center", nullptr, IsMeasurementActive(actions, MeasurementCommand::GeometricCenter))) {
+src/ui/menu\main_menu_bar.cpp:159:        if (ImGui::MenuItem("Center of Mass", nullptr, IsMeasurementActive(actions, MeasurementCommand::CenterOfMass))) {
+src/ui/menu\main_menu_bar.cpp:162:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:167:    if (ImGui::BeginMenu("  Data")) {
+src/ui/menu\main_menu_bar.cpp:168:        if (ImGui::MenuItem("Isosurface")) {
+src/ui/menu\main_menu_bar.cpp:173:        if (ImGui::MenuItem("Surface")) {
+src/ui/menu\main_menu_bar.cpp:178:        if (ImGui::MenuItem("Volumetric")) {
+src/ui/menu\main_menu_bar.cpp:183:        if (ImGui::MenuItem("Plane")) {
+src/ui/menu\main_menu_bar.cpp:188:        if (ImGui::MenuItem("Magnetization Arrow")) {
+src/ui/menu\main_menu_bar.cpp:193:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:198:    if (ImGui::BeginMenu("  Utilities")) {
+src/ui/menu\main_menu_bar.cpp:199:        if (ImGui::MenuItem("Brillouin Zone")) {
+src/ui/menu\main_menu_bar.cpp:204:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:209:    bool openSettings = ImGui::BeginMenu(ICON_FA6_GEAR "  Settings");
+src/ui/menu\main_menu_bar.cpp:218:    if (ImGui::MenuItem("Node Tooltip", nullptr, &nodeInfoEnabled)) {
+src/ui/menu\main_menu_bar.cpp:223:    if (ImGui::MenuItem("Viewer FPS Overlay", nullptr, &viewerFpsOverlayEnabled)) {
+src/ui/menu\main_menu_bar.cpp:228:    ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:229:    if (ImGui::BeginMenu("Style")) {
+src/ui/menu\main_menu_bar.cpp:232:        if (ImGui::MenuItem("Dark", nullptr, currentStyle == ColorStyle::Dark)) {
+src/ui/menu\main_menu_bar.cpp:237:        if (ImGui::MenuItem("Light", nullptr, currentStyle == ColorStyle::Light)) {
+src/ui/menu\main_menu_bar.cpp:242:        if (ImGui::MenuItem("Classic", nullptr, currentStyle == ColorStyle::Classic)) {
+src/ui/menu\main_menu_bar.cpp:247:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:249:    ImGui::MenuItem("Background Color", nullptr, &state.showBackgroundColorPopup);
+src/ui/menu\main_menu_bar.cpp:250:    if (ImGui::BeginMenu("Font Size")) {
+src/ui/menu\main_menu_bar.cpp:251:        if (ImGui::MenuItem("small", nullptr, IsFontSizeActive(actions, FontSizeChoice::Small))) {
+src/ui/menu\main_menu_bar.cpp:254:        if (ImGui::MenuItem("medium", nullptr, IsFontSizeActive(actions, FontSizeChoice::Medium))) {
+src/ui/menu\main_menu_bar.cpp:257:        if (ImGui::MenuItem("large", nullptr, IsFontSizeActive(actions, FontSizeChoice::Large))) {
+src/ui/menu\main_menu_bar.cpp:260:        ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:262:    ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:263:    if (ImGui::MenuItem(ICON_FA6_EXPAND "  Full Screen")) {
+src/ui/menu\main_menu_bar.cpp:268:    ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:272:    bool openWindows = ImGui::BeginMenu(ICON_FA6_WINDOW_RESTORE "  Windows");
+src/ui/menu\main_menu_bar.cpp:277:    ImGui::MenuItem(ICON_FA6_DISPLAY "  Viewer", nullptr, &state.windows.viewer);
+src/ui/menu\main_menu_bar.cpp:278:    ImGui::MenuItem(ICON_FA6_FOLDER_TREE "  Model Tree", nullptr, &state.windows.modelTree);
+src/ui/menu\main_menu_bar.cpp:279:    ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:280:    ImGui::MenuItem("Created Atoms", nullptr, &state.windows.createdAtoms);
+src/ui/menu\main_menu_bar.cpp:281:    ImGui::MenuItem("Bonds Management", nullptr, &state.windows.bondsManagement);
+src/ui/menu\main_menu_bar.cpp:282:    ImGui::MenuItem("Cell Information", nullptr, &state.windows.cellInformation);
+src/ui/menu\main_menu_bar.cpp:283:    ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:284:    ImGui::MenuItem("Periodic Table", nullptr, &state.windows.periodicTable);
+src/ui/menu\main_menu_bar.cpp:285:    ImGui::MenuItem("Crystal Templates", nullptr, &state.windows.crystalTemplates);
+src/ui/menu\main_menu_bar.cpp:286:    ImGui::MenuItem("Brillouin Zone Plot", nullptr, &state.windows.brillouinZonePlot);
+src/ui/menu\main_menu_bar.cpp:287:    ImGui::Separator();
+src/ui/menu\main_menu_bar.cpp:288:    ImGui::MenuItem("Charge Density Viewer", nullptr, &state.windows.chargeDensityViewer);
+src/ui/menu\main_menu_bar.cpp:289:    ImGui::MenuItem("2D Slice Viewer", nullptr, &state.windows.sliceViewer);
+src/ui/menu\main_menu_bar.cpp:290:    ImGui::MenuItem("Magnetization Arrow Viewer", nullptr, &state.windows.magnetizationArrowViewer);
+src/ui/menu\main_menu_bar.cpp:293:    ImGui::MenuItem("Full Dockspace", nullptr, &state.fullDockSpace);
+src/ui/menu\main_menu_bar.cpp:296:    ImGui::MenuItem("Show Font Icons", nullptr, &state.showFontIcons);
+src/ui/menu\main_menu_bar.cpp:298:    ImGui::EndMenu();
+src/ui/menu\main_menu_bar.cpp:304:    if (!ImGui::BeginMenuBar()) {
+src/ui/menu\main_menu_bar.cpp:322:    ImGui::EndMenuBar();
+src/atoms/ui\atoms_template_main_window_ui.cpp:3:#include <imgui.h>
+src/atoms/ui\atoms_template_main_window_ui.cpp:39:        if (ImGui::Begin("Atomistic model builder", openWindow)) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:41:            if (ImGui::CollapsingHeader("Created Atoms")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:45:            if (ImGui::CollapsingHeader("Bonds Management")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:49:            if (ImGui::CollapsingHeader("Cell Information")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:53:            if (ImGui::CollapsingHeader("Brillouin Zone Plot")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:57:            if (ImGui::CollapsingHeader("Periodic Table")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:61:            if (ImGui::CollapsingHeader("Crystal Templates")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:66:        ImGui::End();
+src/atoms/ui\atoms_template_main_window_ui.cpp:71:    if (ImGui::Begin("Atoms Template")) {
+src/atoms/ui\atoms_template_main_window_ui.cpp:74:    ImGui::End();
+src/atoms/ui\bond_ui.h:14:#include <imgui.h>
+src/atoms/ui\atom_editor_ui.h:15:#include <imgui.h>
+src/atoms/ui\bond_ui.cpp:29:        ImGui::TextColored(
+src/atoms/ui\bond_ui.cpp:39:    ImGui::Separator();
+src/atoms/ui\bond_ui.cpp:41:    ImGui::Separator();
+src/atoms/ui\bond_ui.cpp:43:    ImGui::Separator();
+src/atoms/ui\bond_ui.cpp:48:    ImGui::Text("Bond Operations:");
+src/atoms/ui\bond_ui.cpp:52:    if (ImGui::Button("Add Bonds (All)")) {
+src/atoms/ui\bond_ui.cpp:60:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:61:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:67:    ImGui::SameLine();
+src/atoms/ui\bond_ui.cpp:70:    if (ImGui::Button("Clear Bonds (All)")) {
+src/atoms/ui\bond_ui.cpp:78:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:79:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:87:    ImGui::Text("Bond Style:");
+src/atoms/ui\bond_ui.cpp:93:    if (ImGui::SliderFloat("Thickness", &thickness, 0.1f, 3.0f, "%.1f")) {
+src/atoms/ui\bond_ui.cpp:96:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:97:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:103:    ImGui::SameLine();
+src/atoms/ui\bond_ui.cpp:104:    if (ImGui::SmallButton("Reset##BondThickness")) {
+src/atoms/ui\bond_ui.cpp:120:    if (ImGui::SliderFloat("Opacity", &opacity, 0.1f, 1.0f, "%.2f")) {
+src/atoms/ui\bond_ui.cpp:123:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:124:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:130:    ImGui::SameLine();
+src/atoms/ui\bond_ui.cpp:131:    if (ImGui::SmallButton("Reset##BondOpacity")) {
+src/atoms/ui\bond_ui.cpp:145:    ImGui::Text("Bond Distance Parameters:");
+src/atoms/ui\bond_ui.cpp:152:    if (ImGui::SliderFloat("Distance factor", &scalingFactor, 0.1f, 2.0f, "%.2f")) {
+src/atoms/ui\bond_ui.cpp:155:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:156:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:162:    ImGui::SameLine();
+src/atoms/ui\bond_ui.cpp:163:    if (ImGui::SmallButton("Reset##BondDistanceFactor")) {
+src/atoms/ui\bond_ui.cpp:181:    if (ImGui::SliderFloat("Tolerance factor", &toleranceFactor, 0.0f, 0.5f, "%.3f")) {
+src/atoms/ui\bond_ui.cpp:184:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bond_ui.cpp:185:        ImGui::SetTooltip(
+src/atoms/ui\bond_ui.cpp:191:    ImGui::SameLine();
+src/atoms/ui\bond_ui.cpp:192:    if (ImGui::SmallButton("Reset##BondToleranceFactor")) {
+src/atoms/ui\bond_ui.cpp:208:    ImGui::Text("Bond Performance:");
+src/atoms/ui\bond_ui.cpp:214:        ImGui::TextDisabled("No bond performance data available yet.");
+src/atoms/ui\bond_ui.cpp:218:    ImGui::BulletText("Last update time: %.2f ms", stats.lastUpdateTime);
+src/atoms/ui\bond_ui.cpp:219:    ImGui::BulletText("Average update time: %.2f ms", stats.averageUpdateTime);
+src/atoms/ui\bond_ui.cpp:220:    ImGui::BulletText("Total bond updates: %d", stats.updateCount);
+src/atoms/ui\bond_ui.cpp:224:        ImGui::TextColored(
+src/atoms/ui\bond_ui.cpp:235:        ImGui::TextColored(
+src/atoms/ui\bravais_lattice_ui.cpp:33:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bravais_lattice_ui.cpp:34:    const float numericSampleWidth = ImGui::CalcTextSize("-1234.567").x;
+src/atoms/ui\bravais_lattice_ui.cpp:166:    ImGui::Text("Bravais Lattice Templates");
+src/atoms/ui\bravais_lattice_ui.cpp:172:    ImGui::Separator();
+src/atoms/ui\bravais_lattice_ui.cpp:181:        ImGui::Separator();
+src/atoms/ui\bravais_lattice_ui.cpp:194:    ImGui::Text("Filter by Crystal System:");
+src/atoms/ui\bravais_lattice_ui.cpp:212:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bravais_lattice_ui.cpp:214:        ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
+src/atoms/ui\bravais_lattice_ui.cpp:218:        ImGui::Checkbox(filters[i].label, filters[i].value);
+src/atoms/ui\bravais_lattice_ui.cpp:226:            ImGui::GetFrameHeight() +
+src/atoms/ui\bravais_lattice_ui.cpp:228:            ImGui::CalcTextSize(nextLabel).x +
+src/atoms/ui\bravais_lattice_ui.cpp:231:            ImGui::GetItemRectMax().x + style.ItemSpacing.x + nextItemWidth;
+src/atoms/ui\bravais_lattice_ui.cpp:234:            ImGui::SameLine();
+src/atoms/ui\bravais_lattice_ui.cpp:246:    const float availWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\bravais_lattice_ui.cpp:247:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bravais_lattice_ui.cpp:251:        maxLatticeLabelWidth = std::max(maxLatticeLabelWidth, ImGui::CalcTextSize(getLatticeName(i)).x);
+src/atoms/ui\bravais_lattice_ui.cpp:262:    if (ImGui::BeginTable("BravaisLatticeTable", 2, ImGuiTableFlags_SizingFixedFit)) {
+src/atoms/ui\bravais_lattice_ui.cpp:263:        ImGui::TableSetupColumn("Button", ImGuiTableColumnFlags_WidthFixed, buttonWidth);
+src/atoms/ui\bravais_lattice_ui.cpp:264:        ImGui::TableSetupColumn("Parameters", ImGuiTableColumnFlags_WidthStretch);
+src/atoms/ui\bravais_lattice_ui.cpp:271:            ImGui::TableNextRow();
+src/atoms/ui\bravais_lattice_ui.cpp:274:            ImGui::TableNextColumn();
+src/atoms/ui\bravais_lattice_ui.cpp:275:            if (ImGui::Button(getLatticeName(i), ImVec2(-FLT_MIN, 0))) {
+src/atoms/ui\bravais_lattice_ui.cpp:280:            ImGui::TableNextColumn();
+src/atoms/ui\bravais_lattice_ui.cpp:284:        ImGui::EndTable();
+src/atoms/ui\bravais_lattice_ui.cpp:302:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bravais_lattice_ui.cpp:303:    const float availableWidth = std::max(ImGui::GetContentRegionAvail().x, inputWidth);
+src/atoms/ui\bravais_lattice_ui.cpp:310:            ImGui::SameLine();
+src/atoms/ui\bravais_lattice_ui.cpp:323:        const float labelWidth = ImGui::CalcTextSize(label).x;
+src/atoms/ui\bravais_lattice_ui.cpp:327:        ImGui::AlignTextToFramePadding();
+src/atoms/ui\bravais_lattice_ui.cpp:328:        ImGui::TextUnformatted(label);
+src/atoms/ui\bravais_lattice_ui.cpp:329:        ImGui::SameLine();
+src/atoms/ui\bravais_lattice_ui.cpp:330:        ImGui::SetNextItemWidth(inputWidth);
+src/atoms/ui\bravais_lattice_ui.cpp:331:        if (ImGui::InputFloat(id.c_str(), &value, 0.0f, 0.0f, format)) {
+src/atoms/ui\bravais_lattice_ui.cpp:338:        ImGui::TextDisabled("%s", text);
+src/atoms/ui\bravais_lattice_ui.cpp:421:    ImGui::Text("Selected: %s", 
+src/atoms/ui\bravais_lattice_ui.cpp:425:    if (ImGui::TreeNode("Lattice Description")) {
+src/atoms/ui\bravais_lattice_ui.cpp:426:        ImGui::TextWrapped("%s", 
+src/atoms/ui\bravais_lattice_ui.cpp:428:        ImGui::TreePop();
+src/atoms/ui\bravais_lattice_ui.cpp:480:        ImGui::OpenPopup(popupTitle);
+src/atoms/ui\bravais_lattice_ui.cpp:484:    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+src/atoms/ui\bravais_lattice_ui.cpp:485:    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+src/atoms/ui\bravais_lattice_ui.cpp:487:    if (ImGui::BeginPopupModal(popupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+src/atoms/ui\bravais_lattice_ui.cpp:489:        ImGui::TextWrapped("The selected lattice may place existing atoms too close together.");
+src/atoms/ui\bravais_lattice_ui.cpp:490:        ImGui::Text("Selected lattice: %s", getLatticeName(m_pendingLatticeIndex));
+src/atoms/ui\bravais_lattice_ui.cpp:492:            ImGui::Text("Closest pair: %s - %s", m_pendingSymbolA.c_str(), m_pendingSymbolB.c_str());
+src/atoms/ui\bravais_lattice_ui.cpp:494:        ImGui::Text("Minimum predicted distance: %.3f", m_pendingMinDistance);
+src/atoms/ui\bravais_lattice_ui.cpp:495:        ImGui::Text("Warning threshold: %.3f", m_pendingMinThreshold);
+src/atoms/ui\bravais_lattice_ui.cpp:497:        ImGui::Separator();
+src/atoms/ui\bravais_lattice_ui.cpp:500:        if (ImGui::Button("Clear Existing Atoms")) {
+src/atoms/ui\bravais_lattice_ui.cpp:508:            ImGui::CloseCurrentPopup();
+src/atoms/ui\bravais_lattice_ui.cpp:511:        ImGui::SameLine();
+src/atoms/ui\bravais_lattice_ui.cpp:514:        if (ImGui::Button("Keep Existing Atoms")) {
+src/atoms/ui\bravais_lattice_ui.cpp:522:            ImGui::CloseCurrentPopup();
+src/atoms/ui\bravais_lattice_ui.cpp:525:        ImGui::EndPopup();
+src/atoms/ui\atom_editor_ui.cpp:45:    ImGui::Text("Total atoms: %d", (int)createdAtoms.size());
+src/atoms/ui\atom_editor_ui.cpp:46:    ImGui::Text("Total bonds: %d", (int)createdBonds.size());
+src/atoms/ui\atom_editor_ui.cpp:48:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:51:    if (ImGui::Checkbox("Fractional coordinates", &useFractionalCoords)) {
+src/atoms/ui\atom_editor_ui.cpp:54:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:55:        ImGui::SetTooltip("Show coordinates as fractional (a, b, c) instead of Cartesian (X, Y, Z)");
+src/atoms/ui\atom_editor_ui.cpp:58:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:65:    if (ImGui::Checkbox("Boundary atoms", &boundaryAtomsEnabled)) {
+src/atoms/ui\atom_editor_ui.cpp:75:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:76:        ImGui::SetTooltip("Show/hide atoms at unit cell boundaries\nand their bonds with original atoms");
+src/atoms/ui\atom_editor_ui.cpp:79:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:84:    if (ImGui::Checkbox("Edit mode##atomEdit", &editMode)) {
+src/atoms/ui\atom_editor_ui.cpp:97:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:99:            ImGui::SetTooltip("Exit edit mode and apply changes\n(atoms and bonds will be updated)");
+src/atoms/ui\atom_editor_ui.cpp:101:            ImGui::SetTooltip("Enter edit mode to modify atom symbols and positions");
+src/atoms/ui\atom_editor_ui.cpp:105:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:109:        ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "⚡ Batch mode active - updates optimized");
+src/atoms/ui\atom_editor_ui.cpp:110:        ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:137:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No atoms created yet.");
+src/atoms/ui\atom_editor_ui.cpp:169:    if (ImGui::BeginTable("AtomsTable", columnCount, tableFlags, tableSize)) {
+src/atoms/ui\atom_editor_ui.cpp:172:        ImGui::TableSetupColumn("#", ImGuiTableColumnFlags_WidthFixed);
+src/atoms/ui\atom_editor_ui.cpp:173:        ImGui::TableSetupColumn("Select", ImGuiTableColumnFlags_WidthFixed);
+src/atoms/ui\atom_editor_ui.cpp:176:            ImGui::TableSetupColumn("Edit", ImGuiTableColumnFlags_WidthFixed);
+src/atoms/ui\atom_editor_ui.cpp:179:        ImGui::TableSetupColumn("Type", ImGuiTableColumnFlags_WidthFixed);
+src/atoms/ui\atom_editor_ui.cpp:180:        ImGui::TableSetupColumn("Symbol", ImGuiTableColumnFlags_WidthFixed);
+src/atoms/ui\atom_editor_ui.cpp:183:            ImGui::TableSetupColumn("a", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:184:            ImGui::TableSetupColumn("b", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:185:            ImGui::TableSetupColumn("c", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:187:            ImGui::TableSetupColumn("X", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:188:            ImGui::TableSetupColumn("Y", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:189:            ImGui::TableSetupColumn("Z", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:191:        ImGui::TableSetupColumn("Radius", columnFlags);
+src/atoms/ui\atom_editor_ui.cpp:193:        ImGui::TableSetupScrollFreeze(0, 1);
+src/atoms/ui\atom_editor_ui.cpp:194:        ImGui::TableHeadersRow();
+src/atoms/ui\atom_editor_ui.cpp:201:            ImGui::TableNextRow();
+src/atoms/ui\atom_editor_ui.cpp:204:            ImGui::TableSetColumnIndex(0);
+src/atoms/ui\atom_editor_ui.cpp:205:            ImGui::Text("%zu", i + 1);
+src/atoms/ui\atom_editor_ui.cpp:207:            ImGui::TableSetColumnIndex(1);
+src/atoms/ui\atom_editor_ui.cpp:208:            ImGui::PushID(static_cast<int>(i * 2));
+src/atoms/ui\atom_editor_ui.cpp:212:                if (ImGui::Checkbox("##select", &selected)) {
+src/atoms/ui\atom_editor_ui.cpp:221:                ImGui::BeginDisabled();
+src/atoms/ui\atom_editor_ui.cpp:223:                ImGui::Checkbox("##select_disabled", &dummySelected);
+src/atoms/ui\atom_editor_ui.cpp:224:                ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:225:                if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:226:                    ImGui::SetTooltip("Surrounding atoms cannot be selected");
+src/atoms/ui\atom_editor_ui.cpp:229:            ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:234:                ImGui::TableSetColumnIndex(2);
+src/atoms/ui\atom_editor_ui.cpp:235:                ImGui::PushID(static_cast<int>(i * 2 + 1));
+src/atoms/ui\atom_editor_ui.cpp:238:                    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "MOD");
+src/atoms/ui\atom_editor_ui.cpp:240:                    ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "---");
+src/atoms/ui\atom_editor_ui.cpp:242:                    ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f), "N/A");
+src/atoms/ui\atom_editor_ui.cpp:244:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:249:            ImGui::TableSetColumnIndex(nextColumnIndex);
+src/atoms/ui\atom_editor_ui.cpp:251:                ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "ORIG");
+src/atoms/ui\atom_editor_ui.cpp:253:                ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "SURR");
+src/atoms/ui\atom_editor_ui.cpp:256:            if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:273:                ImGui::SetTooltip("%s", tooltipText.c_str());
+src/atoms/ui\atom_editor_ui.cpp:276:            ImGui::TableSetColumnIndex(nextColumnIndex + 1);
+src/atoms/ui\atom_editor_ui.cpp:287:            ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, ImGui::ColorConvertFloat4ToU32(bgColor));
+src/atoms/ui\atom_editor_ui.cpp:291:                    ImGui::TextColored(textColor, "%s", atom->symbol.c_str());
+src/atoms/ui\atom_editor_ui.cpp:305:                    ImGui::TextColored(textColor, "%s", displayText.c_str());
+src/atoms/ui\atom_editor_ui.cpp:307:                    if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:311:                                ImGui::SetTooltip("Surrounding atom derived from:\nOriginal Atom #%zu (ID: %u)", 
+src/atoms/ui\atom_editor_ui.cpp:314:                                ImGui::SetTooltip("Surrounding atom derived from:\nOriginal Atom ID %u (not in current list)", 
+src/atoms/ui\atom_editor_ui.cpp:318:                            ImGui::SetTooltip("Surrounding atom with unknown origin\n(originalAtomId not set)");
+src/atoms/ui\atom_editor_ui.cpp:328:                ImGui::SetNextItemWidth(-1);
+src/atoms/ui\atom_editor_ui.cpp:329:                ImGui::PushID(static_cast<int>(i * 10 + 5));
+src/atoms/ui\atom_editor_ui.cpp:330:                if (ImGui::InputText("##symbol", symbolBuffer, sizeof(symbolBuffer))) {
+src/atoms/ui\atom_editor_ui.cpp:336:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:351:            ImGui::TableSetColumnIndex(nextColumnIndex + 2);
+src/atoms/ui\atom_editor_ui.cpp:353:                ImGui::Text("%.4f", coords[0]);
+src/atoms/ui\atom_editor_ui.cpp:355:                ImGui::SetNextItemWidth(-1);
+src/atoms/ui\atom_editor_ui.cpp:356:                ImGui::PushID(static_cast<int>(i * 10 + 6));
+src/atoms/ui\atom_editor_ui.cpp:357:                if (ImGui::InputFloat("##coord0", &tempCoords[0], 0.01f, 0.1f, "%.4f")) {
+src/atoms/ui\atom_editor_ui.cpp:368:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:371:            ImGui::TableSetColumnIndex(nextColumnIndex + 3);
+src/atoms/ui\atom_editor_ui.cpp:373:                ImGui::Text("%.4f", coords[1]);
+src/atoms/ui\atom_editor_ui.cpp:375:                ImGui::SetNextItemWidth(-1);
+src/atoms/ui\atom_editor_ui.cpp:376:                ImGui::PushID(static_cast<int>(i * 10 + 7));
+src/atoms/ui\atom_editor_ui.cpp:377:                if (ImGui::InputFloat("##coord1", &tempCoords[1], 0.01f, 0.1f, "%.4f")) {
+src/atoms/ui\atom_editor_ui.cpp:388:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:391:            ImGui::TableSetColumnIndex(nextColumnIndex + 4);
+src/atoms/ui\atom_editor_ui.cpp:393:                ImGui::Text("%.4f", coords[2]);
+src/atoms/ui\atom_editor_ui.cpp:395:                ImGui::SetNextItemWidth(-1);
+src/atoms/ui\atom_editor_ui.cpp:396:                ImGui::PushID(static_cast<int>(i * 10 + 8));
+src/atoms/ui\atom_editor_ui.cpp:397:                if (ImGui::InputFloat("##coord2", &tempCoords[2], 0.01f, 0.1f, "%.4f")) {
+src/atoms/ui\atom_editor_ui.cpp:408:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:411:            ImGui::TableSetColumnIndex(nextColumnIndex + 5);
+src/atoms/ui\atom_editor_ui.cpp:413:                ImGui::Text("%.4f", atom->radius);
+src/atoms/ui\atom_editor_ui.cpp:415:                ImGui::SetNextItemWidth(-1);
+src/atoms/ui\atom_editor_ui.cpp:416:                ImGui::PushID(static_cast<int>(i * 10 + 9));
+src/atoms/ui\atom_editor_ui.cpp:418:                if (ImGui::InputFloat("##radius", &tempRadius, 0.01f, 0.1f, "%.4f")) {
+src/atoms/ui\atom_editor_ui.cpp:427:                ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:431:        ImGui::EndTable();
+src/atoms/ui\atom_editor_ui.cpp:438:    ImGui::Text("Showing %zu atoms", allAtoms.size());
+src/atoms/ui\atom_editor_ui.cpp:462:        ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:463:        ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "(%d ORIG", originalCount);
+src/atoms/ui\atom_editor_ui.cpp:464:        ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:465:        ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "+ %d SURR)", surroundingCount);
+src/atoms/ui\atom_editor_ui.cpp:468:            ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:470:                ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "[%d tracked", trackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:472:                    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:473:                    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), ", %d untracked]", untrackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:475:                    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:476:                    ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "]");
+src/atoms/ui\atom_editor_ui.cpp:479:                ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "[%d untracked]", untrackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:485:        ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:486:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f), "(Scrollable)");
+src/atoms/ui\atom_editor_ui.cpp:489:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:491:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "[Edit + Select Mode]");
+src/atoms/ui\atom_editor_ui.cpp:493:            ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:494:            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "*");
+src/atoms/ui\atom_editor_ui.cpp:496:        ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:497:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f), "(ORIG only)");
+src/atoms/ui\atom_editor_ui.cpp:500:            ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "[Fractional]");
+src/atoms/ui\atom_editor_ui.cpp:502:            ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.2f, 1.0f), "[Cartesian]");
+src/atoms/ui\atom_editor_ui.cpp:507:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:523:        ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "Selected atoms: %zu (ORIG only)", selectedAtomIndices.size());
+src/atoms/ui\atom_editor_ui.cpp:526:            ImGui::TextWrapped("Atom indices: ");
+src/atoms/ui\atom_editor_ui.cpp:527:            ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:535:            ImGui::TextWrapped("%s", indicesText.c_str());
+src/atoms/ui\atom_editor_ui.cpp:537:            ImGui::TextWrapped("Selected by element: ");
+src/atoms/ui\atom_editor_ui.cpp:547:            ImGui::TextWrapped("%s", elementCountsText.c_str());
+src/atoms/ui\atom_editor_ui.cpp:555:    ImGui::BeginDisabled(!hasSelectedAtoms);
+src/atoms/ui\atom_editor_ui.cpp:556:    if (ImGui::Button("Delete Selected")) {
+src/atoms/ui\atom_editor_ui.cpp:609:    ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:611:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:615:    ImGui::BeginDisabled(!hasRestoreData);
+src/atoms/ui\atom_editor_ui.cpp:616:    if (ImGui::Button("Restore Deleted")) {
+src/atoms/ui\atom_editor_ui.cpp:644:    ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:647:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No atoms selected");
+src/atoms/ui\atom_editor_ui.cpp:652:        ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "Surrounding atoms: %d (view only)", surroundingCount);
+src/atoms/ui\atom_editor_ui.cpp:654:            ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:655:            ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f), "- %d with origin tracking", trackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:659:                ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "- %d without origin tracking", untrackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:661:                ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:662:                ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "- %d without origin tracking", untrackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:669:        ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:679:            ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "Modified atoms: %d (ORIG only)", modifiedCount);
+src/atoms/ui\atom_editor_ui.cpp:680:            ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f), "Uncheck 'Edit mode' to apply changes");
+src/atoms/ui\atom_editor_ui.cpp:682:            ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "No modifications made");
+src/atoms/ui\atom_editor_ui.cpp:686:            ImGui::TextColored(ImVec4(0.8f, 0.6f, 0.2f, 1.0f), "Note: %d surrounding atoms are read-only", surroundingCount);
+src/atoms/ui\atom_editor_ui.cpp:688:                ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Warning: %d surrounding atoms have unknown origin", untrackedSurrounding);
+src/atoms/ui\atom_editor_ui.cpp:717:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:718:    ImGui::Text("Select by element");
+src/atoms/ui\atom_editor_ui.cpp:719:    ImGui::Spacing();
+src/atoms/ui\atom_editor_ui.cpp:722:    if (ImGui::Button("Select all")) {
+src/atoms/ui\atom_editor_ui.cpp:730:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:731:    if (ImGui::Button("Select none")) {
+src/atoms/ui\atom_editor_ui.cpp:739:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:740:    if (ImGui::Button("Invert selection")) {
+src/atoms/ui\atom_editor_ui.cpp:748:    ImGui::Spacing();
+src/atoms/ui\atom_editor_ui.cpp:754:            ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:759:        ImGui::PushID(symbol.c_str());
+src/atoms/ui\atom_editor_ui.cpp:760:        if (ImGui::Checkbox(symbol.c_str(), &checked)) {
+src/atoms/ui\atom_editor_ui.cpp:771:        if (ImGui::IsItemHovered()) {
+src/atoms/ui\atom_editor_ui.cpp:772:            ImGui::SetTooltip("Total: %d, Selected: %d", counts.first, counts.second);
+src/atoms/ui\atom_editor_ui.cpp:774:        ImGui::PopID();
+src/atoms/ui\atom_editor_ui.cpp:779:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:780:    ImGui::Text("Translate selected");
+src/atoms/ui\atom_editor_ui.cpp:781:    ImGui::Spacing();
+src/atoms/ui\atom_editor_ui.cpp:786:    ImGui::BeginDisabled(!canTranslate);
+src/atoms/ui\atom_editor_ui.cpp:790:    ImGui::InputFloat3(label, translateDelta, "%.4f");
+src/atoms/ui\atom_editor_ui.cpp:792:    if (ImGui::Button("Apply translation")) {
+src/atoms/ui\atom_editor_ui.cpp:824:    ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:826:    ImGui::Separator();
+src/atoms/ui\atom_editor_ui.cpp:827:    ImGui::Text("Set radius (selected) as");
+src/atoms/ui\atom_editor_ui.cpp:828:    ImGui::Spacing();
+src/atoms/ui\atom_editor_ui.cpp:837:    ImGui::BeginDisabled(!hasSelectedForRadius);
+src/atoms/ui\atom_editor_ui.cpp:838:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\atom_editor_ui.cpp:840:        ImGui::CalcTextSize("Apply radius").x + style.FramePadding.x * 2.0f;
+src/atoms/ui\atom_editor_ui.cpp:842:        ImGui::GetContentRegionAvail().x - applyRadiusButtonWidth - style.ItemSpacing.x;
+src/atoms/ui\atom_editor_ui.cpp:844:    ImGui::SetNextItemWidth(radiusInputWidth);
+src/atoms/ui\atom_editor_ui.cpp:845:    ImGui::InputFloat("##selectedRadiusValue", &selectedRadiusValue, 0.01f, 0.1f, "%.3f");
+src/atoms/ui\atom_editor_ui.cpp:846:    ImGui::SameLine();
+src/atoms/ui\atom_editor_ui.cpp:852:    ImGui::BeginDisabled(!radiusInValidRange);
+src/atoms/ui\atom_editor_ui.cpp:853:    if (ImGui::Button("Apply radius")) {
+src/atoms/ui\atom_editor_ui.cpp:871:    ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:872:    ImGui::EndDisabled();
+src/atoms/ui\atom_editor_ui.cpp:875:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Valid range: 0.3 ~ 5.0");
+src/atoms/ui\atoms_template_main_window_ui.h:20: * - ImGui::Begin/End, CollapsingHeader 등 레이아웃 관리
+src/atoms/ui\ui_color_utils.h:4:#include <imgui.h>
+src/atoms/ui\cell_info_ui.h:15:#include <imgui.h>
+src/atoms/ui\charge_density_ui.h:636:        bool flipVerticallyWhenRendering = true; ///< ImGui::Image UV를 상하 반전할지 여부.
+src/atoms/ui\bz_plot_ui.cpp:42:        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+src/atoms/ui\bz_plot_ui.cpp:50:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:52:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:53:    ImGui::Separator();
+src/atoms/ui\bz_plot_ui.cpp:54:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:56:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:57:    ImGui::Separator();
+src/atoms/ui\bz_plot_ui.cpp:58:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:60:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:66:    ImGui::Text("Bandpath Configuration:");
+src/atoms/ui\bz_plot_ui.cpp:67:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:71:    ImGui::AlignTextToFramePadding();
+src/atoms/ui\bz_plot_ui.cpp:72:    ImGui::Text("Path:");
+src/atoms/ui\bz_plot_ui.cpp:73:    ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:74:    ImGui::SetNextItemWidth(250.0f);
+src/atoms/ui\bz_plot_ui.cpp:75:    ImGui::InputText("##path", m_pathInput, IM_ARRAYSIZE(m_pathInput));
+src/atoms/ui\bz_plot_ui.cpp:76:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:77:        ImGui::SetTooltip(
+src/atoms/ui\bz_plot_ui.cpp:89:    ImGui::AlignTextToFramePadding();
+src/atoms/ui\bz_plot_ui.cpp:90:    ImGui::Text("Npoints:");
+src/atoms/ui\bz_plot_ui.cpp:91:    ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:92:    ImGui::SetNextItemWidth(240.0f);
+src/atoms/ui\bz_plot_ui.cpp:93:    if (ImGui::InputInt("##npoints", &m_npointsInput)) {
+src/atoms/ui\bz_plot_ui.cpp:97:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:98:        ImGui::SetTooltip(
+src/atoms/ui\bz_plot_ui.cpp:106:    ImGui::Text("Options:");
+src/atoms/ui\bz_plot_ui.cpp:107:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:114:    ImGui::Checkbox("Show reciprocal vectors", &m_showVectors);
+src/atoms/ui\bz_plot_ui.cpp:115:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:116:        ImGui::SetTooltip("Toggle visibility of reciprocal lattice vectors.");
+src/atoms/ui\bz_plot_ui.cpp:120:    ImGui::Checkbox("Show special point labels", &m_showLabels);
+src/atoms/ui\bz_plot_ui.cpp:121:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:122:        ImGui::SetTooltip("Toggle labels for special k-points.");
+src/atoms/ui\bz_plot_ui.cpp:157:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bz_plot_ui.cpp:159:        std::max(ImGui::CalcTextSize("Show BZ Plot").x, ImGui::CalcTextSize("Show Crystal").x),
+src/atoms/ui\bz_plot_ui.cpp:160:        ImGui::CalcTextSize("Clear BZ").x);
+src/atoms/ui\bz_plot_ui.cpp:163:    const float availableWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\bz_plot_ui.cpp:172:    if (ImGui::Button(buttonText, buttonSize)) {
+src/atoms/ui\bz_plot_ui.cpp:206:        ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:210:    if (ImGui::Button("Clear BZ", buttonSize)) {
+src/atoms/ui\bz_plot_ui.cpp:222:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:226:        ImGui::TextColored(ImVec4(0.0f, 0.5f, 1.0f, 1.0f),
+src/atoms/ui\bz_plot_ui.cpp:228:        ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:229:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
+src/atoms/ui\bz_plot_ui.cpp:234:        ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f),
+src/atoms/ui\bz_plot_ui.cpp:240:        ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:241:        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.3f, 0.3f, 1.0f));
+src/atoms/ui\bz_plot_ui.cpp:242:        ImGui::TextWrapped("Error: %s", m_lastErrorMessage.c_str());
+src/atoms/ui\bz_plot_ui.cpp:243:        ImGui::PopStyleColor();
+src/atoms/ui\bz_plot_ui.cpp:255:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:256:    ImGui::Text("Special k-points for lattice: %s", latticeType.c_str());
+src/atoms/ui\bz_plot_ui.cpp:257:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:260:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f),
+src/atoms/ui\bz_plot_ui.cpp:266:    ImGui::Text("Total points: %zu", special_points.size());
+src/atoms/ui\bz_plot_ui.cpp:267:    ImGui::Separator();
+src/atoms/ui\bz_plot_ui.cpp:268:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:275:    if (ImGui::BeginTable("SpecialPointsTable", 4, tableFlags)) {
+src/atoms/ui\bz_plot_ui.cpp:276:        ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, 60.0f);
+src/atoms/ui\bz_plot_ui.cpp:277:        ImGui::TableSetupColumn("a", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:278:        ImGui::TableSetupColumn("b", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:279:        ImGui::TableSetupColumn("c", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:280:        ImGui::TableHeadersRow();
+src/atoms/ui\bz_plot_ui.cpp:289:            ImGui::TableNextRow();
+src/atoms/ui\bz_plot_ui.cpp:291:            ImGui::TableSetColumnIndex(0);
+src/atoms/ui\bz_plot_ui.cpp:292:            ImGui::TextColored(labelColor, "%s", label.c_str());
+src/atoms/ui\bz_plot_ui.cpp:294:            ImGui::TableSetColumnIndex(1);
+src/atoms/ui\bz_plot_ui.cpp:295:            ImGui::Text("%.6f", coords[0]);
+src/atoms/ui\bz_plot_ui.cpp:297:            ImGui::TableSetColumnIndex(2);
+src/atoms/ui\bz_plot_ui.cpp:298:            ImGui::Text("%.6f", coords[1]);
+src/atoms/ui\bz_plot_ui.cpp:300:            ImGui::TableSetColumnIndex(3);
+src/atoms/ui\bz_plot_ui.cpp:301:            ImGui::Text("%.6f", coords[2]);
+src/atoms/ui\bz_plot_ui.cpp:304:        ImGui::EndTable();
+src/atoms/ui\bz_plot_ui.cpp:330:    ImGui::Text("Bandpath Configuration:");
+src/atoms/ui\bz_plot_ui.cpp:331:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:334:    ImGui::AlignTextToFramePadding();
+src/atoms/ui\bz_plot_ui.cpp:335:    ImGui::Text("Path:");
+src/atoms/ui\bz_plot_ui.cpp:336:    ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:337:    ImGui::SetNextItemWidth(200);
+src/atoms/ui\bz_plot_ui.cpp:338:    ImGui::InputText("##path", pathInput, IM_ARRAYSIZE(pathInput));
+src/atoms/ui\bz_plot_ui.cpp:339:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:340:        ImGui::SetTooltip(
+src/atoms/ui\bz_plot_ui.cpp:351:    ImGui::AlignTextToFramePadding();
+src/atoms/ui\bz_plot_ui.cpp:352:    ImGui::Text("Npoints:");
+src/atoms/ui\bz_plot_ui.cpp:353:    ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:354:    ImGui::SetNextItemWidth(200);
+src/atoms/ui\bz_plot_ui.cpp:355:    ImGui::InputInt("##npoints", &npointsInput);
+src/atoms/ui\bz_plot_ui.cpp:358:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:359:        ImGui::SetTooltip("Number of interpolation points along the path (10-500)");
+src/atoms/ui\bz_plot_ui.cpp:362:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:365:    ImGui::Checkbox("Show reciprocal vectors", &showVectors);
+src/atoms/ui\bz_plot_ui.cpp:366:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:367:        ImGui::SetTooltip("Display the reciprocal lattice vectors (b1, b2, b3)");
+src/atoms/ui\bz_plot_ui.cpp:370:    ImGui::Checkbox("Show special point labels", &showLabels);
+src/atoms/ui\bz_plot_ui.cpp:371:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\bz_plot_ui.cpp:372:        ImGui::SetTooltip("Display labels at high-symmetry points (Γ, X, M, etc.)");
+src/atoms/ui\bz_plot_ui.cpp:375:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:376:    ImGui::Separator();
+src/atoms/ui\bz_plot_ui.cpp:377:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:384:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\bz_plot_ui.cpp:386:        std::max(ImGui::CalcTextSize("Show BZ Plot").x, ImGui::CalcTextSize("Show Crystal").x),
+src/atoms/ui\bz_plot_ui.cpp:387:        ImGui::CalcTextSize("Clear BZ").x);
+src/atoms/ui\bz_plot_ui.cpp:390:    const float availableWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\bz_plot_ui.cpp:398:    if (ImGui::Button(buttonText, buttonSize)) {
+src/atoms/ui\bz_plot_ui.cpp:535:        ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:539:    if (ImGui::Button("Clear BZ", buttonSize)) {
+src/atoms/ui\bz_plot_ui.cpp:566:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:570:        ImGui::TextColored(ImVec4(0.0f, 0.5f, 1.0f, 1.0f), 
+src/atoms/ui\bz_plot_ui.cpp:572:        ImGui::SameLine();
+src/atoms/ui\bz_plot_ui.cpp:573:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), 
+src/atoms/ui\bz_plot_ui.cpp:578:        ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), 
+src/atoms/ui\bz_plot_ui.cpp:584:        ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:585:        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.3f, 0.3f, 1.0f));
+src/atoms/ui\bz_plot_ui.cpp:586:        ImGui::TextWrapped("Error: %s", lastErrorMessage.c_str());
+src/atoms/ui\bz_plot_ui.cpp:587:        ImGui::PopStyleColor();
+src/atoms/ui\bz_plot_ui.cpp:594:    ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:607:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "No special points to display");
+src/atoms/ui\bz_plot_ui.cpp:611:        ImGui::Text("Total points: %zu", special_points.size());
+src/atoms/ui\bz_plot_ui.cpp:612:        ImGui::Separator();
+src/atoms/ui\bz_plot_ui.cpp:613:        ImGui::Spacing();
+src/atoms/ui\bz_plot_ui.cpp:621:        ImGui::BeginTable("SpecialPointsTable", 4, tableFlags);
+src/atoms/ui\bz_plot_ui.cpp:623:        ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, 60.0f);
+src/atoms/ui\bz_plot_ui.cpp:624:        ImGui::TableSetupColumn("a", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:625:        ImGui::TableSetupColumn("b", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:626:        ImGui::TableSetupColumn("c", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+src/atoms/ui\bz_plot_ui.cpp:627:        ImGui::TableHeadersRow();
+src/atoms/ui\bz_plot_ui.cpp:631:            ImGui::TableNextRow();
+src/atoms/ui\bz_plot_ui.cpp:634:            ImGui::TableSetColumnIndex(0);
+src/atoms/ui\bz_plot_ui.cpp:635:            ImGui::Text("%s", label.c_str());
+src/atoms/ui\bz_plot_ui.cpp:638:            ImGui::TableSetColumnIndex(1);
+src/atoms/ui\bz_plot_ui.cpp:639:            ImGui::Text("%.6f", coords[0]);
+src/atoms/ui\bz_plot_ui.cpp:642:            ImGui::TableSetColumnIndex(2);
+src/atoms/ui\bz_plot_ui.cpp:643:            ImGui::Text("%.6f", coords[1]);
+src/atoms/ui\bz_plot_ui.cpp:646:            ImGui::TableSetColumnIndex(3);
+src/atoms/ui\bz_plot_ui.cpp:647:            ImGui::Text("%.6f", coords[2]);
+src/atoms/ui\bz_plot_ui.cpp:649:        ImGui::EndTable();
+src/atoms/ui\periodic_table_ui.cpp:48:    ImGui::TextWrapped("Click on an element to select it. Selected element: %s", 
+src/atoms/ui\periodic_table_ui.cpp:50:    ImGui::Separator();
+src/atoms/ui\periodic_table_ui.cpp:59:        ImGui::Dummy(ImVec2(1.0f, 10.0f));
+src/atoms/ui\periodic_table_ui.cpp:64:        ImGui::Dummy(ImVec2(1.0f, 10.0f));
+src/atoms/ui\periodic_table_ui.cpp:96:    if (ImGui::BeginCombo("Classification", categoryNames[m_category])) {
+src/atoms/ui\periodic_table_ui.cpp:98:            if (ImGui::Selectable(categoryNames[i], m_category == i)) {
+src/atoms/ui\periodic_table_ui.cpp:103:        ImGui::EndCombo();
+src/atoms/ui\periodic_table_ui.cpp:114:    const float availWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\periodic_table_ui.cpp:120:    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(scaledSpacing, scaledSpacing));
+src/atoms/ui\periodic_table_ui.cpp:140:                ImGui::SameLine();
+src/atoms/ui\periodic_table_ui.cpp:149:                ImGui::Dummy(ImVec2(scaledButtonSize, scaledButtonSize));
+src/atoms/ui\periodic_table_ui.cpp:154:    ImGui::PopStyleVar(); // ItemSpacing
+src/atoms/ui\periodic_table_ui.cpp:162:    ImGui::Text("Lanthanides:");
+src/atoms/ui\periodic_table_ui.cpp:166:    const float availWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\periodic_table_ui.cpp:171:    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(scaledSpacing, scaledSpacing));
+src/atoms/ui\periodic_table_ui.cpp:188:            ImGui::SameLine();
+src/atoms/ui\periodic_table_ui.cpp:194:            ImGui::Dummy(ImVec2(scaledButtonSize, scaledButtonSize));
+src/atoms/ui\periodic_table_ui.cpp:198:    ImGui::PopStyleVar();
+src/atoms/ui\periodic_table_ui.cpp:206:    ImGui::Text("Actinides:");
+src/atoms/ui\periodic_table_ui.cpp:210:    const float availWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\periodic_table_ui.cpp:215:    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(scaledSpacing, scaledSpacing));
+src/atoms/ui\periodic_table_ui.cpp:232:            ImGui::SameLine();
+src/atoms/ui\periodic_table_ui.cpp:238:            ImGui::Dummy(ImVec2(scaledButtonSize, scaledButtonSize));
+src/atoms/ui\periodic_table_ui.cpp:242:    ImGui::PopStyleVar();
+src/atoms/ui\periodic_table_ui.cpp:264:    ImGui::PushStyleColor(ImGuiCol_Button, baseColor);
+src/atoms/ui\periodic_table_ui.cpp:267:    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hoveredColor);
+src/atoms/ui\periodic_table_ui.cpp:270:    ImGui::PushStyleColor(ImGuiCol_ButtonActive, activeColor);
+src/atoms/ui\periodic_table_ui.cpp:273:    ImGui::PushStyleColor(ImGuiCol_Text, textColor);
+src/atoms/ui\periodic_table_ui.cpp:279:        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+src/atoms/ui\periodic_table_ui.cpp:282:        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 2.0f);
+src/atoms/ui\periodic_table_ui.cpp:292:    if (ImGui::Button(buttonLabel, ImVec2(buttonSize, buttonSize))) {
+src/atoms/ui\periodic_table_ui.cpp:299:    if (ImGui::IsItemHovered()) {
+src/atoms/ui\periodic_table_ui.cpp:305:        ImGui::PopStyleColor(pushedColors);
+src/atoms/ui\periodic_table_ui.cpp:308:        ImGui::PopStyleVar(pushedVars);
+src/atoms/ui\periodic_table_ui.cpp:319:    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+src/atoms/ui\periodic_table_ui.cpp:321:    ImGui::BeginTooltip();
+src/atoms/ui\periodic_table_ui.cpp:322:    ImGui::Text("%s (%s)", element.name.c_str(), element.symbol.c_str());
+src/atoms/ui\periodic_table_ui.cpp:323:    ImGui::Text("Atomic Number: %d", element.atomicNumber);
+src/atoms/ui\periodic_table_ui.cpp:324:    ImGui::Text("Atomic Mass: %.4f", element.atomicMass);
+src/atoms/ui\periodic_table_ui.cpp:325:    ImGui::Text("Covalent Radius: %.2f Å", element.covalentRadius);
+src/atoms/ui\periodic_table_ui.cpp:326:    ImGui::Text("Group: %d, Period: %d", element.groupNumber, element.period);
+src/atoms/ui\periodic_table_ui.cpp:327:    ImGui::Text("Classification: %s", element.classification.c_str());
+src/atoms/ui\periodic_table_ui.cpp:328:    ImGui::EndTooltip();
+src/atoms/ui\periodic_table_ui.cpp:330:    ImGui::PopStyleColor(); // 툴팁용 색상만 Pop
+src/atoms/ui\periodic_table_ui.cpp:344:    ImGui::Separator();
+src/atoms/ui\periodic_table_ui.cpp:345:    ImGui::Text("Atom Position");
+src/atoms/ui\periodic_table_ui.cpp:352:        ImGui::BeginDisabled();
+src/atoms/ui\periodic_table_ui.cpp:356:    ImGui::Checkbox("Use Fractional Coordinates##PeriodicTable", &m_useFractionalCoords);
+src/atoms/ui\periodic_table_ui.cpp:359:    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !hasCellInfo) {
+src/atoms/ui\periodic_table_ui.cpp:360:        ImGui::BeginTooltip();
+src/atoms/ui\periodic_table_ui.cpp:361:        ImGui::Text("Fractional coordinates require a unit cell.");
+src/atoms/ui\periodic_table_ui.cpp:362:        ImGui::Text("Please create or import a cell first.");
+src/atoms/ui\periodic_table_ui.cpp:363:        ImGui::EndTooltip();
+src/atoms/ui\periodic_table_ui.cpp:364:    } else if (ImGui::IsItemHovered()) {
+src/atoms/ui\periodic_table_ui.cpp:365:        ImGui::BeginTooltip();
+src/atoms/ui\periodic_table_ui.cpp:366:        ImGui::Text("Fractional coordinates are relative to the unit cell axes");
+src/atoms/ui\periodic_table_ui.cpp:367:        ImGui::Text("(values from 0 to 1)");
+src/atoms/ui\periodic_table_ui.cpp:368:        ImGui::EndTooltip();
+src/atoms/ui\periodic_table_ui.cpp:372:        ImGui::EndDisabled();
+src/atoms/ui\periodic_table_ui.cpp:380:        ImGui::DragFloat3("Fractional (a,b,c)", fracPosition, 0.01f, 0.0f, 1.0f);
+src/atoms/ui\periodic_table_ui.cpp:382:        if (ImGui::Button("Add to Structure")) {
+src/atoms/ui\periodic_table_ui.cpp:403:        ImGui::DragFloat3("Position (X,Y,Z)", m_atomPosition, 0.1f);
+src/atoms/ui\periodic_table_ui.cpp:405:        if (ImGui::Button("Add to Structure")) {
+src/atoms/ui\charge_density_ui.cpp:30:#include <imgui.h>
+src/atoms/ui\charge_density_ui.cpp:512:        ImGui::Separator();
+src/atoms/ui\charge_density_ui.cpp:528:        ImGui::TextDisabled("No charge density data loaded");
+src/atoms/ui\charge_density_ui.cpp:538:        ImGui::TextDisabled("No magnetization arrow data");
+src/atoms/ui\charge_density_ui.cpp:558:            ImGui::Text("Mesh");
+src/atoms/ui\charge_density_ui.cpp:559:            ImGui::SameLine();
+src/atoms/ui\charge_density_ui.cpp:560:            ImGui::SetNextItemWidth(-1);
+src/atoms/ui\charge_density_ui.cpp:562:            if (ImGui::Combo("##GridDataSelectLoaded", &selectedIndex,
+src/atoms/ui\charge_density_ui.cpp:579:        ImGui::TextColored(ImVec4(0.4f, 0.8f, 0.4f, 1.0f), "Grid data available");
+src/atoms/ui\charge_density_ui.cpp:580:        ImGui::Text("Grid Data");
+src/atoms/ui\charge_density_ui.cpp:581:        ImGui::SameLine();
+src/atoms/ui\charge_density_ui.cpp:582:        ImGui::SetNextItemWidth(-1);
+src/atoms/ui\charge_density_ui.cpp:584:        if (ImGui::Combo("##GridDataSelect", &selectedIndex,
+src/atoms/ui\charge_density_ui.cpp:590:        if (ImGui::Button("Use Grid Data", ImVec2(-1, 0))) {
+src/atoms/ui\charge_density_ui.cpp:605:        ImGui::TextColored(ImVec4(0.4f, 0.8f, 0.4f, 1.0f), "Loaded: %s (Grid)", structureName.c_str());
+src/atoms/ui\charge_density_ui.cpp:608:        ImGui::TextDisabled("No charge density data loaded");
+src/atoms/ui\charge_density_ui.cpp:609:        ImGui::TextDisabled("Use menu: File > Open Structure File");
+src/atoms/ui\charge_density_ui.cpp:687:        ImGui::TextDisabled("No distribution data");
+src/atoms/ui\charge_density_ui.cpp:692:    const float graphWidth = ImGui::GetContentRegionAvail().x;
+src/atoms/ui\charge_density_ui.cpp:700:        ImGui::OpenPopup("Value Distribution Warning");
+src/atoms/ui\charge_density_ui.cpp:704:    if (ImGui::BeginPopupModal("Value Distribution Warning",
+src/atoms/ui\charge_density_ui.cpp:707:        ImGui::TextWrapped(
+src/atoms/ui\charge_density_ui.cpp:709:        if (ImGui::Button("OK")) {
+src/atoms/ui\charge_density_ui.cpp:710:            ImGui::CloseCurrentPopup();
+src/atoms/ui\charge_density_ui.cpp:712:        ImGui::EndPopup();
+src/atoms/ui\charge_density_ui.cpp:716:    const ImVec2 canvasMin = ImGui::GetCursorScreenPos();
+src/atoms/ui\charge_density_ui.cpp:719:    ImGui::InvisibleButton("##ValueDistributionGraph", canvasSize);
+src/atoms/ui\charge_density_ui.cpp:720:    const bool graphHovered = ImGui::IsItemHovered();
+src/atoms/ui\charge_density_ui.cpp:722:    ImDrawList* drawList = ImGui::GetWindowDrawList();
+src/atoms/ui\charge_density_ui.cpp:723:    const ImU32 backgroundColor = ImGui::GetColorU32(ImGuiCol_FrameBg);
+src/atoms/ui\charge_density_ui.cpp:724:    const ImU32 borderColor = ImGui::GetColorU32(ImGuiCol_Border);
+src/atoms/ui\charge_density_ui.cpp:725:    const ImU32 axisColor = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+src/atoms/ui\charge_density_ui.cpp:726:    const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
+src/atoms/ui\charge_density_ui.cpp:727:    const ImU32 barColor = ImGui::GetColorU32(ImVec4(0.36f, 0.58f, 0.82f, 0.82f));
+src/atoms/ui\charge_density_ui.cpp:750:    const ImVec2 maxLabelSize = ImGui::CalcTextSize(maxLabel);
+src/atoms/ui\charge_density_ui.cpp:756:    const ImVec2 xAxisSize = ImGui::CalcTextSize(xAxisLabel);
+src/atoms/ui\charge_density_ui.cpp:793:                          ImGui::ColorConvertFloat4ToU32(color),
+src/atoms/ui\charge_density_ui.cpp:899:                    ImGui::ColorConvertFloat4ToU32(ImVec4(
+src/atoms/ui\charge_density_ui.cpp:934:        const ImVec2 mousePos = ImGui::GetIO().MousePos;
+src/atoms/ui\charge_density_ui.cpp:955:            ImGui::BeginTooltip();
+src/atoms/ui\charge_density_ui.cpp:956:            ImGui::Text("Value: %.4e - %.4e", binMin, binMax);
+src/atoms/ui\charge_density_ui.cpp:957:            ImGui::Text("Count: %s", countText.c_str());
+src/atoms/ui\charge_density_ui.cpp:958:            ImGui::Text("Scale: %s", m_histogramLogScale ? "Log Count" : "Count");
+src/atoms/ui\charge_density_ui.cpp:959:            ImGui::EndTooltip();
+src/atoms/ui\charge_density_ui.cpp:965:        ImGui::TextColored(ImVec4(1.0f, 0.74f, 0.22f, 1.0f),
+src/atoms/ui\charge_density_ui.cpp:971:    if (ImGui::TreeNodeEx("Data Information")) {
+src/atoms/ui\charge_density_ui.cpp:975:            ImGui::Text("Grid Size: %d x %d x %d x %zu Grid data",
+src/atoms/ui\charge_density_ui.cpp:978:            ImGui::Text("Grid Size: %d x %d x %d", m_gridShape[0], m_gridShape[1], m_gridShape[2]);
+src/atoms/ui\charge_density_ui.cpp:989:            ImGui::Text("Total Points: %s", totalPointsText.c_str());
+src/atoms/ui\charge_density_ui.cpp:993:            ImGui::Text("Total Points: %sM", totalPointsText.c_str());
+src/atoms/ui\charge_density_ui.cpp:997:            ImGui::Text("Total Points: %sB", totalPointsText.c_str());
+src/atoms/ui\charge_density_ui.cpp:1000:        ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1001:        ImGui::Text("Value Range:");
+src/atoms/ui\charge_density_ui.cpp:1002:        ImGui::Text("  Min: %.4e", m_minValue);
+src/atoms/ui\charge_density_ui.cpp:1003:        ImGui::Text("  Max: %.4e", m_maxValue);
+src/atoms/ui\charge_density_ui.cpp:1006:        ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1007:        ImGui::Text("Distribution:");
+src/atoms/ui\charge_density_ui.cpp:1008:        ImGui::Checkbox("Log Count", &m_histogramLogScale);
+src/atoms/ui\charge_density_ui.cpp:1011:        ImGui::TreePop();
+src/atoms/ui\charge_density_ui.cpp:1016:    if (ImGui::TreeNodeEx("Isosurface", ImGuiTreeNodeFlags_DefaultOpen)) {
+src/atoms/ui\charge_density_ui.cpp:1030:            return ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+src/atoms/ui\charge_density_ui.cpp:1031:                ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+src/atoms/ui\charge_density_ui.cpp:1035:            return ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+src/atoms/ui\charge_density_ui.cpp:1058:                    ImGui::SetKeyboardFocusHere();
+src/atoms/ui\charge_density_ui.cpp:1063:                const bool inputCommitted = ImGui::InputFloat(
+src/atoms/ui\charge_density_ui.cpp:1071:                const bool inputDeactivatedAfterEdit = ImGui::IsItemDeactivatedAfterEdit();
+src/atoms/ui\charge_density_ui.cpp:1072:                const bool inputDeactivated = ImGui::IsItemDeactivated();
+src/atoms/ui\charge_density_ui.cpp:1089:            const bool changed = ImGui::SliderFloat(sliderLabel, &value, minValue, maxValue, sliderFormat);
+src/atoms/ui\charge_density_ui.cpp:1090:            if (ImGui::IsItemHovered() &&
+src/atoms/ui\charge_density_ui.cpp:1092:                 (allowDoubleClick && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)))) {
+src/atoms/ui\charge_density_ui.cpp:1103:                ImGui::TextDisabled("Grid data available. Select grid data above.");
+src/atoms/ui\charge_density_ui.cpp:1105:                ImGui::TextDisabled("No grid data loaded");
+src/atoms/ui\charge_density_ui.cpp:1113:                ImGui::BeginDisabled(!structureVisible);
+src/atoms/ui\charge_density_ui.cpp:1123:                    if (ImGui::Checkbox(label.c_str(), &visible)) {
+src/atoms/ui\charge_density_ui.cpp:1133:                ImGui::EndDisabled();
+src/atoms/ui\charge_density_ui.cpp:1136:            ImGui::TreePop();
+src/atoms/ui\charge_density_ui.cpp:1141:        if (ImGui::Checkbox("Show Isosurface", &m_showIsosurface)) {
+src/atoms/ui\charge_density_ui.cpp:1159:            ImGui::Indent();
+src/atoms/ui\charge_density_ui.cpp:1162:            if (ImGui::Checkbox("Auto Value", &m_autoIsoValue)) {
+src/atoms/ui\charge_density_ui.cpp:1172:            ImGui::BeginDisabled(m_autoIsoValue);
+src/atoms/ui\charge_density_ui.cpp:1215:            ImGui::EndDisabled();
+src/atoms/ui\charge_density_ui.cpp:1218:            if (ImGui::ColorEdit4("Color##iso", m_isoColor, 
+src/atoms/ui\charge_density_ui.cpp:1225:            ImGui::Unindent();
+src/atoms/ui\charge_density_ui.cpp:1228:        ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1231:        if (ImGui::Checkbox("Show +/- Isosurfaces", &m_showMultipleIsosurfaces)) {
+src/atoms/ui\charge_density_ui.cpp:1251:            ImGui::Indent();
+src/atoms/ui\charge_density_ui.cpp:1254:            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.3f, 0.1f, 0.1f, 1.0f));
+src/atoms/ui\charge_density_ui.cpp:1269:            ImGui::PopStyleColor();
+src/atoms/ui\charge_density_ui.cpp:1271:            if (ImGui::ColorEdit4("+ Color", m_isoColorPositive, 
+src/atoms/ui\charge_density_ui.cpp:1278:            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.1f, 0.1f, 0.3f, 1.0f));
+src/atoms/ui\charge_density_ui.cpp:1293:            ImGui::PopStyleColor();
+src/atoms/ui\charge_density_ui.cpp:1295:            if (ImGui::ColorEdit4("- Color", m_isoColorNegative, 
+src/atoms/ui\charge_density_ui.cpp:1301:            ImGui::Unindent();
+src/atoms/ui\charge_density_ui.cpp:1304:        ImGui::TreePop();
+src/atoms/ui\charge_density_ui.cpp:1314:    if (ImGui::Checkbox("Show Slice", &m_showSlice)) {
+src/atoms/ui\charge_density_ui.cpp:1319:    ImGui::BeginDisabled(!m_showSlice);
+src/atoms/ui\charge_density_ui.cpp:1320:    ImGui::Indent();
+src/atoms/ui\charge_density_ui.cpp:1332:    if (ImGui::Combo("Plane", &m_slicePlane, planeNames, 4)) {
+src/atoms/ui\charge_density_ui.cpp:1346:        millerChanged |= ImGui::SliderInt("h", &m_sliceMillerH, 0, 6);
+src/atoms/ui\charge_density_ui.cpp:1347:        millerChanged |= ImGui::SliderInt("k", &m_sliceMillerK, 0, 6);
+src/atoms/ui\charge_density_ui.cpp:1348:        millerChanged |= ImGui::SliderInt("l", &m_sliceMillerL, 0, 6);
+src/atoms/ui\charge_density_ui.cpp:1356:            ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.35f, 1.0f),
+src/atoms/ui\charge_density_ui.cpp:1364:    if (ImGui::SliderFloat(positionLabel, &m_slicePosition, 0.0f, 1.0f, "%.3f")) {
+src/atoms/ui\charge_density_ui.cpp:1377:        if (ImGui::SliderInt("Grid Index", &gridIndex, 0, maxIndex)) {
+src/atoms/ui\charge_density_ui.cpp:1400:        if (ImGui::SliderInt("Grid Index", &gridIndex, 0, maxIndex)) {
+src/atoms/ui\charge_density_ui.cpp:1409:    ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1412:    if (ImGui::Checkbox("Auto Range", &m_autoRange)) {
+src/atoms/ui\charge_density_ui.cpp:1425:    ImGui::BeginDisabled(m_autoRange);
+src/atoms/ui\charge_density_ui.cpp:1433:    if (ImGui::SliderFloat("Display Min", &m_displayMin,
+src/atoms/ui\charge_density_ui.cpp:1435:        const bool isTextEditing = ImGui::IsItemActive() && !ImGui::IsMouseDown(ImGuiMouseButton_Left);
+src/atoms/ui\charge_density_ui.cpp:1440:    const bool minEditFinished = ImGui::IsItemDeactivatedAfterEdit();
+src/atoms/ui\charge_density_ui.cpp:1442:    if (ImGui::SliderFloat("Display Max", &m_displayMax,
+src/atoms/ui\charge_density_ui.cpp:1444:        const bool isTextEditing = ImGui::IsItemActive() && !ImGui::IsMouseDown(ImGuiMouseButton_Left);
+src/atoms/ui\charge_density_ui.cpp:1449:    const bool maxEditFinished = ImGui::IsItemDeactivatedAfterEdit();
+src/atoms/ui\charge_density_ui.cpp:1465:    ImGui::EndDisabled();
+src/atoms/ui\charge_density_ui.cpp:1467:    ImGui::Unindent();
+src/atoms/ui\charge_density_ui.cpp:1468:    ImGui::EndDisabled();
+src/atoms/ui\charge_density_ui.cpp:1482:    ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1483:    ImGui::Separator();
+src/atoms/ui\charge_density_ui.cpp:1484:    ImGui::Text("Slice Preview");
+src/atoms/ui\charge_density_ui.cpp:1487:    const float buttonWidth = ImGui::CalcTextSize("PNG").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+src/atoms/ui\charge_density_ui.cpp:1488:    float rightX = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - buttonWidth;
+src/atoms/ui\charge_density_ui.cpp:1489:    ImGui::SameLine();
+src/atoms/ui\charge_density_ui.cpp:1490:    ImGui::SetCursorPosX(rightX);
+src/atoms/ui\charge_density_ui.cpp:1491:    ImGui::BeginDisabled(!m_showSlice || !hasSliceTargets);
+src/atoms/ui\charge_density_ui.cpp:1492:    if (ImGui::SmallButton("PNG")) {
+src/atoms/ui\charge_density_ui.cpp:1579:    ImGui::EndDisabled();
+src/atoms/ui\charge_density_ui.cpp:1583:        ImGui::TextDisabled("Slice is hidden");
+src/atoms/ui\charge_density_ui.cpp:1588:        ImGui::TextDisabled("Preview not available");
+src/atoms/ui\charge_density_ui.cpp:1597:    const ImGuiStyle& style = ImGui::GetStyle();
+src/atoms/ui\charge_density_ui.cpp:1600:        ImGui::GetContentRegionAvail().x - style.ScrollbarSize);
+src/atoms/ui\charge_density_ui.cpp:1601:    const float labelHeight = ImGui::GetTextLineHeightWithSpacing();
+src/atoms/ui\charge_density_ui.cpp:1624:    if (!ImGui::BeginChild("##SlicePreviewPane",
+src/atoms/ui\charge_density_ui.cpp:1628:        ImGui::EndChild();
+src/atoms/ui\charge_density_ui.cpp:1650:        ImGui::Image((ImTextureID)(uintptr_t)cache.texture,
+src/atoms/ui\charge_density_ui.cpp:1654:        if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+src/atoms/ui\charge_density_ui.cpp:1656:            ImGui::OpenPopup(("Slice Original##" + target.key).c_str());
+src/atoms/ui\charge_density_ui.cpp:1658:        ImGui::TextDisabled("%s", target.label.c_str());
+src/atoms/ui\charge_density_ui.cpp:1661:        const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+src/atoms/ui\charge_density_ui.cpp:1667:        ImGui::SetNextWindowPos(ImVec2(popupX, popupMargin), ImGuiCond_Appearing);
+src/atoms/ui\charge_density_ui.cpp:1668:        ImGui::SetNextWindowSize(ImVec2(popupWidth, popupHeight), ImGuiCond_Appearing);
+src/atoms/ui\charge_density_ui.cpp:1669:        if (ImGui::BeginPopupModal(popupId.c_str(), nullptr)) {
+src/atoms/ui\charge_density_ui.cpp:1671:            ImGui::Text("%s", target.label.c_str());
+src/atoms/ui\charge_density_ui.cpp:1672:            ImGui::Separator();
+src/atoms/ui\charge_density_ui.cpp:1674:            const float buttonHeight = ImGui::GetFrameHeightWithSpacing();
+src/atoms/ui\charge_density_ui.cpp:1675:            ImVec2 imageArea = ImGui::GetContentRegionAvail();
+src/atoms/ui\charge_density_ui.cpp:1678:            if (ImGui::BeginChild(childId.c_str(), imageArea, true,
+src/atoms/ui\charge_density_ui.cpp:1680:                const ImVec2 avail = ImGui::GetContentRegionAvail();
+src/atoms/ui\charge_density_ui.cpp:1681:                const ImVec2 framebufferScale = ImGui::GetIO().DisplayFramebufferScale;
+src/atoms/ui\charge_density_ui.cpp:1739:                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offsetX);
+src/atoms/ui\charge_density_ui.cpp:1740:                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + offsetY);
+src/atoms/ui\charge_density_ui.cpp:1742:                ImGui::Image((ImTextureID)(uintptr_t)displayCache->texture,
+src/atoms/ui\charge_density_ui.cpp:1747:            ImGui::EndChild();
+src/atoms/ui\charge_density_ui.cpp:1748:            if (ImGui::Button("Close")) {
+src/atoms/ui\charge_density_ui.cpp:1749:                ImGui::CloseCurrentPopup();
+src/atoms/ui\charge_density_ui.cpp:1751:            ImGui::EndPopup();
+src/atoms/ui\charge_density_ui.cpp:1754:        ImGui::Spacing();
+src/atoms/ui\charge_density_ui.cpp:1756:    ImGui::EndChild();
+src/atoms/ui\charge_density_ui.cpp:3109:        ImGui::TextDisabled("No magnetization arrow data");
+src/atoms/ui\charge_density_ui.cpp:3127:        return ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+src/atoms/ui\charge_density_ui.cpp:3128:            ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+src/atoms/ui\charge_density_ui.cpp:3131:        return ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+src/atoms/ui\charge_density_ui.cpp:3144:        labelColumnWidth = std::max(labelColumnWidth, ImGui::CalcTextSize(label).x);
+src/atoms/ui\charge_density_ui.cpp:3146:    const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+src/atoms/ui\charge_density_ui.cpp:3149:        ImGui::GetContentRegionAvail().x - labelColumnWidth - spacing);
+src/atoms/ui\charge_density_ui.cpp:3153:        ImGui::SameLine(0.0f, spacing);
+src/atoms/ui\charge_density_ui.cpp:3154:        const float labelStartX = ImGui::GetCursorPosX();
+src/atoms/ui\charge_density_ui.cpp:3155:        const float labelWidth = ImGui::CalcTextSize(label).x;
+src/atoms/ui\charge_density_ui.cpp:3156:        ImGui::SetCursorPosX(labelStartX + labelColumnWidth - labelWidth);
+src/atoms/ui\charge_density_ui.cpp:3157:        ImGui::AlignTextToFramePadding();
+src/atoms/ui\charge_density_ui.cpp:3158:        ImGui::TextUnformatted(label);
+src/atoms/ui\charge_density_ui.cpp:3171:        ImGui::SetNextItemWidth(controlWidth);
+src/atoms/ui\charge_density_ui.cpp:3176:                ImGui::SetKeyboardFocusHere();
+src/atoms/ui\charge_density_ui.cpp:3181:            const bool inputCommitted = ImGui::InputFloat(
+src/atoms/ui\charge_density_ui.cpp:3189:            const bool inputDeactivatedAfterEdit = ImGui::IsItemDeactivatedAfterEdit();
+src/atoms/ui\charge_density_ui.cpp:3190:            const bool inputDeactivated = ImGui::IsItemDeactivated();
+src/atoms/ui\charge_density_ui.cpp:3206:        changed = ImGui::SliderFloat(id, &sliderValue, minValue, maxValue, "%.1f");
+src/atoms/ui\charge_density_ui.cpp:3207:        if (ImGui::IsItemHovered() && isEnterPressed()) {
+src/atoms/ui\charge_density_ui.cpp:3219:    ImGui::Text("Magnetization Arrow");
+src/atoms/ui\charge_density_ui.cpp:3271:    ImGui::SetNextItemWidth(controlWidth);
+src/atoms/ui\charge_density_ui.cpp:3272:    if (ImGui::InputInt3("##SAXIS", m_saxis)) {
+src/atoms/ui\charge_density_ui.cpp:3285:    ImGui::SetNextItemWidth(controlWidth);
+src/atoms/ui\charge_density_ui.cpp:3286:    if (ImGui::ColorEdit3("##ArrowColor", m_arrowColor)) {
+src/atoms/ui\charge_density_ui.cpp:3297:    if (ImGui::Button("Reset", ImVec2(controlWidth, 0.0f))) {
+src/atoms/ui\charge_density_ui.cpp:3745:    // 2. CPU RGBA buffer를 OpenGL texture로 업로드해 ImGui::Image에서 사용할 수 있게 한다.
+src/atoms/ui\periodic_table_ui.h:14:#include <imgui.h>
+src/atoms/ui\bravais_lattice_ui.h:16:// #include <imgui.h>
+src/atoms/ui\bz_plot_ui.h:14:#include <imgui.h>
+src/atoms/ui\cell_info_ui.cpp:42:        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+src/atoms/ui\cell_info_ui.cpp:57:    ImGui::Checkbox("Edit mode##cellEdit", &m_editMode);
+src/atoms/ui\cell_info_ui.cpp:68:    if (ImGui::BeginTable("CellMatrix", 4, tableFlags)) {
+src/atoms/ui\cell_info_ui.cpp:70:        ImGui::TableSetupColumn("",  columnFlags, 50.0f);
+src/atoms/ui\cell_info_ui.cpp:71:        ImGui::TableSetupColumn("x", columnFlags, 100.0f);
+src/atoms/ui\cell_info_ui.cpp:72:        ImGui::TableSetupColumn("y", columnFlags, 100.0f);
+src/atoms/ui\cell_info_ui.cpp:73:        ImGui::TableSetupColumn("z", columnFlags, 100.0f);
+src/atoms/ui\cell_info_ui.cpp:74:        ImGui::TableHeadersRow();
+src/atoms/ui\cell_info_ui.cpp:80:            ImGui::TableNextRow();
+src/atoms/ui\cell_info_ui.cpp:84:            ImGui::TableSetColumnIndex(0);
+src/atoms/ui\cell_info_ui.cpp:85:            ImGui::Text("%s", rowLabels[row]);
+src/atoms/ui\cell_info_ui.cpp:89:                ImGui::TableSetColumnIndex(col + 1);
+src/atoms/ui\cell_info_ui.cpp:96:                    if (ImGui::InputFloat(id, &cellInfo.matrix[row][col], 0.0f, 0.0f, "%.6f")) {
+src/atoms/ui\cell_info_ui.cpp:102:                    ImGui::Text("%.6f", cellInfo.matrix[row][col]);
+src/atoms/ui\cell_info_ui.cpp:107:        ImGui::EndTable();
+src/atoms/ui\cell_info_ui.cpp:113:        ImGui::Separator();
+src/atoms/ui\cell_info_ui.cpp:114:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "[Edit Mode Active]");
+src/atoms/ui\cell_info_ui.cpp:115:        ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f),
+src/atoms/ui\cell_info_ui.cpp:117:        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.2f, 1.0f),

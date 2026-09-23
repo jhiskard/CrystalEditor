@@ -1,0 +1,15 @@
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/atoms/infrastructure/atoms_scene_runtime.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/file/infrastructure/file_loader_runtime_adapter.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/application/mesh_manager.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/application/mesh_manager.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/infrastructure/mesh.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/infrastructure/mesh.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/infrastructure/mesh_group.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/app_shell/app_runtime.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/data/charge_density_window.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/windows/mesh_detail_window.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/windows/mesh_detail_window.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/windows/model_tree_window.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp', LF will be replaced by CRLF the next time Git touches it
+EXIT_CODE=0

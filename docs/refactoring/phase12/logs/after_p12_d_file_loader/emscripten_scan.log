@@ -1,0 +1,56 @@
+﻿src\bind_function.cpp:6:#include <emscripten/bind.h>
+src\bind_function.cpp:77:    emscripten::function("initIdbfs", &host_api::InitIdbfs);
+src\bind_function.cpp:78:    emscripten::function("saveImGuiIniFile", &host_api::SaveImGuiIniFile);
+src\bind_function.cpp:79:    emscripten::function("loadImGuiIniFile", &host_api::LoadImGuiIniFile);
+src\bind_function.cpp:80:    emscripten::function("loadArrayBuffer", &host_api::LoadArrayBuffer);
+src\bind_function.cpp:82:    emscripten::function("loadChgcarFile", &host_api::LoadChgcarFile);
+src\bind_function.cpp:84:    emscripten::function("handleXSFGridFile", &host_api::HandleXSFGridFile);
+src\bind_function.cpp:85:    emscripten::function("handleStructureFile", &host_api::HandleStructureFile);
+src\bind_function.cpp:87:    emscripten::function("printMeshTree", &host_api::PrintMeshTree);
+src\bind_function.cpp:89:    emscripten::function("writeChunk", &host_api::WriteChunk);
+src\bind_function.cpp:90:    emscripten::function("closeFile", &host_api::CloseFile);
+src\bind_function.cpp:91:    emscripten::function("processFileInBackground", &host_api::ProcessFileInBackground);
+src\bind_function.cpp:92:    emscripten::function("showProgressPopup", &host_api::ShowProgressPopup);
+src\bind_function.cpp:93:    emscripten::function("setProgressPopupText", &host_api::SetProgressPopupText);
+src\main.cpp:22:#include <emscripten/emscripten.h>
+src\main.cpp:23:#include <emscripten/html5.h>
+src\main.cpp:35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+src\main.cpp:37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+src\main.cpp:105:    emscripten_get_canvas_element_size("#canvas", &width, &height);
+src\atoms\ui\charge_density_ui.cpp:25:#include <emscripten/emscripten.h>
+src\atoms\ui\charge_density_ui.cpp:47:EM_JS(void, download_slice_png, (const uint8_t* data, int width, int height, const char* filename, int nameLength), {
+src\mesh\infrastructure\unv_reader.cpp:25:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_import_bridge.cpp:13:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_import_bridge.cpp:20:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:71:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:120:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:181:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:223:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:264:    EM_ASM({
+src\file\infrastructure\host_export_bridge.cpp:14:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:123:EM_JS(void, post_xsf_to_api,
+src\file\infrastructure\file_loader_runtime_adapter.cpp:29:#include <emscripten/emscripten.h>
+src\file\infrastructure\file_loader_runtime_adapter.cpp:30:#include <emscripten/threading.h>
+src\file\infrastructure\file_loader_runtime_adapter.cpp:133:    emscripten_sync_run_in_main_runtime_thread(
+src\file\infrastructure\file_loader_runtime_adapter.cpp:148:    emscripten_async_run_in_main_runtime_thread(
+src\platform\vscode_webview_bridge.cpp:18:#include <emscripten/emscripten.h>
+src\platform\vscode_webview_bridge.cpp:35:    EM_ASM({
+src\vtk_viewer.cpp:26:#include <emscripten/emscripten.h>
+src\vtk_viewer.cpp:27:#include <emscripten/html5.h>
+src\vtk_viewer.cpp:1165:    emscripten_get_canvas_element_size("canvas", &canvasWidth, &canvasHeight);
+src\vtk_viewer.cpp:1169:    emscripten_get_element_css_size("canvas", &css_width, &css_height);
+src\vtk_viewer.cpp:1186:    emscripten_set_element_css_size("canvas", css_width, css_height);       // Set css size
+src\vtk_viewer.cpp:2383:    EM_ASM({
+src\vtk_viewer.cpp:2392:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:47:#include <emscripten/emscripten.h>
+src\ui\app_shell\app_runtime.cpp:166:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:246:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:259:    EM_ASM({
+src\ui\app_shell\app_runtime.cpp:302:    int colorStyle = EM_ASM_INT({
+src\ui\app_shell\app_runtime.cpp:326:    int fontSizePreset = EM_ASM_INT({
+src\ui\app_shell\app_runtime.cpp:475:        EM_ASM({
+src\ui\app_shell\app_runtime.cpp:626:    return emscripten_get_device_pixel_ratio();
+src\ui\app_shell\app_runtime.h:180:     * @return emscripten_get_device_pixel_ratio()가 반환한 배율.
+
+LASTEXITCODE=0

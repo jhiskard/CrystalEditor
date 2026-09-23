@@ -1,0 +1,48 @@
+﻿P12-G font/icon completion check
+Test-Path src/font_manager.cpp = False
+Test-Path src/font_manager.h = False
+Test-Path src/ui/fonts/font_manager.cpp = True
+Test-Path src/ui/fonts/font_manager.h = True
+Test-Path src/icon = False
+
+Old root font_manager include/path scan:
+LASTEXITCODE(old_font_scan)=1
+
+New font manager references:
+CMakeLists.txt:303:  webassembly/src/ui/fonts/font_manager.cpp   webassembly/src/ui/fonts/font_manager.h
+src\main.cpp:5:#include "ui/fonts/font_manager.h"   // ImGui context 이후 초기화되는 폰트 관리자
+src\ui\fonts\font_manager.h:2: * @file ui/fonts/font_manager.h
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:13:#include "ui/fonts/font_manager.h"
+src\ui\fonts\font_manager.cpp:14:#include "ui/fonts/font_manager.h"
+src\ui\app_shell\app_runtime.cpp:10:#include "ui/fonts/font_manager.h"
+src\ui\windows\model_tree_window.cpp:18:#include "ui/fonts/font_manager.h"
+src\ui\windows\mesh_detail_window.cpp:13:#include "ui/fonts/font_manager.h"
+src\ui\windows\mesh_group_detail_window.cpp:4:#include "ui/fonts/font_manager.h"
+LASTEXITCODE(new_font_scan)=0
+
+Icon header file location scan:
+src\ui\icons\CodIcons.h
+src\ui\icons\FontAudio.h
+src\ui\icons\FontAwesome4.h
+src\ui\icons\FontAwesome5.h
+src\ui\icons\FontAwesome5Brands.h
+src\ui\icons\FontAwesome6.h
+src\ui\icons\FontAwesome6Brands.h
+src\ui\icons\ForkAwesome.h
+src\ui\icons\Kenney.h
+src\ui\icons\Lucide.h
+src\ui\icons\MaterialDesign.h
+src\ui\icons\MaterialDesignIcons.h
+src\ui\icons\MaterialSymbols.h
+
+Font preset contract scan:
+src/settings\application\default_ui_settings_provider.h:21:     * @return web build는 Large에 해당하는 `2`, vscode build는 Small에 해당하는 `0`.
+src/settings\application\default_ui_settings_provider.h:23:    static int DefaultFontSizePresetValue();
+src/platform\build_profile.h:61: * @return VSCode/WebView build는 Small에 해당하는 `0`, 일반 web build는 Large에 해당하는 `2`.
+src/platform\build_profile.h:66:inline constexpr int DefaultFontSizePresetValue() {
+src/ui/app_shell\app_runtime.cpp:320:    // 일반 web 빌드에서는 기존 workbench 가독성을 위해 Large를 기본값으로 둔다.
+src/ui/app_shell\app_runtime.cpp:323:        settings::application::DefaultUiSettingsProvider::DefaultFontSizePresetValue();
+src/settings\application\default_ui_settings_provider.cpp:12:int DefaultUiSettingsProvider::DefaultFontSizePresetValue() {
+src/settings\application\default_ui_settings_provider.cpp:13:    // Phase 4 계약 보존: web은 Large, VSCode/WebView는 Small 기본값을 유지한다.
+src/settings\application\default_ui_settings_provider.cpp:14:    return platform::DefaultFontSizePresetValue();
+LASTEXITCODE(font_preset_scan)=0

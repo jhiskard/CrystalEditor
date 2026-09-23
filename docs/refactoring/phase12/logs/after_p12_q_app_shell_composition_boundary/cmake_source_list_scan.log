@@ -1,0 +1,14 @@
+﻿
+CMakeLists.txt:109:  webassembly/src/viewer/application/viewer_actions.cpp
+CMakeLists.txt:110:  webassembly/src/viewer/application/viewer_actions.h
+CMakeLists.txt:288:  webassembly/src/ui/dialogs/about_dialog.cpp
+CMakeLists.txt:289:  webassembly/src/ui/dialogs/about_dialog.h
+CMakeLists.txt:292:  webassembly/src/ui/app_shell/app_runtime.cpp
+CMakeLists.txt:293:  webassembly/src/ui/app_shell/app_runtime.h
+CMakeLists.txt:320:  webassembly/src/mesh/application/mesh_ui_actions.h
+CMakeLists.txt:321:  webassembly/src/mesh/infrastructure/mesh_ui_actions.cpp
+CMakeLists.txt:336:  webassembly/src/atoms/application/atom_scene_actions.h
+CMakeLists.txt:340:  webassembly/src/atoms/infrastructure/atom_scene_actions.cpp
+
+
+EXIT_CODE=0

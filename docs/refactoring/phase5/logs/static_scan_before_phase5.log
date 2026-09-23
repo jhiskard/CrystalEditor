@@ -1,0 +1,320 @@
+﻿HEAD:src/app.cpp:176:    EM_ASM({
+HEAD:src/app.cpp:187:    const char* data = ImGui::SaveIniSettingsToMemory(&dataSize);
+HEAD:src/app.cpp:221:        ImGui::LoadIniSettingsFromMemory(fileContents.c_str(), fileContents.size());
+HEAD:src/app.cpp:245:        ImGui::StyleColorsDark();
+HEAD:src/app.cpp:248:        ImGui::StyleColorsLight();
+HEAD:src/app.cpp:251:        ImGui::StyleColorsClassic();
+HEAD:src/app.cpp:256:    EM_ASM({
+HEAD:src/app.cpp:269:    EM_ASM({
+HEAD:src/app.cpp:277:    ImGuiIO& io = ImGui::GetIO();
+HEAD:src/app.cpp:282:    ImGuiStyle& style = ImGui::GetStyle();
+HEAD:src/app.cpp:312:    int colorStyle = EM_ASM_INT({
+HEAD:src/app.cpp:336:    int fontSizePreset = EM_ASM_INT({
+HEAD:src/app.cpp:354:    // ImGui::LoadIniSettingsFromMemory("", 0); // 저장된 레이아웃 무시
+HEAD:src/app.cpp:401:        FileLoader::Instance().RequestOpenStructureImport();
+HEAD:src/app.cpp:404:        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::XSF);
+HEAD:src/app.cpp:407:        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::CIF);
+HEAD:src/app.cpp:410:        FileLoader::Instance().ExportStructure(FileLoader::ExportFormat::MOL);
+HEAD:src/app.cpp:508:        EM_ASM({
+HEAD:src/app.cpp:531:        const ImGuiViewport* viewport = ImGui::GetMainViewport();
+HEAD:src/app.cpp:570:            ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+HEAD:src/app.cpp:571:            ImGui::SetNextWindowPos(positionOf(resetLayout.modelTree), ImGuiCond_Always);
+HEAD:src/app.cpp:572:            ImGui::SetNextWindowSize(sizeOf(resetLayout.panel), ImGuiCond_Always);
+HEAD:src/app.cpp:575:            ImGui::SetNextWindowFocus();
+HEAD:src/app.cpp:624:        ImGui::ShowDemoWindow(&m_bShowDemoWindow);
+HEAD:src/app.cpp:638:    FileLoader::Instance().RenderXsfGridImportPopups();
+HEAD:src/app.cpp:639:    FileLoader::Instance().RenderExportWarningPopup();
+HEAD:src/app.cpp:642:        ImGui::MarkIniSettingsDirty();
+HEAD:src/app.cpp:664:    return ImGui::CalcTextSize("A").x;
+HEAD:src/app.cpp:668:    return ImGui::GetTextLineHeight();
+HEAD:src/app.cpp:672:    return ImGui::GetTextLineHeightWithSpacing();
+HEAD:src/app.cpp:676:    return ImGui::GetFrameHeight();
+HEAD:src/app.cpp:680:    if (ImGui::IsItemHovered()) {
+HEAD:src/app.cpp:681:        ImGui::BeginTooltip();
+HEAD:src/app.cpp:682:        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+HEAD:src/app.cpp:683:        ImGui::TextUnformatted(label);
+HEAD:src/app.cpp:685:            ImGui::Separator();
+HEAD:src/app.cpp:686:            ImGui::TextDisabled("%s", desc);
+HEAD:src/app.cpp:688:        ImGui::PopTextWrapPos();
+HEAD:src/app.cpp:689:        ImGui::EndTooltip();
+HEAD:src/bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+HEAD:src/bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+HEAD:src/bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+HEAD:src/bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+HEAD:src/bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+HEAD:src/bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+HEAD:src/bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+HEAD:src/file/application/structure_export_service.h:18:    virtual void ExportStructure(file::domain::StructureExportFormat format) = 0;
+HEAD:src/file/application/structure_import_service.h:19:    virtual void RequestOpenStructureImport() = 0;
+HEAD:src/file/application/structure_import_service.h:20:    virtual void HandleStructureFile(const std::string& fileName) = 0;
+HEAD:src/file/domain/structure_export_format.h:5: * @details application service가 legacy FileLoader::ExportFormat enum에
+HEAD:src/file/infrastructure/host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+HEAD:src/file/infrastructure/host_export_bridge.cpp:123:EM_JS(void, post_xsf_to_api,
+HEAD:src/file/infrastructure/host_export_bridge.cpp:207:    SPDLOG_WARN("ExportStructure is only supported in WebAssembly builds");
+HEAD:src/file/infrastructure/host_export_bridge.cpp:220:    SPDLOG_WARN("IntegrateXSF is only supported in WebAssembly builds");
+HEAD:src/file/infrastructure/host_import_bridge.cpp:20:    EM_ASM({
+HEAD:src/file/infrastructure/host_import_bridge.cpp:65:    SPDLOG_WARN("OpenStructureFileBrowser is only supported in WebAssembly builds");
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:3: * @brief file port 구현을 FileLoader::Instance() 호출로 위임한다.
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:13:FileLoader::ExportFormat ToLegacyExportFormat(file::domain::StructureExportFormat format) {
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:16:        return FileLoader::ExportFormat::XSF;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:18:        return FileLoader::ExportFormat::CIF;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:20:        return FileLoader::ExportFormat::MOL;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:23:    return FileLoader::ExportFormat::XSF;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:29:    FileLoader::Instance().OpenStructureFileBrowser();
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:32:void LegacyFileLoaderAdapter::RequestOpenStructureImport() {
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:33:    FileLoader::Instance().RequestOpenStructureImport();
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:36:void LegacyFileLoaderAdapter::HandleStructureFile(const std::string& fileName) {
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:37:    FileLoader::HandleStructureFile(fileName);
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:40:void LegacyFileLoaderAdapter::ExportStructure(file::domain::StructureExportFormat format) {
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.cpp:41:    FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.h:22:    void RequestOpenStructureImport() override;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.h:23:    void HandleStructureFile(const std::string& fileName) override;
+HEAD:src/file/infrastructure/legacy_file_loader_adapter.h:24:    void ExportStructure(file::domain::StructureExportFormat format) override;
+HEAD:src/file_loader.cpp:67:// Phase 1 리팩터링: 이 위치에 있던 WebAssembly export/integrate EM_JS bridge
+HEAD:src/file_loader.cpp:70:// ExportStructure()/IntegrateXSF()에서 file::infrastructure adapter API만 호출한다.
+HEAD:src/file_loader.cpp:71:std::unordered_map<std::string, FILE*> FileLoader::s_FileMap;
+HEAD:src/file_loader.cpp:181:        SPDLOG_WARN("ExportStructure: no current structure id");
+HEAD:src/file_loader.cpp:848:FileLoader::FileLoader() :
+HEAD:src/file_loader.cpp:853:    m_ProgressCallback->SetCallback(FileLoader::progressCallback);
+HEAD:src/file_loader.cpp:856:FileLoader::~FileLoader() {
+HEAD:src/file_loader.cpp:882:void FileLoader::RequestOpenStructureImport() {
+HEAD:src/file_loader.cpp:888:    // 다음 RenderXsfGridImportPopups()에서 사용자 확인을 받는다.
+HEAD:src/file_loader.cpp:890:        OpenStructureFileBrowser();
+HEAD:src/file_loader.cpp:896:bool FileLoader::hasSceneDataForStructureImport() const {
+HEAD:src/file_loader.cpp:921:std::vector<int32_t> FileLoader::collectRootMeshIds() const {
+HEAD:src/file_loader.cpp:943:void FileLoader::beginReplaceSceneImportTransaction() {
+HEAD:src/file_loader.cpp:954:void FileLoader::clearReplaceSceneImportTransaction() {
+HEAD:src/file_loader.cpp:966:void FileLoader::showStructureImportErrorPopup(const std::string& title, const std::string& message) {
+HEAD:src/file_loader.cpp:978:void FileLoader::finalizeReplaceSceneImportSuccess(int32_t importedStructureId) {
+HEAD:src/file_loader.cpp:1011:void FileLoader::rollbackFailedStructureImport(int32_t importedStructureId) {
+HEAD:src/file_loader.cpp:1056:void FileLoader::OpenFileBrowser(bool useMainThread) {
+HEAD:src/file_loader.cpp:1058:    // OpenStructureFileBrowser()의 자동 format routing 경로를 사용한다.
+HEAD:src/file_loader.cpp:1059:    EM_ASM({
+HEAD:src/file_loader.cpp:1102:void FileLoader::OpenStructureFileBrowser() {
+HEAD:src/file_loader.cpp:1110:void FileLoader::OpenXSFFileBrowser() {
+HEAD:src/file_loader.cpp:1112:    EM_ASM({
+HEAD:src/file_loader.cpp:1126:            // 현재 구현은 .xsf를 LoadArrayBuffer()로 넘기고, C++에서 다시 XSF structure 경로로 분기한다.
+HEAD:src/file_loader.cpp:1149:void FileLoader::OpenXSFGridFileBrowser() {
+HEAD:src/file_loader.cpp:1152:    EM_ASM({
+HEAD:src/file_loader.cpp:1188:void FileLoader::handleXSFFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1192:void FileLoader::HandleXSFGridFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1196:void FileLoader::HandleStructureFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1224:void FileLoader::handleXSFGridFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1228:void FileLoader::handleStructureFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1249:void FileLoader::LoadArrayBuffer(const std::string& fileName, bool deleteFile) {
+HEAD:src/file_loader.cpp:1251:    // HandleStructureFile() 쪽으로 들어와야 한다.
+HEAD:src/file_loader.cpp:1289:    Instance().CloseFile(fileName);
+HEAD:src/file_loader.cpp:1303:Mesh* FileLoader::readVtkFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1321:Mesh* FileLoader::readVtuFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1339:Mesh* FileLoader::readUnvFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1363:void FileLoader::OpenFileStreamingBrowser(bool useMainThread) {
+HEAD:src/file_loader.cpp:1365:    // WriteChunk()를 반복 호출한다.
+HEAD:src/file_loader.cpp:1366:    EM_ASM({
+HEAD:src/file_loader.cpp:1421:void FileLoader::WriteChunk(const std::string& fileName, int32_t offset, uintptr_t data, int32_t length) {
+HEAD:src/file_loader.cpp:1422:    // 파일별 handle은 첫 chunk에서 열고 CloseFile()까지 재사용한다.
+HEAD:src/file_loader.cpp:1447:void FileLoader::CloseFile(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1456:void FileLoader::progressCallback(vtkObject* caller, long unsigned int eventId, void* clientData, void* callData) {
+HEAD:src/file_loader.cpp:1466:void FileLoader::ProcessFileInBackground(const std::string& fileName, bool deleteFile) {
+HEAD:src/file_loader.cpp:1467:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+HEAD:src/file_loader.cpp:1470:void FileLoader::processFileInBackground(const std::string& fileName, bool deleteFile) {
+HEAD:src/file_loader.cpp:1475:        LoadArrayBuffer(fileName, deleteFile);
+HEAD:src/file_loader.cpp:1489:    // reader 작업은 background에서 수행하고, Mesh actor 등록은 LoadArrayBuffer() 내부의
+HEAD:src/file_loader.cpp:1493:            LoadArrayBuffer(fileName, deleteFile);
+HEAD:src/file_loader.cpp:1504:void FileLoader::processStructureFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1523:void FileLoader::routeStructureFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1592:void FileLoader::processXSFFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1633:void FileLoader::processXSFGridFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1673:void FileLoader::processChgcarFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1712:void FileLoader::processPOSCARFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1747:void FileLoader::processMOLFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1781:void FileLoader::processCIFFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1816:void FileLoader::processFDFFileInBackground(const std::string& fileName) {
+HEAD:src/file_loader.cpp:1851:void FileLoader::DisplayNewMesh(int dummy, const void* mesh) {
+HEAD:src/file_loader.cpp:1852:    // LoadArrayBuffer()가 만든 Mesh는 VTK actor 등록만 main runtime thread에서 수행한다.
+HEAD:src/file_loader.cpp:1857:void FileLoader::ApplyXSFParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:1874:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:1940:void FileLoader::ApplyXSFGridParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:1957:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2158:void FileLoader::ApplyChgcarParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2175:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2247:void FileLoader::ApplyPOSCARParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2264:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2329:void FileLoader::ApplyFDFParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2346:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2412:void FileLoader::ApplyCIFParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2430:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2495:void FileLoader::ApplyMOLParseResult(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2513:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2580:void FileLoader::ApplyStructureImportError(int dummy, const void* data) {
+HEAD:src/file_loader.cpp:2588:    FileLoader& loader = FileLoader::Instance();
+HEAD:src/file_loader.cpp:2600:bool FileLoader::applyXsfGridAtomsPayload(const XsfGridAtomsPayload& payload, bool renderCell) {
+HEAD:src/file_loader.cpp:2644:void FileLoader::RenderXsfGridImportPopups() {
+HEAD:src/file_loader.cpp:2647:        ImGui::OpenPopup("Clear Current Data and Import?");
+HEAD:src/file_loader.cpp:2650:    ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
+HEAD:src/file_loader.cpp:2651:    if (ImGui::BeginPopupModal("Clear Current Data and Import?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+HEAD:src/file_loader.cpp:2652:        ImGui::TextWrapped("Viewer is not empty.");
+HEAD:src/file_loader.cpp:2653:        ImGui::TextWrapped("Do you want to clear all current data and continue importing?");
+HEAD:src/file_loader.cpp:2655:        if (ImGui::Button("Yes")) {
+HEAD:src/file_loader.cpp:2669:                OpenStructureFileBrowser();
+HEAD:src/file_loader.cpp:2671:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2673:        ImGui::SameLine();
+HEAD:src/file_loader.cpp:2674:        if (ImGui::Button("No")) {
+HEAD:src/file_loader.cpp:2683:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2685:        ImGui::EndPopup();
+HEAD:src/file_loader.cpp:2690:        ImGui::OpenPopup("Import Structure Failed");
+HEAD:src/file_loader.cpp:2693:    ImGui::SetNextWindowSizeConstraints(ImVec2(540.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
+HEAD:src/file_loader.cpp:2694:    if (ImGui::BeginPopupModal("Import Structure Failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+HEAD:src/file_loader.cpp:2696:            ImGui::TextUnformatted(m_StructureImportErrorTitle.c_str());
+HEAD:src/file_loader.cpp:2697:            ImGui::Separator();
+HEAD:src/file_loader.cpp:2700:            ImGui::TextWrapped("The selected structure file could not be imported.");
+HEAD:src/file_loader.cpp:2702:            ImGui::TextWrapped("%s", m_StructureImportErrorMessage.c_str());
+HEAD:src/file_loader.cpp:2704:        if (ImGui::Button("OK")) {
+HEAD:src/file_loader.cpp:2707:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2709:        ImGui::EndPopup();
+HEAD:src/file_loader.cpp:2714:        ImGui::OpenPopup("Replace Atoms and Cell?");
+HEAD:src/file_loader.cpp:2717:    if (ImGui::BeginPopupModal("Replace Atoms and Cell?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+HEAD:src/file_loader.cpp:2718:        ImGui::TextWrapped("Existing atoms or unit cell detected.");
+HEAD:src/file_loader.cpp:2719:        ImGui::TextWrapped("Replace them with ATOMS data from the XSF grid file?");
+HEAD:src/file_loader.cpp:2721:        if (ImGui::Button("Yes")) {
+HEAD:src/file_loader.cpp:2735:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2737:        ImGui::SameLine();
+HEAD:src/file_loader.cpp:2738:        if (ImGui::Button("No")) {
+HEAD:src/file_loader.cpp:2740:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2742:        ImGui::EndPopup();
+HEAD:src/file_loader.cpp:2747:        ImGui::OpenPopup("XSF Cell Warning");
+HEAD:src/file_loader.cpp:2750:    if (ImGui::BeginPopupModal("XSF Cell Warning", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+HEAD:src/file_loader.cpp:2752:            ImGui::TextWrapped("Cell vectors differ across DATAGRID_3D blocks.");
+HEAD:src/file_loader.cpp:2754:            ImGui::TextWrapped("%s", m_XsfGridCellWarningText.c_str());
+HEAD:src/file_loader.cpp:2756:        if (ImGui::Button("OK")) {
+HEAD:src/file_loader.cpp:2757:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2759:        ImGui::EndPopup();
+HEAD:src/file_loader.cpp:2763:void FileLoader::OpenChgcarFileBrowser() {
+HEAD:src/file_loader.cpp:2765:    EM_ASM({
+HEAD:src/file_loader.cpp:2802:void FileLoader::LoadChgcarFile(const std::string& filename) {
+HEAD:src/file_loader.cpp:2809:void FileLoader::RenderExportWarningPopup() {
+HEAD:src/file_loader.cpp:2810:    // ExportStructure()와 IntegrateXSF()가 설정한 one-shot warning flag를 ImGui modal open으로 변환한다.
+HEAD:src/file_loader.cpp:2812:        ImGui::OpenPopup("Export Warning");
+HEAD:src/file_loader.cpp:2816:    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+HEAD:src/file_loader.cpp:2817:    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+HEAD:src/file_loader.cpp:2818:    ImGui::SetNextWindowSize(ImVec2(420, 200), ImGuiCond_Appearing);
+HEAD:src/file_loader.cpp:2821:    if (ImGui::BeginPopupModal("Export Warning", nullptr,
+HEAD:src/file_loader.cpp:2824:            ImGui::TextWrapped("%s", m_ExportWarningText.c_str());
+HEAD:src/file_loader.cpp:2826:            ImGui::TextWrapped("Export is available only when exactly one structure is loaded.");
+HEAD:src/file_loader.cpp:2829:        if (ImGui::Button("OK")) {
+HEAD:src/file_loader.cpp:2830:            ImGui::CloseCurrentPopup();
+HEAD:src/file_loader.cpp:2832:        ImGui::EndPopup();
+HEAD:src/file_loader.cpp:2836:void FileLoader::ExportStructure(ExportFormat format) {
+HEAD:src/file_loader.cpp:2870:            SPDLOG_WARN("ExportStructure: unsupported format");
+HEAD:src/file_loader.cpp:2876:        SPDLOG_WARN("ExportStructure: empty content");
+HEAD:src/file_loader.cpp:2882:    SPDLOG_INFO("ExportStructure: fileName='{}', contentSize={}", fileName, content.size());
+HEAD:src/file_loader.cpp:2886:void FileLoader::IntegrateXSF() {
+HEAD:src/file_loader.cpp:2906:        SPDLOG_WARN("IntegrateXSF: empty content");
+HEAD:src/file_loader.cpp:2912:    SPDLOG_INFO("IntegrateXSF: fileName='{}', contentSize={}", fileName, content.size());
+HEAD:src/file_loader.h:8: * 대형 파일은 WriteChunk()/CloseFile()로 MemFS 파일을 streaming 구성할 수 있으며, import 중 기존
+HEAD:src/file_loader.h:55:     * @details ExportStructure()의 switch 분기와 파일 확장자, browser download helper가 이 값을
+HEAD:src/file_loader.h:67:     * @param[in] useMainThread true이면 JS callback에서 즉시 LoadArrayBuffer()를 호출하고,
+HEAD:src/file_loader.h:78:     * @param[in] useMainThread true이면 close 후 즉시 LoadArrayBuffer()를 호출하고,
+HEAD:src/file_loader.h:81:     * @details 큰 `.vtk/.vtu/.unv` 파일을 JS heap에 한 번에 올리지 않고 WriteChunk()로 streaming
+HEAD:src/file_loader.h:89:     * @post scene이 비어 있으면 OpenStructureFileBrowser()가 바로 호출되고, scene 데이터가 있으면
+HEAD:src/file_loader.h:92:    void RequestOpenStructureImport();
+HEAD:src/file_loader.h:100:    void OpenStructureFileBrowser();
+HEAD:src/file_loader.h:105:     * @note 현재 통합 구조 import의 주 경로는 HandleStructureFile()이며, 이 함수는 XSF 전용
+HEAD:src/file_loader.h:113:     * @post 선택 파일은 MemFS에 생성되고 HandleXSFGridFile()로 전달된다.
+HEAD:src/file_loader.h:127:    static void LoadArrayBuffer(const std::string& fileName, bool deleteFile);
+HEAD:src/file_loader.h:138:     * @warning JS error 경로에서도 CloseFile()이 호출되어 handle이 닫히는지 함께 확인해야 한다.
+HEAD:src/file_loader.h:140:    static void WriteChunk(
+HEAD:src/file_loader.h:148:     * @brief WriteChunk()로 열린 streaming 파일 handle을 닫고 s_FileMap에서 제거한다.
+HEAD:src/file_loader.h:152:    static void CloseFile(const std::string& fileName);
+HEAD:src/file_loader.h:159:    static void HandleXSFGridFile(const std::string& fileName);
+HEAD:src/file_loader.h:168:    static void HandleStructureFile(const std::string& fileName);
+HEAD:src/file_loader.h:176:    static void ProcessFileInBackground(
+HEAD:src/file_loader.h:210:    void RenderXsfGridImportPopups();
+HEAD:src/file_loader.h:215:    void RenderExportWarningPopup();
+HEAD:src/file_loader.h:240:    void ExportStructure(ExportFormat format);
+HEAD:src/file_loader.h:250:    void IntegrateXSF();
+HEAD:src/file_loader.h:274:    static std::unordered_map<std::string, FILE*> s_FileMap; ///< WriteChunk()/CloseFile() 사이에 열린 MemFS FILE* handle map.
+HEAD:src/file_loader.h:294:    bool m_ShowStructureReplacePopup = false; ///< 기존 scene 교체 확인 popup을 다음 RenderXsfGridImportPopups()에서 열지 여부.
+HEAD:src/ui/menu/main_menu_bar.cpp:18:    if (ImGui::IsItemHovered()) {
+HEAD:src/ui/menu/main_menu_bar.cpp:19:        ImGui::BeginTooltip();
+HEAD:src/ui/menu/main_menu_bar.cpp:20:        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+HEAD:src/ui/menu/main_menu_bar.cpp:21:        ImGui::TextUnformatted(label);
+HEAD:src/ui/menu/main_menu_bar.cpp:23:            ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:24:            ImGui::TextDisabled("%s", desc);
+HEAD:src/ui/menu/main_menu_bar.cpp:26:        ImGui::PopTextWrapPos();
+HEAD:src/ui/menu/main_menu_bar.cpp:27:        ImGui::EndTooltip();
+HEAD:src/ui/menu/main_menu_bar.cpp:60:    if (ImGui::BeginMenu("  Crystal Viewer")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:61:        if (ImGui::MenuItem(ICON_FA6_CIRCLE_INFO "  About")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:64:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:69:    if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT "  File")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:72:            if (ImGui::MenuItem("Open Structure File")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:78:            ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:81:        if (ImGui::BeginMenu(ICON_FA6_FILE_EXPORT "  Export Structure")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:82:            if (ImGui::MenuItem("Export XSF")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:87:            if (ImGui::MenuItem("Export CIF")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:92:            if (ImGui::MenuItem("Export MOL")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:98:            ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:104:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:109:    if (ImGui::BeginMenu("  Edit")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:110:        if (ImGui::MenuItem("Atoms")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:115:        if (ImGui::MenuItem("Bonds")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:120:        if (ImGui::MenuItem("Cell")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:125:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:130:    if (ImGui::BeginMenu("  Build")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:131:        if (ImGui::MenuItem("Add atoms")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:136:        if (ImGui::MenuItem("Bravais Lattice Templates")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:141:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:146:    if (ImGui::BeginMenu("  Measurement")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:147:        if (ImGui::MenuItem("Distance", nullptr, IsMeasurementActive(actions, MeasurementCommand::Distance))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:150:        if (ImGui::MenuItem("Angle", nullptr, IsMeasurementActive(actions, MeasurementCommand::Angle))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:153:        if (ImGui::MenuItem("Dihedral", nullptr, IsMeasurementActive(actions, MeasurementCommand::Dihedral))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:156:        if (ImGui::MenuItem("Geometric Center", nullptr, IsMeasurementActive(actions, MeasurementCommand::GeometricCenter))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:159:        if (ImGui::MenuItem("Center of Mass", nullptr, IsMeasurementActive(actions, MeasurementCommand::CenterOfMass))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:162:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:167:    if (ImGui::BeginMenu("  Data")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:168:        if (ImGui::MenuItem("Isosurface")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:173:        if (ImGui::MenuItem("Surface")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:178:        if (ImGui::MenuItem("Volumetric")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:183:        if (ImGui::MenuItem("Plane")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:188:        if (ImGui::MenuItem("Magnetization Arrow")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:193:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:198:    if (ImGui::BeginMenu("  Utilities")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:199:        if (ImGui::MenuItem("Brillouin Zone")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:204:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:209:    bool openSettings = ImGui::BeginMenu(ICON_FA6_GEAR "  Settings");
+HEAD:src/ui/menu/main_menu_bar.cpp:218:    if (ImGui::MenuItem("Node Tooltip", nullptr, &nodeInfoEnabled)) {
+HEAD:src/ui/menu/main_menu_bar.cpp:223:    if (ImGui::MenuItem("Viewer FPS Overlay", nullptr, &viewerFpsOverlayEnabled)) {
+HEAD:src/ui/menu/main_menu_bar.cpp:228:    ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:229:    if (ImGui::BeginMenu("Style")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:232:        if (ImGui::MenuItem("Dark", nullptr, currentStyle == ColorStyle::Dark)) {
+HEAD:src/ui/menu/main_menu_bar.cpp:237:        if (ImGui::MenuItem("Light", nullptr, currentStyle == ColorStyle::Light)) {
+HEAD:src/ui/menu/main_menu_bar.cpp:242:        if (ImGui::MenuItem("Classic", nullptr, currentStyle == ColorStyle::Classic)) {
+HEAD:src/ui/menu/main_menu_bar.cpp:247:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:249:    ImGui::MenuItem("Background Color", nullptr, &state.showBackgroundColorPopup);
+HEAD:src/ui/menu/main_menu_bar.cpp:250:    if (ImGui::BeginMenu("Font Size")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:251:        if (ImGui::MenuItem("small", nullptr, IsFontSizeActive(actions, FontSizeChoice::Small))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:254:        if (ImGui::MenuItem("medium", nullptr, IsFontSizeActive(actions, FontSizeChoice::Medium))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:257:        if (ImGui::MenuItem("large", nullptr, IsFontSizeActive(actions, FontSizeChoice::Large))) {
+HEAD:src/ui/menu/main_menu_bar.cpp:260:        ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:262:    ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:263:    if (ImGui::MenuItem(ICON_FA6_EXPAND "  Full Screen")) {
+HEAD:src/ui/menu/main_menu_bar.cpp:268:    ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:272:    bool openWindows = ImGui::BeginMenu(ICON_FA6_WINDOW_RESTORE "  Windows");
+HEAD:src/ui/menu/main_menu_bar.cpp:277:    ImGui::MenuItem(ICON_FA6_DISPLAY "  Viewer", nullptr, &state.windows.viewer);
+HEAD:src/ui/menu/main_menu_bar.cpp:278:    ImGui::MenuItem(ICON_FA6_FOLDER_TREE "  Model Tree", nullptr, &state.windows.modelTree);
+HEAD:src/ui/menu/main_menu_bar.cpp:279:    ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:280:    ImGui::MenuItem("Created Atoms", nullptr, &state.windows.createdAtoms);
+HEAD:src/ui/menu/main_menu_bar.cpp:281:    ImGui::MenuItem("Bonds Management", nullptr, &state.windows.bondsManagement);
+HEAD:src/ui/menu/main_menu_bar.cpp:282:    ImGui::MenuItem("Cell Information", nullptr, &state.windows.cellInformation);
+HEAD:src/ui/menu/main_menu_bar.cpp:283:    ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:284:    ImGui::MenuItem("Periodic Table", nullptr, &state.windows.periodicTable);
+HEAD:src/ui/menu/main_menu_bar.cpp:285:    ImGui::MenuItem("Crystal Templates", nullptr, &state.windows.crystalTemplates);
+HEAD:src/ui/menu/main_menu_bar.cpp:286:    ImGui::MenuItem("Brillouin Zone Plot", nullptr, &state.windows.brillouinZonePlot);
+HEAD:src/ui/menu/main_menu_bar.cpp:287:    ImGui::Separator();
+HEAD:src/ui/menu/main_menu_bar.cpp:288:    ImGui::MenuItem("Charge Density Viewer", nullptr, &state.windows.chargeDensityViewer);
+HEAD:src/ui/menu/main_menu_bar.cpp:289:    ImGui::MenuItem("2D Slice Viewer", nullptr, &state.windows.sliceViewer);
+HEAD:src/ui/menu/main_menu_bar.cpp:290:    ImGui::MenuItem("Magnetization Arrow Viewer", nullptr, &state.windows.magnetizationArrowViewer);
+HEAD:src/ui/menu/main_menu_bar.cpp:293:    ImGui::MenuItem("Full Dockspace", nullptr, &state.fullDockSpace);
+HEAD:src/ui/menu/main_menu_bar.cpp:296:    ImGui::MenuItem("Show Font Icons", nullptr, &state.showFontIcons);
+HEAD:src/ui/menu/main_menu_bar.cpp:298:    ImGui::EndMenu();
+HEAD:src/ui/menu/main_menu_bar.cpp:304:    if (!ImGui::BeginMenuBar()) {
+HEAD:src/ui/menu/main_menu_bar.cpp:322:    ImGui::EndMenuBar();

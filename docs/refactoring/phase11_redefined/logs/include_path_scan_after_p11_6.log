@@ -1,0 +1,107 @@
+﻿# Include path scan after P11-6
+Command: rg -n "atoms/ui/ui_color_utils|ui/widgets/ui_color_utils|infrastructure/legacy_|/infrastructure/" src CMakeLists.txt
+CMakeLists.txt:83:  webassembly/src/file/infrastructure/host_export_bridge.cpp
+CMakeLists.txt:84:  webassembly/src/file/infrastructure/host_export_bridge.h
+CMakeLists.txt:85:  webassembly/src/file/infrastructure/host_import_bridge.cpp
+CMakeLists.txt:86:  webassembly/src/file/infrastructure/host_import_bridge.h
+CMakeLists.txt:93:  webassembly/src/file/infrastructure/legacy_file_action_handlers.cpp
+CMakeLists.txt:94:  webassembly/src/file/infrastructure/legacy_file_action_handlers.h
+CMakeLists.txt:95:  webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
+CMakeLists.txt:96:  webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
+CMakeLists.txt:110:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+CMakeLists.txt:111:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+CMakeLists.txt:112:  webassembly/src/viewer/infrastructure/vtk_scene_gateway.h
+CMakeLists.txt:113:  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.cpp
+CMakeLists.txt:114:  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.h
+CMakeLists.txt:115:  webassembly/src/viewer/infrastructure/viewer_gateway_factory.cpp
+CMakeLists.txt:134:  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.cpp
+CMakeLists.txt:135:  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.h
+CMakeLists.txt:171:  # Phase 7 책임 분리: Measurement domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+CMakeLists.txt:186:  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.cpp
+CMakeLists.txt:187:  webassembly/src/measurement/infrastructure/legacy_atoms_template_measurement_gateway.h
+CMakeLists.txt:188:  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.cpp
+CMakeLists.txt:189:  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.h
+CMakeLists.txt:190:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp
+CMakeLists.txt:191:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.h
+CMakeLists.txt:192:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.cpp
+CMakeLists.txt:193:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.h
+CMakeLists.txt:199:  # Phase 8 책임 분리: Data domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+CMakeLists.txt:219:  webassembly/src/data/infrastructure/data_gateway_factory.cpp
+CMakeLists.txt:220:  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.cpp
+CMakeLists.txt:221:  webassembly/src/data/infrastructure/legacy_atoms_template_data_gateway.h
+CMakeLists.txt:222:  webassembly/src/data/infrastructure/charge_density_renderer.cpp
+CMakeLists.txt:223:  webassembly/src/data/infrastructure/charge_density_renderer.h
+CMakeLists.txt:224:  webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
+CMakeLists.txt:225:  webassembly/src/data/infrastructure/magnetization_arrow_renderer.h
+CMakeLists.txt:233:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+CMakeLists.txt:234:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+CMakeLists.txt:236:  # Phase 9 책임 분리: Utilities/BZ domain/application/infrastructure/UI 경계를 빌드 대상에 포함한다.
+CMakeLists.txt:298:  webassembly/src/viewer/infrastructure/mouse_interactor_style.cpp  webassembly/src/viewer/infrastructure/mouse_interactor_style.h
+CMakeLists.txt:313:  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
+CMakeLists.txt:322:  webassembly/src/atoms/infrastructure/batch_update_system.cpp 
+CMakeLists.txt:323:  webassembly/src/atoms/infrastructure/batch_update_system.h 
+CMakeLists.txt:324:  webassembly/src/atoms/infrastructure/bond_renderer.cpp
+CMakeLists.txt:325:  webassembly/src/atoms/infrastructure/bond_renderer.h
+CMakeLists.txt:326:  webassembly/src/atoms/infrastructure/build_gateway_factory.cpp
+CMakeLists.txt:327:  webassembly/src/atoms/infrastructure/edit_gateway_factory.cpp
+CMakeLists.txt:328:  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.cpp
+CMakeLists.txt:329:  webassembly/src/atoms/infrastructure/legacy_atoms_template_build_gateway.h
+CMakeLists.txt:330:  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.cpp
+CMakeLists.txt:331:  webassembly/src/atoms/infrastructure/legacy_atoms_template_edit_gateway.h
+CMakeLists.txt:332:  webassembly/src/atoms/infrastructure/vtk_renderer.cpp 
+CMakeLists.txt:333:  webassembly/src/atoms/infrastructure/vtk_renderer.h 
+CMakeLists.txt:334:  webassembly/src/atoms/infrastructure/file_io_manager.cpp 
+CMakeLists.txt:335:  webassembly/src/atoms/infrastructure/file_io_manager.h 
+CMakeLists.txt:353:  webassembly/src/ui/widgets/ui_color_utils.h
+CMakeLists.txt:364:  webassembly/src/atoms/infrastructure/chgcar_parser.cpp
+CMakeLists.txt:368:  webassembly/src/atoms/infrastructure/vasp_structure_parser.cpp
+CMakeLists.txt:369:  webassembly/src/atoms/infrastructure/poscar_parser.cpp
+CMakeLists.txt:371:  webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp
+CMakeLists.txt:372:  webassembly/src/atoms/infrastructure/fdf_structure_parser.h
+src\app.cpp:21:#include "file/infrastructure/legacy_file_action_handlers.h"
+src\atoms\ui\charge_density_ui.h:25:#include "../infrastructure/chgcar_parser.h"
+src\atoms\ui\charge_density_ui.h:26:#include "../../data/infrastructure/magnetization_arrow_renderer.h"
+src\atoms\ui\charge_density_ui.cpp:13:#include "../../data/infrastructure/charge_density_renderer.h"
+src\atoms\ui\charge_density_ui.cpp:14:#include "../../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+src\atoms\ui\charge_density_ui.cpp:18:#include "../../data/infrastructure/magnetization_arrow_renderer.h"
+src\atoms\atoms_template.h:8: * widget 배치는 하위 domain/infrastructure/ui 계층에 위임한다.
+src\data\infrastructure\charge_density_renderer.cpp:2: * @file data/infrastructure/charge_density_renderer.cpp
+src\data\infrastructure\charge_density_renderer.cpp:13:#include "../../atoms/infrastructure/chgcar_parser.h"
+src\data\infrastructure\charge_density_renderer.cpp:15:#include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
+src\atoms\atoms_template.cpp:18:#include "../mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+src\atoms\atoms_template.cpp:22:#include "../measurement/infrastructure/vtk_measurement_overlay_renderer.h"
+src\atoms\atoms_template.cpp:23:#include "../measurement/infrastructure/vtk_measurement_overlay_session.h"
+src\data\infrastructure\charge_density_renderer.h:2: * @file data/infrastructure/charge_density_renderer.h
+src\data\infrastructure\charge_density_renderer.h:14:#include "../../atoms/infrastructure/chgcar_parser.h"
+src\data\infrastructure\charge_density_renderer.h:16:#include "../../atoms/infrastructure/vtk_renderer.h"
+src\file_loader.h:19:#include "atoms/infrastructure/file_io_manager.h"
+src\data\infrastructure\magnetization_arrow_renderer.h:2: * @file data/infrastructure/magnetization_arrow_renderer.h
+src\file_loader.cpp:16:#include "mesh/infrastructure/unv_reader.h"
+src\file_loader.cpp:18:#include "atoms/infrastructure/file_io_manager.h"
+src\file_loader.cpp:23:#include "file/infrastructure/host_import_bridge.h"
+src\file_loader.cpp:24:#include "file/infrastructure/legacy_structure_export_scene_gateway.h"
+src\file_loader.cpp:54:#include "atoms/infrastructure/chgcar_parser.h"
+src\data\infrastructure\magnetization_arrow_renderer.cpp:2: * @file data/infrastructure/magnetization_arrow_renderer.cpp
+src\data\infrastructure\magnetization_arrow_renderer.cpp:11:#include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
+src\atoms\domain\surrounding_atom_manager.cpp:12:#include "../infrastructure/batch_update_system.h"
+src\atoms\domain\charge_density.cpp:9:#include "../infrastructure/chgcar_parser.h"
+src\atoms\infrastructure\vtk_renderer.h:2: * @file atoms/infrastructure/vtk_renderer.h
+src\model_tree.cpp:25:#include "mesh/infrastructure/legacy_mesh_volume_settings_gateway.h"
+src\atoms\infrastructure\vtk_renderer.cpp:2: * @file atoms/infrastructure/vtk_renderer.cpp
+src\measurement\application\measurement_actions.cpp:8:#include "../infrastructure/legacy_atoms_template_measurement_gateway.h"
+src\measurement\infrastructure\vtk_measurement_overlay_session.cpp:9:#include "../../viewer/infrastructure/vtk_scene_gateway.h"
+src\atoms\infrastructure\bond_renderer.h:2: * @file atoms/infrastructure/bond_renderer.h
+src\measurement\infrastructure\vtk_measurement_overlay_renderer.h:7:#include "../../viewer/infrastructure/vtk_scene_gateway.h"
+src\atoms\infrastructure\bond_renderer.cpp:2: * @file atoms/infrastructure/bond_renderer.cpp
+src\measurement\infrastructure\vtk_measurement_overlay_renderer.cpp:7:#include "../../viewer/infrastructure/legacy_vtk_viewer_adapter.h"
+src\vtk_viewer.h:18:#include "viewer/infrastructure/mouse_interactor_style.h"
+src\vtk_viewer.h:20:#include "viewer/infrastructure/vtk_scene_gateway.h"
+src\utilities\brillouin_zone\vtk_brillouin_zone_plot_session.cpp:9:#include "../../viewer/infrastructure/vtk_scene_gateway_factory.h"
+src\file\application\structure_export_coordinator.cpp:8:#include "../infrastructure/host_export_bridge.h"
+src\file\application\file_format_registry.cpp:10:#include "../../atoms/infrastructure/fdf_structure_parser.h"
+src\file\application\file_format_registry.cpp:11:#include "../../atoms/infrastructure/vasp_structure_parser.h"
+src\ui\widgets\ui_color_utils.h:1:// webassembly/src/ui/widgets/ui_color_utils.h
+rg exit code: 0
+
+Command: rg -n "build/infrastructure|edit/infrastructure|windows/infrastructure" src CMakeLists.txt
+rg exit code: 1

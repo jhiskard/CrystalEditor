@@ -1,0 +1,13 @@
+﻿# Docker workbench smoke Phase 2
+
+Image: crystalviewer-nextjs:0.0.4
+Docker build result: success
+Docker run result: success
+HTTP request: http://localhost:3001/workbench
+HTTP status: 200
+Test container: stopped after smoke test
+
+Web WASM files used:
+- VTK-Workbench.js: 284249 bytes
+- VTK-Workbench.wasm: 18922997 bytes
+- VTK-Workbench.data: 18374950 bytes

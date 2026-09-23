@@ -1,0 +1,5 @@
+﻿PASS_ARTIFACT: /api/integrate-xsf
+PASS_ARTIFACT: postMessage
+PASS_ARTIFACT: parent
+PASS_SOURCE_OWNER: opener
+EXIT_CODE=0

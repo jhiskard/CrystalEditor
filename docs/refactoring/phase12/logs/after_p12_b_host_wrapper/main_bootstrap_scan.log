@@ -1,0 +1,13 @@
+﻿35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+36:#define EMSCRIPTEN_MAINLOOP_BEGIN       MainLoopForEmscriptenP = [&]() { do
+37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+83:    App& app = App::Instance();
+87:    MeshManager& meshManager = MeshManager::Instance();
+108:    auto window = glfwCreateWindow(width, height, "VTK-Workbench", nullptr, nullptr);
+115:    // Phase 3 계약 보호: 이 호출은 glfwCreateWindow() 직후, context current 설정 전에 유지한다.
+117:    platform::RegisterVscodeResizeWindow(window);
+160:    ImGui_ImplGlfw_InstallEmscriptenCallbacks(window, "#canvas");
+169:    EMSCRIPTEN_MAINLOOP_BEGIN
+207:    EMSCRIPTEN_MAINLOOP_END;
+
+LASTEXITCODE=0

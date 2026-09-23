@@ -1,0 +1,21 @@
+Phase 11-4 Utilities/Data/Measurement regression smoke
+
+PASS: docs\refactoring\phase11\logs\phase11_4_web_wasm_smoke.txt
+PASS: docs\refactoring\phase11\logs\phase11_4_vscode_wasm_smoke.txt
+ARTIFACT: build-wasm-output\web\VTK-Workbench.js 286223 bytes
+ARTIFACT: build-wasm-output\web\VTK-Workbench.wasm 19012698 bytes
+ARTIFACT: build-wasm-output\web\VTK-Workbench.data 18374950 bytes
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.js 257177 bytes
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.wasm 18854097 bytes
+ARTIFACT: build-wasm-output\vscode\VTK-Workbench.data 18374950 bytes
+
+## Boundary regression checks
+PASS: legacy Data/Utilities adapters -> NO MATCHES
+PASS: ModelTree direct DataActions -> NO MATCHES
+PASS: AtomsTemplate direct BZ/Data UI owner fields -> NO MATCHES
+PASS: Data renderer direct VtkViewer -> NO MATCHES
+PASS: legacy measurement gateway recurrence -> NO MATCHES
+PASS: old BZ actor/vector owner recurrence -> NO MATCHES
+
+PASS: src\utilities\brillouin_zone absent -> True
+PASS: Manual browser/VSCode click smoke not run in this automated Phase 11-4 pass; build/source/artifact smoke recorded separately.

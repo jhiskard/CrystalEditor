@@ -1,0 +1,646 @@
+﻿src\ui\menu\main_menu_bar.cpp:167:void RenderDataMenu(const MainMenuBarActions& actions) {
+src\ui\menu\main_menu_bar.cpp:168:    if (ImGui::BeginMenu("  Data")) {
+src\ui\menu\main_menu_bar.cpp:169:        auto renderDataItem = [&](::data::domain::DataMenuRequest request) {
+src\ui\menu\main_menu_bar.cpp:170:            if (ImGui::MenuItem(ui::data::DataMenuLabel(request))) {
+src\ui\menu\main_menu_bar.cpp:171:                if (actions.openDataMenu) {
+src\ui\menu\main_menu_bar.cpp:172:                    actions.openDataMenu(request);
+src\ui\menu\main_menu_bar.cpp:177:        renderDataItem(::data::domain::DataMenuRequest::Isosurface);
+src\ui\menu\main_menu_bar.cpp:178:        renderDataItem(::data::domain::DataMenuRequest::Surface);
+src\ui\menu\main_menu_bar.cpp:179:        renderDataItem(::data::domain::DataMenuRequest::Volumetric);
+src\ui\menu\main_menu_bar.cpp:180:        renderDataItem(::data::domain::DataMenuRequest::Plane);
+src\ui\menu\main_menu_bar.cpp:181:        renderDataItem(::data::domain::DataMenuRequest::MagnetizationArrow);
+src\ui\menu\main_menu_bar.cpp:277:    ImGui::MenuItem("Charge Density Viewer", nullptr, &state.windows.chargeDensityViewer);
+src\ui\menu\main_menu_bar.cpp:278:    ImGui::MenuItem("2D Slice Viewer", nullptr, &state.windows.sliceViewer);
+src\ui\menu\main_menu_bar.cpp:279:    ImGui::MenuItem("Magnetization Arrow Viewer", nullptr, &state.windows.magnetizationArrowViewer);
+src\ui\menu\main_menu_bar.cpp:302:    RenderDataMenu(actions);
+src\atoms\atoms_template.h:52:class vtkPolyData;
+src\atoms\atoms_template.h:154: * RegisterStructure(), SetLoadedFileName(), Load...ParsedData() 호출 순서가 어긋나면
+src\atoms\atoms_template.h:358:    bool LoadChgcarParsedData(const atoms::infrastructure::ChgcarParser::ParseResult& result);
+src\atoms\atoms_template.h:395:    void HideChargeDensityGridDataForStructure(int32_t structureId);
+src\atoms\atoms_template.h:436:    void RemoveUnassignedData();
+src\atoms\atoms_template.h:564:     * @brief legacy gateway가 Data menu 요청을 내부 view state로 변환할 때 사용하는 값.
+src\atoms\atoms_template.h:566:     * @details Phase 8 계약 보존: App/Menu/ModelTree는 data::domain::DataMenuRequest를 사용하고,
+src\atoms\atoms_template.h:569:    enum class DataMenuRequest {
+src\atoms\atoms_template.h:570:        Isosurface = 0,
+src\atoms\atoms_template.h:571:        Surface = 1,
+src\atoms\atoms_template.h:572:        Volumetric = 2,
+src\atoms\atoms_template.h:573:        Plane = 3,
+src\atoms\atoms_template.h:583:    /// Data 메뉴 요청을 advanced/simple charge density 표시 상태로 변환한다.
+src\atoms\atoms_template.h:584:    /// Phase 8 이후 상위 UI는 data::application::DataActions를 통해 이 legacy wrapper에 접근한다.
+src\atoms\atoms_template.h:585:    void RequestDataMenu(DataMenuRequest request);
+src\atoms\atoms_template.h:625:    /// Charge Density Viewer 단독 창을 렌더링한다.
+src\atoms\atoms_template.h:628:    /// 2D Slice Viewer 단독 창을 렌더링한다.
+src\atoms\atoms_template.h:631:    /// Magnetization Arrow Viewer 단독 창을 렌더링한다.
+src\atoms\atoms_template.h:665:    bool LoadXSFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell = true);
+src\atoms\atoms_template.h:668:    bool LoadPOSCARParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell = true);
+src\atoms\atoms_template.h:671:    bool LoadCIFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result);
+src\atoms\atoms_template.h:674:    bool LoadMOLParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result);
+src\atoms\atoms_template.h:828:     * AtomsTemplate은 bond scaling factor와 ElementDatabase를 넘기고 renderer 갱신 경로를 제공한다.
+src\atoms\atoms_template.h:1145:        vtkSmartPointer<vtkActor> helperPlaneActor1;
+src\atoms\atoms_template.h:1146:        vtkSmartPointer<vtkActor> helperPlaneActor2;
+src\atoms\atoms_template.h:1224:    // 기존 동작을 유지하기 위해 Data state host는 AtomsTemplate에 남긴다.
+src\atoms\atoms_template.h:1274:    bool m_ChargeDensitySimpleIsosurfaceVisible = false; ///< BZ suppression 전 simple isosurface visibility snapshot.
+src\atoms\atoms_template.h:1275:    bool m_ChargeDensitySimpleMultipleIsosurfacesVisible = false; ///< BZ suppression 전 multi-isosurface visibility snapshot.
+src\atoms\atoms_template.h:1280:    bool m_ChargeDensityGridDataSuppressedByBZ = false; ///< BZ plot mode에서 grid data를 임시 숨기는 flag.
+src\atoms\atoms_template.h:1287:    /// Charge Density Viewer 창 내부 content를 렌더링한다.
+src\atoms\atoms_template.h:1293:    /// Magnetization Arrow Viewer 창 내부 content를 렌더링한다.
+src\atoms\atoms_template.h:1339:    bool isChargeDensityGridDataVisibleForStructure(int32_t structureId);
+src\atoms\atoms_template.h:1342:    void setChargeDensityGridDataSuppressedForBZ(int32_t structureId, bool suppressed);
+src\atoms\atoms_template.h:1634:    atoms::domain::ElementDatabase* m_elementDB; ///< ElementDatabase singleton raw pointer cache. 비소유.
+src\atoms\atoms_template.cpp:43:#include <vtkPolyData.h>
+src\atoms\atoms_template.cpp:44:#include <vtkPolyDataMapper.h>
+src\atoms\atoms_template.cpp:52:#include <vtkPolyDataMapper2D.h>
+src\atoms\atoms_template.cpp:54:#include <vtkImageData.h>
+src\atoms\atoms_template.cpp:58:#include <vtkPointData.h>
+src\atoms\atoms_template.cpp:103:constexpr float kMinDihedralPlaneOpacity = 0.05f;
+src\atoms\atoms_template.cpp:104:constexpr float kMaxDihedralPlaneOpacity = 0.60f;
+src\atoms\atoms_template.cpp:278: * @brief 축 정렬 lattice CHGCAR density를 vtkImageData로 변환한다.
+src\atoms\atoms_template.cpp:280: * @details 내부 density index는 z-fastest 순서이고 vtkImageData scalar는 x-fastest 순서로
+src\atoms\atoms_template.cpp:283:vtkSmartPointer<vtkImageData> createChgcarImageData(
+src\atoms\atoms_template.cpp:289:    vtkSmartPointer<vtkImageData> image = vtkSmartPointer<vtkImageData>::New();
+src\atoms\atoms_template.cpp:359:    scalars->SetName("Isosurface");
+src\atoms\atoms_template.cpp:374:    grid->GetPointData()->SetScalars(scalars);
+src\atoms\atoms_template.cpp:381:vtkSmartPointer<vtkImageData> resampleStructuredGridToImage(
+src\atoms\atoms_template.cpp:387:    resample->SetInputDataObject(grid);
+src\atoms\atoms_template.cpp:399: * @details 축 정렬 lattice는 하나의 vtkImageData를 surface/volume에 같이 쓰고,
+src\atoms\atoms_template.cpp:402:bool createChgcarDataSets(const atoms::infrastructure::ChgcarParser::ParseResult& result,
+src\atoms\atoms_template.cpp:403:                          vtkSmartPointer<vtkDataSet>& surfaceDataSet,
+src\atoms\atoms_template.cpp:404:                          vtkSmartPointer<vtkDataSet>& volumeDataSet) {
+src\atoms\atoms_template.cpp:405:    surfaceDataSet = nullptr;
+src\atoms\atoms_template.cpp:406:    volumeDataSet = nullptr;
+src\atoms\atoms_template.cpp:412:        vtkSmartPointer<vtkImageData> image = createChgcarImageData(result);
+src\atoms\atoms_template.cpp:413:        surfaceDataSet = image;
+src\atoms\atoms_template.cpp:414:        volumeDataSet = image;
+src\atoms\atoms_template.cpp:417:        surfaceDataSet = structured;
+src\atoms\atoms_template.cpp:418:        volumeDataSet = resampleStructuredGridToImage(structured, result.gridShape.data());
+src\atoms\atoms_template.cpp:419:        if (!volumeDataSet) {
+src\atoms\atoms_template.cpp:420:            volumeDataSet = structured;
+src\atoms\atoms_template.cpp:423:    return surfaceDataSet != nullptr;
+src\atoms\atoms_template.cpp:427: * @brief ChargeDensityUI가 직접 읽는 GridDataEntry로 CHGCAR density를 복사한다.
+src\atoms\atoms_template.cpp:429:atoms::ui::ChargeDensityUI::GridDataEntry createChgcarGridDataEntry(
+src\atoms\atoms_template.cpp:432:    atoms::ui::ChargeDensityUI::GridDataEntry entry;
+src\atoms\atoms_template.cpp:479:    const atoms::infrastructure::ChgcarParser::VolumetricBlock& block) {
+src\atoms\atoms_template.cpp:558:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:559:    polyData->SetPoints(points);
+src\atoms\atoms_template.cpp:560:    polyData->SetLines(lines);
+src\atoms\atoms_template.cpp:562:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:563:    mapper->SetInputData(polyData);
+src\atoms\atoms_template.cpp:615:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:616:    polyData->SetPoints(points);
+src\atoms\atoms_template.cpp:617:    polyData->SetLines(lines);
+src\atoms\atoms_template.cpp:619:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:620:    mapper->SetInputData(polyData);
+src\atoms\atoms_template.cpp:645:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:700:vtkSmartPointer<vtkActor> createDihedralHelperPlaneActor(
+src\atoms\atoms_template.cpp:712:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:713:    polyData->SetPoints(points);
+src\atoms\atoms_template.cpp:714:    polyData->SetPolys(polys);
+src\atoms\atoms_template.cpp:716:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:717:    mapper->SetInputData(polyData);
+src\atoms\atoms_template.cpp:726:        property->SetRepresentationToSurface();
+src\atoms\atoms_template.cpp:756:    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+src\atoms\atoms_template.cpp:757:    polyData->SetPoints(points);
+src\atoms\atoms_template.cpp:758:    polyData->SetLines(lines);
+src\atoms\atoms_template.cpp:760:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:761:    mapper->SetInputData(polyData);
+src\atoms\atoms_template.cpp:889:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:920:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\atoms\atoms_template.cpp:1081:    m_elementDB = &atoms::domain::ElementDatabase::getInstance();
+src\atoms\atoms_template.cpp:1182:    if (m_chargeDensityUI && m_chargeDensityUI->hasData()) {
+src\atoms\atoms_template.cpp:1183:        m_chargeDensityUI->setIsosurfaceVisible(visible);
+src\atoms\atoms_template.cpp:1453:        state.surfaceVisible = mesh->GetVolumeSurfaceVisibility();
+src\atoms\atoms_template.cpp:1487:    state.surfaceVisible = mesh->GetVolumeSurfaceVisibility();
+src\atoms\atoms_template.cpp:1504:    mesh->SetVolumeSurfaceVisibility(surfaceVisible);
+src\atoms\atoms_template.cpp:1590:void AtomsTemplate::HideChargeDensityGridDataForStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:1636:        : Mesh::VolumeRenderMode::Surface;
+src\atoms\atoms_template.cpp:1672:    m_chargeDensityUI->selectGridDataForInformationByName(meshName);
+src\atoms\atoms_template.cpp:1674:    const double* range = mesh->GetVolumeDataRange();
+src\atoms\atoms_template.cpp:1687:void AtomsTemplate::RequestDataMenu(DataMenuRequest request) {
+src\atoms\atoms_template.cpp:1689:    case DataMenuRequest::Isosurface:
+src\atoms\atoms_template.cpp:1694:    case DataMenuRequest::Surface:
+src\atoms\atoms_template.cpp:1700:    case DataMenuRequest::Volumetric:
+src\atoms\atoms_template.cpp:1706:    case DataMenuRequest::Plane:
+src\atoms\atoms_template.cpp:1714:    case DataMenuRequest::MagnetizationArrow:
+src\atoms\atoms_template.cpp:1883:            m_chargeDensityUI->renderDataInformation();
+src\atoms\atoms_template.cpp:1922:            m_chargeDensityUI->renderDataInformation();
+src\atoms\atoms_template.cpp:1967:        m_chargeDensityUI->renderDataInformation();
+src\atoms\atoms_template.cpp:1990:                const double* range = activeMesh->GetVolumeDataRange();
+src\atoms\atoms_template.cpp:2035:    if (ImGui::Begin("Charge Density Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2048:    if (ImGui::Begin("2D Slice Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2061:    if (ImGui::Begin("Magnetization Arrow Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2211:        if (ImGui::CollapsingHeader("Charge Density Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src\atoms\atoms_template.cpp:2215:                m_chargeDensityUI->renderDataInformation();
+src\atoms\atoms_template.cpp:2300:        if (ImGui::CollapsingHeader("2D Slice Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src\atoms\atoms_template.cpp:2334:    if (!m_ChargeDensityGridDataSuppressedByBZ) {
+src\atoms\atoms_template.cpp:2382:bool AtomsTemplate::isChargeDensityGridDataVisibleForStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:2439:void AtomsTemplate::setChargeDensityGridDataSuppressedForBZ(
+src\atoms\atoms_template.cpp:2441:    m_ChargeDensityGridDataSuppressedByBZ = suppressed;
+src\atoms\atoms_template.cpp:2512:bool AtomsTemplate::LoadXSFParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
+src\atoms\atoms_template.cpp:2539:        const auto& elementDB = atoms::domain::ElementDatabase::getInstance();
+src\atoms\atoms_template.cpp:2563:bool AtomsTemplate::LoadPOSCARParsedData(const atoms::infrastructure::FileIOManager::ParseResult& result, bool renderCell) {
+src\atoms\atoms_template.cpp:2564:    return LoadXSFParsedData(result, renderCell);
+src\atoms\atoms_template.cpp:2567:bool AtomsTemplate::LoadCIFParsedData(
+src\atoms\atoms_template.cpp:2570:    return LoadPOSCARParsedData(result);
+src\atoms\atoms_template.cpp:2573:bool AtomsTemplate::LoadMOLParsedData(
+src\atoms\atoms_template.cpp:2576:    return LoadPOSCARParsedData(result);
+src\atoms\atoms_template.cpp:2801:    const bool hadVisibleGridData =
+src\atoms\atoms_template.cpp:2802:        isChargeDensityGridDataVisibleForStructure(targetStructureId);
+src\atoms\atoms_template.cpp:2805:    setChargeDensityGridDataSuppressedForBZ(targetStructureId, true);
+src\atoms\atoms_template.cpp:2816:        setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
+src\atoms\atoms_template.cpp:2818:    } else if (hadVisibleGridData) {
+src\atoms\atoms_template.cpp:2832:    setChargeDensityGridDataSuppressedForBZ(targetStructureId, false);
+src\atoms\atoms_template.cpp:3142:        atoms::domain::ElementDatabase::getInstance().getDefaultRadius(symbolStr),
+src\atoms\atoms_template.cpp:4282:    clampColor(m_DihedralStyle.helperPlane1Color);
+src\atoms\atoms_template.cpp:4283:    m_DihedralStyle.helperPlane1Opacity = clampFloatRange(
+src\atoms\atoms_template.cpp:4284:        m_DihedralStyle.helperPlane1Opacity,
+src\atoms\atoms_template.cpp:4285:        kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:4286:        kMaxDihedralPlaneOpacity);
+src\atoms\atoms_template.cpp:4287:    clampColor(m_DihedralStyle.helperPlane2Color);
+src\atoms\atoms_template.cpp:4288:    m_DihedralStyle.helperPlane2Opacity = clampFloatRange(
+src\atoms\atoms_template.cpp:4289:        m_DihedralStyle.helperPlane2Opacity,
+src\atoms\atoms_template.cpp:4290:        kMinDihedralPlaneOpacity,
+src\atoms\atoms_template.cpp:4291:        kMaxDihedralPlaneOpacity);
+src\atoms\atoms_template.cpp:4364:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:4365:        vtkProperty* property = measurement.helperPlaneActor1->GetProperty();
+src\atoms\atoms_template.cpp:4368:                static_cast<double>(m_DihedralStyle.helperPlane1Color[0]),
+src\atoms\atoms_template.cpp:4369:                static_cast<double>(m_DihedralStyle.helperPlane1Color[1]),
+src\atoms\atoms_template.cpp:4370:                static_cast<double>(m_DihedralStyle.helperPlane1Color[2]));
+src\atoms\atoms_template.cpp:4371:            property->SetOpacity(static_cast<double>(m_DihedralStyle.helperPlane1Opacity));
+src\atoms\atoms_template.cpp:4372:            property->SetRepresentationToSurface();
+src\atoms\atoms_template.cpp:4376:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:4377:        vtkProperty* property = measurement.helperPlaneActor2->GetProperty();
+src\atoms\atoms_template.cpp:4380:                static_cast<double>(m_DihedralStyle.helperPlane2Color[0]),
+src\atoms\atoms_template.cpp:4381:                static_cast<double>(m_DihedralStyle.helperPlane2Color[1]),
+src\atoms\atoms_template.cpp:4382:                static_cast<double>(m_DihedralStyle.helperPlane2Color[2]));
+src\atoms\atoms_template.cpp:4383:            property->SetOpacity(static_cast<double>(m_DihedralStyle.helperPlane2Opacity));
+src\atoms\atoms_template.cpp:4384:            property->SetRepresentationToSurface();
+src\atoms\atoms_template.cpp:4543:    bounds.minDihedralPlaneOpacity = kMinDihedralPlaneOpacity;
+src\atoms\atoms_template.cpp:4544:    bounds.maxDihedralPlaneOpacity = kMaxDihedralPlaneOpacity;
+src\atoms\atoms_template.cpp:5059:    measurement.helperPlaneActor1 = createDihedralHelperPlaneActor(geometry.helperPlaneQuadA);
+src\atoms\atoms_template.cpp:5060:    measurement.helperPlaneActor2 = createDihedralHelperPlaneActor(geometry.helperPlaneQuadB);
+src\atoms\atoms_template.cpp:5077:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5078:        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5080:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5081:        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5138:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5139:        measurement.helperPlaneActor1->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5141:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5142:        measurement.helperPlaneActor2->SetVisibility(effectiveVisible ? 1 : 0);
+src\atoms\atoms_template.cpp:5241:    if (measurement.helperPlaneActor1) {
+src\atoms\atoms_template.cpp:5242:        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5243:        measurement.helperPlaneActor1 = nullptr;
+src\atoms\atoms_template.cpp:5245:    if (measurement.helperPlaneActor2) {
+src\atoms\atoms_template.cpp:5246:        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5247:        measurement.helperPlaneActor2 = nullptr;
+src\atoms\atoms_template.cpp:5746:    return LoadChgcarParsedData(result);
+src\atoms\atoms_template.cpp:5749:bool AtomsTemplate::LoadChgcarParsedData(const atoms::infrastructure::ChgcarParser::ParseResult& result) {
+src\atoms\atoms_template.cpp:5781:        // ElementDatabase에서 정보 가져오기
+src\atoms\atoms_template.cpp:5791:                // ElementDatabase에 상세 정보가 없으면 기본 fallback API를 사용한다.
+src\atoms\atoms_template.cpp:5829:    std::vector<atoms::infrastructure::ChgcarParser::VolumetricBlock> blocks = result.volumetricBlocks;
+src\atoms\atoms_template.cpp:5831:        atoms::infrastructure::ChgcarParser::VolumetricBlock block;
+src\atoms\atoms_template.cpp:5846:        std::vector<atoms::ui::ChargeDensityUI::GridDataEntry> gridEntries;
+src\atoms\atoms_template.cpp:5867:            vtkSmartPointer<vtkDataSet> surfaceDataSet;
+src\atoms\atoms_template.cpp:5868:            vtkSmartPointer<vtkDataSet> mediumSurfaceDataSet;
+src\atoms\atoms_template.cpp:5869:            vtkSmartPointer<vtkDataSet> lowSurfaceDataSet;
+src\atoms\atoms_template.cpp:5870:            vtkSmartPointer<vtkDataSet> volumeDataSet;
+src\atoms\atoms_template.cpp:5871:            vtkSmartPointer<vtkDataSet> mediumVolumeDataSet;
+src\atoms\atoms_template.cpp:5872:            vtkSmartPointer<vtkDataSet> lowVolumeDataSet;
+src\atoms\atoms_template.cpp:5874:            if (createChgcarDataSets(blockResult, surfaceDataSet, volumeDataSet)) {
+src\atoms\atoms_template.cpp:5877:                    createChgcarDataSets(mediumResult, mediumSurfaceDataSet, mediumVolumeDataSet);
+src\atoms\atoms_template.cpp:5882:                    createChgcarDataSets(lowResult, lowSurfaceDataSet, lowVolumeDataSet);
+src\atoms\atoms_template.cpp:5886:            if (!surfaceDataSet) {
+src\atoms\atoms_template.cpp:5891:            Mesh* mesh = meshManager.InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
+src\atoms\atoms_template.cpp:5897:            mesh->SetVolumeQualityDataSets(surfaceDataSet, mediumSurfaceDataSet, lowSurfaceDataSet,
+src\atoms\atoms_template.cpp:5898:                                           volumeDataSet, mediumVolumeDataSet, lowVolumeDataSet);
+src\atoms\atoms_template.cpp:5909:            auto gridEntry = createChgcarGridDataEntry(blockResult, gridName);
+src\atoms\atoms_template.cpp:5925:            m_chargeDensityUI->setGridDataEntries(std::move(gridEntries));
+src\atoms\atoms_template.cpp:5928:                 m_chargeDensityUI->getLoadedDataName() != firstGridName)) {
+src\atoms\atoms_template.cpp:5989:    return m_chargeDensityUI && m_chargeDensityUI->hasData();
+src\atoms\atoms_template.cpp:5994:    return m_chargeDensityUI->isAnyIsosurfaceVisible();
+src\atoms\atoms_template.cpp:6001:            m_chargeDensityUI->setIsosurfaceVisible(true);
+src\atoms\atoms_template.cpp:6002:            m_chargeDensityUI->setMultipleIsosurfacesVisible(false);
+src\atoms\atoms_template.cpp:6005:            m_chargeDensityUI->setIsosurfaceVisible(false);
+src\atoms\atoms_template.cpp:6006:            m_chargeDensityUI->setMultipleIsosurfacesVisible(false);
+src\atoms\atoms_template.cpp:6276:void AtomsTemplate::RemoveUnassignedData() {
+src\ui\menu\main_menu_bar.h:72:    std::function<void(data::domain::DataMenuRequest)> openDataMenu; ///< Data menu workflow 요청.
+src\app.cpp:434:    actions.openDataMenu = [this](data::domain::DataMenuRequest request) {
+src\app.cpp:435:        data::application::DataActions::OpenDataMenu(
+src\app.cpp:563:        data::application::DataActions::RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:566:        data::application::DataActions::RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:569:        data::application::DataActions::RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\data\infrastructure\charge_density_renderer.cpp:3: * @brief CHGCAR charge density grid를 VTK ImageData, isosurface, slice actor로 변환한다.
+src\data\infrastructure\charge_density_renderer.cpp:5: * @details parser 결과 또는 domain::ChargeDensity에서 얻은 scalar grid를 분수 좌표계 vtkImageData에 복사하고,
+src\data\infrastructure\charge_density_renderer.cpp:17:#include <vtkPolyDataMapper.h>
+src\data\infrastructure\charge_density_renderer.cpp:19:#include <vtkImageDataGeometryFilter.h>
+src\data\infrastructure\charge_density_renderer.cpp:24:#include <vtkPlane.h>
+src\data\infrastructure\charge_density_renderer.cpp:28:#include <vtkPolyData.h>
+src\data\infrastructure\charge_density_renderer.cpp:32:#include <vtkTransformPolyDataFilter.h>
+src\data\infrastructure\charge_density_renderer.cpp:107: * @brief vtkImageData scalar pointer에서 data-coordinate point의 값을 trilinear interpolation으로 샘플링한다.
+src\data\infrastructure\charge_density_renderer.cpp:220:    vtkPolyData* polyData = vtkPolyData::SafeDownCast(mapper->GetInput());
+src\data\infrastructure\charge_density_renderer.cpp:221:    if (!polyData || polyData->GetNumberOfCells() <= 0) {
+src\data\infrastructure\charge_density_renderer.cpp:225:    const vtkIdType cellCount = polyData->GetNumberOfCells();
+src\data\infrastructure\charge_density_renderer.cpp:227:        vtkCell* cell = polyData->GetCell(cellId);
+src\data\infrastructure\charge_density_renderer.cpp:308:    createVTKImageData(result.density);
+src\data\infrastructure\charge_density_renderer.cpp:317:void ChargeDensityRenderer::createVTKImageData(const std::vector<float>& data) {
+src\data\infrastructure\charge_density_renderer.cpp:318:    m_imageData = vtkSmartPointer<vtkImageData>::New();
+src\data\infrastructure\charge_density_renderer.cpp:321:    m_imageData->SetDimensions(m_gridShape[0], m_gridShape[1], m_gridShape[2]);
+src\data\infrastructure\charge_density_renderer.cpp:335:    m_imageData->SetSpacing(spacing);
+src\data\infrastructure\charge_density_renderer.cpp:336:    m_imageData->SetOrigin(origin);
+src\data\infrastructure\charge_density_renderer.cpp:339:    m_imageData->AllocateScalars(VTK_FLOAT, 1);
+src\data\infrastructure\charge_density_renderer.cpp:342:    float* ptr = static_cast<float*>(m_imageData->GetScalarPointer());
+src\data\infrastructure\charge_density_renderer.cpp:358:    m_imageData->Modified();
+src\data\infrastructure\charge_density_renderer.cpp:360:    SPDLOG_DEBUG("VTK ImageData created in fractional coordinates: {}x{}x{}",
+src\data\infrastructure\charge_density_renderer.cpp:378:void ChargeDensityRenderer::setIsosurfaceValue(float value) {
+src\data\infrastructure\charge_density_renderer.cpp:380:    updateIsosurface();
+src\data\infrastructure\charge_density_renderer.cpp:383:void ChargeDensityRenderer::setIsosurfaceColor(float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:396:void ChargeDensityRenderer::setIsosurfaceVisible(bool visible) {
+src\data\infrastructure\charge_density_renderer.cpp:397:    SPDLOG_INFO("setIsosurfaceVisible: {}", visible);
+src\data\infrastructure\charge_density_renderer.cpp:401:    if (visible && !m_isosurfaceActor && m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:403:        updateIsosurface();
+src\data\infrastructure\charge_density_renderer.cpp:408:        SPDLOG_INFO("Isosurface actor visibility set to {}", visible);
+src\data\infrastructure\charge_density_renderer.cpp:414:void ChargeDensityRenderer::addIsosurface(float value, float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:415:    if (!m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:421:    contourFilter->SetInputData(m_imageData);
+src\data\infrastructure\charge_density_renderer.cpp:425:    vtkPolyData* contourOutput = contourFilter->GetOutput();
+src\data\infrastructure\charge_density_renderer.cpp:427:        SPDLOG_WARN("Isosurface has no geometry at value {:.4e}", value);
+src\data\infrastructure\charge_density_renderer.cpp:433:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
+src\data\infrastructure\charge_density_renderer.cpp:434:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:435:    transformFilter->SetInputData(contourOutput);
+src\data\infrastructure\charge_density_renderer.cpp:439:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:454:void ChargeDensityRenderer::setIsosurfaceColorForValue(float value, float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:464:void ChargeDensityRenderer::clearIsosurfaces() {
+src\data\infrastructure\charge_density_renderer.cpp:473:void ChargeDensityRenderer::updateIsosurface() {
+src\data\infrastructure\charge_density_renderer.cpp:474:    if (!m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:489:    m_contourFilter->SetInputData(m_imageData);
+src\data\infrastructure\charge_density_renderer.cpp:493:    vtkPolyData* contourOutput = m_contourFilter->GetOutput();
+src\data\infrastructure\charge_density_renderer.cpp:498:        SPDLOG_WARN("Isosurface has no geometry at value {:.4e}", m_isosurfaceValue);
+src\data\infrastructure\charge_density_renderer.cpp:520:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = 
+src\data\infrastructure\charge_density_renderer.cpp:521:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:522:    transformFilter->SetInputData(contourOutput);
+src\data\infrastructure\charge_density_renderer.cpp:527:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:542:    SPDLOG_INFO("Isosurface actor added with lattice transform");
+src\data\infrastructure\charge_density_renderer.cpp:556:    clearIsosurfaces();
+src\data\infrastructure\charge_density_renderer.cpp:558:    m_imageData = nullptr;
+src\data\infrastructure\charge_density_renderer.cpp:564:void ChargeDensityRenderer::setSlicePlane(SlicePlane plane) {
+src\data\infrastructure\charge_density_renderer.cpp:565:    m_slicePlane = plane;
+src\data\infrastructure\charge_density_renderer.cpp:588:    if (m_sliceVisible && m_slicePlane == SlicePlane::Miller) {
+src\data\infrastructure\charge_density_renderer.cpp:596:    if (visible && !m_sliceActor && m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:605:bool ChargeDensityRenderer::resolveMillerPlaneInDataCoords(double normal[3], double& offset) const {
+src\data\infrastructure\charge_density_renderer.cpp:606:    if (!m_imageData || normal == nullptr) {
+src\data\infrastructure\charge_density_renderer.cpp:614:    m_imageData->GetBounds(bounds);
+src\data\infrastructure\charge_density_renderer.cpp:640:    if (!m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:651:    float* ptr = static_cast<float*>(m_imageData->GetScalarPointer());
+src\data\infrastructure\charge_density_renderer.cpp:656:    if (m_slicePlane == SlicePlane::Miller) {
+src\data\infrastructure\charge_density_renderer.cpp:657:        double normalData[3] = {0.0, 0.0, 0.0};
+src\data\infrastructure\charge_density_renderer.cpp:659:        if (!resolveMillerPlaneInDataCoords(normalData, planeOffset)) {
+src\data\infrastructure\charge_density_renderer.cpp:663:        Vec3 normalVec{normalData[0], normalData[1], normalData[2]};
+src\data\infrastructure\charge_density_renderer.cpp:669:        m_imageData->GetBounds(bounds);
+src\data\infrastructure\charge_density_renderer.cpp:814:    switch (m_slicePlane) {
+src\data\infrastructure\charge_density_renderer.cpp:815:        case SlicePlane::XY:
+src\data\infrastructure\charge_density_renderer.cpp:820:        case SlicePlane::XZ:
+src\data\infrastructure\charge_density_renderer.cpp:825:        case SlicePlane::YZ:
+src\data\infrastructure\charge_density_renderer.cpp:830:        case SlicePlane::Miller:
+src\data\infrastructure\charge_density_renderer.cpp:847:            switch (m_slicePlane) {
+src\data\infrastructure\charge_density_renderer.cpp:848:                case SlicePlane::XY:
+src\data\infrastructure\charge_density_renderer.cpp:851:                case SlicePlane::XZ:
+src\data\infrastructure\charge_density_renderer.cpp:854:                case SlicePlane::YZ:
+src\data\infrastructure\charge_density_renderer.cpp:857:                case SlicePlane::Miller:
+src\data\infrastructure\charge_density_renderer.cpp:875:    if (!m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:892:    switch (m_slicePlane) {
+src\data\infrastructure\charge_density_renderer.cpp:893:        case SlicePlane::XY:
+src\data\infrastructure\charge_density_renderer.cpp:896:        case SlicePlane::XZ:
+src\data\infrastructure\charge_density_renderer.cpp:899:        case SlicePlane::YZ:
+src\data\infrastructure\charge_density_renderer.cpp:902:        case SlicePlane::Miller:
+src\data\infrastructure\charge_density_renderer.cpp:990:    if (!m_imageData) {
+src\data\infrastructure\charge_density_renderer.cpp:1002:    m_imageData->GetBounds(bounds);
+src\data\infrastructure\charge_density_renderer.cpp:1006:    switch (m_slicePlane) {
+src\data\infrastructure\charge_density_renderer.cpp:1007:        case SlicePlane::XY:
+src\data\infrastructure\charge_density_renderer.cpp:1011:        case SlicePlane::XZ:
+src\data\infrastructure\charge_density_renderer.cpp:1015:        case SlicePlane::YZ:
+src\data\infrastructure\charge_density_renderer.cpp:1019:        case SlicePlane::Miller:
+src\data\infrastructure\charge_density_renderer.cpp:1022:                if (!resolveMillerPlaneInDataCoords(normal, planeOffset)) {
+src\data\infrastructure\charge_density_renderer.cpp:1044:    vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1050:    cutter->SetInputData(m_imageData);
+src\data\infrastructure\charge_density_renderer.cpp:1073:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1084:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
+src\data\infrastructure\charge_density_renderer.cpp:1085:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1103:    if (m_slicePlane == SlicePlane::Miller) {
+src\data\infrastructure\charge_density_renderer.cpp:1108:                     static_cast<int>(m_slicePlane), m_slicePosition);
+src\data\infrastructure\charge_density_renderer.cpp:1164:    createVTKImageData(result.density);
+src\data\infrastructure\data_gateway_factory.cpp:3: * @brief 기본 Data gateway를 legacy infrastructure adapter에 연결한다.
+src\data\infrastructure\data_gateway_factory.cpp:11:DataAtomsGateway& DefaultDataAtomsGateway() {
+src\data\infrastructure\data_gateway_factory.cpp:12:    static data::infrastructure::LegacyAtomsTemplateDataGateway gateway;
+src\data\domain\data_menu_request.h:3: * @brief Data menu에서 실행할 표시 workflow 요청 DTO를 선언한다.
+src\data\domain\data_menu_request.h:14: * @brief Data menu가 제공하는 기존 5개 workflow.
+src\data\domain\data_menu_request.h:16:enum class DataMenuRequest {
+src\data\domain\data_menu_request.h:17:    Isosurface = 0,          ///< simple charge density isosurface workflow.
+src\data\domain\data_menu_request.h:18:    Surface = 1,             ///< advanced grid surface workflow.
+src\data\domain\data_menu_request.h:19:    Volumetric = 2,          ///< advanced grid volume workflow.
+src\data\domain\data_menu_request.h:20:    Plane = 3,               ///< 2D slice plane workflow.
+src\data\infrastructure\charge_density_renderer.h:5: * @details ChargeDensityRenderer는 전하 밀도 grid를 vtkImageData로 보관하고, contour 기반 등치면,
+src\data\infrastructure\charge_density_renderer.h:20:#include <vtkImageData.h>
+src\data\infrastructure\charge_density_renderer.h:39: * @details 입력 grid를 분수 좌표계 vtkImageData로 만든 뒤 lattice transform을 적용해 world 좌표의
+src\data\infrastructure\charge_density_renderer.h:55:     * @brief 보유한 charge-density actor와 vtkImageData를 정리한다.
+src\data\infrastructure\charge_density_renderer.h:67:     * @return parse와 vtkImageData 생성 성공 여부.
+src\data\infrastructure\charge_density_renderer.h:76:    bool setData(const atoms::domain::ChargeDensity& data);
+src\data\infrastructure\charge_density_renderer.h:93:    // Isosurface 렌더링
+src\data\infrastructure\charge_density_renderer.h:99:    void setIsosurfaceValue(float value);
+src\data\infrastructure\charge_density_renderer.h:104:    void setIsosurfaceColor(float r, float g, float b, float alpha = 0.7f);
+src\data\infrastructure\charge_density_renderer.h:109:    void setIsosurfaceVisible(bool visible);
+src\data\infrastructure\charge_density_renderer.h:114:    bool isIsosurfaceVisible() const { return m_isosurfaceVisible; }
+src\data\infrastructure\charge_density_renderer.h:120:    void addIsosurface(float value, float r, float g, float b, float alpha = 0.7f);
+src\data\infrastructure\charge_density_renderer.h:125:    void setIsosurfaceColorForValue(float value, float r, float g, float b, float alpha = 0.7f);
+src\data\infrastructure\charge_density_renderer.h:130:    void clearIsosurfaces();
+src\data\infrastructure\charge_density_renderer.h:141:    enum class SlicePlane { XY = 0, XZ = 1, YZ = 2, Miller = 3 };
+src\data\infrastructure\charge_density_renderer.h:146:    void setSlicePlane(SlicePlane plane);
+src\data\infrastructure\charge_density_renderer.h:215:     * @brief vtkImageData가 적재되어 있는지 반환한다.
+src\data\infrastructure\charge_density_renderer.h:217:    bool hasData() const { return m_imageData != nullptr; }
+src\data\infrastructure\charge_density_renderer.h:238:    vtkSmartPointer<vtkImageData> m_imageData; ///< 분수 좌표계에 배치된 scalar volume data.
+src\data\infrastructure\charge_density_renderer.h:247:    // Isosurface
+src\data\infrastructure\charge_density_renderer.h:257:    struct IsosurfaceInfo {
+src\data\infrastructure\charge_density_renderer.h:261:    std::vector<IsosurfaceInfo> m_isosurfaces;
+src\data\infrastructure\charge_density_renderer.h:265:    SlicePlane m_slicePlane = SlicePlane::XY; ///< 현재 slice plane mode.
+src\data\infrastructure\charge_density_renderer.h:281:     * @brief scalar vector를 vtkImageData로 복사한다.
+src\data\infrastructure\charge_density_renderer.h:283:    void createVTKImageData(const std::vector<float>& data);
+src\data\infrastructure\charge_density_renderer.h:293:    void updateIsosurface();
+src\data\infrastructure\charge_density_renderer.h:308:     * @brief Miller h/k/l 설정을 vtkImageData 좌표계의 plane normal과 offset으로 변환한다.
+src\data\infrastructure\charge_density_renderer.h:310:    bool resolveMillerPlaneInDataCoords(double normal[3], double& offset) const;
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.cpp:3: * @brief Data Mesh volume settings legacy adapter 구현.
+src\data\infrastructure\magnetization_arrow_renderer.cpp:14:#include <vtkAppendPolyData.h>
+src\data\infrastructure\magnetization_arrow_renderer.cpp:17:#include <vtkPolyDataMapper.h>
+src\data\infrastructure\magnetization_arrow_renderer.cpp:20:#include <vtkTransformPolyDataFilter.h>
+src\data\infrastructure\magnetization_arrow_renderer.cpp:72:vtkSmartPointer<vtkTransformPolyDataFilter> transformPolyData(
+src\data\infrastructure\magnetization_arrow_renderer.cpp:75:    auto filter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:158:    auto append = vtkSmartPointer<vtkAppendPolyData>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:203:        auto shaftFilter = transformPolyData(shaft->GetOutputPort(), transform);
+src\data\infrastructure\magnetization_arrow_renderer.cpp:204:        auto coneFilter = transformPolyData(cone->GetOutputPort(), transform);
+src\data\infrastructure\magnetization_arrow_renderer.cpp:205:        append->AddInputData(shaftFilter->GetOutput());
+src\data\infrastructure\magnetization_arrow_renderer.cpp:206:        append->AddInputData(coneFilter->GetOutput());
+src\data\infrastructure\magnetization_arrow_renderer.cpp:215:    auto mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\magnetization_arrow_renderer.h:47: * @details rebuild()는 visible sample마다 cylinder shaft와 cone head를 만들고, vtkAppendPolyData로 하나의
+src\data\application\charge_density_service.h:16:    static void RequestMenu(DataAtomsGateway& gateway, data::domain::DataMenuRequest request);
+src\data\application\charge_density_service.h:17:    static void SetStructureContext(DataAtomsGateway& gateway, int32_t structureId);
+src\data\application\charge_density_service.h:18:    static bool HasChargeDensity(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:19:    static bool HasChargeDensityForStructure(DataAtomsGateway& gateway, int32_t structureId);
+src\data\application\charge_density_service.h:20:    static bool IsSimpleViewActive(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:21:    static int32_t GetChargeDensityStructureId(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:22:    static bool IsChargeDensityVisible(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:23:    static void SetChargeDensityVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\charge_density_service.h:24:    static void SyncViewTypeState(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:25:    static bool IsAdvancedGridVisible(DataAtomsGateway& gateway, int32_t meshId, bool volumeMode);
+src\data\application\charge_density_service.h:26:    static void SetAdvancedGridVisible(DataAtomsGateway& gateway, int32_t meshId, bool volumeMode, bool visible);
+src\data\application\charge_density_service.h:27:    static void SetAllAdvancedGridVisible(DataAtomsGateway& gateway, int32_t structureId, bool volumeMode, bool visible);
+src\data\application\charge_density_service.h:28:    static void HideGridDataForStructure(DataAtomsGateway& gateway, int32_t structureId);
+src\data\application\charge_density_service.h:29:    static std::vector<data::domain::GridVisibilityEntry> GetSimpleGridEntries(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:30:    static bool SetSimpleGridVisible(DataAtomsGateway& gateway, const std::string& gridName, bool visible);
+src\data\application\charge_density_service.h:31:    static void SetAllSimpleGridVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\charge_density_service.h:32:    static bool ActivateIsosurfaceGridByName(DataAtomsGateway& gateway, const std::string& gridName);
+src\data\application\charge_density_service.h:33:    static data::domain::SimpleChargeDensityToolbarState GetSimpleToolbarState(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:34:    static void UpdateSimpleAnimation(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:35:    static void StartSimpleAnimation(DataAtomsGateway& gateway, float durationSeconds);
+src\data\application\charge_density_service.h:36:    static void StopSimpleAnimation(DataAtomsGateway& gateway);
+src\data\application\charge_density_service.h:37:    static void SetSimpleLevelPercent(DataAtomsGateway& gateway, float percent, bool stopAnimation);
+src\data\application\charge_density_service.cpp:9:void ChargeDensityService::RequestMenu(DataAtomsGateway& gateway, data::domain::DataMenuRequest request) {
+src\data\application\charge_density_service.cpp:10:    gateway.RequestDataMenu(request);
+src\data\application\charge_density_service.cpp:13:void ChargeDensityService::SetStructureContext(DataAtomsGateway& gateway, int32_t structureId) {
+src\data\application\charge_density_service.cpp:17:bool ChargeDensityService::HasChargeDensity(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:21:bool ChargeDensityService::HasChargeDensityForStructure(DataAtomsGateway& gateway, int32_t structureId) {
+src\data\application\charge_density_service.cpp:25:bool ChargeDensityService::IsSimpleViewActive(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:29:int32_t ChargeDensityService::GetChargeDensityStructureId(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:33:bool ChargeDensityService::IsChargeDensityVisible(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:37:void ChargeDensityService::SetChargeDensityVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\charge_density_service.cpp:41:void ChargeDensityService::SyncViewTypeState(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:45:bool ChargeDensityService::IsAdvancedGridVisible(DataAtomsGateway& gateway, int32_t meshId, bool volumeMode) {
+src\data\application\charge_density_service.cpp:50:    DataAtomsGateway& gateway,
+src\data\application\charge_density_service.cpp:58:    DataAtomsGateway& gateway,
+src\data\application\charge_density_service.cpp:65:void ChargeDensityService::HideGridDataForStructure(DataAtomsGateway& gateway, int32_t structureId) {
+src\data\application\charge_density_service.cpp:66:    gateway.HideGridDataForStructure(structureId);
+src\data\application\charge_density_service.cpp:70:ChargeDensityService::GetSimpleGridEntries(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:75:    DataAtomsGateway& gateway,
+src\data\application\charge_density_service.cpp:81:void ChargeDensityService::SetAllSimpleGridVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\charge_density_service.cpp:85:bool ChargeDensityService::ActivateIsosurfaceGridByName(
+src\data\application\charge_density_service.cpp:86:    DataAtomsGateway& gateway,
+src\data\application\charge_density_service.cpp:88:    return gateway.ActivateIsosurfaceGridByName(gridName);
+src\data\application\charge_density_service.cpp:92:ChargeDensityService::GetSimpleToolbarState(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:96:void ChargeDensityService::UpdateSimpleAnimation(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:100:void ChargeDensityService::StartSimpleAnimation(DataAtomsGateway& gateway, float durationSeconds) {
+src\data\application\charge_density_service.cpp:104:void ChargeDensityService::StopSimpleAnimation(DataAtomsGateway& gateway) {
+src\data\application\charge_density_service.cpp:109:    DataAtomsGateway& gateway,
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.h:3: * @brief Data Mesh volume settings port를 legacy MeshDetail singleton에 연결하는 adapter를 선언한다.
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.h:12: * @brief Data viewer volume controls와 MeshDetail 사이의 compatibility gateway.
+src\data\infrastructure\legacy_mesh_volume_settings_gateway.h:14:class LegacyMeshVolumeSettingsGateway final : public data::application::DataMeshGateway {
+src\data\domain\volume_display_settings.h:10: * @brief Mesh volume display 설정 중 Data/Slice viewer가 공유하는 값.
+src\data\application\volume_display_settings_service.h:3: * @brief Data viewer volume display setting service를 선언한다.
+src\data\application\volume_display_settings_service.h:17:        DataMeshGateway& gateway,
+src\data\application\volume_display_settings_service.h:22:    static void SetUiVolumeMeshVisibility(DataMeshGateway& gateway, bool visible);
+src\data\application\data_window_controller.cpp:3: * @brief Data viewer window controller 구현.
+src\data\application\data_window_controller.cpp:9:void DataWindowController::RenderChargeDensityViewer(DataAtomsGateway& gateway, bool* openWindow) {
+src\data\application\data_window_controller.cpp:13:void DataWindowController::RenderSliceViewer(DataAtomsGateway& gateway, bool* openWindow) {
+src\data\application\data_window_controller.cpp:17:void DataWindowController::RenderMagnetizationArrowViewer(DataAtomsGateway& gateway, bool* openWindow) {
+src\data\application\data_atoms_gateway.h:3: * @brief Data application layer가 legacy atom/grid scene에 접근하기 위한 port를 선언한다.
+src\data\application\data_atoms_gateway.h:6: * 직접 include하지 않고 DataActions facade를 호출한다. 이 port는 기존 동작 계약을 보존하기 위해
+src\data\application\data_atoms_gateway.h:7: * legacy state host에 남아 있는 Data 작업을 infrastructure gateway로 위임한다.
+src\data\application\data_atoms_gateway.h:22: * @brief Data feature가 필요로 하는 legacy scene/UI 작업 port.
+src\data\application\data_atoms_gateway.h:24:class DataAtomsGateway {
+src\data\application\data_atoms_gateway.h:26:    virtual ~DataAtomsGateway() = default;
+src\data\application\data_atoms_gateway.h:28:    /// Data menu request를 legacy scene state에 전달한다.
+src\data\application\data_atoms_gateway.h:29:    virtual void RequestDataMenu(data::domain::DataMenuRequest request) = 0;
+src\data\application\data_atoms_gateway.h:31:    /// Charge Density Viewer window 렌더링을 위임한다.
+src\data\application\data_atoms_gateway.h:34:    /// 2D Slice Viewer window 렌더링을 위임한다.
+src\data\application\data_atoms_gateway.h:37:    /// Magnetization Arrow Viewer window 렌더링을 위임한다.
+src\data\application\data_atoms_gateway.h:40:    /// structure context를 Data workflow 기준으로 맞춘다.
+src\data\application\data_atoms_gateway.h:73:    /// structure의 Data grid를 숨긴다.
+src\data\application\data_atoms_gateway.h:74:    virtual void HideGridDataForStructure(int32_t structureId) = 0;
+src\data\application\data_atoms_gateway.h:98:    virtual bool ActivateIsosurfaceGridByName(const std::string& gridName) = 0;
+src\data\application\data_atoms_gateway.h:104:    virtual bool HasMagnetizationArrowData() const = 0;
+src\data\domain\grid_display_settings.h:3: * @brief Data grid 표시 상태 DTO를 선언한다.
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:3: * @brief Data feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:14: * @brief Phase 8 Data feature와 AtomsTemplate 사이의 compatibility gateway.
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:19:class LegacyAtomsTemplateDataGateway final : public data::application::DataAtomsGateway {
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:21:    explicit LegacyAtomsTemplateDataGateway(AtomsTemplate* atomsTemplate = nullptr);
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:23:    void RequestDataMenu(data::domain::DataMenuRequest request) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:38:    void HideGridDataForStructure(int32_t structureId) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:46:    bool ActivateIsosurfaceGridByName(const std::string& gridName) override;
+src\data\infrastructure\legacy_atoms_template_data_gateway.h:48:    bool HasMagnetizationArrowData() const override;
+src\data\application\volume_display_settings_service.cpp:3: * @brief Data viewer volume display setting service 구현.
+src\data\application\volume_display_settings_service.cpp:10:    DataMeshGateway& gateway,
+src\data\application\volume_display_settings_service.cpp:18:    DataMeshGateway& gateway,
+src\data\domain\slice_display_settings.h:12:enum class SlicePlane {
+src\data\domain\slice_display_settings.h:23:    SlicePlane plane = SlicePlane::XY; ///< 현재 plane 종류.
+src\data\application\data_actions.cpp:3: * @brief Data feature action facade 구현.
+src\data\application\data_actions.cpp:18:    explicit GatewayHandle(DataAtomsGateway& gateway)
+src\data\application\data_actions.cpp:21:    operator DataAtomsGateway&() {
+src\data\application\data_actions.cpp:26:    DataAtomsGateway& m_gateway; ///< application service 호출 동안 유지되는 runtime gateway 참조.
+src\data\application\data_actions.cpp:30:    return GatewayHandle {DefaultDataAtomsGateway()};
+src\data\application\data_actions.cpp:33:windows::application::FocusTarget FocusTargetFor(data::domain::DataMenuRequest request) {
+src\data\application\data_actions.cpp:34:    using data::domain::DataMenuRequest;
+src\data\application\data_actions.cpp:36:    case DataMenuRequest::Plane:
+src\data\application\data_actions.cpp:38:    case DataMenuRequest::MagnetizationArrow:
+src\data\application\data_actions.cpp:40:    case DataMenuRequest::Isosurface:
+src\data\application\data_actions.cpp:41:    case DataMenuRequest::Surface:
+src\data\application\data_actions.cpp:42:    case DataMenuRequest::Volumetric:
+src\data\application\data_actions.cpp:48:void OpenWindowFor(windows::domain::WindowState& windows, data::domain::DataMenuRequest request) {
+src\data\application\data_actions.cpp:50:    using data::domain::DataMenuRequest;
+src\data\application\data_actions.cpp:52:    case DataMenuRequest::Plane:
+src\data\application\data_actions.cpp:55:    case DataMenuRequest::MagnetizationArrow:
+src\data\application\data_actions.cpp:58:    case DataMenuRequest::Isosurface:
+src\data\application\data_actions.cpp:59:    case DataMenuRequest::Surface:
+src\data\application\data_actions.cpp:60:    case DataMenuRequest::Volumetric:
+src\data\application\data_actions.cpp:68:void DataActions::OpenDataMenu(
+src\data\application\data_actions.cpp:71:    data::domain::DataMenuRequest request) {
+src\data\application\data_actions.cpp:81:void DataActions::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:83:    DataWindowController::RenderChargeDensityViewer(gateway, openWindow);
+src\data\application\data_actions.cpp:86:void DataActions::RenderSliceViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:88:    DataWindowController::RenderSliceViewer(gateway, openWindow);
+src\data\application\data_actions.cpp:91:void DataActions::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\application\data_actions.cpp:93:    DataWindowController::RenderMagnetizationArrowViewer(gateway, openWindow);
+src\data\application\data_actions.cpp:96:void DataActions::SetStructureContext(int32_t structureId) {
+src\data\application\data_actions.cpp:101:bool DataActions::HasChargeDensity() {
+src\data\application\data_actions.cpp:106:bool DataActions::HasChargeDensityForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:111:bool DataActions::IsSimpleViewActive() {
+src\data\application\data_actions.cpp:116:int32_t DataActions::GetChargeDensityStructureId() {
+src\data\application\data_actions.cpp:121:bool DataActions::IsChargeDensityVisible() {
+src\data\application\data_actions.cpp:126:void DataActions::SetChargeDensityVisible(bool visible) {
+src\data\application\data_actions.cpp:131:void DataActions::SyncViewTypeState() {
+src\data\application\data_actions.cpp:136:void DataActions::RequestDataMenuForStructure(
+src\data\application\data_actions.cpp:138:    data::domain::DataMenuRequest request) {
+src\data\application\data_actions.cpp:144:bool DataActions::IsAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+src\data\application\data_actions.cpp:149:void DataActions::SetAdvancedGridVisible(int32_t meshId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:154:void DataActions::SetAllAdvancedGridVisible(int32_t structureId, bool volumeMode, bool visible) {
+src\data\application\data_actions.cpp:159:void DataActions::HideGridDataForStructure(int32_t structureId) {
+src\data\application\data_actions.cpp:161:    ChargeDensityService::HideGridDataForStructure(gateway, structureId);
+src\data\application\data_actions.cpp:164:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSimpleGridEntries() {
+src\data\application\data_actions.cpp:169:std::vector<data::domain::GridVisibilityEntry> DataActions::GetSliceGridEntries() {
+src\data\application\data_actions.cpp:174:bool DataActions::SetSimpleGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:179:bool DataActions::SetSliceGridVisible(const std::string& gridName, bool visible) {
+src\data\application\data_actions.cpp:184:void DataActions::SetAllSimpleGridVisible(bool visible) {
+src\data\application\data_actions.cpp:189:void DataActions::SetAllSliceGridVisible(bool visible) {
+src\data\application\data_actions.cpp:194:bool DataActions::IsSliceVisible() {
+src\data\application\data_actions.cpp:199:bool DataActions::ActivateIsosurfaceGridFromTree(
+src\data\application\data_actions.cpp:204:    ChargeDensityService::RequestMenu(gateway, data::domain::DataMenuRequest::Isosurface);
+src\data\application\data_actions.cpp:205:    return ChargeDensityService::ActivateIsosurfaceGridByName(gateway, gridName);
+src\data\application\data_actions.cpp:208:bool DataActions::ActivateSliceGridFromTree(
+src\data\application\data_actions.cpp:213:    ChargeDensityService::RequestMenu(gateway, data::domain::DataMenuRequest::Plane);
+src\data\application\data_actions.cpp:217:bool DataActions::HasMagnetizationArrowData() {
+src\data\application\data_actions.cpp:219:    return MagnetizationArrowService::HasData(gateway);
+src\data\application\data_actions.cpp:222:void DataActions::SetMagnetizationArrowGroupVisible(bool visible) {
+src\data\application\data_actions.cpp:227:bool DataActions::SetMagnetizationArrowEntriesVisible(
+src\data\application\data_actions.cpp:234:bool DataActions::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+src\data\application\data_actions.cpp:240:DataActions::GetMagnetizationArrowEntries() {
+src\data\application\data_actions.cpp:246:DataActions::GetMagnetizationArrowElementGroups() {
+src\data\application\data_actions.cpp:251:data::domain::SimpleChargeDensityToolbarState DataActions::GetSimpleToolbarState() {
+src\data\application\data_actions.cpp:256:bool DataActions::ShouldShowSimpleToolbarControls() {
+src\data\application\data_actions.cpp:260:void DataActions::UpdateSimpleAnimation() {
+src\data\application\data_actions.cpp:265:void DataActions::StartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:270:void DataActions::StopSimpleAnimation() {
+src\data\application\data_actions.cpp:275:void DataActions::RestartSimpleAnimation(float durationSeconds) {
+src\data\application\data_actions.cpp:282:void DataActions::SetSimpleLevelPercent(float percent, bool stopAnimation) {
+src\data\application\data_gateway_factory.h:3: * @brief DataActions가 사용할 기본 gateway provider 계약을 선언한다.
+src\data\application\data_gateway_factory.h:6: * DataAtomsGateway port만 요청한다. 실제 adapter 생성은 data/infrastructure에서 구현한다.
+src\data\application\data_gateway_factory.h:15: * @brief 현재 runtime에서 사용할 DataAtomsGateway instance를 반환한다.
+src\data\application\data_gateway_factory.h:17:DataAtomsGateway& DefaultDataAtomsGateway();
+src\data\application\data_actions.h:3: * @brief App/Menu/ModelTree/Toolbar가 호출하는 Data feature facade를 선언한다.
+src\data\application\data_actions.h:21: * @brief Data menu, viewer window, tree action, toolbar action facade.
+src\data\application\data_actions.h:24: * enum이나 pointer를 직접 사용하지 않고 이 facade를 통한다. 내부 gateway가 기존 Data 동작 계약을 보존한다.
+src\data\application\data_actions.h:26:class DataActions {
+src\data\application\data_actions.h:30:    static void OpenDataMenu(
+src\data\application\data_actions.h:33:        data::domain::DataMenuRequest request);
+src\data\application\data_actions.h:48:    static void RequestDataMenuForStructure(
+src\data\application\data_actions.h:50:        data::domain::DataMenuRequest request);
+src\data\application\data_actions.h:55:    static void HideGridDataForStructure(int32_t structureId);
+src\data\application\data_actions.h:64:    static bool ActivateIsosurfaceGridFromTree(int32_t structureId, const std::string& gridName);
+src\data\application\data_actions.h:67:    static bool HasMagnetizationArrowData();
+src\data\application\data_mesh_gateway.h:3: * @brief Data application layer가 MeshDetail volume control에 접근하기 위한 port를 선언한다.
+src\data\application\data_mesh_gateway.h:12: * @brief volume/surface/plane control 중 Data viewer가 재사용하는 legacy mesh UI port.
+src\data\application\data_mesh_gateway.h:14:class DataMeshGateway {
+src\data\application\data_mesh_gateway.h:16:    virtual ~DataMeshGateway() = default;
+src\data\application\magnetization_arrow_service.h:16:    static bool HasData(DataAtomsGateway& gateway);
+src\data\application\magnetization_arrow_service.h:17:    static void SetGroupVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\magnetization_arrow_service.h:19:        DataAtomsGateway& gateway,
+src\data\application\magnetization_arrow_service.h:22:    static bool SetEntryVisible(DataAtomsGateway& gateway, uint32_t atomId, bool visible);
+src\data\application\magnetization_arrow_service.h:23:    static std::vector<data::domain::MagnetizationArrowEntry> GetEntries(DataAtomsGateway& gateway);
+src\data\application\magnetization_arrow_service.h:24:    static std::vector<data::domain::MagnetizationArrowElementGroupEntry> GetElementGroups(DataAtomsGateway& gateway);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:3: * @brief Data feature legacy AtomsTemplate adapter 구현.
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:15:AtomsTemplate::DataMenuRequest ToLegacyRequest(data::domain::DataMenuRequest request) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:16:    using data::domain::DataMenuRequest;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:18:    case DataMenuRequest::Isosurface:
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:19:        return AtomsTemplate::DataMenuRequest::Isosurface;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:20:    case DataMenuRequest::Surface:
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:21:        return AtomsTemplate::DataMenuRequest::Surface;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:22:    case DataMenuRequest::Volumetric:
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:23:        return AtomsTemplate::DataMenuRequest::Volumetric;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:24:    case DataMenuRequest::Plane:
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:25:        return AtomsTemplate::DataMenuRequest::Plane;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:26:    case DataMenuRequest::MagnetizationArrow:
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:27:        return AtomsTemplate::DataMenuRequest::MagnetizationArrow;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:29:    return AtomsTemplate::DataMenuRequest::Isosurface;
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:68:LegacyAtomsTemplateDataGateway::LegacyAtomsTemplateDataGateway(AtomsTemplate* atomsTemplate)
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:72:AtomsTemplate& LegacyAtomsTemplateDataGateway::atomsTemplate() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:76:void LegacyAtomsTemplateDataGateway::RequestDataMenu(data::domain::DataMenuRequest request) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:77:    atomsTemplate().RequestDataMenu(ToLegacyRequest(request));
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:80:void LegacyAtomsTemplateDataGateway::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:84:void LegacyAtomsTemplateDataGateway::RenderSliceViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:88:void LegacyAtomsTemplateDataGateway::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:92:void LegacyAtomsTemplateDataGateway::SetStructureContext(int32_t structureId) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:98:bool LegacyAtomsTemplateDataGateway::HasChargeDensity() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:102:bool LegacyAtomsTemplateDataGateway::HasChargeDensityForStructure(int32_t structureId) const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:107:bool LegacyAtomsTemplateDataGateway::IsSimpleViewActive() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:111:int32_t LegacyAtomsTemplateDataGateway::GetChargeDensityStructureId() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:115:bool LegacyAtomsTemplateDataGateway::IsChargeDensityVisible() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:119:void LegacyAtomsTemplateDataGateway::SetChargeDensityVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:123:void LegacyAtomsTemplateDataGateway::SyncViewTypeState() {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:127:bool LegacyAtomsTemplateDataGateway::IsAdvancedGridVisible(int32_t meshId, bool volumeMode) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:131:void LegacyAtomsTemplateDataGateway::SetAdvancedGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:138:void LegacyAtomsTemplateDataGateway::SetAllAdvancedGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:145:void LegacyAtomsTemplateDataGateway::HideGridDataForStructure(int32_t structureId) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:146:    atomsTemplate().HideChargeDensityGridDataForStructure(structureId);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:150:LegacyAtomsTemplateDataGateway::GetSimpleGridEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:165:LegacyAtomsTemplateDataGateway::GetSliceGridEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:179:bool LegacyAtomsTemplateDataGateway::SetSimpleGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:186:bool LegacyAtomsTemplateDataGateway::SetSliceGridVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:193:void LegacyAtomsTemplateDataGateway::SetAllSimpleGridVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:199:void LegacyAtomsTemplateDataGateway::SetAllSliceGridVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:205:bool LegacyAtomsTemplateDataGateway::IsSliceVisible() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:210:bool LegacyAtomsTemplateDataGateway::ActivateIsosurfaceGridByName(const std::string& gridName) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:212:    return chargeDensityUI && chargeDensityUI->activateIsosurfaceGridByName(gridName);
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:215:bool LegacyAtomsTemplateDataGateway::ActivateSliceGridByName(const std::string& gridName) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:220:bool LegacyAtomsTemplateDataGateway::HasMagnetizationArrowData() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:222:    return chargeDensityUI && chargeDensityUI->hasMagnetizationArrowData();
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:225:void LegacyAtomsTemplateDataGateway::SetMagnetizationArrowGroupVisible(bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:231:bool LegacyAtomsTemplateDataGateway::SetMagnetizationArrowEntriesVisible(
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:238:bool LegacyAtomsTemplateDataGateway::SetMagnetizationArrowEntryVisible(uint32_t atomId, bool visible) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:244:LegacyAtomsTemplateDataGateway::GetMagnetizationArrowEntries() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:259:LegacyAtomsTemplateDataGateway::GetMagnetizationArrowElementGroups() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:280:LegacyAtomsTemplateDataGateway::GetSimpleToolbarState() const {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:285:    if (!state.available || !chargeDensityUI || !chargeDensityUI->hasData()) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:295:void LegacyAtomsTemplateDataGateway::UpdateSimpleAnimation() {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:301:void LegacyAtomsTemplateDataGateway::StartSimpleAnimation(float durationSeconds) {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:307:void LegacyAtomsTemplateDataGateway::StopSimpleAnimation() {
+src\data\infrastructure\legacy_atoms_template_data_gateway.cpp:313:void LegacyAtomsTemplateDataGateway::SetSimpleLevelPercent(float percent, bool stopAnimation) {
+src\data\application\slice_view_service.cpp:3: * @brief 2D Slice Viewer workflow application service 구현.
+src\data\application\slice_view_service.cpp:10:SliceViewService::GetSliceGridEntries(DataAtomsGateway& gateway) {
+src\data\application\slice_view_service.cpp:15:    DataAtomsGateway& gateway,
+src\data\application\slice_view_service.cpp:21:void SliceViewService::SetAllSliceGridVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\slice_view_service.cpp:25:bool SliceViewService::IsSliceVisible(DataAtomsGateway& gateway) {
+src\data\application\slice_view_service.cpp:30:    DataAtomsGateway& gateway,
+src\data\application\slice_view_service.h:3: * @brief 2D Slice Viewer workflow application service를 선언한다.
+src\data\application\slice_view_service.h:16:    static std::vector<data::domain::GridVisibilityEntry> GetSliceGridEntries(DataAtomsGateway& gateway);
+src\data\application\slice_view_service.h:17:    static bool SetSliceGridVisible(DataAtomsGateway& gateway, const std::string& gridName, bool visible);
+src\data\application\slice_view_service.h:18:    static void SetAllSliceGridVisible(DataAtomsGateway& gateway, bool visible);
+src\data\application\slice_view_service.h:19:    static bool IsSliceVisible(DataAtomsGateway& gateway);
+src\data\application\slice_view_service.h:20:    static bool ActivateSliceGridByName(DataAtomsGateway& gateway, const std::string& gridName);
+src\data\application\data_window_controller.h:3: * @brief Data viewer window 렌더링 진입점을 선언한다.
+src\data\application\data_window_controller.h:12: * @brief Data split window render facade.
+src\data\application\data_window_controller.h:14:class DataWindowController {
+src\data\application\data_window_controller.h:16:    static void RenderChargeDensityViewer(DataAtomsGateway& gateway, bool* openWindow);
+src\data\application\data_window_controller.h:17:    static void RenderSliceViewer(DataAtomsGateway& gateway, bool* openWindow);
+src\data\application\data_window_controller.h:18:    static void RenderMagnetizationArrowViewer(DataAtomsGateway& gateway, bool* openWindow);
+src\data\domain\grid_data_entry.h:28: * @details Phase 8에서는 legacy ChargeDensityUI::GridDataEntry와 호환되는 형태를
+src\data\domain\grid_data_entry.h:32:struct GridDataEntry {
+src\data\application\magnetization_arrow_service.cpp:9:bool MagnetizationArrowService::HasData(DataAtomsGateway& gateway) {
+src\data\application\magnetization_arrow_service.cpp:10:    return gateway.HasMagnetizationArrowData();
+src\data\application\magnetization_arrow_service.cpp:13:void MagnetizationArrowService::SetGroupVisible(DataAtomsGateway& gateway, bool visible) {
+src\data\application\magnetization_arrow_service.cpp:18:    DataAtomsGateway& gateway,
+src\data\application\magnetization_arrow_service.cpp:25:    DataAtomsGateway& gateway,
+src\data\application\magnetization_arrow_service.cpp:32:MagnetizationArrowService::GetEntries(DataAtomsGateway& gateway) {
+src\data\application\magnetization_arrow_service.cpp:37:MagnetizationArrowService::GetElementGroups(DataAtomsGateway& gateway) {

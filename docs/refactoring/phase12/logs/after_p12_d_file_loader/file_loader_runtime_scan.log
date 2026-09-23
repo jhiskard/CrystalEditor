@@ -1,0 +1,43 @@
+﻿CMakeLists.txt:96:  webassembly/src/file/infrastructure/file_loader_runtime_adapter.cpp
+CMakeLists.txt:97:  webassembly/src/file/infrastructure/file_loader_runtime_adapter.h
+src\bind_function.cpp:2:#include "file/infrastructure/file_loader_runtime_adapter.h"
+src\bind_function.cpp:27:    FileLoader::LoadArrayBuffer(fileName, deleteFile);
+src\bind_function.cpp:31:    FileLoader::LoadChgcarFile(fileName);
+src\bind_function.cpp:35:    FileLoader::HandleXSFGridFile(fileName);
+src\bind_function.cpp:39:    FileLoader::HandleStructureFile(fileName);
+src\bind_function.cpp:54:    FileLoader::WriteChunk(fileName, offset, data, length);
+src\bind_function.cpp:58:    FileLoader::CloseFile(fileName);
+src\bind_function.cpp:62:    FileLoader::ProcessFileInBackground(fileName, deleteFile);
+src\file\infrastructure\legacy_file_loader_adapter.cpp:3: * @brief file port 구현을 FileLoader::Instance() 호출로 위임한다.
+src\file\infrastructure\legacy_file_loader_adapter.cpp:8:#include "file/infrastructure/file_loader_runtime_adapter.h"
+src\file\infrastructure\legacy_file_loader_adapter.cpp:29:    FileLoader::Instance().OpenStructureFileBrowser();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:33:    FileLoader::Instance().RequestOpenStructureImport();
+src\file\infrastructure\legacy_file_loader_adapter.cpp:37:    FileLoader::HandleStructureFile(fileName);
+src\file\infrastructure\legacy_file_loader_adapter.cpp:41:    FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+src\file\infrastructure\legacy_file_action_handlers.cpp:8:#include "file/infrastructure/file_loader_runtime_adapter.h"
+src\file\infrastructure\legacy_file_action_handlers.cpp:33:        FileLoader::Instance().RequestOpenStructureImport();
+src\file\infrastructure\legacy_file_action_handlers.cpp:36:        FileLoader::Instance().ExportStructure(ToLegacyExportFormat(format));
+src\file\infrastructure\legacy_file_action_handlers.cpp:39:        FileLoader::Instance().IntegrateXSF();
+src\file\infrastructure\legacy_file_action_handlers.cpp:42:        FileLoader::Instance().RenderXsfGridImportPopups();
+src\file\infrastructure\legacy_file_action_handlers.cpp:43:        FileLoader::Instance().RenderExportWarningPopup();
+src\file\infrastructure\file_loader_runtime_adapter.h:2: * @file file_loader_runtime_adapter.h
+src\file\infrastructure\file_loader_runtime_adapter.cpp:2: * @file file_loader_runtime_adapter.cpp
+src\file\infrastructure\file_loader_runtime_adapter.cpp:10:#include "file/infrastructure/file_loader_runtime_adapter.h"
+src\file\infrastructure\file_loader_runtime_adapter.cpp:615:void FileLoader::HandleXSFGridFile(const std::string& fileName) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:619:void FileLoader::HandleStructureFile(const std::string& fileName) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:678:void FileLoader::LoadArrayBuffer(const std::string& fileName, bool deleteFile) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:798:void FileLoader::WriteChunk(const std::string& fileName, int32_t offset, uintptr_t data, int32_t length) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:824:void FileLoader::CloseFile(const std::string& fileName) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:843:void FileLoader::ProcessFileInBackground(const std::string& fileName, bool deleteFile) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:844:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1219:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1302:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1520:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1609:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1691:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1775:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1858:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1933:    FileLoader& loader = FileLoader::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:2055:void FileLoader::LoadChgcarFile(const std::string& filename) {
+
+LASTEXITCODE=0

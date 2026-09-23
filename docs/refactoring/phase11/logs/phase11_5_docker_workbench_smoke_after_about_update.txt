@@ -1,0 +1,12 @@
+﻿# Phase 11-5 Docker /workbench Smoke After About Update
+Generated: 2026-08-28
+Image: crystalviewer-nextjs:phase11-5
+Container: crystalviewer-phase11-5-test
+URL: http://localhost:3001/workbench
+
+workbench status=200 length=5783 attempt=1
+/wasm/VTK-Workbench.js status=200 length=286223
+/wasm/VTK-Workbench.wasm status=200 length=19012729
+/wasm/VTK-Workbench.data status=200 length=18374950
+/api/health status=200 length=76
+PASS: /workbench returned HTTP 200 after About update.

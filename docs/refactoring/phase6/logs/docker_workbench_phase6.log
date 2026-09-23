@@ -1,0 +1,163 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.deploy
+#1 transferring dockerfile: 2.08kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 ...
+
+#3 [auth] library/node:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 1.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 142B 0.0s done
+#4 DONE 0.0s
+
+#5 [node-builder  1/14] FROM docker.io/library/node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32
+#5 resolve docker.io/library/node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 37.63MB 2.1s done
+#6 DONE 2.1s
+
+#7 [node-builder  5/14] RUN npm install --verbose
+#7 CACHED
+
+#8 [node-builder  6/14] COPY app/ ./app/
+#8 CACHED
+
+#9 [node-builder 10/14] COPY *.json *.js *.ts *.mjs ./
+#9 CACHED
+
+#10 [node-builder  3/14] COPY package.json ./
+#10 CACHED
+
+#11 [node-builder  4/14] RUN npm config set strict-ssl false &&     npm install --verbose --foreground-scripts
+#11 CACHED
+
+#12 [node-builder  7/14] COPY components/ ./components/
+#12 CACHED
+
+#13 [node-builder  2/14] WORKDIR /app
+#13 CACHED
+
+#14 [node-builder  8/14] COPY lib/ ./lib/
+#14 CACHED
+
+#15 [node-builder  9/14] COPY types/ ./types/
+#15 CACHED
+
+#16 [node-builder 11/14] RUN mkdir -p ./public/wasm
+#16 CACHED
+
+#17 [node-builder 12/14] COPY build-wasm-output/web/ ./public/wasm/
+#17 DONE 0.0s
+
+#18 [node-builder 13/14] RUN echo "=== WASM files ===" &&     ls -la public/wasm/ &&     test -f public/wasm/VTK-Workbench.js &&     test -f public/wasm/VTK-Workbench.wasm &&     test -f public/wasm/VTK-Workbench.data
+#18 0.152 === WASM files ===
+#18 0.152 total 36760
+#18 0.152 drwxr-xr-x    1 root     root          4096 Aug 21 08:05 .
+#18 0.152 drwxr-xr-x    1 root     root          4096 Aug 13 09:21 ..
+#18 0.152 -rwxr-xr-x    1 root     root      18374950 Aug 21 08:03 VTK-Workbench.data
+#18 0.152 -rwxr-xr-x    1 root     root        284249 Aug 21 08:03 VTK-Workbench.js
+#18 0.152 -rwxr-xr-x    1 root     root      18963903 Aug 21 08:03 VTK-Workbench.wasm
+#18 DONE 0.2s
+
+#19 [node-builder 14/14] RUN npm run build
+#19 0.554 
+#19 0.554 > crystal-viewer-web@0.1.0 build
+#19 0.554 > next build
+#19 0.554 
+#19 1.313    ▲ Next.js 15.5.23
+#19 1.313 
+#19 1.334    Creating an optimized production build ...
+#19 6.046  ✓ Compiled successfully in 3.2s
+#19 6.048    Skipping linting
+#19 6.048    Checking validity of types ...
+#19 6.090 It looks like you're trying to use TypeScript but do not have the required package(s) installed.
+#19 6.090 Installing dependencies
+#19 6.090 
+#19 6.090 If you are not trying to use TypeScript, please remove the tsconfig.json file from your package root (and any TypeScript files in your app and pages directories).
+#19 6.090 
+#19 6.307 
+#19 6.307 Installing devDependencies (npm):
+#19 6.307 - @types/react
+#19 6.307 - @types/node@20.17.6
+#19 6.307 
+#19 9.381 
+#19 9.381 added 4 packages, and audited 122 packages in 3s
+#19 9.381 
+#19 9.381 27 packages are looking for funding
+#19 9.381   run `npm fund` for details
+#19 9.398 
+#19 9.398 3 high severity vulnerabilities
+#19 9.398 
+#19 9.398 To address all issues (including breaking changes), run:
+#19 9.398   npm audit fix --force
+#19 9.398 
+#19 9.398 Run `npm audit` for details.
+#19 9.410 
+#19 10.81    Collecting page data ...
+#19 11.54    Generating static pages (0/8) ...
+#19 11.82    Generating static pages (2/8) 
+#19 11.91    Generating static pages (4/8) 
+#19 11.91    Generating static pages (6/8) 
+#19 11.91  ✓ Generating static pages (8/8)
+#19 12.26    Finalizing page optimization ...
+#19 12.26    Collecting build traces ...
+#19 20.09 
+#19 20.10 Route (app)                                 Size  First Load JS
+#19 20.10 ┌ ○ /                                      132 B         103 kB
+#19 20.10 ├ ○ /_not-found                            991 B         104 kB
+#19 20.10 ├ ƒ /api/fetch-file                        132 B         103 kB
+#19 20.10 ├ ƒ /api/health                            132 B         103 kB
+#19 20.10 ├ ƒ /api/integrate-xsf                     132 B         103 kB
+#19 20.10 └ ○ /workbench                           4.71 kB         107 kB
+#19 20.10 + First Load JS shared by all             103 kB
+#19 20.10   ├ chunks/255-87552e6e05b8e3aa.js       46.4 kB
+#19 20.10   ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+#19 20.10   └ other shared chunks (total)          1.92 kB
+#19 20.10 
+#19 20.10 
+#19 20.10 ○  (Static)   prerendered as static content
+#19 20.10 ƒ  (Dynamic)  server-rendered on demand
+#19 20.10 
+#19 20.12 npm notice
+#19 20.12 npm notice New major version of npm available! 10.9.8 -> 12.0.2
+#19 20.12 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#19 20.12 npm notice To update run: npm install -g npm@12.0.2
+#19 20.12 npm notice
+#19 DONE 20.1s
+
+#20 [runtime 3/6] RUN addgroup -g 1001 -S nodejs &&     adduser -S nextjs -u 1001
+#20 CACHED
+
+#21 [runtime 4/6] COPY --from=node-builder --chown=nextjs:nodejs /app/.next/standalone ./
+#21 DONE 0.2s
+
+#22 [runtime 5/6] COPY --from=node-builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+#22 DONE 0.0s
+
+#23 [runtime 6/6] COPY --from=node-builder --chown=nextjs:nodejs /app/public ./public
+#23 DONE 0.1s
+
+#24 exporting to image
+#24 exporting layers
+#24 exporting layers 1.3s done
+#24 exporting manifest sha256:f02e14fcb1542bfcaccffaaae80d18e6c7fc2669ab1f8dd12bb2319857f33c0d done
+#24 exporting config sha256:3d78fd3ddaba72a9883265ba0e14f27bff87474b7b7b982f2dfe15807397a161 done
+#24 exporting attestation manifest sha256:c086f896624ddbef6c75ea9256ef30bcd7140f5e246c49ce038415f52d13329e 0.0s done
+#24 exporting manifest list sha256:2917db10f3085ffd7f268799b5e81e6fb0ea38d0d32d624820fb020ab66593f5 done
+#24 naming to docker.io/library/crystalviewer-nextjs:0.0.4 done
+#24 unpacking to docker.io/library/crystalviewer-nextjs:0.0.4
+#24 unpacking to docker.io/library/crystalviewer-nextjs:0.0.4 0.4s done
+#24 DONE 1.8s
+
+[HTTP smoke] container=3c130eb205ebf387d2d8da5898376899064439ae2bc8317d9799e46006e6f4d6
+[HTTP smoke] status=200 length=5787
+[HTTP smoke] stopped=crystalviewer-phase6-smoke-27772

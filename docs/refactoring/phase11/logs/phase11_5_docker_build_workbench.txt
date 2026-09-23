@@ -1,0 +1,84 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.deploy
+#1 transferring dockerfile: 2.08kB done
+#1 DONE 0.0s
+
+#2 [auth] library/node:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 2.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 142B done
+#4 DONE 0.0s
+
+#5 [node-builder  1/14] FROM docker.io/library/node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32
+#5 resolve docker.io/library/node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.38kB 0.1s done
+#6 DONE 0.1s
+
+#7 [node-builder  6/14] COPY app/ ./app/
+#7 CACHED
+
+#8 [node-builder 10/14] COPY *.json *.js *.ts *.mjs ./
+#8 CACHED
+
+#9 [runtime 5/6] COPY --from=node-builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+#9 CACHED
+
+#10 [node-builder  7/14] COPY components/ ./components/
+#10 CACHED
+
+#11 [node-builder  9/14] COPY types/ ./types/
+#11 CACHED
+
+#12 [runtime 4/6] COPY --from=node-builder --chown=nextjs:nodejs /app/.next/standalone ./
+#12 CACHED
+
+#13 [node-builder 14/14] RUN npm run build
+#13 CACHED
+
+#14 [node-builder  5/14] RUN npm install --verbose
+#14 CACHED
+
+#15 [node-builder 12/14] COPY build-wasm-output/web/ ./public/wasm/
+#15 CACHED
+
+#16 [node-builder 11/14] RUN mkdir -p ./public/wasm
+#16 CACHED
+
+#17 [node-builder  4/14] RUN npm config set strict-ssl false &&     npm install --verbose --foreground-scripts
+#17 CACHED
+
+#18 [node-builder 13/14] RUN echo "=== WASM files ===" &&     ls -la public/wasm/ &&     test -f public/wasm/VTK-Workbench.js &&     test -f public/wasm/VTK-Workbench.wasm &&     test -f public/wasm/VTK-Workbench.data
+#18 CACHED
+
+#19 [node-builder  3/14] COPY package.json ./
+#19 CACHED
+
+#20 [node-builder  2/14] WORKDIR /app
+#20 CACHED
+
+#21 [node-builder  8/14] COPY lib/ ./lib/
+#21 CACHED
+
+#22 [runtime 3/6] RUN addgroup -g 1001 -S nodejs &&     adduser -S nextjs -u 1001
+#22 CACHED
+
+#23 [runtime 6/6] COPY --from=node-builder --chown=nextjs:nodejs /app/public ./public
+#23 CACHED
+
+#24 exporting to image
+#24 exporting layers done
+#24 exporting manifest sha256:bb37a6ea30e8c8214928186b16bbe207da83dfb278017558355ff569ccda58c6 done
+#24 exporting config sha256:748902a365b69b2da0e30fea6126d1a6f38df099f82c491747f050845bd0ca80 done
+#24 exporting attestation manifest sha256:d195c04c31dce3ccb12932dc9b184cbbe23f850c9a14885fe375febe447f770e 0.0s done
+#24 exporting manifest list sha256:ef5226f57732cbb4d618389e0de74cd07f328be8af45b9b250f2e374a9f472e4 done
+#24 naming to docker.io/library/crystalviewer-nextjs:phase11-5 done
+#24 unpacking to docker.io/library/crystalviewer-nextjs:phase11-5 done
+#24 DONE 0.1s

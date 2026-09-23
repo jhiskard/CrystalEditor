@@ -1,0 +1,23 @@
+﻿ M CMakeLists.txt
+ M src/ui/build/bravais_lattice_ui.cpp
+ M src/ui/build/bravais_lattice_ui.h
+ M src/ui/build/periodic_table_ui.cpp
+ M src/ui/build/periodic_table_ui.h
+ M src/ui/edit/atom_editor_ui.cpp
+ M src/ui/edit/atom_editor_ui.h
+ M src/ui/edit/bond_ui.cpp
+ M src/ui/edit/bond_ui.h
+ M src/ui/edit/cell_info_ui.cpp
+ M src/ui/edit/cell_info_ui.h
+ M src/ui/viewer/toolbar.cpp
+ M src/ui/viewer/toolbar.h
+ M src/viewer/application/viewer_actions.cpp
+ M src/viewer/application/viewer_actions.h
+?? src/atoms/infrastructure/atom_edit_view_model.cpp
+?? src/atoms/infrastructure/bond_edit_view_model.cpp
+?? src/atoms/infrastructure/build_atoms_view_model.cpp
+?? src/atoms/infrastructure/cell_edit_view_model.cpp
+?? src/build/application/build_atoms_view_model.h
+?? src/edit/application/atom_edit_view_model.h
+?? src/edit/application/bond_edit_view_model.h
+?? src/edit/application/cell_edit_view_model.h

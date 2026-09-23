@@ -1,0 +1,9 @@
+﻿Build exit summary
+
+docs\refactoring\phase12\logs\after_p12_f_mesh_modeltree_ui_root\wasm_build_web.log:383:[INFO] WASM build completed.
+docs\refactoring\phase12\logs\after_p12_f_mesh_modeltree_ui_root\wasm_build_web.log:388:LASTEXITCODE=0 
+docs\refactoring\phase12\logs\after_p12_f_mesh_modeltree_ui_root\wasm_build_vscode.log:380:[INFO] WASM build completed.
+docs\refactoring\phase12\logs\after_p12_f_mesh_modeltree_ui_root\wasm_build_vscode.log:385:LASTEXITCODE=0 
+RESULT=PASS
+
+

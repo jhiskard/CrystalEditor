@@ -1,0 +1,87 @@
+﻿## Phase 1 Before CMake Source List
+Command: rg -n "webassembly/src" CMakeLists.txt
+
+71:  webassembly/src/main.cpp
+72:  webassembly/src/app.cpp                     webassembly/src/app.h
+74:  webassembly/src/platform/build_profile.h
+75:  webassembly/src/platform/host_capabilities.h
+76:  webassembly/src/ui/menu/menu_visibility_policy.cpp
+77:  webassembly/src/ui/menu/menu_visibility_policy.h
+78:  webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
+79:  webassembly/src/mouse_interactor_style.cpp  webassembly/src/mouse_interactor_style.h
+80:  webassembly/src/test_window.cpp             webassembly/src/test_window.h
+81:  webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
+82:  webassembly/src/file_loader.cpp             webassembly/src/file_loader.h
+83:  webassembly/src/bind_function.cpp
+84:  webassembly/src/lcrs_tree.cpp               webassembly/src/lcrs_tree.h
+85:  webassembly/src/mesh.cpp                    webassembly/src/mesh.h
+86:  webassembly/src/mesh_manager.cpp            webassembly/src/mesh_manager.h
+87:  webassembly/src/model_tree.cpp              webassembly/src/model_tree.h
+88:  webassembly/src/custom_ui.cpp               webassembly/src/custom_ui.h
+89:  webassembly/src/image.cpp                   webassembly/src/image.h
+90:  webassembly/src/texture.cpp                 webassembly/src/texture.h
+91:  webassembly/src/toolbar.cpp                 webassembly/src/toolbar.h
+92:  webassembly/src/mesh_detail.cpp             webassembly/src/mesh_detail.h
+93:  webassembly/src/unv_reader.cpp              webassembly/src/unv_reader.h
+94:  webassembly/src/common/string_utils.cpp     webassembly/src/common/string_utils.h
+95:  webassembly/src/common/colormap.cpp         webassembly/src/common/colormap.h
+96:  webassembly/src/mesh_group.cpp              webassembly/src/mesh_group.h
+97:  webassembly/src/mesh_group_detail.cpp       webassembly/src/mesh_group_detail.h
+100:  webassembly/src/atoms/atoms_template.cpp 
+101:  webassembly/src/atoms/atoms_template.h 
+102:  webassembly/src/atoms/infrastructure/batch_update_system.cpp 
+103:  webassembly/src/atoms/infrastructure/batch_update_system.h 
+104:  webassembly/src/atoms/infrastructure/bond_renderer.cpp
+105:  webassembly/src/atoms/infrastructure/bond_renderer.h
+106:  webassembly/src/atoms/infrastructure/vtk_renderer.cpp 
+107:  webassembly/src/atoms/infrastructure/vtk_renderer.h 
+108:  webassembly/src/atoms/infrastructure/file_io_manager.cpp 
+109:  webassembly/src/atoms/infrastructure/file_io_manager.h 
+110:  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
+111:  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
+112:  webassembly/src/atoms/domain/atom_manager.cpp 
+113:  webassembly/src/atoms/domain/atom_manager.h 
+114:  webassembly/src/atoms/domain/bond_manager.cpp 
+115:  webassembly/src/atoms/domain/bond_manager.h 
+116:  webassembly/src/atoms/domain/cell_manager.cpp 
+117:  webassembly/src/atoms/domain/cell_manager.h 
+118:  webassembly/src/atoms/domain/element_database.cpp 
+119:  webassembly/src/atoms/domain/element_database.h 
+120:  webassembly/src/atoms/domain/surrounding_atom_manager.cpp
+121:  webassembly/src/atoms/domain/surrounding_atom_manager.h
+122:  webassembly/src/atoms/domain/bz_plot.cpp 
+123:  webassembly/src/atoms/domain/bz_plot.h 
+124:  webassembly/src/atoms/domain/special_points.h 
+125:  webassembly/src/atoms/domain/crystal_system.cpp
+126:  webassembly/src/atoms/domain/crystal_system.h
+127:  webassembly/src/atoms/domain/crystal_structure.cpp
+128:  webassembly/src/atoms/domain/crystal_structure.h
+129:  webassembly/src/atoms/domain/color.h 
+130:  webassembly/src/atoms/ui/periodic_table_ui.cpp 
+131:  webassembly/src/atoms/ui/periodic_table_ui.h 
+132:  webassembly/src/atoms/ui/bravais_lattice_ui.cpp 
+133:  webassembly/src/atoms/ui/bravais_lattice_ui.h 
+134:  webassembly/src/atoms/ui/atom_editor_ui.cpp 
+135:  webassembly/src/atoms/ui/atom_editor_ui.h 
+136:  webassembly/src/atoms/ui/bond_ui.cpp
+137:  webassembly/src/atoms/ui/bond_ui.h
+138:  webassembly/src/atoms/ui/cell_info_ui.cpp 
+139:  webassembly/src/atoms/ui/cell_info_ui.h 
+140:  webassembly/src/atoms/ui/bz_plot_ui.cpp 
+141:  webassembly/src/atoms/ui/bz_plot_ui.h 
+142:  # webassembly/src/atoms/ui/atoms_template_main_window_ui.cpp 
+143:  # webassembly/src/atoms/ui/atoms_template_main_window_ui.h 
+144:  webassembly/src/atoms/ui/ui_color_utils.h
+146:  webassembly/src/atoms/ui/charge_density_ui.cpp
+147:  webassembly/src/atoms/infrastructure/chgcar_parser.cpp
+148:  webassembly/src/atoms/infrastructure/charge_density_renderer.cpp
+149:  webassembly/src/atoms/domain/charge_density.cpp
+152:  webassembly/src/atoms/infrastructure/vasp_structure_parser.cpp
+153:  webassembly/src/atoms/infrastructure/poscar_parser.cpp
+155:  webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp
+156:  webassembly/src/atoms/infrastructure/fdf_structure_parser.h
+157:  webassembly/src/atoms/infrastructure/bz_plot_layer.cpp 
+158:  webassembly/src/atoms/infrastructure/bz_plot_layer.h 
+159:  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.cpp
+160:  webassembly/src/atoms/infrastructure/magnetization_arrow_renderer.h
+214:  # "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/webassembly/src/imgui.ini@/defaults/imgui.ini"

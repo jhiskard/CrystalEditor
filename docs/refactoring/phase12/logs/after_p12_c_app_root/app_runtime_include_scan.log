@@ -1,0 +1,67 @@
+﻿CMakeLists.txt:279:  webassembly/src/ui/app_shell/app_runtime.h
+src\bind_function.cpp:1:#include "ui/app_shell/app_runtime.h"
+src\bind_function.cpp:15:    App::InitIdbfs();
+src\bind_function.cpp:19:    App::SaveImGuiIniFile();
+src\bind_function.cpp:23:    App::LoadImGuiIniFile();
+src\bind_function.cpp:66:    App::ShowProgressPopup(show);
+src\bind_function.cpp:70:    App::SetProgressPopupText(title, text);
+src\main.cpp:4:#include "ui/app_shell/app_runtime.h" // 앱 전체 UI, 스타일, 창 렌더링을 조율하는 오케스트레이터
+src\main.cpp:83:    App& app = App::Instance();
+src\mesh_detail.cpp:12:#include "ui/app_shell/app_runtime.h"
+src\mesh_group_detail.cpp:3:#include "ui/app_shell/app_runtime.h"
+src\mesh.cpp:12:#include "ui/app_shell/app_runtime.h"
+src\file_loader.cpp:14:#include "ui/app_shell/app_runtime.h"
+src\file_loader.cpp:420:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:632:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:643:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:670:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:839:    App::Instance().SetProgress(static_cast<float>(progress));
+src\file_loader.cpp:853:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:856:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:871:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:874:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:946:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:966:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:986:        App::Instance().SetProgress(progress);
+src\file_loader.cpp:1006:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1027:            App::Instance().SetProgress(progress);
+src\file_loader.cpp:1047:                App::Instance().SetProgress(progress);
+src\file_loader.cpp:1065:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1083:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1100:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1117:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1135:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1152:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1169:    App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1187:        App::Instance().SetProgress(1.0f);
+src\file_loader.cpp:1215:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1298:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1516:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1605:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1687:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1771:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1854:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1942:    App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:2004:            App::Instance().SetProgressPopupText(
+src\file_loader.cpp:2007:            App::Instance().ShowProgressPopup(true);
+src\file_loader.cpp:2023:        App::Instance().ShowProgressPopup(false);
+src\model_tree.cpp:17:#include "ui/app_shell/app_runtime.h"
+src\font_manager.cpp:16:#include "ui/app_shell/app_runtime.h"
+src\atoms\atoms_template.cpp:12:#include "ui/app_shell/app_runtime.h"
+src\mesh\infrastructure\unv_reader.cpp:10:#include "ui/app_shell/app_runtime.h"
+src\mesh\infrastructure\unv_reader.cpp:78:                App::Instance().SetProgress(static_cast<float>(progress));  // Update progress in the app
+src\vtk_viewer.cpp:11:#include "ui/app_shell/app_runtime.h"
+src\ui\measurement\measurement_overlay_panel.cpp:7:#include "ui/app_shell/app_runtime.h"
+src\ui\utilities\bz_plot_ui.cpp:7:#include "ui/app_shell/app_runtime.h"
+src\ui\widgets\custom_ui.h:3:#include "ui/app_shell/app_runtime.h"
+src\ui\widgets\ui_metrics.cpp:7:#include "ui/app_shell/app_runtime.h"
+src\ui\viewer\toolbar.cpp:16:#include "ui/app_shell/app_runtime.h"
+src\ui\data\charge_density_toolbar_panel.cpp:7:#include "ui/app_shell/app_runtime.h"
+src\ui\app_shell\app_runtime.cpp:9:#include "ui/app_shell/app_runtime.h"
+src\ui\app_shell\app_runtime.cpp:165:void App::InitIdbfs() {
+src\ui\app_shell\app_runtime.cpp:174:void App::SaveImGuiIniFile() {
+src\ui\app_shell\app_runtime.cpp:198:void App::LoadImGuiIniFile() {
+src\ui\app_shell\app_runtime.cpp:675:void App::SetProgressPopupText(const std::string& title, const std::string& text) {
+src\ui\app_shell\app_runtime.h:2: * @file app_runtime.h
+
+LASTEXITCODE=0

@@ -1,0 +1,174 @@
+﻿### P7-MEAS-03 actor factory/lifecycle
+src\atoms\atoms_template.h:321:    void RemoveMeasurement(uint32_t measurementId);
+src\atoms\atoms_template.h:324:    void RemoveMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:332:    /// distance 전용 legacy API. 내부적으로 RemoveMeasurement()를 호출한다.
+src\atoms\atoms_template.h:1382:    void createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.h:1460:    void removeDistanceMeasurementActors(DistanceMeasurement& measurement);
+src\atoms\atoms_template.h:1463:    void removeAngleMeasurementActors(AngleMeasurement& measurement);
+src\atoms\atoms_template.h:1466:    void removeDihedralMeasurementActors(DihedralMeasurement& measurement);
+src\atoms\atoms_template.h:1469:    void removeCenterMeasurementActors(CenterMeasurement& measurement);
+src\atoms\atoms_template.h:1484:    void removeDistanceMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1487:    void removeAngleMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1490:    void removeDihedralMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.h:1493:    void removeCenterMeasurementsByStructure(int32_t structureId);
+src\atoms\atoms_template.cpp:95:using MeasurementOverlayRenderer = measurement::infrastructure::VtkMeasurementOverlayRenderer;
+src\atoms\atoms_template.cpp:546:vtkSmartPointer<vtkActor> createMeasurementLineActor(
+src\atoms\atoms_template.cpp:660:vtkSmartPointer<vtkActor2D> createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:695:    return createMeasurementValueTextActor(text, midpoint);
+src\atoms\atoms_template.cpp:878:vtkSmartPointer<vtkActor> createMeasurementPickShellActor(
+src\atoms\atoms_template.cpp:942:vtkSmartPointer<vtkActor2D> createMeasurementOrderTextActor(
+src\atoms\atoms_template.cpp:3736:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:3745:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:3757:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:3764:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:3941:        createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:3943:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4015:            MeasurementOverlayRenderer::RemoveSceneActor(visual.shellActor);
+src\atoms\atoms_template.cpp:4019:            MeasurementOverlayRenderer::RemoveScreenActor(visual.orderTextActor);
+src\atoms\atoms_template.cpp:4049:        visual.shellActor = createMeasurementPickShellActor(*atom, visual.order);
+src\atoms\atoms_template.cpp:4051:            visual.orderTextActor = createMeasurementOrderTextActor(*atom, visual.order);
+src\atoms\atoms_template.cpp:4059:            MeasurementOverlayRenderer::AddSceneActor(visual.shellActor, false);
+src\atoms\atoms_template.cpp:4063:            MeasurementOverlayRenderer::AddScreenActor(visual.orderTextActor, false);
+src\atoms\atoms_template.cpp:4074:void AtomsTemplate::createMeasurementFromPickedAtoms() {
+src\atoms\atoms_template.cpp:4140:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4150:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4160:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4168:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4176:        createMeasurementFromPickedAtoms();
+src\atoms\atoms_template.cpp:4178:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4222:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4464:        createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:4469:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:4472:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
+src\atoms\atoms_template.cpp:4481:        MeasurementOverlayRenderer::AddOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4484:        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:4566:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4757:    measurement.centerCoordinateTextActor = createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:4786:            MeasurementOverlayRenderer::AddScreenActor(atomBackgroundCircle, false);
+src\atoms\atoms_template.cpp:4800:            MeasurementOverlayRenderer::AddScreenActor(atomPlusText, false);
+src\atoms\atoms_template.cpp:4805:        MeasurementOverlayRenderer::AddScreenActor(measurement.centerBackgroundCircleActor, false);
+src\atoms\atoms_template.cpp:4808:        MeasurementOverlayRenderer::AddScreenActor(measurement.centerPlusTextActor, false);
+src\atoms\atoms_template.cpp:4811:        MeasurementOverlayRenderer::AddScreenActor(measurement.centerCoordinateTextActor, false, true);
+src\atoms\atoms_template.cpp:4853:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4870:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:4909:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor, false);
+src\atoms\atoms_template.cpp:4912:        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:4963:    measurement.lineActor12 = createMeasurementLineActor(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:4964:    measurement.lineActor23 = createMeasurementLineActor(atom2->position, atom3->position);
+src\atoms\atoms_template.cpp:4966:    measurement.textActor = createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:4973:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:4976:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:4979:        MeasurementOverlayRenderer::AddOverlayActor(measurement.arcActor, false);
+src\atoms\atoms_template.cpp:4982:        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5042:    measurement.lineActor12 = createMeasurementLineActor(atom1->position, atom2->position);
+src\atoms\atoms_template.cpp:5043:    measurement.lineActor23 = createMeasurementLineActor(atom2->position, atom3->position);
+src\atoms\atoms_template.cpp:5044:    measurement.lineActor34 = createMeasurementLineActor(atom3->position, atom4->position);
+src\atoms\atoms_template.cpp:5048:    measurement.textActor = createMeasurementValueTextActor(
+src\atoms\atoms_template.cpp:5055:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor12, false);
+src\atoms\atoms_template.cpp:5058:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor23, false);
+src\atoms\atoms_template.cpp:5061:        MeasurementOverlayRenderer::AddOverlayActor(measurement.lineActor34, false);
+src\atoms\atoms_template.cpp:5064:        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor1, false);
+src\atoms\atoms_template.cpp:5067:        MeasurementOverlayRenderer::AddSceneActor(measurement.helperPlaneActor2, false);
+src\atoms\atoms_template.cpp:5070:        MeasurementOverlayRenderer::AddOverlayActor(measurement.helperArcActor, false);
+src\atoms\atoms_template.cpp:5073:        MeasurementOverlayRenderer::AddScreenActor(measurement.textActor, false, true);
+src\atoms\atoms_template.cpp:5181:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5184:void AtomsTemplate::removeDistanceMeasurementActors(DistanceMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5186:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor);
+src\atoms\atoms_template.cpp:5190:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
+src\atoms\atoms_template.cpp:5195:void AtomsTemplate::removeAngleMeasurementActors(AngleMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5197:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5201:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5205:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.arcActor);
+src\atoms\atoms_template.cpp:5209:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
+src\atoms\atoms_template.cpp:5214:void AtomsTemplate::removeDihedralMeasurementActors(DihedralMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5216:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor12);
+src\atoms\atoms_template.cpp:5220:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor23);
+src\atoms\atoms_template.cpp:5224:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.lineActor34);
+src\atoms\atoms_template.cpp:5228:        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor1);
+src\atoms\atoms_template.cpp:5232:        MeasurementOverlayRenderer::RemoveSceneActor(measurement.helperPlaneActor2);
+src\atoms\atoms_template.cpp:5236:        MeasurementOverlayRenderer::RemoveOverlayActor(measurement.helperArcActor);
+src\atoms\atoms_template.cpp:5240:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.textActor);
+src\atoms\atoms_template.cpp:5245:void AtomsTemplate::removeCenterMeasurementActors(CenterMeasurement& measurement) {
+src\atoms\atoms_template.cpp:5247:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerBackgroundCircleActor);
+src\atoms\atoms_template.cpp:5251:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerPlusTextActor);
+src\atoms\atoms_template.cpp:5255:        MeasurementOverlayRenderer::RemoveScreenActor(measurement.centerCoordinateTextActor);
+src\atoms\atoms_template.cpp:5262:        MeasurementOverlayRenderer::RemoveScreenActor(actor);
+src\atoms\atoms_template.cpp:5270:        MeasurementOverlayRenderer::RemoveScreenActor(actor);
+src\atoms\atoms_template.cpp:5279:        removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5294:        removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5309:        removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5324:        removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5337:void AtomsTemplate::removeDistanceMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5349:                removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5355:void AtomsTemplate::removeAngleMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5367:                removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5373:void AtomsTemplate::removeDihedralMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5385:                removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5391:void AtomsTemplate::removeCenterMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5403:                removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5438:                    removeDistanceMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5460:                    removeAngleMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5484:                    removeDihedralMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5499:                    removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5506:                        removeCenterMeasurementActors(measurement);
+src\atoms\atoms_template.cpp:5590:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5599:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5608:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5617:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5622:void AtomsTemplate::RemoveMeasurement(uint32_t measurementId) {
+src\atoms\atoms_template.cpp:5631:        removeDistanceMeasurementActors(*distanceIt);
+src\atoms\atoms_template.cpp:5633:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5652:            removeDihedralMeasurementActors(*dihedralIt);
+src\atoms\atoms_template.cpp:5654:            MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5667:        removeCenterMeasurementActors(*centerIt);
+src\atoms\atoms_template.cpp:5669:        MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5674:    removeAngleMeasurementActors(*angleIt);
+src\atoms\atoms_template.cpp:5676:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5679:void AtomsTemplate::RemoveMeasurementsByStructure(int32_t structureId) {
+src\atoms\atoms_template.cpp:5685:    removeDihedralMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:5686:    removeAngleMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:5687:    removeDistanceMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:5688:    removeCenterMeasurementsByStructure(structureId);
+src\atoms\atoms_template.cpp:5698:    MeasurementOverlayRenderer::RequestRender();
+src\atoms\atoms_template.cpp:5724:    RemoveMeasurement(measurementId);
+src\atoms\atoms_template.cpp:6037:    removeDihedralMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6038:    removeAngleMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6039:    removeDistanceMeasurementsByStructure(id);
+src\atoms\atoms_template.cpp:6040:    removeCenterMeasurementsByStructure(id);
+
+### P7-MEAS-06 overlay public surface
+src\vtk_viewer.h:218:    void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true);
+src\vtk_viewer.h:225:     * @param[in] measurementOverlay true이면 overlay renderer layer에 추가한다.
+src\vtk_viewer.h:232:        bool measurementOverlay = false);
+src\vtk_viewer.h:288:    void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor);
+src\vtk_viewer.h:349:    vtkSmartPointer<vtkRenderer> m_MeasurementOverlayRenderer; ///< 측정 label/overlay 전용 2번째 layer renderer.
+src\vtk_viewer.cpp:168:    , m_MeasurementOverlayRenderer(vtkSmartPointer<vtkRenderer>::New())
+src\vtk_viewer.cpp:190:    m_MeasurementOverlayRenderer->SetLayer(1);
+src\vtk_viewer.cpp:191:    m_MeasurementOverlayRenderer->InteractiveOff();
+src\vtk_viewer.cpp:192:    m_MeasurementOverlayRenderer->SetPreserveColorBuffer(true);
+src\vtk_viewer.cpp:193:    m_MeasurementOverlayRenderer->SetPreserveDepthBuffer(false);
+src\vtk_viewer.cpp:194:    m_MeasurementOverlayRenderer->SetActiveCamera(m_Renderer->GetActiveCamera());
+src\vtk_viewer.cpp:197:    m_RenderWindow->AddRenderer(m_MeasurementOverlayRenderer);
+src\vtk_viewer.cpp:2416:void VtkViewer::AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera) {
+src\vtk_viewer.cpp:2417:    if (!actor || !m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2420:    m_MeasurementOverlayRenderer->AddActor(actor);
+src\vtk_viewer.cpp:2430:    bool measurementOverlay) {
+src\vtk_viewer.cpp:2436:    if (measurementOverlay && m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2437:        targetRenderer = m_MeasurementOverlayRenderer;
+src\vtk_viewer.cpp:2651:void VtkViewer::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
+src\vtk_viewer.cpp:2652:    if (!m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2655:    m_MeasurementOverlayRenderer->RemoveActor(actor);
+src\vtk_viewer.cpp:2663:    if (m_MeasurementOverlayRenderer) {
+src\vtk_viewer.cpp:2664:        m_MeasurementOverlayRenderer->RemoveActor2D(actor2D);
+src\viewer\infrastructure\vtk_scene_gateway.h:31:    virtual void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) = 0;
+src\viewer\infrastructure\vtk_scene_gateway.h:35:        bool measurementOverlay = false) = 0;
+src\viewer\infrastructure\vtk_scene_gateway.h:39:    virtual void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) = 0;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:16:void LegacyVtkViewerAdapter::AddMeasurementOverlayActor(
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:19:    VtkViewer::Instance().AddMeasurementOverlayActor(actor, resetCamera);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:25:    bool measurementOverlay) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:26:    VtkViewer::Instance().AddActor2D(actor2D, resetCamera, measurementOverlay);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:37:void LegacyVtkViewerAdapter::RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) {
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:38:    VtkViewer::Instance().RemoveMeasurementOverlayActor(actor);
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:23:    void AddMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor, bool resetCamera = true) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:27:        bool measurementOverlay = false) override;
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:31:    void RemoveMeasurementOverlayActor(vtkSmartPointer<vtkActor> actor) override;

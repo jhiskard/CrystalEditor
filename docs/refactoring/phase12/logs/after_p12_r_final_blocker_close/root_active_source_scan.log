@@ -1,0 +1,4 @@
+﻿bind_function.cpp
+main.cpp
+PASS: root active source is limited to bind_function.cpp and main.cpp.
+EXIT_CODE=0

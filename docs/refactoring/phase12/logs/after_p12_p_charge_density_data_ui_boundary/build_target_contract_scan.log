@@ -1,0 +1,370 @@
+﻿build-wasm-linux.sh:4:SRC_DIR="${SRC_DIR:-src_260706_0.0.4}"
+build-wasm-linux.sh:5:BUILD_TARGET="${BUILD_TARGET:-vscode}"
+build-wasm-linux.sh:10:OUTPUT_DIR="${OUTPUT_BASE_DIR}/${BUILD_TARGET}"
+build-wasm-linux.sh:13:echo "[INFO] SRC_DIR=${SRC_DIR}"
+build-wasm-linux.sh:14:echo "[INFO] BUILD_TARGET=${BUILD_TARGET}"
+build-wasm-linux.sh:18:if [ "${BUILD_TARGET}" != "vscode" ] && [ "${BUILD_TARGET}" != "web" ]; then
+build-wasm-linux.sh:19:  echo "[ERROR] Unknown BUILD_TARGET: ${BUILD_TARGET}"
+build-wasm-linux.sh:20:  echo "[ERROR] Allowed values: vscode, web"
+build-wasm-linux.sh:34:if [ ! -d "${PROJECT_DIR}/${SRC_DIR}" ]; then
+build-wasm-linux.sh:35:  echo "[ERROR] Source directory not found: ${PROJECT_DIR}/${SRC_DIR}"
+build-wasm-linux.sh:54:  -v "${PROJECT_DIR}/${SRC_DIR}:/work/webassembly/src:ro" \
+build-wasm-linux.sh:55:  -v "${PROJECT_DIR}/dependencies:/work/webassembly/dependencies:ro" \
+build-wasm-linux.sh:56:  -v "${PROJECT_DIR}/resources:/work/webassembly/resources:ro" \
+build-wasm-linux.sh:60:  -e BUILD_TARGET="${BUILD_TARGET}" \
+build-wasm-linux.sh:61:  -e SRC_DIR="${SRC_DIR}" \
+build-wasm-linux.sh:66:    if [ "$BUILD_TARGET" = "vscode" ]; then
+build-wasm-linux.sh:68:    elif [ "$BUILD_TARGET" = "web" ]; then
+build-wasm-linux.sh:71:      echo "ERROR: Unknown BUILD_TARGET=$BUILD_TARGET"
+build-wasm-linux.sh:72:      echo "Allowed values: vscode, web"
+build-wasm-linux.sh:76:    echo "[INFO] SRC_DIR=$SRC_DIR"
+build-wasm-linux.sh:77:    echo "[INFO] BUILD_TARGET=$BUILD_TARGET"
+build-wasm-linux.sh:78:    echo "[INFO] WB_USE_PTHREADS=$PTHREADS_OPT"
+build-wasm-linux.sh:87:      -DWB_USE_PTHREADS=$PTHREADS_OPT \
+build-wasm-linux.sh:88:      -DVTK_DIR=/work/webassembly/dependencies/VTK/Release/lib/cmake/vtk
+build-wasm-linux.sh:102:echo "  build-wasm-output/${BUILD_TARGET}/VTK-Workbench.js"
+build-wasm-linux.sh:103:echo "  build-wasm-output/${BUILD_TARGET}/VTK-Workbench.wasm"
+build-wasm-linux.sh:104:echo "  build-wasm-output/${BUILD_TARGET}/VTK-Workbench.data"
+build-wasm-windows.bat:4:if "%SRC_DIR%"=="" set SRC_DIR=src
+build-wasm-windows.bat:5:if "%BUILD_TARGET%"=="" set BUILD_TARGET=web
+build-wasm-windows.bat:10:set OUTPUT_DIR=%OUTPUT_BASE_DIR%\%BUILD_TARGET%
+build-wasm-windows.bat:13:echo [INFO] SRC_DIR=%SRC_DIR%
+build-wasm-windows.bat:14:echo [INFO] BUILD_TARGET=%BUILD_TARGET%
+build-wasm-windows.bat:18:if not "%BUILD_TARGET%"=="vscode" if not "%BUILD_TARGET%"=="web" (
+build-wasm-windows.bat:19:    echo [ERROR] Unknown BUILD_TARGET: %BUILD_TARGET%
+build-wasm-windows.bat:20:    echo [ERROR] Allowed values: vscode, web
+build-wasm-windows.bat:34:if not exist "%PROJECT_DIR%\%SRC_DIR%" (
+build-wasm-windows.bat:35:    echo [ERROR] Source directory not found: %PROJECT_DIR%\%SRC_DIR%
+build-wasm-windows.bat:60:  -v "%PROJECT_DIR%\%SRC_DIR%:/work/webassembly/src:ro" ^
+build-wasm-windows.bat:61:  -v "%PROJECT_DIR%\dependencies:/work/webassembly/dependencies:ro" ^
+build-wasm-windows.bat:62:  -v "%PROJECT_DIR%\resources:/work/webassembly/resources:ro" ^
+build-wasm-windows.bat:66:  -e BUILD_TARGET=%BUILD_TARGET% ^
+build-wasm-windows.bat:67:  -e SRC_DIR=%SRC_DIR% ^
+build-wasm-windows.bat:69:  /bin/bash -lc "set -e; case $BUILD_TARGET in vscode) PTHREADS_OPT=OFF ;; web) PTHREADS_OPT=ON ;; *) echo ERROR: Unknown BUILD_TARGET=$BUILD_TARGET; echo Allowed values: vscode, web; exit 1 ;; esac; echo [INFO] SRC_DIR=$SRC_DIR; echo [INFO] BUILD_TARGET=$BUILD_TARGET; echo [INFO] WB_USE_PTHREADS=$PTHREADS_OPT; rm -rf /tmp/vtk-workbench-build; rm -rf /out/*; emcmake cmake -GNinja -S/work -B/tmp/vtk-workbench-build -DCMAKE_BUILD_TYPE=Release -DWB_USE_PTHREADS=$PTHREADS_OPT -DVTK_DIR=/work/webassembly/dependencies/VTK/Release/lib/cmake/vtk; cmake --build /tmp/vtk-workbench-build; cp /tmp/vtk-workbench-build/VTK-Workbench.wasm /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.js /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.data /out/; echo === /out ===; ls -lh /out"
+build-wasm-windows.bat:78:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.js
+build-wasm-windows.bat:79:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.wasm
+build-wasm-windows.bat:80:echo   build-wasm-output\%BUILD_TARGET%\VTK-Workbench.data
+CMakeLists.txt:10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+CMakeLists.txt:11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+CMakeLists.txt:16:if (WB_USE_PTHREADS)
+CMakeLists.txt:56:set(VOROPP_DIR "${CMAKE_SOURCE_DIR}/webassembly/dependencies/voro++")
+CMakeLists.txt:64:# set(SPGLIB_DIR "${CMAKE_SOURCE_DIR}/webassembly/dependencies/spglib")
+CMakeLists.txt:71:  webassembly/src/main.cpp
+CMakeLists.txt:74:  webassembly/src/platform/build_profile.h
+CMakeLists.txt:75:  webassembly/src/platform/host_capabilities.h
+CMakeLists.txt:78:  webassembly/src/platform/vscode_webview_bridge.cpp
+CMakeLists.txt:79:  webassembly/src/platform/vscode_webview_bridge.h
+CMakeLists.txt:80:  webassembly/src/ui/menu/menu_visibility_policy.cpp
+CMakeLists.txt:81:  webassembly/src/ui/menu/menu_visibility_policy.h
+CMakeLists.txt:82:  webassembly/src/file/infrastructure/host_export_bridge.cpp
+CMakeLists.txt:83:  webassembly/src/file/infrastructure/host_export_bridge.h
+CMakeLists.txt:84:  webassembly/src/file/infrastructure/host_import_bridge.cpp
+CMakeLists.txt:85:  webassembly/src/file/infrastructure/host_import_bridge.h
+CMakeLists.txt:88:  webassembly/src/file/domain/structure_export_format.h
+CMakeLists.txt:89:  webassembly/src/file/application/file_dialog.h
+CMakeLists.txt:90:  webassembly/src/file/application/structure_import_service.h
+CMakeLists.txt:91:  webassembly/src/file/application/structure_export_service.h
+CMakeLists.txt:92:  webassembly/src/file/infrastructure/legacy_file_action_handlers.cpp
+CMakeLists.txt:93:  webassembly/src/file/infrastructure/legacy_file_action_handlers.h
+CMakeLists.txt:94:  webassembly/src/file/infrastructure/legacy_file_loader_adapter.cpp
+CMakeLists.txt:95:  webassembly/src/file/infrastructure/legacy_file_loader_adapter.h
+CMakeLists.txt:96:  webassembly/src/file/infrastructure/file_loader_runtime_adapter.cpp
+CMakeLists.txt:97:  webassembly/src/file/infrastructure/file_loader_runtime_adapter.h
+CMakeLists.txt:98:  webassembly/src/viewer/application/render_invalidator.h
+CMakeLists.txt:99:  webassembly/src/viewer/application/camera_command.h
+CMakeLists.txt:100:  webassembly/src/viewer/application/camera_state.h
+CMakeLists.txt:101:  webassembly/src/common/picking_result.h
+CMakeLists.txt:102:  webassembly/src/common/screen_rect.h
+CMakeLists.txt:103:  webassembly/src/viewer/application/viewer_camera_gateway.h
+CMakeLists.txt:104:  webassembly/src/viewer/application/viewer_camera_service.cpp
+CMakeLists.txt:105:  webassembly/src/viewer/application/viewer_camera_service.h
+CMakeLists.txt:106:  webassembly/src/viewer/application/viewer_input_dispatcher.cpp
+CMakeLists.txt:107:  webassembly/src/viewer/application/viewer_input_dispatcher.h
+CMakeLists.txt:108:  webassembly/src/viewer/application/viewer_gateway_factory.h
+CMakeLists.txt:109:  webassembly/src/viewer/application/viewer_actions.cpp
+CMakeLists.txt:110:  webassembly/src/viewer/application/viewer_actions.h
+CMakeLists.txt:111:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.cpp
+CMakeLists.txt:112:  webassembly/src/viewer/infrastructure/legacy_vtk_viewer_adapter.h
+CMakeLists.txt:113:  webassembly/src/viewer/infrastructure/vtk_scene_gateway.h
+CMakeLists.txt:114:  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.cpp
+CMakeLists.txt:115:  webassembly/src/viewer/infrastructure/vtk_scene_gateway_factory.h
+CMakeLists.txt:116:  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.cpp
+CMakeLists.txt:117:  webassembly/src/viewer/infrastructure/vtk_viewer_runtime_adapter.h
+CMakeLists.txt:118:  webassembly/src/viewer/infrastructure/viewer_gateway_factory.cpp
+CMakeLists.txt:119:  webassembly/src/windows/domain/window_id.h
+CMakeLists.txt:120:  webassembly/src/settings/application/settings_store.h
+CMakeLists.txt:123:  webassembly/src/file/domain/structure_file_kind.h
+CMakeLists.txt:124:  webassembly/src/file/domain/import_request.h
+CMakeLists.txt:125:  webassembly/src/file/domain/import_error.h
+CMakeLists.txt:126:  webassembly/src/file/domain/export_request.h
+CMakeLists.txt:127:  webassembly/src/file/application/file_actions.cpp
+CMakeLists.txt:128:  webassembly/src/file/application/file_actions.h
+CMakeLists.txt:129:  webassembly/src/file/application/file_format_registry.cpp
+CMakeLists.txt:130:  webassembly/src/file/application/file_format_registry.h
+CMakeLists.txt:131:  webassembly/src/file/application/structure_import_coordinator.cpp
+CMakeLists.txt:132:  webassembly/src/file/application/structure_import_coordinator.h
+CMakeLists.txt:133:  webassembly/src/file/application/structure_export_coordinator.cpp
+CMakeLists.txt:134:  webassembly/src/file/application/structure_export_coordinator.h
+CMakeLists.txt:135:  webassembly/src/file/application/structure_export_formatter.cpp
+CMakeLists.txt:136:  webassembly/src/file/application/structure_export_formatter.h
+CMakeLists.txt:137:  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.cpp
+CMakeLists.txt:138:  webassembly/src/file/infrastructure/legacy_structure_export_scene_gateway.h
+CMakeLists.txt:139:  webassembly/src/ui/file/structure_import_dialogs.cpp
+CMakeLists.txt:140:  webassembly/src/ui/file/structure_import_dialogs.h
+CMakeLists.txt:141:  webassembly/src/ui/file/export_warning_dialog.cpp
+CMakeLists.txt:142:  webassembly/src/ui/file/export_warning_dialog.h
+CMakeLists.txt:145:  webassembly/src/build/domain/build_section.h
+CMakeLists.txt:146:  webassembly/src/build/domain/build_result.h
+CMakeLists.txt:147:  webassembly/src/build/domain/bravais_lattice_command.h
+CMakeLists.txt:148:  webassembly/src/build/application/build_atoms_gateway.h
+CMakeLists.txt:149:  webassembly/src/build/application/build_gateway_factory.h
+CMakeLists.txt:150:  webassembly/src/build/application/build_service.cpp
+CMakeLists.txt:151:  webassembly/src/build/application/build_service.h
+CMakeLists.txt:152:  webassembly/src/build/application/build_window_controller.cpp
+CMakeLists.txt:153:  webassembly/src/build/application/build_window_controller.h
+CMakeLists.txt:154:  webassembly/src/build/application/build_actions.cpp
+CMakeLists.txt:155:  webassembly/src/build/application/build_actions.h
+CMakeLists.txt:156:  webassembly/src/build/application/build_atoms_view_model.h
+CMakeLists.txt:157:  webassembly/src/edit/domain/edit_section.h
+CMakeLists.txt:158:  webassembly/src/edit/domain/edit_result.h
+CMakeLists.txt:159:  webassembly/src/edit/domain/atom_edit_command.h
+CMakeLists.txt:160:  webassembly/src/edit/domain/bond_edit_command.h
+CMakeLists.txt:161:  webassembly/src/edit/domain/cell_edit_command.h
+CMakeLists.txt:162:  webassembly/src/edit/application/edit_atoms_gateway.h
+CMakeLists.txt:163:  webassembly/src/edit/application/edit_gateway_factory.h
+CMakeLists.txt:164:  webassembly/src/edit/application/atom_edit_service.cpp
+CMakeLists.txt:165:  webassembly/src/edit/application/atom_edit_service.h
+CMakeLists.txt:166:  webassembly/src/edit/application/bond_edit_service.cpp
+CMakeLists.txt:167:  webassembly/src/edit/application/bond_edit_service.h
+CMakeLists.txt:168:  webassembly/src/edit/application/cell_edit_service.cpp
+CMakeLists.txt:169:  webassembly/src/edit/application/cell_edit_service.h
+CMakeLists.txt:170:  webassembly/src/edit/application/edit_window_controller.cpp
+CMakeLists.txt:171:  webassembly/src/edit/application/edit_window_controller.h
+CMakeLists.txt:172:  webassembly/src/edit/application/edit_actions.cpp
+CMakeLists.txt:173:  webassembly/src/edit/application/edit_actions.h
+CMakeLists.txt:174:  webassembly/src/edit/application/atom_edit_view_model.h
+CMakeLists.txt:175:  webassembly/src/edit/application/bond_edit_view_model.h
+CMakeLists.txt:176:  webassembly/src/edit/application/cell_edit_view_model.h
+CMakeLists.txt:179:  webassembly/src/measurement/domain/measurement_mode.cpp
+CMakeLists.txt:180:  webassembly/src/measurement/domain/measurement_mode.h
+CMakeLists.txt:181:  webassembly/src/measurement/domain/measurement_type.cpp
+CMakeLists.txt:182:  webassembly/src/measurement/domain/measurement_type.h
+CMakeLists.txt:183:  webassembly/src/measurement/domain/measurement_item.h
+CMakeLists.txt:184:  webassembly/src/measurement/domain/measurement_style.h
+CMakeLists.txt:185:  webassembly/src/measurement/domain/measurement_geometry.h
+CMakeLists.txt:186:  webassembly/src/measurement/domain/measurement_calculator.cpp
+CMakeLists.txt:187:  webassembly/src/measurement/domain/measurement_calculator.h
+CMakeLists.txt:188:  webassembly/src/measurement/application/measurement_scene_gateway.h
+CMakeLists.txt:189:  webassembly/src/measurement/application/measurement_service.cpp
+CMakeLists.txt:190:  webassembly/src/measurement/application/measurement_service.h
+CMakeLists.txt:191:  webassembly/src/measurement/application/measurement_actions.cpp
+CMakeLists.txt:192:  webassembly/src/measurement/application/measurement_actions.h
+CMakeLists.txt:193:  webassembly/src/measurement/infrastructure/atoms_scene_measurement_gateway.cpp
+CMakeLists.txt:194:  webassembly/src/measurement/infrastructure/atoms_scene_measurement_gateway.h
+CMakeLists.txt:195:  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.cpp
+CMakeLists.txt:196:  webassembly/src/measurement/infrastructure/vtk_measurement_actor_factory.h
+CMakeLists.txt:197:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.cpp
+CMakeLists.txt:198:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_renderer.h
+CMakeLists.txt:199:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.cpp
+CMakeLists.txt:200:  webassembly/src/measurement/infrastructure/vtk_measurement_overlay_session.h
+CMakeLists.txt:201:  webassembly/src/ui/measurement/measurement_menu_mapper.cpp
+CMakeLists.txt:202:  webassembly/src/ui/measurement/measurement_menu_mapper.h
+CMakeLists.txt:203:  webassembly/src/ui/measurement/measurement_overlay_panel.cpp
+CMakeLists.txt:204:  webassembly/src/ui/measurement/measurement_overlay_panel.h
+CMakeLists.txt:207:  webassembly/src/data/domain/data_menu_request.h
+CMakeLists.txt:208:  webassembly/src/data/domain/charge_density_grid.h
+CMakeLists.txt:209:  webassembly/src/data/domain/grid_data_entry.h
+CMakeLists.txt:210:  webassembly/src/data/domain/grid_display_settings.h
+CMakeLists.txt:211:  webassembly/src/data/domain/slice_display_settings.h
+CMakeLists.txt:212:  webassembly/src/data/domain/magnetization_arrow_item.h
+CMakeLists.txt:213:  webassembly/src/data/domain/volume_display_settings.h
+CMakeLists.txt:214:  webassembly/src/data/application/data_atoms_gateway.h
+CMakeLists.txt:215:  webassembly/src/data/application/data_gateway_factory.h
+CMakeLists.txt:216:  webassembly/src/data/application/data_window_controller.cpp
+CMakeLists.txt:217:  webassembly/src/data/application/data_window_controller.h
+CMakeLists.txt:218:  webassembly/src/data/application/charge_density_service.cpp
+CMakeLists.txt:219:  webassembly/src/data/application/charge_density_service.h
+CMakeLists.txt:220:  webassembly/src/data/application/slice_view_service.cpp
+CMakeLists.txt:221:  webassembly/src/data/application/slice_view_service.h
+CMakeLists.txt:222:  webassembly/src/data/application/magnetization_arrow_service.cpp
+CMakeLists.txt:223:  webassembly/src/data/application/magnetization_arrow_service.h
+CMakeLists.txt:224:  webassembly/src/data/application/charge_density_window_controller.h
+CMakeLists.txt:225:  webassembly/src/data/application/data_actions.cpp
+CMakeLists.txt:226:  webassembly/src/data/application/data_actions.h
+CMakeLists.txt:227:  webassembly/src/data/infrastructure/data_gateway_factory.cpp
+CMakeLists.txt:228:  webassembly/src/data/infrastructure/charge_density_window_controller.cpp
+CMakeLists.txt:229:  webassembly/src/data/infrastructure/atoms_scene_data_gateway.cpp
+CMakeLists.txt:230:  webassembly/src/data/infrastructure/atoms_scene_data_gateway.h
+CMakeLists.txt:231:  webassembly/src/data/infrastructure/charge_density_renderer.cpp
+CMakeLists.txt:232:  webassembly/src/data/infrastructure/charge_density_renderer.h
+CMakeLists.txt:233:  webassembly/src/data/infrastructure/slice_png_export_bridge.cpp
+CMakeLists.txt:234:  webassembly/src/data/infrastructure/slice_png_export_bridge.h
+CMakeLists.txt:235:  webassembly/src/data/infrastructure/magnetization_arrow_renderer.cpp
+CMakeLists.txt:236:  webassembly/src/data/infrastructure/magnetization_arrow_renderer.h
+CMakeLists.txt:237:  webassembly/src/ui/data/data_menu_mapper.cpp
+CMakeLists.txt:238:  webassembly/src/ui/data/data_menu_mapper.h
+CMakeLists.txt:239:  webassembly/src/ui/data/charge_density_toolbar_panel.cpp
+CMakeLists.txt:240:  webassembly/src/ui/data/charge_density_toolbar_panel.h
+CMakeLists.txt:241:  webassembly/src/ui/data/charge_density_window.cpp
+CMakeLists.txt:242:  webassembly/src/ui/data/charge_density_window.h
+CMakeLists.txt:243:  webassembly/src/mesh/application/mesh_volume_settings_gateway.h
+CMakeLists.txt:244:  webassembly/src/mesh/application/volume_display_settings_service.cpp
+CMakeLists.txt:245:  webassembly/src/mesh/application/volume_display_settings_service.h
+CMakeLists.txt:246:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+CMakeLists.txt:247:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+CMakeLists.txt:250:  webassembly/src/utilities/application/utilities_menu_request.h
+CMakeLists.txt:251:  webassembly/src/utilities/brillouin_zone/brillouin_zone_options.h
+CMakeLists.txt:252:  webassembly/src/utilities/brillouin_zone/brillouin_zone_mode_state.h
+CMakeLists.txt:253:  webassembly/src/utilities/brillouin_zone/brillouin_zone_cell_info.h
+CMakeLists.txt:254:  webassembly/src/utilities/brillouin_zone/brillouin_zone_calculator.cpp
+CMakeLists.txt:255:  webassembly/src/utilities/brillouin_zone/brillouin_zone_calculator.h
+CMakeLists.txt:256:  webassembly/src/utilities/brillouin_zone/special_points.h
+CMakeLists.txt:257:  webassembly/src/utilities/application/brillouin_zone_controller.cpp
+CMakeLists.txt:258:  webassembly/src/utilities/application/brillouin_zone_controller.h
+CMakeLists.txt:259:  webassembly/src/utilities/application/brillouin_zone_scene_gateway.h
+CMakeLists.txt:260:  webassembly/src/utilities/application/brillouin_zone_visibility_gateway.h
+CMakeLists.txt:261:  webassembly/src/utilities/application/brillouin_zone_service.cpp
+CMakeLists.txt:262:  webassembly/src/utilities/application/brillouin_zone_service.h
+CMakeLists.txt:263:  webassembly/src/utilities/application/utilities_window_controller.cpp
+CMakeLists.txt:264:  webassembly/src/utilities/application/utilities_window_controller.h
+CMakeLists.txt:265:  webassembly/src/utilities/application/utilities_gateway_factory.h
+CMakeLists.txt:266:  webassembly/src/utilities/application/utilities_actions.cpp
+CMakeLists.txt:267:  webassembly/src/utilities/application/utilities_actions.h
+CMakeLists.txt:268:  webassembly/src/utilities/brillouin_zone/atoms_scene_utilities_gateway.cpp
+CMakeLists.txt:269:  webassembly/src/utilities/brillouin_zone/atoms_scene_utilities_gateway.h
+CMakeLists.txt:270:  webassembly/src/utilities/brillouin_zone/utilities_gateway_factory.cpp
+CMakeLists.txt:271:  webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.cpp
+CMakeLists.txt:272:  webassembly/src/utilities/brillouin_zone/vtk_brillouin_zone_plot_session.h
+CMakeLists.txt:273:  webassembly/src/ui/utilities/utilities_menu_mapper.cpp
+CMakeLists.txt:274:  webassembly/src/ui/utilities/utilities_menu_mapper.h
+CMakeLists.txt:275:  webassembly/src/ui/utilities/bz_plot_ui.cpp
+CMakeLists.txt:276:  webassembly/src/ui/utilities/bz_plot_ui.h
+CMakeLists.txt:278:  webassembly/src/ui/build/build_windows.cpp
+CMakeLists.txt:279:  webassembly/src/ui/build/build_windows.h
+CMakeLists.txt:280:  webassembly/src/ui/edit/edit_windows.cpp
+CMakeLists.txt:281:  webassembly/src/ui/edit/edit_windows.h
+CMakeLists.txt:284:  webassembly/src/ui/menu/main_menu_bar.cpp
+CMakeLists.txt:285:  webassembly/src/ui/menu/main_menu_bar.h
+CMakeLists.txt:286:  webassembly/src/ui/widgets/ui_metrics.cpp
+CMakeLists.txt:287:  webassembly/src/ui/widgets/ui_metrics.h
+CMakeLists.txt:288:  webassembly/src/ui/dialogs/about_dialog.cpp
+CMakeLists.txt:289:  webassembly/src/ui/dialogs/about_dialog.h
+CMakeLists.txt:290:  webassembly/src/ui/dialogs/progress_popup.cpp
+CMakeLists.txt:291:  webassembly/src/ui/dialogs/progress_popup.h
+CMakeLists.txt:292:  webassembly/src/ui/app_shell/app_runtime.cpp
+CMakeLists.txt:293:  webassembly/src/ui/app_shell/app_runtime.h
+CMakeLists.txt:294:  webassembly/src/ui/app_shell/dockspace_shell.cpp
+CMakeLists.txt:295:  webassembly/src/ui/app_shell/dockspace_shell.h
+CMakeLists.txt:296:  webassembly/src/ui/app_shell/focus_shell.cpp
+CMakeLists.txt:297:  webassembly/src/ui/app_shell/focus_shell.h
+CMakeLists.txt:298:  webassembly/src/ui/app_shell/layout_preset_shell.cpp
+CMakeLists.txt:299:  webassembly/src/ui/app_shell/layout_preset_shell.h
+CMakeLists.txt:300:  webassembly/src/ui/app_shell/layout_bar.cpp
+CMakeLists.txt:301:  webassembly/src/ui/app_shell/layout_bar.h
+CMakeLists.txt:302:  webassembly/src/windows/domain/window_state.h
+CMakeLists.txt:303:  webassembly/src/windows/application/focus_service.cpp
+CMakeLists.txt:304:  webassembly/src/windows/application/focus_service.h
+CMakeLists.txt:305:  webassembly/src/windows/application/layout_preset_service.cpp
+CMakeLists.txt:306:  webassembly/src/windows/application/layout_preset_service.h
+CMakeLists.txt:307:  webassembly/src/windows/application/window_visibility_store.cpp
+CMakeLists.txt:308:  webassembly/src/windows/application/window_visibility_store.h
+CMakeLists.txt:309:  webassembly/src/settings/application/default_ui_settings_provider.cpp
+CMakeLists.txt:310:  webassembly/src/settings/application/default_ui_settings_provider.h
+CMakeLists.txt:312:  webassembly/src/viewer/infrastructure/mouse_interactor_style.cpp  webassembly/src/viewer/infrastructure/mouse_interactor_style.h
+CMakeLists.txt:313:  webassembly/src/ui/fonts/font_manager.cpp   webassembly/src/ui/fonts/font_manager.h
+CMakeLists.txt:314:  webassembly/src/bind_function.cpp
+CMakeLists.txt:315:  webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+CMakeLists.txt:316:  webassembly/src/mesh/domain/volume_render_settings.h
+CMakeLists.txt:317:  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+CMakeLists.txt:318:  webassembly/src/mesh/infrastructure/mesh_scene_runtime.cpp        webassembly/src/mesh/infrastructure/mesh_scene_runtime.h
+CMakeLists.txt:319:  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+CMakeLists.txt:320:  webassembly/src/mesh/application/mesh_ui_actions.h
+CMakeLists.txt:321:  webassembly/src/mesh/infrastructure/mesh_ui_actions.cpp
+CMakeLists.txt:322:  webassembly/src/ui/windows/model_tree_window.cpp                  webassembly/src/ui/windows/model_tree_window.h
+CMakeLists.txt:323:  webassembly/src/ui/widgets/custom_ui.cpp    webassembly/src/ui/widgets/custom_ui.h
+CMakeLists.txt:324:  webassembly/src/ui/widgets/image.cpp        webassembly/src/ui/widgets/image.h
+CMakeLists.txt:325:  webassembly/src/ui/widgets/texture.cpp      webassembly/src/ui/widgets/texture.h
+CMakeLists.txt:326:  webassembly/src/ui/viewer/toolbar.cpp       webassembly/src/ui/viewer/toolbar.h
+CMakeLists.txt:327:  webassembly/src/ui/viewer/viewer_window.cpp webassembly/src/ui/viewer/viewer_window.h
+CMakeLists.txt:328:  webassembly/src/ui/windows/mesh_detail_window.cpp                 webassembly/src/ui/windows/mesh_detail_window.h
+CMakeLists.txt:329:  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
+CMakeLists.txt:330:  webassembly/src/common/string_utils.cpp     webassembly/src/common/string_utils.h
+CMakeLists.txt:331:  webassembly/src/common/colormap.cpp         webassembly/src/common/colormap.h
+CMakeLists.txt:332:  webassembly/src/mesh/infrastructure/mesh_group.cpp                webassembly/src/mesh/infrastructure/mesh_group.h
+CMakeLists.txt:333:  webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
+CMakeLists.txt:336:  webassembly/src/atoms/application/model_tree_structure_actions.h
+CMakeLists.txt:337:  webassembly/src/atoms/infrastructure/atoms_scene_runtime.cpp
+CMakeLists.txt:338:  webassembly/src/atoms/infrastructure/atoms_scene_runtime.h
+CMakeLists.txt:339:  webassembly/src/atoms/infrastructure/model_tree_structure_actions.cpp
+CMakeLists.txt:340:  webassembly/src/atoms/infrastructure/build_atoms_view_model.cpp
+CMakeLists.txt:341:  webassembly/src/atoms/infrastructure/atom_edit_view_model.cpp
+CMakeLists.txt:342:  webassembly/src/atoms/infrastructure/bond_edit_view_model.cpp
+CMakeLists.txt:343:  webassembly/src/atoms/infrastructure/cell_edit_view_model.cpp
+CMakeLists.txt:344:  webassembly/src/atoms/infrastructure/batch_update_system.cpp 
+CMakeLists.txt:345:  webassembly/src/atoms/infrastructure/batch_update_system.h 
+CMakeLists.txt:346:  webassembly/src/atoms/infrastructure/bond_renderer.cpp
+CMakeLists.txt:347:  webassembly/src/atoms/infrastructure/bond_renderer.h
+CMakeLists.txt:348:  webassembly/src/atoms/infrastructure/build_gateway_factory.cpp
+CMakeLists.txt:349:  webassembly/src/atoms/infrastructure/edit_gateway_factory.cpp
+CMakeLists.txt:350:  webassembly/src/atoms/infrastructure/atoms_scene_build_gateway.cpp
+CMakeLists.txt:351:  webassembly/src/atoms/infrastructure/atoms_scene_build_gateway.h
+CMakeLists.txt:352:  webassembly/src/atoms/infrastructure/atoms_scene_edit_gateway.cpp
+CMakeLists.txt:353:  webassembly/src/atoms/infrastructure/atoms_scene_edit_gateway.h
+CMakeLists.txt:354:  webassembly/src/atoms/infrastructure/vtk_renderer.cpp 
+CMakeLists.txt:355:  webassembly/src/atoms/infrastructure/vtk_renderer.h 
+CMakeLists.txt:356:  webassembly/src/atoms/infrastructure/file_io_manager.cpp 
+CMakeLists.txt:357:  webassembly/src/atoms/infrastructure/file_io_manager.h 
+CMakeLists.txt:358:  webassembly/src/atoms/infrastructure/atom_manager.cpp
+CMakeLists.txt:359:  webassembly/src/atoms/infrastructure/atom_manager.h
+CMakeLists.txt:360:  webassembly/src/atoms/domain/atom_domain_runtime_port.h
+CMakeLists.txt:361:  webassembly/src/atoms/infrastructure/bond_manager.cpp
+CMakeLists.txt:362:  webassembly/src/atoms/infrastructure/bond_manager.h
+CMakeLists.txt:363:  webassembly/src/atoms/infrastructure/cell_manager.cpp
+CMakeLists.txt:364:  webassembly/src/atoms/infrastructure/cell_manager.h
+CMakeLists.txt:365:  webassembly/src/atoms/domain/element_database.cpp 
+CMakeLists.txt:366:  webassembly/src/atoms/domain/element_database.h 
+CMakeLists.txt:367:  webassembly/src/atoms/domain/structure_registry.cpp
+CMakeLists.txt:368:  webassembly/src/atoms/domain/structure_registry.h
+CMakeLists.txt:369:  webassembly/src/atoms/domain/surrounding_atom_manager.cpp
+CMakeLists.txt:370:  webassembly/src/atoms/domain/surrounding_atom_manager.h
+CMakeLists.txt:371:  webassembly/src/atoms/domain/crystal_system.cpp
+CMakeLists.txt:372:  webassembly/src/atoms/domain/crystal_system.h
+CMakeLists.txt:373:  webassembly/src/atoms/domain/crystal_structure.cpp
+CMakeLists.txt:374:  webassembly/src/atoms/domain/crystal_structure.h
+CMakeLists.txt:375:  webassembly/src/atoms/domain/color.h 
+CMakeLists.txt:376:  webassembly/src/ui/build/periodic_table_ui.cpp
+CMakeLists.txt:377:  webassembly/src/ui/build/periodic_table_ui.h
+CMakeLists.txt:378:  webassembly/src/ui/widgets/ui_color_utils.h
+CMakeLists.txt:379:  webassembly/src/ui/build/bravais_lattice_ui.cpp
+CMakeLists.txt:380:  webassembly/src/ui/build/bravais_lattice_ui.h
+CMakeLists.txt:381:  webassembly/src/ui/edit/atom_editor_ui.cpp
+CMakeLists.txt:382:  webassembly/src/ui/edit/atom_editor_ui.h
+CMakeLists.txt:383:  webassembly/src/ui/edit/bond_ui.cpp
+CMakeLists.txt:384:  webassembly/src/ui/edit/bond_ui.h
+CMakeLists.txt:385:  webassembly/src/ui/edit/cell_info_ui.cpp
+CMakeLists.txt:386:  webassembly/src/ui/edit/cell_info_ui.h
+CMakeLists.txt:388:  webassembly/src/atoms/infrastructure/chgcar_parser.cpp
+CMakeLists.txt:389:  webassembly/src/atoms/domain/charge_density.cpp
+CMakeLists.txt:392:  webassembly/src/atoms/infrastructure/vasp_structure_parser.cpp
+CMakeLists.txt:393:  webassembly/src/atoms/infrastructure/poscar_parser.cpp
+CMakeLists.txt:395:  webassembly/src/atoms/infrastructure/fdf_structure_parser.cpp
+CMakeLists.txt:396:  webassembly/src/atoms/infrastructure/fdf_structure_parser.h
+CMakeLists.txt:408:    ${CMAKE_SOURCE_DIR}/webassembly/src
+CMakeLists.txt:409:    ${CMAKE_SOURCE_DIR}/webassembly/src/viewer/infrastructure
+CMakeLists.txt:424:    ${CMAKE_SOURCE_DIR}/webassembly/dependencies/VTK/Release/lib/libvtkRenderingVolumeOpenGL2.a
+CMakeLists.txt:437:if (WB_USE_PTHREADS)
+CMakeLists.txt:448:  "SHELL:-sENVIRONMENT=web,worker"
+CMakeLists.txt:451:  "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/webassembly/resources/@/resources/"
+CMakeLists.txt:452:  # "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/webassembly/src/imgui.ini@/defaults/imgui.ini"
+CMakeLists.txt:462:if (WB_USE_PTHREADS)
+CMakeLists.txt:463:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:470:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:471:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:472:    "SHELL:-sMODULARIZE=1" # SHOULD keep @ multiple threads build
+CMakeLists.txt:473:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:476:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:480:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:481:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+CMakeLists.txt:494:if (WB_USE_PTHREADS)
+CMakeLists.txt:497:      WB_USE_PTHREADS=1
+CMakeLists.txt:503:      WB_USE_PTHREADS=0

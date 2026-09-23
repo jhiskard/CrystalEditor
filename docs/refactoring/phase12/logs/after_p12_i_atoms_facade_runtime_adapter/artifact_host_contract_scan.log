@@ -1,0 +1,23 @@
+﻿web createViewer: FOUND
+web FS: FOUND
+web WORKERFS: FOUND
+web _malloc: FOUND
+web _free: FOUND
+web HEAPU8: FOUND
+web initIdbfs: FOUND
+vscode callMain: FOUND
+vscode _onBrowserResize: FOUND
+vscode FS: FOUND
+vscode WORKERFS: FOUND
+import handleStructureFile: FOUND
+import loadArrayBuffer: FOUND
+import writeChunk: FOUND
+import closeFile: FOUND
+import processFileInBackground: FOUND
+export exportFile: FOUND
+export Blob: FOUND
+integrate /api/integrate-xsf: FOUND
+integrate postMessage source: FOUND
+integrate parent source: FOUND
+integrate opener source: FOUND
+RESULT=PASS

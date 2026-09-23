@@ -1,0 +1,164 @@
+﻿src\atoms\ui\charge_density_ui.cpp:5: * @details 구현은 ImGui 입력을 UI 상태에 반영한 뒤 ChargeDensityRenderer,
+src\atoms\ui\charge_density_ui.cpp:6: * MagnetizationArrowRenderer, MeshManager에 visibility와 표시 parameter를 동기화한다.
+src\atoms\ui\charge_density_ui.cpp:22:#include <vtkSmartPointer.h>
+src\atoms\ui\charge_density_ui.cpp:257:        m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
+src\atoms\ui\charge_density_ui.cpp:258:            m_atomsTemplate->vtkRenderer()
+src\atoms\ui\charge_density_ui.cpp:321:        m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
+src\atoms\ui\charge_density_ui.cpp:322:            m_atomsTemplate->vtkRenderer()
+src\atoms\ui\charge_density_ui.cpp:860:        vtkSmartPointer<vtkColorTransferFunction> colorTransfer =
+src\atoms\ui\charge_density_ui.cpp:861:            vtkSmartPointer<vtkColorTransferFunction>::New();
+src\atoms\ui\charge_density_ui.cpp:1327:        static_cast<int>(data::infrastructure::ChargeDensityRenderer::SlicePlane::Miller);
+src\atoms\ui\charge_density_ui.cpp:1339:                static_cast<data::infrastructure::ChargeDensityRenderer::SlicePlane>(m_slicePlane)
+src\atoms\ui\charge_density_ui.cpp:1499:        data::infrastructure::ChargeDensityRenderer* pngRenderer = nullptr;
+src\atoms\ui\charge_density_ui.cpp:1770:    auto applyToRenderer = [&](data::infrastructure::ChargeDensityRenderer* renderer,
+src\atoms\ui\charge_density_ui.cpp:1810:    auto applyToRenderer = [&](data::infrastructure::ChargeDensityRenderer* renderer, bool gridVisible) {
+src\atoms\ui\charge_density_ui.cpp:1853:    updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:1862:    auto applyToRenderer = [&](data::infrastructure::ChargeDensityRenderer* renderer,
+src\atoms\ui\charge_density_ui.cpp:2014:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:2169:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:2197:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:2224:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:2280:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:2675:        m_renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
+src\atoms\ui\charge_density_ui.cpp:2676:            m_atomsTemplate->vtkRenderer()
+src\atoms\ui\charge_density_ui.cpp:2824:    // 3. XSF 순서의 values를 ChargeDensityRenderer 내부 z-fastest 순서로 재배열하며 min/max를 계산한다.
+src\atoms\ui\charge_density_ui.cpp:3076:void ChargeDensityUI::updateMagnetizationArrowRenderer() {
+src\atoms\ui\charge_density_ui.cpp:3087:            std::make_unique<data::infrastructure::MagnetizationArrowRenderer>();
+src\atoms\ui\charge_density_ui.cpp:3308:        updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.cpp:3346:                    auto previousRenderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
+src\atoms\ui\charge_density_ui.cpp:3347:                        m_atomsTemplate->vtkRenderer());
+src\atoms\ui\charge_density_ui.cpp:3476:    auto renderer = std::make_unique<data::infrastructure::ChargeDensityRenderer>(
+src\atoms\ui\charge_density_ui.cpp:3477:        m_atomsTemplate->vtkRenderer());
+src\atoms\ui\charge_density_ui.cpp:3533:            data::infrastructure::ChargeDensityRenderer* renderer = nullptr;
+src\atoms\ui\charge_density_ui.cpp:3608:    const data::infrastructure::ChargeDensityRenderer* renderer) {
+src\atoms\ui\charge_density_ui.cpp:3694:void ChargeDensityUI::syncSliceSettingsForRenderer(data::infrastructure::ChargeDensityRenderer* renderer,
+src\atoms\ui\charge_density_ui.cpp:3703:        static_cast<data::infrastructure::ChargeDensityRenderer::SlicePlane>(m_slicePlane)
+src\atoms\ui\charge_density_ui.cpp:3824:bool ChargeDensityUI::buildSliceImageForRenderer(const data::infrastructure::ChargeDensityRenderer* renderer,
+src\atoms\ui\charge_density_ui.cpp:3886:    vtkSmartPointer<vtkColorTransferFunction> colorTransfer =
+src\atoms\ui\charge_density_ui.cpp:3887:        vtkSmartPointer<vtkColorTransferFunction>::New();
+src\atoms\ui\charge_density_ui.cpp:4078:    data::infrastructure::ChargeDensityRenderer* targetRenderer = nullptr;
+src\atoms\ui\charge_density_ui.h:6: * ChargeDensityRenderer 및 MagnetizationArrowRenderer에 연결하는 ImGui 패널이다.
+src\atoms\ui\charge_density_ui.h:33:class ChargeDensityRenderer;
+src\atoms\ui\charge_density_ui.h:475:    std::unique_ptr<data::infrastructure::ChargeDensityRenderer> m_renderer; ///< 현재 활성 grid를 그리는 메인 renderer.
+src\atoms\ui\charge_density_ui.h:476:    std::unordered_map<std::string, std::unique_ptr<data::infrastructure::ChargeDensityRenderer>> m_auxRenderers; ///< 복수 grid 동시 표시용 보조 renderer.
+src\atoms\ui\charge_density_ui.h:477:    std::unique_ptr<data::infrastructure::MagnetizationArrowRenderer> m_magnetizationArrowRenderer; ///< 자기화 벡터 sample renderer.
+src\atoms\ui\charge_density_ui.h:627:        data::infrastructure::ChargeDensityRenderer* renderer = nullptr; ///< slice image source renderer.
+src\atoms\ui\charge_density_ui.h:724:    void updateMagnetizationArrowRenderer();
+src\atoms\ui\charge_density_ui.h:827:        const data::infrastructure::ChargeDensityRenderer* renderer = nullptr);
+src\atoms\ui\charge_density_ui.h:847:    void syncSliceSettingsForRenderer(data::infrastructure::ChargeDensityRenderer* renderer,
+src\atoms\ui\charge_density_ui.h:863:    bool buildSliceImageForRenderer(const data::infrastructure::ChargeDensityRenderer* renderer,
+src\data\infrastructure\charge_density_renderer.h:5: * @details ChargeDensityRenderer는 전하 밀도 grid를 vtkImageData로 보관하고, contour 기반 등치면,
+src\data\infrastructure\charge_density_renderer.h:19:#include <vtkSmartPointer.h>
+src\data\infrastructure\charge_density_renderer.h:22:#include <vtkActor.h>
+src\data\infrastructure\charge_density_renderer.h:23:#include <vtkVolume.h>
+src\data\infrastructure\charge_density_renderer.h:45:class ChargeDensityRenderer {
+src\data\infrastructure\charge_density_renderer.h:50:     * @param[in] vtkRenderer 상위 VTK renderer. 현재 구현은 actor 등록에 VtkViewer::Instance()를 직접 사용한다.
+src\data\infrastructure\charge_density_renderer.h:52:    explicit ChargeDensityRenderer(atoms::infrastructure::VTKRenderer* vtkRenderer);
+src\data\infrastructure\charge_density_renderer.h:57:    ~ChargeDensityRenderer();
+src\data\infrastructure\charge_density_renderer.h:235:    atoms::infrastructure::VTKRenderer* m_vtkRenderer; ///< 상위 VTKRenderer 참조. 현재 구현에서는 주로 lifetime 연결 용도로 보관한다.
+src\data\infrastructure\charge_density_renderer.h:238:    vtkSmartPointer<vtkImageData> m_imageData; ///< 분수 좌표계에 배치된 scalar volume data.
+src\data\infrastructure\charge_density_renderer.h:248:    vtkSmartPointer<vtkContourFilter> m_contourFilter; ///< 단일 isosurface contour filter.
+src\data\infrastructure\charge_density_renderer.h:249:    vtkSmartPointer<vtkActor> m_isosurfaceActor; ///< 단일 isosurface actor.
+src\data\infrastructure\charge_density_renderer.h:259:        vtkSmartPointer<vtkActor> actor;
+src\data\infrastructure\charge_density_renderer.h:264:    vtkSmartPointer<vtkActor> m_sliceActor; ///< 현재 slice plane actor.
+src\data\infrastructure\charge_density_renderer.h:276:    vtkSmartPointer<vtkActor2D> m_colorBarActor; ///< color bar actor placeholder. 현재 구현에서는 생성/등록하지 않는다.
+src\data\infrastructure\charge_density_renderer.h:288:    vtkSmartPointer<vtkTransform> createGridToWorldTransform() const;
+src\data\infrastructure\charge_density_renderer.h:305:    void setupColorMap(vtkSmartPointer<vtkColorTransferFunction> ctf);
+src\data\infrastructure\charge_density_renderer.cpp:9: * @warning 이 구현은 VtkViewer::Instance()에 actor를 직접 등록/제거한다. update 함수에서 기존 actor를
+src\data\infrastructure\charge_density_renderer.cpp:212:bool extractSliceActorNormal(vtkActor* actor, double normal[3]) {
+src\data\infrastructure\charge_density_renderer.cpp:276:ChargeDensityRenderer::ChargeDensityRenderer(atoms::infrastructure::VTKRenderer* vtkRenderer)
+src\data\infrastructure\charge_density_renderer.cpp:277:    : m_vtkRenderer(vtkRenderer) {
+src\data\infrastructure\charge_density_renderer.cpp:278:    SPDLOG_DEBUG("ChargeDensityRenderer initialized");
+src\data\infrastructure\charge_density_renderer.cpp:281:ChargeDensityRenderer::~ChargeDensityRenderer() {
+src\data\infrastructure\charge_density_renderer.cpp:285:bool ChargeDensityRenderer::loadFromFile(const std::string& filePath) {
+src\data\infrastructure\charge_density_renderer.cpp:317:void ChargeDensityRenderer::createVTKImageData(const std::vector<float>& data) {
+src\data\infrastructure\charge_density_renderer.cpp:318:    m_imageData = vtkSmartPointer<vtkImageData>::New();
+src\data\infrastructure\charge_density_renderer.cpp:364:vtkSmartPointer<vtkTransform> ChargeDensityRenderer::createGridToWorldTransform() const {
+src\data\infrastructure\charge_density_renderer.cpp:365:    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+src\data\infrastructure\charge_density_renderer.cpp:378:void ChargeDensityRenderer::setIsosurfaceValue(float value) {
+src\data\infrastructure\charge_density_renderer.cpp:383:void ChargeDensityRenderer::setIsosurfaceColor(float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:396:void ChargeDensityRenderer::setIsosurfaceVisible(bool visible) {
+src\data\infrastructure\charge_density_renderer.cpp:414:void ChargeDensityRenderer::addIsosurface(float value, float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:420:    vtkSmartPointer<vtkContourFilter> contourFilter = vtkSmartPointer<vtkContourFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:431:    vtkSmartPointer<vtkTransform> transform = createGridToWorldTransform();
+src\data\infrastructure\charge_density_renderer.cpp:433:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
+src\data\infrastructure\charge_density_renderer.cpp:434:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:439:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:443:    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+src\data\infrastructure\charge_density_renderer.cpp:449:    VtkViewer::Instance().AddActor(actor, false);
+src\data\infrastructure\charge_density_renderer.cpp:454:void ChargeDensityRenderer::setIsosurfaceColorForValue(float value, float r, float g, float b, float alpha) {
+src\data\infrastructure\charge_density_renderer.cpp:464:void ChargeDensityRenderer::clearIsosurfaces() {
+src\data\infrastructure\charge_density_renderer.cpp:467:            VtkViewer::Instance().RemoveActor(iso.actor);
+src\data\infrastructure\charge_density_renderer.cpp:473:void ChargeDensityRenderer::updateIsosurface() {
+src\data\infrastructure\charge_density_renderer.cpp:483:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\data\infrastructure\charge_density_renderer.cpp:488:    m_contourFilter = vtkSmartPointer<vtkContourFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:503:    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+src\data\infrastructure\charge_density_renderer.cpp:520:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = 
+src\data\infrastructure\charge_density_renderer.cpp:521:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:527:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:532:    m_isosurfaceActor = vtkSmartPointer<vtkActor>::New();
+src\data\infrastructure\charge_density_renderer.cpp:540:    VtkViewer::Instance().AddActor(m_isosurfaceActor, false);
+src\data\infrastructure\charge_density_renderer.cpp:545:void ChargeDensityRenderer::clear() {
+src\data\infrastructure\charge_density_renderer.cpp:547:        VtkViewer::Instance().RemoveActor(m_isosurfaceActor);
+src\data\infrastructure\charge_density_renderer.cpp:552:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\data\infrastructure\charge_density_renderer.cpp:561:    SPDLOG_DEBUG("ChargeDensityRenderer cleared");
+src\data\infrastructure\charge_density_renderer.cpp:564:void ChargeDensityRenderer::setSlicePlane(SlicePlane plane) {
+src\data\infrastructure\charge_density_renderer.cpp:571:void ChargeDensityRenderer::setSlicePosition(float position) {
+src\data\infrastructure\charge_density_renderer.cpp:578:void ChargeDensityRenderer::setSliceMillerIndices(int h, int k, int l) {
+src\data\infrastructure\charge_density_renderer.cpp:593:void ChargeDensityRenderer::setSliceVisible(bool visible) {
+src\data\infrastructure\charge_density_renderer.cpp:605:bool ChargeDensityRenderer::resolveMillerPlaneInDataCoords(double normal[3], double& offset) const {
+src\data\infrastructure\charge_density_renderer.cpp:636:bool ChargeDensityRenderer::getSliceValues(std::vector<float>& values,
+src\data\infrastructure\charge_density_renderer.cpp:868:bool ChargeDensityRenderer::captureRenderedSliceImage(std::vector<uint8_t>& pixels,
+src\data\infrastructure\charge_density_renderer.cpp:960:    vtkSmartPointer<vtkColorTransferFunction> colorTransfer =
+src\data\infrastructure\charge_density_renderer.cpp:961:        vtkSmartPointer<vtkColorTransferFunction>::New();
+src\data\infrastructure\charge_density_renderer.cpp:973:    const bool captured = VtkViewer::Instance().CaptureActorImage(
+src\data\infrastructure\charge_density_renderer.cpp:989:void ChargeDensityRenderer::updateSlice() {
+src\data\infrastructure\charge_density_renderer.cpp:997:        VtkViewer::Instance().RemoveActor(m_sliceActor);
+src\data\infrastructure\charge_density_renderer.cpp:1044:    vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1049:    vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1061:    vtkSmartPointer<vtkColorTransferFunction> colorTransfer =
+src\data\infrastructure\charge_density_renderer.cpp:1062:        vtkSmartPointer<vtkColorTransferFunction>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1073:    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1074:    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1084:    vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
+src\data\infrastructure\charge_density_renderer.cpp:1085:        vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1097:    m_sliceActor = vtkSmartPointer<vtkActor>::New();
+src\data\infrastructure\charge_density_renderer.cpp:1101:    VtkViewer::Instance().AddActor(m_sliceActor, false);
+src\data\infrastructure\charge_density_renderer.cpp:1112:void ChargeDensityRenderer::setColorMap(ColorMap colorMap) {
+src\data\infrastructure\charge_density_renderer.cpp:1119:void ChargeDensityRenderer::setValueRange(float min, float max) {
+src\data\infrastructure\charge_density_renderer.cpp:1127:void ChargeDensityRenderer::setColorCurve(float midpoint, float sharpness) {
+src\data\infrastructure\charge_density_renderer.cpp:1142:bool ChargeDensityRenderer::loadFromParseResult(
+src\data\infrastructure\magnetization_arrow_renderer.cpp:3: * @brief MagnetizationArrowRenderer의 VTK geometry 생성 세부를 구현한다.
+src\data\infrastructure\magnetization_arrow_renderer.cpp:72:vtkSmartPointer<vtkTransformPolyDataFilter> transformPolyData(
+src\data\infrastructure\magnetization_arrow_renderer.cpp:75:    auto filter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:84:MagnetizationArrowRenderer::MagnetizationArrowRenderer() = default;
+src\data\infrastructure\magnetization_arrow_renderer.cpp:86:MagnetizationArrowRenderer::~MagnetizationArrowRenderer() {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:90:void MagnetizationArrowRenderer::setSamples(std::vector<MagnetizationArrowSample> samples) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:94:void MagnetizationArrowRenderer::setVisible(bool visible) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:99:    VtkViewer::Instance().RequestRender();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:102:void MagnetizationArrowRenderer::setArrowScaleFactor(float value) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:106:void MagnetizationArrowRenderer::setArrowLengthScale(float value) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:110:void MagnetizationArrowRenderer::setHeadScaleFactor(float value) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:114:void MagnetizationArrowRenderer::setHeadRadiusFactor(float value) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:118:void MagnetizationArrowRenderer::setHeadHeightFactor(float value) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:122:void MagnetizationArrowRenderer::setColor(float r, float g, float b) {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:129:    VtkViewer::Instance().RequestRender();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:132:double MagnetizationArrowRenderer::maxSampleMagnitude() const {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:140:void MagnetizationArrowRenderer::rebuild() {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:158:    auto append = vtkSmartPointer<vtkAppendPolyData>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:183:        auto shaft = vtkSmartPointer<vtkCylinderSource>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:190:        auto cone = vtkSmartPointer<vtkConeSource>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:198:        auto transform = vtkSmartPointer<vtkTransform>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:215:    auto mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:218:    m_actor = vtkSmartPointer<vtkActor>::New();
+src\data\infrastructure\magnetization_arrow_renderer.cpp:223:    VtkViewer::Instance().AddActor(m_actor, false);
+src\data\infrastructure\magnetization_arrow_renderer.cpp:227:void MagnetizationArrowRenderer::clear() {
+src\data\infrastructure\magnetization_arrow_renderer.cpp:229:        VtkViewer::Instance().RemoveActor(m_actor);
+src\data\infrastructure\magnetization_arrow_renderer.h:5: * @details MagnetizationArrowRenderer는 원자 위치와 magnetization vector sample을 받아 shaft cylinder와
+src\data\infrastructure\magnetization_arrow_renderer.h:19:#include <vtkActor.h>
+src\data\infrastructure\magnetization_arrow_renderer.h:20:#include <vtkSmartPointer.h>
+src\data\infrastructure\magnetization_arrow_renderer.h:48: * polydata actor에 병합한다. 생성된 actor는 VtkViewer::Instance().AddActor()로 scene에 등록되고,
+src\data\infrastructure\magnetization_arrow_renderer.h:54:class MagnetizationArrowRenderer {
+src\data\infrastructure\magnetization_arrow_renderer.h:59:    MagnetizationArrowRenderer();
+src\data\infrastructure\magnetization_arrow_renderer.h:64:    ~MagnetizationArrowRenderer();
+src\data\infrastructure\magnetization_arrow_renderer.h:151:    vtkSmartPointer<vtkActor> m_actor;               ///< 병합된 magnetization arrow actor.

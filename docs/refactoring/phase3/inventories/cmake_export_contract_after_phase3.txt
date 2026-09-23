@@ -1,0 +1,49 @@
+# Phase 3 CMake export contract after
+작성일: 2026-08-13
+기준 파일: CMakeLists.txt
+
+before/after 판정
+- export option value 변경 없음
+- compile definition value 변경 없음
+- source prefix 변경 없음
+- Phase 3에서는 보호 계약 설명 주석만 추가함
+
+공통
+- option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+- WB_WASM_MEMORY_FLAG=-sMEMORY64=1
+- WB_USE_PTHREADS가 true이면 compiler/linker flag에 -pthread 추가
+- 공통 link options: --bind, -lidbfs.js, -lworkerfs.js, -sWASM=1, -sENVIRONMENT=web,worker, -sUSE_WEBGL2=1, -sUSE_GLFW=3, preload resources, memory/growth/no-exit/bigint/stack/lto
+
+BUILD_TARGET=web / WB_USE_PTHREADS=ON
+- target compile definitions:
+  - WB_USE_PTHREADS=1
+  - WB_VSCODE_EXTENSION=0
+- Emscripten pthread options:
+  - -sUSE_PTHREADS=1
+  - -sPTHREAD_POOL_SIZE=5
+  - -Wno-pthreads-mem-growth
+  - -sSHARED_MEMORY=1
+- exported functions:
+  - SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']
+- exported runtime methods:
+  - SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']
+- modularized bootstrap:
+  - SHELL:-sMODULARIZE=1
+  - SHELL:-sEXPORT_NAME='createViewer'
+- Phase 3 comment:
+  - web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+  - public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+
+BUILD_TARGET=vscode / WB_USE_PTHREADS=OFF
+- target compile definitions:
+  - WB_USE_PTHREADS=0
+  - WB_VSCODE_EXTENSION=1
+- Emscripten pthread option:
+  - -sUSE_PTHREADS=0
+- exported functions:
+  - SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize
+- exported runtime methods:
+  - SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain
+- Phase 3 comment:
+  - vscode build는 non-modular callMain bootstrap을 유지한다.
+  - VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.

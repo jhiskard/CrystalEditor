@@ -1,0 +1,185 @@
+﻿Import bridge source scan:
+src\bind_function.cpp:80:    emscripten::function("loadArrayBuffer", &host_api::LoadArrayBuffer);
+src\bind_function.cpp:82:    emscripten::function("loadChgcarFile", &host_api::LoadChgcarFile);
+src\bind_function.cpp:84:    emscripten::function("handleXSFGridFile", &host_api::HandleXSFGridFile);
+src\bind_function.cpp:85:    emscripten::function("handleStructureFile", &host_api::HandleStructureFile);
+src\bind_function.cpp:89:    emscripten::function("writeChunk", &host_api::WriteChunk);
+src\bind_function.cpp:90:    emscripten::function("closeFile", &host_api::CloseFile);
+src\bind_function.cpp:91:    emscripten::function("processFileInBackground", &host_api::ProcessFileInBackground);
+src\bind_function.cpp:92:    emscripten::function("showProgressPopup", &host_api::ShowProgressPopup);
+src\bind_function.cpp:93:    emscripten::function("setProgressPopupText", &host_api::SetProgressPopupText);
+app\workbench\page.tsx:7:  FS: {
+app\workbench\page.tsx:18:  loadArrayBuffer: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:19:  handleStructureFile?: (name: string) => void;
+app\workbench\page.tsx:20:  writeChunk?: (name: string, offset: number, ptr: number, length: number) => void;
+app\workbench\page.tsx:21:  closeFile?: (name: string) => void;
+app\workbench\page.tsx:22:  _malloc?: (size: number) => number;
+app\workbench\page.tsx:23:  _free?: (ptr: number) => void;
+app\workbench\page.tsx:24:  HEAPU8?: Uint8Array;
+app\workbench\page.tsx:25:  processFileInBackground?: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:29:  showProgressPopup?: (show: boolean) => void;
+app\workbench\page.tsx:30:  setProgressPopupText?: (title: string, text: string) => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:100:      const ptr = vm._malloc(chunk.length);
+app\workbench\page.tsx:101:      vm.HEAPU8.set(chunk, ptr);
+app\workbench\page.tsx:102:      vm.writeChunk(safeName, offset, ptr, chunk.length);
+app\workbench\page.tsx:103:      vm._free(ptr);
+app\workbench\page.tsx:107:      vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading... ${percent}%`);
+app\workbench\page.tsx:111:    vm.closeFile?.(safeName);
+app\workbench\page.tsx:152:    if (!vm?.FS || !vm.FS.createDataFile) {
+app\workbench\page.tsx:153:      throw new Error("VtkModule FS is not ready");
+app\workbench\page.tsx:157:      vm.FS.unlink?.(`/${safeName}`);
+app\workbench\page.tsx:162:    vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading, please wait...`);
+app\workbench\page.tsx:163:    vm.showProgressPopup?.(true);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:169:      vm.FS.createDataFile("/", safeName, bytes, true, false, true);
+app\workbench\page.tsx:172:    if (typeof vm.handleStructureFile === "function") {
+app\workbench\page.tsx:173:      vm.handleStructureFile(safeName);
+app\workbench\page.tsx:176:    if (typeof vm.loadArrayBuffer === "function") {
+app\workbench\page.tsx:177:      vm.loadArrayBuffer(safeName, true);
+app\workbench\page.tsx:269:              console.debug('[WorkbenchBridge][child] structure imported via MemFS', fileName, 'bytes=', bytes.length);
+app\workbench\page.tsx:412:      // Mount IDBFS
+src\atoms\ui\charge_density_ui.cpp:48:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:49:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:50:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\atoms\ui\charge_density_ui.cpp:52:        console.error("HEAPU8 is not available for PNG download.");
+src\font_manager.cpp:1228:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\font_manager.cpp:2923:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\font_manager.cpp:10166:        ImGui::TableSetColumnIndex(3); ImGui::Text(ICON_FK_IPFS"  ICON_FK_IPFS");
+src\font_manager.cpp:19418://         ImGui::TableSetColumnIndex(4); ImGui::Text(ICON_MDI_HANDCUFFS"  ICON_MDI_HANDCUFFS");
+src\file\application\file_format_registry.h:19: * @param[in] filePath MemFS absolute path. 예: `/CHGCAR`.
+src\file\infrastructure\host_export_bridge.cpp:21:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:22:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:23:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:125:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:126:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:127:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:129:        console.error("HEAPU8 is not available for integrate request.");
+src\file\application\structure_import_coordinator.cpp:34:        if (runtime.showProgressPopup) {
+src\file\application\structure_import_coordinator.cpp:35:            runtime.showProgressPopup(false);
+src\file\application\structure_import_coordinator.h:6: * scene replace 결정, deferred MemFS 파일 처리, format별 routing switch는 application 경계로 옮긴다.
+src\file\application\structure_import_coordinator.h:24:    std::string& deferredStructureFileName;  ///< 확인 전 보관한 MemFS 파일명.
+src\file\application\structure_import_coordinator.h:30:    std::function<void(bool)> showProgressPopup; ///< progress popup 표시 상태를 바꾼다.
+src\file\application\structure_import_coordinator.h:58:     * @brief MemFS 파일명을 받아 replace 확인 또는 parser routing 시작을 결정한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:13: * WASM FS 적재 흐름, progress popup, background thread에서 main runtime thread로 돌아오는 apply
+src\file\infrastructure\file_loader_runtime_adapter.h:38: * @details 브라우저 file input 또는 JS에서 넘긴 MemFS 파일명을 받아 일반 mesh 파일과 atomistic
+src\file\infrastructure\file_loader_runtime_adapter.h:69:     * false이면 processFileInBackground()를 통해 pthread 빌드에서 background loading을 시도한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:71:     * @pre Emscripten module과 VtkModule.FS가 준비되어 있어야 한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:72:     * @post 선택된 파일은 MemFS root에 생성되고 mesh loading 경로로 전달된다.
+src\file\infrastructure\file_loader_runtime_adapter.h:80:     * false이면 processFileInBackground()로 전달한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file\infrastructure\file_loader_runtime_adapter.h:115:     * @post 선택 파일은 MemFS에 생성되고 HandleXSFGridFile()로 전달된다.
+src\file\infrastructure\file_loader_runtime_adapter.h:120:     * @brief MemFS에 올라간 일반 mesh 파일 또는 XSF 파일을 읽는다.
+src\file\infrastructure\file_loader_runtime_adapter.h:122:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:134:     * @param[in] fileName streaming 대상 MemFS 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:152:     * @param[in] fileName 닫을 MemFS 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:159:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:166:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:175:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:186:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:193:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:195:    void handleXSFGridFile(const std::string& fileName);
+src\file\infrastructure\file_loader_runtime_adapter.h:200:     * @param[in] fileName MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:204:    void handleStructureFile(const std::string& fileName);
+src\file\infrastructure\file_loader_runtime_adapter.h:233:     * @param[in] filename MemFS root 기준 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:279:    static std::unordered_map<std::string, FILE*> s_FileMap; ///< WriteChunk()/CloseFile() 사이에 열린 MemFS FILE* handle map.
+src\file\infrastructure\file_loader_runtime_adapter.h:303:    std::string m_DeferredStructureFileName; ///< replace 확인 전 이미 MemFS에 올라온 구조 파일명.
+src\file\infrastructure\file_loader_runtime_adapter.h:350:    void processFileInBackground(
+src\file\infrastructure\file_loader_runtime_adapter.cpp:5: * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
+src\file\infrastructure\file_loader_runtime_adapter.cpp:419:    runtime.showProgressPopup = [](bool show) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:601:    // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:616:    Instance().handleXSFGridFile(fileName);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:623:        Instance().handleStructureFile(fileName);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:647:void FileLoader::handleXSFGridFile(const std::string& fileName) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:651:void FileLoader::handleStructureFile(const std::string& fileName) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:669:    runtime.showProgressPopup = [](bool show) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:717:    // JS streaming handle과 MemFS 임시 파일은 reader가 데이터를 읽은 뒤 정리한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:844:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:847:void FileLoader::processFileInBackground(const std::string& fileName, bool deleteFile) {
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1209:    // 모든 성공/실패 경로에서 MemFS 임시 파일과 progress popup을 정리한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1230:    // MemFS absolute path에서 표시용 파일명만 추출한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1599:    // parser/apply 모든 경로에서 MemFS 파일과 progress popup을 정리한다.
+src\file\infrastructure\file_loader_runtime_adapter.cpp:2010:            handleStructureFile(deferredFileName);
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:17: * @brief 구조 파일 선택용 browser file input을 열고 선택 파일을 MemFS와 embind 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:19: * @post 선택 파일은 `VtkModule.FS.createDataFile('/', file.name, ...)`로 생성되고
+src\file\infrastructure\host_import_bridge.h:20: * `VtkModule.handleStructureFile(file.name)`이 호출된다.
+src\file\infrastructure\host_import_bridge.h:25: * @brief 일반 mesh 파일 선택 dialog를 열고 `.vtk/.vtu/.unv` MemFS 전달 계약을 실행한다.
+src\file\infrastructure\host_import_bridge.h:27: * @param[in] useMainThread true이면 `loadArrayBuffer(file.name, true)`, false이면
+src\file\infrastructure\host_import_bridge.h:28: * `processFileInBackground(file.name, true)`로 전달한다.
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:38: * MemFS `FILE*`로 전달되고 기존 close/load callback 이름을 유지한다.
+src\file\infrastructure\host_import_bridge.h:43: * @brief legacy XSF 전용 file dialog를 열고 기존 `loadArrayBuffer(file.name, true)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:48: * @brief XSF DATAGRID_3D 전용 file dialog를 열고 `handleXSFGridFile(file.name)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:53: * @brief CHGCAR 전용 file dialog를 열고 `loadChgcarFile(file.name)` 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:33:            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:34:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:36:            // 같은 이름의 MemFS 파일이 이미 있으면 unlink 후 새 bytes를 올려 stale data를 피한다.
+src\file\infrastructure\host_import_bridge.cpp:44:                        if (VtkModule.FS.analyzePath(memfsPath).exists) {
+src\file\infrastructure\host_import_bridge.cpp:45:                            VtkModule.FS.unlink(memfsPath);
+src\file\infrastructure\host_import_bridge.cpp:49:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:50:                    VtkModule.handleStructureFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:54:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:59:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:82:            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:83:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:85:            // 선택 파일은 먼저 MemFS root에 올린 뒤 C++ loader에 파일명만 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:91:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:95:                        VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:96:                        VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:99:                        VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:140:                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:141:                VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:151:                    const buffer = VtkModule._malloc(value.length);
+src\file\infrastructure\host_import_bridge.cpp:152:                    VtkModule.HEAPU8.set(value, buffer);
+src\file\infrastructure\host_import_bridge.cpp:153:                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
+src\file\infrastructure\host_import_bridge.cpp:154:                    VtkModule._free(buffer);
+src\file\infrastructure\host_import_bridge.cpp:162:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:163:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:166:                    VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:192:            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:193:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:201:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:202:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:206:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:211:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:234:            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:235:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:242:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:243:                    VtkModule.handleXSFGridFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:247:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:252:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:275:            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:276:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:278:            // 선택 파일을 MemFS에 올린 뒤 CHGCAR parser wrapper로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:284:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:285:                    VtkModule.loadChgcarFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:289:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:294:                VtkModule.showProgressPopup(false);
+src\settings\application\settings_store.h:5: * @details Phase 2에서는 계약만 정의한다. localStorage, IDBFS, legacy
+src\file\domain\import_error.h:17:    std::string filePath; ///< cleanup 대상 MemFS path. 예: `/POSCAR`.
+src\file\domain\import_request.h:5: * @details Phase 5에서는 embind public API와 MemFS file name 계약을 유지하기 위해
+src\file\domain\import_request.h:6: * request가 MemFS root 기준 파일명만 소유한다. 실제 parser와 scene 적용은 legacy
+src\file\domain\import_request.h:16: * @brief MemFS에 이미 올라간 structure file import 요청.
+src\file\domain\import_request.h:19:    std::string fileName; ///< MemFS root 기준 파일명. 앞의 '/'는 포함하지 않는다.
+src\ui\app_shell\app_runtime.h:47:     * @brief ImGui 설정 저장에 사용할 IDBFS 경로를 mount한다.
+src\ui\app_shell\app_runtime.h:49:     * @details Emscripten FS에서 /settings를 IDBFS로 mount한다.
+src\ui\app_shell\app_runtime.h:51:     * @pre Emscripten module과 VtkModule.FS가 초기화되어 있어야 한다.
+src\ui\app_shell\app_runtime.h:236:    static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
+src\ui\app_shell\app_runtime.h:321:    const char* IDBFS_MOUNT_PATH { "/settings" };                      ///< IDBFS mount 경로.
+src\ui\app_shell\app_runtime.h:443:    void showProgressPopup(bool show);
+src\ui\app_shell\app_runtime.h:451:    void setProgressPopupText(const std::string& title, const std::string& text);
+src\ui\app_shell\app_runtime.cpp:167:        VtkModule.FS.mkdir(path);
+src\ui\app_shell\app_runtime.cpp:168:        VtkModule.FS.mount(IDBFS, {}, path);
+src\ui\app_shell\app_runtime.cpp:169:        console.log(`IDBFS mounted on "${path}"`);
+src\ui\app_shell\app_runtime.cpp:170:    }, Instance().IDBFS_MOUNT_PATH);
+src\ui\app_shell\app_runtime.cpp:659:void App::showProgressPopup(bool show) {
+src\ui\app_shell\app_runtime.cpp:671:    Instance().setProgressPopupText(title, text);
+src\ui\app_shell\app_runtime.cpp:692:void App::setProgressPopupText(const std::string& title, const std::string& text) {
+src\ui\widgets\image.cpp:20:        stbi_image_free(m_Data);
+src\ui\widgets\image.h:25: * 맞는 buffer를 가리킨다. destructor에서 stbi_image_free()로 buffer를 해제한다.
+src\ui\icons\ForkAwesome.h:822:#define ICON_FK_IPFS "\xef\x8d\xb2"	// U+f372
+src\ui\icons\FontAwesome6.h:641:#define ICON_FA6_HANDCUFFS "\xee\x93\xb8"	// U+e4f8
+src\ui\icons\MaterialDesignIcons.h:3658:#define ICON_MDI_HANDCUFFS "\xf3\xb1\x84\xbe"	// U+F113E
+LASTEXITCODE=0

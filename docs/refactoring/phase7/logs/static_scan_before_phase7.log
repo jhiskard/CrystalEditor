@@ -1,0 +1,240 @@
+src\atoms\atoms_template.h:35:#include <imgui.h>
+src\atoms\atoms_template.cpp:2104:    ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2105:    ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2106:    ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2123:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2125:    if (ImGui::Begin("Crystal Templates", openWindow)) {
+src\atoms\atoms_template.cpp:2129:    ImGui::End();
+src\atoms\atoms_template.cpp:2141:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2143:    if (ImGui::Begin("Periodic Table", openWindow)) {
+src\atoms\atoms_template.cpp:2147:    ImGui::End();
+src\atoms\atoms_template.cpp:2159:    ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2161:    if (ImGui::Begin("Brillouin Zone Plot", openWindow)) {
+src\atoms\atoms_template.cpp:2166:    ImGui::End();
+src\atoms\atoms_template.cpp:2178:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2180:    if (ImGui::Begin("Created Atoms", openWindow)) {
+src\atoms\atoms_template.cpp:2184:    ImGui::End();
+src\atoms\atoms_template.cpp:2196:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2198:    if (ImGui::Begin("Bonds Management", openWindow)) {
+src\atoms\atoms_template.cpp:2202:    ImGui::End();
+src\atoms\atoms_template.cpp:2214:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2216:    if (ImGui::Begin("Cell Information", openWindow)) {
+src\atoms\atoms_template.cpp:2220:    ImGui::End();
+src\atoms\atoms_template.cpp:2231:    ImGui::Spacing();
+src\atoms\atoms_template.cpp:2237:            ImGui::Spacing();
+src\atoms\atoms_template.cpp:2276:            ImGui::Spacing();
+src\atoms\atoms_template.cpp:2278:        ImGui::TextDisabled("No grid volume data loaded");
+src\atoms\atoms_template.cpp:2305:    ImGui::Text("Mesh");
+src\atoms\atoms_template.cpp:2306:    ImGui::SameLine();
+src\atoms\atoms_template.cpp:2307:    ImGui::SetNextItemWidth(-1);
+src\atoms\atoms_template.cpp:2308:    ImGui::Combo("##ChargeDensityMeshSelect", &selectedIndex, nameCstrs.data(),
+src\atoms\atoms_template.cpp:2321:        ImGui::Spacing();
+src\atoms\atoms_template.cpp:2356:        ImGui::TextDisabled("No charge density data loaded");
+src\atoms\atoms_template.cpp:2364:        ImGui::TextDisabled("No magnetization arrow data");
+src\atoms\atoms_template.cpp:2373:    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+src\atoms\atoms_template.cpp:2377:        ImGui::SetNextWindowDockID(0, ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2378:        ImGui::SetNextWindowPos(pos, ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2379:        ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2381:        ImGui::SetNextWindowSize(ImVec2(480, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2384:    if (ImGui::Begin("Charge Density Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2387:    ImGui::End();
+src\atoms\atoms_template.cpp:2395:    ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2397:    if (ImGui::Begin("2D Slice Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2400:    ImGui::End();
+src\atoms\atoms_template.cpp:2408:    ImGui::SetNextWindowSize(ImVec2(460, 420), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2410:    if (ImGui::Begin("Magnetization Arrow Viewer", openWindow)) {
+src\atoms\atoms_template.cpp:2413:    ImGui::End();
+src\atoms\atoms_template.cpp:2427:        ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2428:        ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2429:        ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2440:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2446:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2454:        if (ImGui::CollapsingHeader("Crystal Templates")) {
+src\atoms\atoms_template.cpp:2459:        if (ImGui::CollapsingHeader("Periodic Table")) {
+src\atoms\atoms_template.cpp:2464:        if (ImGui::CollapsingHeader("Brillouin Zone Plot")) {
+src\atoms\atoms_template.cpp:2474:        if (ImGui::CollapsingHeader("Created Atoms")) {
+src\atoms\atoms_template.cpp:2479:        if (ImGui::CollapsingHeader("Bonds Management")) {
+src\atoms\atoms_template.cpp:2484:        if (ImGui::CollapsingHeader("Cell Information")) {
+src\atoms\atoms_template.cpp:2494:            ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2497:            if (ImGui::Begin("Crystal Builder", openBuilder)) {
+src\atoms\atoms_template.cpp:2500:            ImGui::End();
+src\atoms\atoms_template.cpp:2504:        ImGui::SetNextWindowSize(ImVec2(500, 600), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2507:        if (ImGui::Begin("Crystal Builder")) {
+src\atoms\atoms_template.cpp:2510:        ImGui::End();
+src\atoms\atoms_template.cpp:2517:            ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2520:            if (ImGui::Begin("Crystal Editor", openEditor)) {
+src\atoms\atoms_template.cpp:2523:            ImGui::End();
+src\atoms\atoms_template.cpp:2527:        ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2530:        if (ImGui::Begin("Crystal Editor")) {
+src\atoms\atoms_template.cpp:2533:        ImGui::End();
+src\atoms\atoms_template.cpp:2544:        ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2545:        ImGui::SetNextWindowPos(request.pos, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2546:        ImGui::SetNextWindowSize(request.size, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2557:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2560:        if (ImGui::CollapsingHeader("Charge Density Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src\atoms\atoms_template.cpp:2562:            ImGui::Spacing();
+src\atoms\atoms_template.cpp:2565:                ImGui::Spacing();
+src\atoms\atoms_template.cpp:2603:                    ImGui::TextDisabled("No grid volume data loaded");
+src\atoms\atoms_template.cpp:2627:                    ImGui::Text("Mesh");
+src\atoms\atoms_template.cpp:2628:                    ImGui::SameLine();
+src\atoms\atoms_template.cpp:2629:                    ImGui::SetNextItemWidth(-1);
+src\atoms\atoms_template.cpp:2630:                    ImGui::Combo("##ChargeDensityMeshSelect", &selectedIndex, nameCstrs.data(),
+src\atoms\atoms_template.cpp:2640:        ImGui::Spacing();
+src\atoms\atoms_template.cpp:2642:            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+src\atoms\atoms_template.cpp:2645:        if (ImGui::CollapsingHeader("2D Slice Viewer", ImGuiTreeNodeFlags_DefaultOpen)) {
+src\atoms\atoms_template.cpp:2649:                ImGui::TextDisabled("No charge density data loaded");
+src\atoms\atoms_template.cpp:2657:            ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2659:            if (ImGui::Begin("Advanced View", openAdvanced)) {
+src\atoms\atoms_template.cpp:2662:            ImGui::End();
+src\atoms\atoms_template.cpp:2665:        ImGui::SetNextWindowSize(ImVec2(450, 500), ImGuiCond_FirstUseEver);
+src\atoms\atoms_template.cpp:2667:        if (ImGui::Begin("Advanced View")) {
+src\atoms\atoms_template.cpp:2670:        ImGui::End();
+src\atoms\atoms_template.cpp:3903:    ImGui::SetNextWindowPos(
+src\atoms\atoms_template.cpp:3908:    ImGui::Begin(
+src\atoms\atoms_template.cpp:3920:    ImGui::SetWindowFontScale(1.2f);
+src\atoms\atoms_template.cpp:3922:    ImGui::Text(
+src\atoms\atoms_template.cpp:3930:    ImGui::End();
+src\atoms\atoms_template.cpp:4585:    const ImVec2 contentMin = ImGui::GetWindowContentRegionMin();
+src\atoms\atoms_template.cpp:4590:    ImGui::SetCursorPos(ImVec2(overlayX, overlayY));
+src\atoms\atoms_template.cpp:4592:    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
+src\atoms\atoms_template.cpp:4593:    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
+src\atoms\atoms_template.cpp:4594:    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, overlayPadding);
+src\atoms\atoms_template.cpp:4595:    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.35f));
+src\atoms\atoms_template.cpp:4600:    if (ImGui::BeginChild(
+src\atoms\atoms_template.cpp:4605:        ImGui::AlignTextToFramePadding();
+src\atoms\atoms_template.cpp:4606:        ImGui::TextUnformatted(modeLabel);
+src\atoms\atoms_template.cpp:4607:        ImGui::SameLine();
+src\atoms\atoms_template.cpp:4608:        if (ImGui::Button("Exit")) {
+src\atoms\atoms_template.cpp:4617:            ImGui::Spacing();
+src\atoms\atoms_template.cpp:4618:            ImGui::Text("Selected: %zu", pickedCount);
+src\atoms\atoms_template.cpp:4621:            ImGui::BeginDisabled(!canApply);
+src\atoms\atoms_template.cpp:4622:            if (ImGui::Button("Apply")) {
+src\atoms\atoms_template.cpp:4625:            ImGui::EndDisabled();
+src\atoms\atoms_template.cpp:4626:            ImGui::SameLine();
+src\atoms\atoms_template.cpp:4627:            if (ImGui::Button("Clear")) {
+src\atoms\atoms_template.cpp:4633:            const ImGuiIO& io = ImGui::GetIO();
+src\atoms\atoms_template.cpp:4634:            const bool typing = io.WantTextInput || ImGui::IsAnyItemActive();
+src\atoms\atoms_template.cpp:4636:                (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+src\atoms\atoms_template.cpp:4637:                 ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
+src\atoms\atoms_template.cpp:4668:            ImGui::Spacing();
+src\atoms\atoms_template.cpp:4669:            if (ImGui::Button(*stylePanelExpanded ? "Preference (Collapse)" : "Preference (Expand)")) {
+src\atoms\atoms_template.cpp:4677:    ImGui::EndChild();
+src\atoms\atoms_template.cpp:4678:    ImGui::PopStyleColor();
+src\atoms\atoms_template.cpp:4679:    ImGui::PopStyleVar(3);
+src\atoms\atoms_template.cpp:4981:    ImGui::Spacing();
+src\atoms\atoms_template.cpp:4982:    ImGui::Separator();
+src\atoms\atoms_template.cpp:4983:    ImGui::TextUnformatted("Style");
+src\atoms\atoms_template.cpp:4990:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:4994:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5000:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5006:        if (ImGui::Button("Reset Style##DistanceStyle")) {
+src\atoms\atoms_template.cpp:5012:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5016:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5022:        if (ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5031:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5037:        if (ImGui::Button("Reset Style##AngleStyle")) {
+src\atoms\atoms_template.cpp:5044:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5048:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5054:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5058:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5064:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5068:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5074:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5080:        if (ImGui::Button("Reset Style##DihedralStyle")) {
+src\atoms\atoms_template.cpp:5087:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5091:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5097:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5101:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5107:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5113:        if (ImGui::Button("Reset Style##GeometricCenterStyle")) {
+src\atoms\atoms_template.cpp:5121:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5125:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5131:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5135:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5141:        styleChanged |= ImGui::SliderFloat(
+src\atoms\atoms_template.cpp:5147:        if (ImGui::Button("Reset Style##CenterOfMassStyle")) {
+src\ui\menu\main_menu_bar.cpp:12:#include <imgui.h>
+src\ui\menu\main_menu_bar.cpp:18:    if (ImGui::IsItemHovered()) {
+src\ui\menu\main_menu_bar.cpp:19:        ImGui::BeginTooltip();
+src\ui\menu\main_menu_bar.cpp:20:        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+src\ui\menu\main_menu_bar.cpp:21:        ImGui::TextUnformatted(label);
+src\ui\menu\main_menu_bar.cpp:23:            ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:24:            ImGui::TextDisabled("%s", desc);
+src\ui\menu\main_menu_bar.cpp:26:        ImGui::PopTextWrapPos();
+src\ui\menu\main_menu_bar.cpp:27:        ImGui::EndTooltip();
+src\ui\menu\main_menu_bar.cpp:60:    if (ImGui::BeginMenu("  Crystal Viewer")) {
+src\ui\menu\main_menu_bar.cpp:61:        if (ImGui::MenuItem(ICON_FA6_CIRCLE_INFO "  About")) {
+src\ui\menu\main_menu_bar.cpp:64:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:69:    if (ImGui::BeginMenu(ICON_FA6_FILE_IMPORT "  File")) {
+src\ui\menu\main_menu_bar.cpp:72:            if (ImGui::MenuItem("Open Structure File")) {
+src\ui\menu\main_menu_bar.cpp:78:            ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:81:        if (ImGui::BeginMenu(ICON_FA6_FILE_EXPORT "  Export Structure")) {
+src\ui\menu\main_menu_bar.cpp:82:            if (ImGui::MenuItem("Export XSF")) {
+src\ui\menu\main_menu_bar.cpp:87:            if (ImGui::MenuItem("Export CIF")) {
+src\ui\menu\main_menu_bar.cpp:92:            if (ImGui::MenuItem("Export MOL")) {
+src\ui\menu\main_menu_bar.cpp:98:            ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:104:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:109:    if (ImGui::BeginMenu("  Edit")) {
+src\ui\menu\main_menu_bar.cpp:110:        if (ImGui::MenuItem("Atoms")) {
+src\ui\menu\main_menu_bar.cpp:115:        if (ImGui::MenuItem("Bonds")) {
+src\ui\menu\main_menu_bar.cpp:120:        if (ImGui::MenuItem("Cell")) {
+src\ui\menu\main_menu_bar.cpp:125:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:130:    if (ImGui::BeginMenu("  Build")) {
+src\ui\menu\main_menu_bar.cpp:131:        if (ImGui::MenuItem("Add atoms")) {
+src\ui\menu\main_menu_bar.cpp:136:        if (ImGui::MenuItem("Bravais Lattice Templates")) {
+src\ui\menu\main_menu_bar.cpp:141:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:146:    if (ImGui::BeginMenu("  Measurement")) {
+src\ui\menu\main_menu_bar.cpp:147:        if (ImGui::MenuItem("Distance", nullptr, IsMeasurementActive(actions, MeasurementCommand::Distance))) {
+src\ui\menu\main_menu_bar.cpp:150:        if (ImGui::MenuItem("Angle", nullptr, IsMeasurementActive(actions, MeasurementCommand::Angle))) {
+src\ui\menu\main_menu_bar.cpp:153:        if (ImGui::MenuItem("Dihedral", nullptr, IsMeasurementActive(actions, MeasurementCommand::Dihedral))) {
+src\ui\menu\main_menu_bar.cpp:156:        if (ImGui::MenuItem("Geometric Center", nullptr, IsMeasurementActive(actions, MeasurementCommand::GeometricCenter))) {
+src\ui\menu\main_menu_bar.cpp:159:        if (ImGui::MenuItem("Center of Mass", nullptr, IsMeasurementActive(actions, MeasurementCommand::CenterOfMass))) {
+src\ui\menu\main_menu_bar.cpp:162:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:167:    if (ImGui::BeginMenu("  Data")) {
+src\ui\menu\main_menu_bar.cpp:168:        if (ImGui::MenuItem("Isosurface")) {
+src\ui\menu\main_menu_bar.cpp:173:        if (ImGui::MenuItem("Surface")) {
+src\ui\menu\main_menu_bar.cpp:178:        if (ImGui::MenuItem("Volumetric")) {
+src\ui\menu\main_menu_bar.cpp:183:        if (ImGui::MenuItem("Plane")) {
+src\ui\menu\main_menu_bar.cpp:188:        if (ImGui::MenuItem("Magnetization Arrow")) {
+src\ui\menu\main_menu_bar.cpp:193:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:198:    if (ImGui::BeginMenu("  Utilities")) {
+src\ui\menu\main_menu_bar.cpp:199:        if (ImGui::MenuItem("Brillouin Zone")) {
+src\ui\menu\main_menu_bar.cpp:204:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:209:    bool openSettings = ImGui::BeginMenu(ICON_FA6_GEAR "  Settings");
+src\ui\menu\main_menu_bar.cpp:218:    if (ImGui::MenuItem("Node Tooltip", nullptr, &nodeInfoEnabled)) {
+src\ui\menu\main_menu_bar.cpp:223:    if (ImGui::MenuItem("Viewer FPS Overlay", nullptr, &viewerFpsOverlayEnabled)) {
+src\ui\menu\main_menu_bar.cpp:228:    ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:229:    if (ImGui::BeginMenu("Style")) {
+src\ui\menu\main_menu_bar.cpp:232:        if (ImGui::MenuItem("Dark", nullptr, currentStyle == ColorStyle::Dark)) {
+src\ui\menu\main_menu_bar.cpp:237:        if (ImGui::MenuItem("Light", nullptr, currentStyle == ColorStyle::Light)) {
+src\ui\menu\main_menu_bar.cpp:242:        if (ImGui::MenuItem("Classic", nullptr, currentStyle == ColorStyle::Classic)) {
+src\ui\menu\main_menu_bar.cpp:247:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:249:    ImGui::MenuItem("Background Color", nullptr, &state.showBackgroundColorPopup);
+src\ui\menu\main_menu_bar.cpp:250:    if (ImGui::BeginMenu("Font Size")) {
+src\ui\menu\main_menu_bar.cpp:251:        if (ImGui::MenuItem("small", nullptr, IsFontSizeActive(actions, FontSizeChoice::Small))) {
+src\ui\menu\main_menu_bar.cpp:254:        if (ImGui::MenuItem("medium", nullptr, IsFontSizeActive(actions, FontSizeChoice::Medium))) {
+src\ui\menu\main_menu_bar.cpp:257:        if (ImGui::MenuItem("large", nullptr, IsFontSizeActive(actions, FontSizeChoice::Large))) {
+src\ui\menu\main_menu_bar.cpp:260:        ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:262:    ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:263:    if (ImGui::MenuItem(ICON_FA6_EXPAND "  Full Screen")) {
+src\ui\menu\main_menu_bar.cpp:268:    ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:272:    bool openWindows = ImGui::BeginMenu(ICON_FA6_WINDOW_RESTORE "  Windows");
+src\ui\menu\main_menu_bar.cpp:277:    ImGui::MenuItem(ICON_FA6_DISPLAY "  Viewer", nullptr, &state.windows.viewer);
+src\ui\menu\main_menu_bar.cpp:278:    ImGui::MenuItem(ICON_FA6_FOLDER_TREE "  Model Tree", nullptr, &state.windows.modelTree);
+src\ui\menu\main_menu_bar.cpp:279:    ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:280:    ImGui::MenuItem("Created Atoms", nullptr, &state.windows.createdAtoms);
+src\ui\menu\main_menu_bar.cpp:281:    ImGui::MenuItem("Bonds Management", nullptr, &state.windows.bondsManagement);
+src\ui\menu\main_menu_bar.cpp:282:    ImGui::MenuItem("Cell Information", nullptr, &state.windows.cellInformation);
+src\ui\menu\main_menu_bar.cpp:283:    ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:284:    ImGui::MenuItem("Periodic Table", nullptr, &state.windows.periodicTable);
+src\ui\menu\main_menu_bar.cpp:285:    ImGui::MenuItem("Crystal Templates", nullptr, &state.windows.crystalTemplates);
+src\ui\menu\main_menu_bar.cpp:286:    ImGui::MenuItem("Brillouin Zone Plot", nullptr, &state.windows.brillouinZonePlot);
+src\ui\menu\main_menu_bar.cpp:287:    ImGui::Separator();
+src\ui\menu\main_menu_bar.cpp:288:    ImGui::MenuItem("Charge Density Viewer", nullptr, &state.windows.chargeDensityViewer);
+src\ui\menu\main_menu_bar.cpp:289:    ImGui::MenuItem("2D Slice Viewer", nullptr, &state.windows.sliceViewer);
+src\ui\menu\main_menu_bar.cpp:290:    ImGui::MenuItem("Magnetization Arrow Viewer", nullptr, &state.windows.magnetizationArrowViewer);
+src\ui\menu\main_menu_bar.cpp:293:    ImGui::MenuItem("Full Dockspace", nullptr, &state.fullDockSpace);
+src\ui\menu\main_menu_bar.cpp:296:    ImGui::MenuItem("Show Font Icons", nullptr, &state.showFontIcons);
+src\ui\menu\main_menu_bar.cpp:298:    ImGui::EndMenu();
+src\ui\menu\main_menu_bar.cpp:304:    if (!ImGui::BeginMenuBar()) {
+src\ui\menu\main_menu_bar.cpp:322:    ImGui::EndMenuBar();

@@ -1,0 +1,32 @@
+﻿# Phase 1 VSCode Extension Package/Install Log
+Timestamp: 2026-08-11 18:34:57
+Extension root: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main
+
+## Copied media artifacts
+```text
+
+Name                 Length LastWriteTime        
+----                 ------ -------------        
+VTK-Workbench.data 18374950 2026-08-11 오후 6:30:19
+VTK-Workbench.js     255227 2026-08-11 오후 6:30:19
+VTK-Workbench.wasm 18764952 2026-08-11 오후 6:30:19
+```
+
+## Package command
+```text
+vsce.cmd package
+DONE Packaged: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix (129677432 bytes)
+```
+
+## Install command
+```text
+code.cmd --install-extension C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix --force
+Extension 'crystal-viewer-0.0.4.vsix' was successfully installed.
+Observed warning: Node DEP0169 url.parse() deprecation warning from VS Code CLI; command exit code was 0.
+```
+
+## Installed extension list check
+```text
+kisti-edison.crystal-viewer@0.0.4
+undefined_publisher.crystal-viewer@0.0.1
+```

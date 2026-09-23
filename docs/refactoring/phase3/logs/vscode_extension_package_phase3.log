@@ -1,0 +1,65 @@
+﻿# Phase 3 VSCode extension package/install log
+extensionRoot=C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main
+copied vscode build outputs to media/
+
+Name                 Length LastWriteTime        
+----                 ------ -------------        
+VTK-Workbench.data 18374950 2026-08-13 오후 6:24:37
+VTK-Workbench.js     255227 2026-08-13 오후 6:24:37
+VTK-Workbench.wasm 18764921 2026-08-13 오후 6:24:37
+
+
+
+## vsce package
+ INFO  Files included in the VSIX:
+crystal-viewer-0.0.4.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ EXTENSION_JS_DETAILS.md [9.05 KB]
+   ├─ EXTENSION_JS_SUMMARY.md [3.43 KB]
+   ├─ LICENSE.txt [1.1 KB]
+   ├─ README2.md [3.51 KB]
+   ├─ changelog.md [0.94 KB]
+   ├─ extension.js [21.58 KB]
+   ├─ package.json [1.7 KB]
+   ├─ readme.md [2.87 KB]
+   ├─ examples/
+   │  ├─ fdf_examples/ (4 files) [1.28 MB]
+   │  ├─ magnetization_arrow/ (11 files) [81.95 MB]
+   │  ├─ poscar_examples/ (9 files) [106 MB]
+   │  └─ xsf_examples/ (41 files) [253.69 MB]
+   └─ media/
+      ├─ VTK-Workbench.data [17.52 MB]
+      ├─ VTK-Workbench.js [249.25 KB]
+      ├─ VTK-Workbench.wasm [17.9 MB]
+      └─ icon.png [7.13 KB]
+
+=> Run vsce ls --tree to see all included files.
+
+ DONE  Packaged: C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix (79 files, 123.67 MB)
+
+vsce exit=0
+VSIX=C:\Users\user\Downloads\CrystalViewer_VSCodeExtension-main\crystal-viewer-0.0.4.vsix
+VSIX length=129677622
+## code --install-extension
+Installing extensions...
+Extension 'crystal-viewer-0.0.4.vsix' was successfully installed.
+code.cmd : (node:22876) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors th
+at have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+At line:41 char:18
++ ... allOutput = & code.cmd --install-extension $vsix.FullName --force 2>& ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:22876) [D...ulnerabilities.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `Code --trace-deprecation ...` to show where the warning was created)
+
+code install exit=0
+## code --list-extensions --show-versions
+
+kisti-edison.crystal-viewer@0.0.4
+
+
+
+code list exit=0

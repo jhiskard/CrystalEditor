@@ -1,0 +1,685 @@
+﻿src\app.h:6: * WindowState, layout preset, focus request, progress popup 상태를 관리한다.
+src\app.h:23: * WindowState flag에 따라 VtkViewer, ModelTree, MeshDetail, AtomsTemplate, FileLoader로
+src\app.h:61:     * App이 소유한 WindowState는 WINDOW_SETTING_FILE_PATH에 저장한다.
+src\app.h:167:     * @brief WindowState flag에 따라 실제 ImGui window 렌더링을 각 모듈로 위임한다.
+src\app.h:247:     * @brief legacy Crystal Builder group 요청을 Periodic Table window 표시로 연결한다.
+src\app.h:252:    static void ShowCrystalBuilderWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
+src\app.h:255:     * @brief legacy Crystal Editor group 요청을 Created Atoms window 표시로 연결한다.
+src\app.h:259:    static void ShowCrystalEditorWindow(bool show = true) { Instance().m_WindowState.createdAtoms = show; }
+src\app.h:266:    static void ShowAdvancedViewWindow(bool show = true) { Instance().m_WindowState.chargeDensityViewer = show; }
+src\app.h:273:    static void ShowSliceViewerWindow(bool show = true) { Instance().m_WindowState.sliceViewer = show; }
+src\app.h:280:    static void ShowMagnetizationArrowViewerWindow(bool show = true) { Instance().m_WindowState.magnetizationArrowViewer = show; }
+src\app.h:304:     * @brief 예전 Atomistic Model Builder 이름을 Periodic Table window 표시로 연결한다.
+src\app.h:309:    static void ShowAtomsTemplateWindow(bool show = true) { Instance().m_WindowState.periodicTable = show; }
+src\app.h:345:    windows::domain::WindowState m_WindowState;                        ///< Phase 4 책임 분리: 주요 window 표시 상태 aggregate.
+src\app.h:358:    windows::application::LayoutPreset m_PendingLayoutPreset { windows::application::LayoutPreset::None }; ///< 적용 대기 중인 DockBuilder layout preset.
+src\app.h:424:     * @details menu item 클릭으로 WindowState flag를 변경하고,
+src\app.h:425:     * m_PendingLayoutPreset이 있으면 DockBuilder layout을 재구성한다.
+src\app.h:426:     * Build/Edit section request는 Phase 6 feature action facade로 위임하고,
+src\app.cpp:6: * WindowState, DockSpace shell, menu/dialog renderer, layout/focus service를 조합하고,
+src\app.cpp:203:            Instance().m_WindowState)) {
+src\app.cpp:229:            Instance().m_WindowState)) {
+src\app.cpp:232:        windows::application::WindowVisibilityStore::ApplyDefaultVisibility(Instance().m_WindowState);
+src\app.cpp:237:    if (!Instance().m_WindowState.modelTree) {
+src\app.cpp:384:        m_WindowState,
+src\app.cpp:395:        m_WindowState
+src\app.cpp:415:    actions.openEditAtoms = [this]() {
+src\app.cpp:416:        edit::application::EditActions::OpenAtoms(
+src\app.cpp:417:            m_WindowState,
+src\app.cpp:420:    actions.openEditBonds = [this]() {
+src\app.cpp:421:        edit::application::EditActions::OpenBonds(
+src\app.cpp:422:            m_WindowState,
+src\app.cpp:425:    actions.openEditCell = [this]() {
+src\app.cpp:426:        edit::application::EditActions::OpenCell(
+src\app.cpp:427:            m_WindowState,
+src\app.cpp:430:    actions.openBuildAddAtoms = [this]() {
+src\app.cpp:431:        build::application::BuildActions::OpenAddAtoms(
+src\app.cpp:432:            m_WindowState,
+src\app.cpp:435:    actions.openBuildBravais = [this]() {
+src\app.cpp:436:        build::application::BuildActions::OpenBravaisLatticeTemplates(
+src\app.cpp:437:            m_WindowState,
+src\app.cpp:449:        m_WindowState.modelTree = true;
+src\app.cpp:450:        m_WindowState.chargeDensityViewer = true;
+src\app.cpp:455:        m_WindowState.modelTree = true;
+src\app.cpp:456:        m_WindowState.chargeDensityViewer = true;
+src\app.cpp:461:        m_WindowState.modelTree = true;
+src\app.cpp:462:        m_WindowState.chargeDensityViewer = true;
+src\app.cpp:467:        m_WindowState.modelTree = true;
+src\app.cpp:468:        m_WindowState.sliceViewer = true;
+src\app.cpp:473:        m_WindowState.modelTree = true;
+src\app.cpp:474:        m_WindowState.magnetizationArrowViewer = true;
+src\app.cpp:479:        m_WindowState.brillouinZonePlot = true;
+src\app.cpp:481:        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+src\app.cpp:534:            resetLayout = windows::application::LayoutPresetService::BuildResetWindowLayout(
+src\app.cpp:546:            atomsTemplate.RequestForcedBuilderWindowLayout(
+src\app.cpp:547:                positionOf(resetLayout.crystalBuilder),
+src\app.cpp:549:            atomsTemplate.RequestForcedEditorWindowLayout(
+src\app.cpp:550:                positionOf(resetLayout.crystalEditor),
+src\app.cpp:558:    if (m_WindowState.viewer) {
+src\app.cpp:569:    if (m_WindowState.modelTree) {
+src\app.cpp:578:        ModelTree::Instance().Render(&m_WindowState.modelTree);
+src\app.cpp:581:    if (m_WindowState.periodicTable) {
+src\app.cpp:582:        build::application::BuildActions::RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src\app.cpp:584:    if (m_WindowState.crystalTemplates) {
+src\app.cpp:585:        build::application::BuildActions::RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src\app.cpp:588:    if (m_WindowState.brillouinZonePlot) {
+src\app.cpp:589:        atomsTemplate.RenderBrillouinZonePlotWindow(&m_WindowState.brillouinZonePlot);
+src\app.cpp:591:    if (m_WindowState.createdAtoms) {
+src\app.cpp:592:        edit::application::EditActions::RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src\app.cpp:594:    if (m_WindowState.bondsManagement) {
+src\app.cpp:595:        edit::application::EditActions::RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src\app.cpp:597:    if (m_WindowState.cellInformation) {
+src\app.cpp:598:        edit::application::EditActions::RenderCellInformationWindow(&m_WindowState.cellInformation);
+src\app.cpp:600:    if (m_WindowState.chargeDensityViewer) {
+src\app.cpp:601:        atomsTemplate.RenderChargeDensityViewerWindow(&m_WindowState.chargeDensityViewer);
+src\app.cpp:603:    if (m_WindowState.sliceViewer) {
+src\app.cpp:604:        atomsTemplate.RenderSliceViewerWindow(&m_WindowState.sliceViewer);
+src\app.cpp:606:    if (m_WindowState.magnetizationArrowViewer) {
+src\app.cpp:607:        atomsTemplate.RenderMagnetizationArrowViewerWindow(&m_WindowState.magnetizationArrowViewer);
+src\app.cpp:621:    //     TestWindow::Instance().Render(&m_bShowTestWindow);
+src\app.cpp:648:        m_WindowState);
+src\app.cpp:651:        m_WindowState);
+src\atoms\atoms_template.h:63:    class LegacyAtomsTemplateBuildGateway;
+src\atoms\atoms_template.h:67:    class LegacyAtomsTemplateEditGateway;
+src\atoms\atoms_template.h:71:    class PeriodicTableUI;
+src\atoms\atoms_template.h:72:    class BravaisLatticeUI;
+src\atoms\atoms_template.h:76:    class AtomEditorUI;
+src\atoms\atoms_template.h:77:    class BondUI;
+src\atoms\atoms_template.h:78:    class CellInfoUI;
+src\atoms\atoms_template.h:140: * @brief Crystal Builder/Editor 기능의 최상위 singleton facade.
+src\atoms\atoms_template.h:562:     * @brief App 메뉴에서 Builder 창의 특정 section을 열도록 요청하는 값.
+src\atoms\atoms_template.h:564:    enum class BuilderSectionRequest {
+src\atoms\atoms_template.h:571:     * @brief App 메뉴에서 Editor 창의 특정 section을 열도록 요청하는 값.
+src\atoms\atoms_template.h:573:    enum class EditorSectionRequest {
+src\atoms\atoms_template.h:590:    /// 다음 Render()에서 Builder 창의 특정 section을 펼치도록 예약한다.
+src\atoms\atoms_template.h:591:    void RequestBuilderSection(BuilderSectionRequest section);
+src\atoms\atoms_template.h:593:    /// 다음 Render()에서 Editor 창의 특정 section을 펼치도록 예약한다.
+src\atoms\atoms_template.h:594:    void RequestEditorSection(EditorSectionRequest section);
+src\atoms\atoms_template.h:600:     * @brief 통합 Crystal Builder / Crystal Editor 창을 렌더링한다.
+src\atoms\atoms_template.h:602:     * @param[in,out] openBuilder Builder 창 open flag. nullptr이면 내부 창을 항상 렌더링한다.
+src\atoms\atoms_template.h:603:     * @param[in,out] openEditor Editor 창 open flag. nullptr이면 내부 창을 항상 렌더링한다.
+src\atoms\atoms_template.h:605:     * @details Builder는 Bravais lattice, periodic table, BZ plot UI를 묶고,
+src\atoms\atoms_template.h:606:     * Editor는 created atoms, bonds, cell information UI를 묶는다. App 메뉴가 개별 창을
+src\atoms\atoms_template.h:607:     * 직접 열어도 Build/Edit 하위 UI 소유권은 ui/build와 ui/edit 경계에 남는다.
+src\atoms\atoms_template.h:612:    void Render(bool* openBuilder = nullptr, bool* openEditor = nullptr);
+src\atoms\atoms_template.h:620:    void RenderCrystalTemplatesWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:623:    void RenderPeriodicTableWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:626:    void RenderBrillouinZonePlotWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:629:    void RenderCreatedAtomsWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:632:    void RenderBondsManagementWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:635:    void RenderCellInformationWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:638:    void RenderChargeDensityViewerWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:641:    void RenderSliceViewerWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:644:    void RenderMagnetizationArrowViewerWindow(bool* openWindow = nullptr);
+src\atoms\atoms_template.h:646:    /// Builder 창 위치/크기를 지정된 frame 수만큼 강제 적용하도록 예약한다.
+src\atoms\atoms_template.h:647:    void RequestForcedBuilderWindowLayout(const ImVec2& pos, const ImVec2& size, int frames = 1);
+src\atoms\atoms_template.h:649:    /// Editor 창 위치/크기를 지정된 frame 수만큼 강제 적용하도록 예약한다.
+src\atoms\atoms_template.h:650:    void RequestForcedEditorWindowLayout(const ImVec2& pos, const ImVec2& size, int frames = 1);
+src\atoms\atoms_template.h:1259:    enum class PendingBuilderSection {
+src\atoms\atoms_template.h:1265:    enum class PendingEditorSection {
+src\atoms\atoms_template.h:1276:    PendingBuilderSection m_PendingBuilderSection { PendingBuilderSection::None };
+src\atoms\atoms_template.h:1277:    PendingEditorSection m_PendingEditorSection { PendingEditorSection::None };
+src\atoms\atoms_template.h:1285:    WindowLayoutRequest m_BuilderWindowLayoutRequest {};
+src\atoms\atoms_template.h:1286:    WindowLayoutRequest m_EditorWindowLayoutRequest {};
+src\atoms\atoms_template.h:1609:     * @brief AtomEditorUI의 atom 변경 내용을 domain에 적용하고 bond를 재생성한다.
+src\atoms\atoms_template.h:1614:     * @brief CellInfoUI의 cell matrix 변경 내용을 domain과 renderer에 적용한다.
+src\atoms\atoms_template.h:1678:    friend class build::infrastructure::LegacyAtomsTemplateBuildGateway; ///< Phase 6 Build gateway가 legacy 적용 API를 위임한다.
+src\atoms\atoms_template.h:1679:    friend class edit::infrastructure::LegacyAtomsTemplateEditGateway; ///< Phase 6 Edit gateway가 legacy apply API를 위임한다.
+src\atoms\atoms_template.h:1680:    friend class ui::build::PeriodicTableUI;
+src\atoms\atoms_template.h:1681:    friend class ui::build::BravaisLatticeUI;
+src\atoms\atoms_template.h:1682:    friend class ui::edit::AtomEditorUI;
+src\atoms\atoms_template.h:1683:    friend class ui::edit::BondUI;
+src\atoms\atoms_template.h:1684:    friend class ui::edit::CellInfoUI;
+src\atoms\atoms_template.cpp:1451:    // 3) Phase 6 책임 분리: Build/Edit UI instance 소유권은 ui/build, ui/edit wrapper로 이동했다.
+src\atoms\atoms_template.cpp:1769:void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+src\atoms\atoms_template.cpp:1771:    case BuilderSectionRequest::BravaisLatticeTemplates:
+src\atoms\atoms_template.cpp:1772:        m_PendingBuilderSection = PendingBuilderSection::BravaisLatticeTemplates;
+src\atoms\atoms_template.cpp:1774:    case BuilderSectionRequest::AddAtoms:
+src\atoms\atoms_template.cpp:1775:        m_PendingBuilderSection = PendingBuilderSection::AddAtoms;
+src\atoms\atoms_template.cpp:1777:    case BuilderSectionRequest::BrillouinZone:
+src\atoms\atoms_template.cpp:1778:        m_PendingBuilderSection = PendingBuilderSection::BrillouinZone;
+src\atoms\atoms_template.cpp:1783:void AtomsTemplate::RequestEditorSection(EditorSectionRequest section) {
+src\atoms\atoms_template.cpp:1785:    case EditorSectionRequest::Atoms:
+src\atoms\atoms_template.cpp:1786:        m_PendingEditorSection = PendingEditorSection::Atoms;
+src\atoms\atoms_template.cpp:1788:    case EditorSectionRequest::Bonds:
+src\atoms\atoms_template.cpp:1789:        m_PendingEditorSection = PendingEditorSection::Bonds;
+src\atoms\atoms_template.cpp:1791:    case EditorSectionRequest::Cell:
+src\atoms\atoms_template.cpp:1792:        m_PendingEditorSection = PendingEditorSection::Cell;
+src\atoms\atoms_template.cpp:2078:void AtomsTemplate::RequestForcedBuilderWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
+src\atoms\atoms_template.cpp:2079:    m_BuilderWindowLayoutRequest.enabled = true;
+src\atoms\atoms_template.cpp:2080:    m_BuilderWindowLayoutRequest.pos = pos;
+src\atoms\atoms_template.cpp:2081:    m_BuilderWindowLayoutRequest.size = size;
+src\atoms\atoms_template.cpp:2082:    m_BuilderWindowLayoutRequest.framesRemaining = std::max(frames, 1);
+src\atoms\atoms_template.cpp:2085:void AtomsTemplate::RequestForcedEditorWindowLayout(const ImVec2& pos, const ImVec2& size, int frames) {
+src\atoms\atoms_template.cpp:2086:    m_EditorWindowLayoutRequest.enabled = true;
+src\atoms\atoms_template.cpp:2087:    m_EditorWindowLayoutRequest.pos = pos;
+src\atoms\atoms_template.cpp:2088:    m_EditorWindowLayoutRequest.size = size;
+src\atoms\atoms_template.cpp:2089:    m_EditorWindowLayoutRequest.framesRemaining = std::max(frames, 1);
+src\atoms\atoms_template.cpp:2114:void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2119:    if (m_PendingBuilderSection == PendingBuilderSection::BravaisLatticeTemplates) {
+src\atoms\atoms_template.cpp:2120:        m_PendingBuilderSection = PendingBuilderSection::None;
+src\atoms\atoms_template.cpp:2124:    applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2126:        // Phase 6 책임 분리: Build UI 내용은 ui/build 경계가 소유하고 렌더링한다.
+src\atoms\atoms_template.cpp:2127:        ui::build::BuildWindows::RenderCrystalTemplatesContent(*this);
+src\atoms\atoms_template.cpp:2132:void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2137:    if (m_PendingBuilderSection == PendingBuilderSection::AddAtoms) {
+src\atoms\atoms_template.cpp:2138:        m_PendingBuilderSection = PendingBuilderSection::None;
+src\atoms\atoms_template.cpp:2142:    applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2144:        // Phase 6 책임 분리: Build UI 내용은 ui/build 경계가 소유하고 렌더링한다.
+src\atoms\atoms_template.cpp:2145:        ui::build::BuildWindows::RenderPeriodicTableContent(*this);
+src\atoms\atoms_template.cpp:2150:void AtomsTemplate::RenderBrillouinZonePlotWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2155:    if (m_PendingBuilderSection == PendingBuilderSection::BrillouinZone) {
+src\atoms\atoms_template.cpp:2156:        m_PendingBuilderSection = PendingBuilderSection::None;
+src\atoms\atoms_template.cpp:2160:    applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2169:void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2174:    if (m_PendingEditorSection == PendingEditorSection::Atoms) {
+src\atoms\atoms_template.cpp:2175:        m_PendingEditorSection = PendingEditorSection::None;
+src\atoms\atoms_template.cpp:2179:    applyForcedWindowLayout(m_EditorWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2181:        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+src\atoms\atoms_template.cpp:2182:        ui::edit::EditWindows::RenderCreatedAtomsContent(*this);
+src\atoms\atoms_template.cpp:2187:void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2192:    if (m_PendingEditorSection == PendingEditorSection::Bonds) {
+src\atoms\atoms_template.cpp:2193:        m_PendingEditorSection = PendingEditorSection::None;
+src\atoms\atoms_template.cpp:2197:    applyForcedWindowLayout(m_EditorWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2199:        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+src\atoms\atoms_template.cpp:2200:        ui::edit::EditWindows::RenderBondsManagementContent(*this);
+src\atoms\atoms_template.cpp:2205:void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2210:    if (m_PendingEditorSection == PendingEditorSection::Cell) {
+src\atoms\atoms_template.cpp:2211:        m_PendingEditorSection = PendingEditorSection::None;
+src\atoms\atoms_template.cpp:2215:    applyForcedWindowLayout(m_EditorWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2217:        // Phase 6 책임 분리: Edit UI 내용은 ui/edit 경계가 소유하고 렌더링한다.
+src\atoms\atoms_template.cpp:2218:        ui::edit::EditWindows::RenderCellInformationContent(*this);
+src\atoms\atoms_template.cpp:2368:void AtomsTemplate::RenderChargeDensityViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2390:void AtomsTemplate::RenderSliceViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2403:void AtomsTemplate::RenderMagnetizationArrowViewerWindow(bool* openWindow) {
+src\atoms\atoms_template.cpp:2420:void AtomsTemplate::Render(bool* openBuilder, bool* openEditor) {
+src\atoms\atoms_template.cpp:2438:    auto requestBuilderSectionOpen = [&](PendingBuilderSection section) {
+src\atoms\atoms_template.cpp:2439:        if (m_PendingBuilderSection == section) {
+src\atoms\atoms_template.cpp:2441:            m_PendingBuilderSection = PendingBuilderSection::None;
+src\atoms\atoms_template.cpp:2444:    auto requestEditorSectionOpen = [&](PendingEditorSection section) {
+src\atoms\atoms_template.cpp:2445:        if (m_PendingEditorSection == section) {
+src\atoms\atoms_template.cpp:2447:            m_PendingEditorSection = PendingEditorSection::None;
+src\atoms\atoms_template.cpp:2451:    // 3) Builder window는 template/periodic table/BZ plot controller를 한 창에 묶는다.
+src\atoms\atoms_template.cpp:2452:    auto renderBuilderContents = [&]() {
+src\atoms\atoms_template.cpp:2453:        requestBuilderSectionOpen(PendingBuilderSection::BravaisLatticeTemplates);
+src\atoms\atoms_template.cpp:2455:            ui::build::BuildWindows::RenderCrystalTemplatesContent(*this);
+src\atoms\atoms_template.cpp:2458:        requestBuilderSectionOpen(PendingBuilderSection::AddAtoms);
+src\atoms\atoms_template.cpp:2460:            ui::build::BuildWindows::RenderPeriodicTableContent(*this);
+src\atoms\atoms_template.cpp:2463:        requestBuilderSectionOpen(PendingBuilderSection::BrillouinZone);
+src\atoms\atoms_template.cpp:2471:    // 4) Editor window는 atom/bond/cell 편집 UI를 한 창에 묶는다.
+src\atoms\atoms_template.cpp:2472:    auto renderEditorContents = [&]() {
+src\atoms\atoms_template.cpp:2473:        requestEditorSectionOpen(PendingEditorSection::Atoms);
+src\atoms\atoms_template.cpp:2475:            ui::edit::EditWindows::RenderCreatedAtomsContent(*this);
+src\atoms\atoms_template.cpp:2478:        requestEditorSectionOpen(PendingEditorSection::Bonds);
+src\atoms\atoms_template.cpp:2480:            ui::edit::EditWindows::RenderBondsManagementContent(*this);
+src\atoms\atoms_template.cpp:2483:        requestEditorSectionOpen(PendingEditorSection::Cell);
+src\atoms\atoms_template.cpp:2485:            ui::edit::EditWindows::RenderCellInformationContent(*this);
+src\atoms\atoms_template.cpp:2490:    // Crystal Builder 창
+src\atoms\atoms_template.cpp:2491:    if (openBuilder != nullptr) {
+src\atoms\atoms_template.cpp:2492:        if (*openBuilder) {
+src\atoms\atoms_template.cpp:2495:            applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2497:            if (ImGui::Begin("Crystal Builder", openBuilder)) {
+src\atoms\atoms_template.cpp:2498:                renderBuilderContents();
+src\atoms\atoms_template.cpp:2505:        applyForcedWindowLayout(m_BuilderWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2507:        if (ImGui::Begin("Crystal Builder")) {
+src\atoms\atoms_template.cpp:2508:            renderBuilderContents();
+src\atoms\atoms_template.cpp:2513:    // Crystal Editor 창
+src\atoms\atoms_template.cpp:2514:    if (openEditor != nullptr) {
+src\atoms\atoms_template.cpp:2515:        if (*openEditor) {
+src\atoms\atoms_template.cpp:2518:            applyForcedWindowLayout(m_EditorWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2520:            if (ImGui::Begin("Crystal Editor", openEditor)) {
+src\atoms\atoms_template.cpp:2521:                renderEditorContents();
+src\atoms\atoms_template.cpp:2528:        applyForcedWindowLayout(m_EditorWindowLayoutRequest);
+src\atoms\atoms_template.cpp:2530:        if (ImGui::Begin("Crystal Editor")) {
+src\atoms\atoms_template.cpp:2531:            renderEditorContents();
+src\atoms\atoms_template.cpp:3586: * @brief AtomEditorUI의 atom 변경분을 domain에 적용하고 renderer/bond를 batch로 갱신한다.
+src\atoms\atoms_template.cpp:4985:    constexpr ImGuiColorEditFlags colorFlags = ImGuiColorEditFlags_NoInputs;
+src\atoms\atoms_template.cpp:4990:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5012:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5044:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5054:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5064:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5087:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5097:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5121:        styleChanged |= ImGui::ColorEdit3(
+src\atoms\atoms_template.cpp:5131:        styleChanged |= ImGui::ColorEdit3(
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:3: * @brief Edit feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:14: * @brief Phase 6 Edit feature와 AtomsTemplate 사이의 compatibility gateway.
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:16:class LegacyAtomsTemplateEditGateway final : public edit::application::EditAtomsGateway {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:18:    explicit LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate = nullptr);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:20:    void RequestSection(edit::domain::EditSection section) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:21:    void RenderCreatedAtomsWindow(bool* openWindow) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:22:    void RenderBondsManagementWindow(bool* openWindow) override;
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.h:23:    void RenderCellInformationWindow(bool* openWindow) override;
+src\edit\domain\bond_edit_command.h:9:struct BondEditCommand {
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:3: * @brief Build feature port를 legacy AtomsTemplate singleton에 연결하는 adapter를 선언한다.
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:14: * @brief Phase 6 Build feature와 AtomsTemplate 사이의 compatibility gateway.
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:19:class LegacyAtomsTemplateBuildGateway final : public build::application::BuildAtomsGateway {
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:21:    explicit LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate = nullptr);
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:23:    void RequestSection(build::domain::BuildSection section) override;
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:24:    void RenderPeriodicTableWindow(bool* openWindow) override;
+src\build\infrastructure\legacy_atoms_template_build_gateway.h:25:    void RenderCrystalTemplatesWindow(bool* openWindow) override;
+src\edit\domain\edit_section.h:3: * @brief Edit 메뉴가 열 수 있는 기능 section 식별자를 선언한다.
+src\edit\domain\edit_section.h:10: * @brief Edit feature의 사용자 진입 section.
+src\edit\domain\edit_section.h:12:enum class EditSection {
+src\edit\domain\cell_edit_command.h:9:struct CellEditCommand {
+src\edit\domain\atom_edit_command.h:12:struct AtomEditCommand {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:3: * @brief Edit legacy AtomsTemplate gateway 구현.
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:11:LegacyAtomsTemplateEditGateway::LegacyAtomsTemplateEditGateway(AtomsTemplate* atomsTemplate)
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:14:AtomsTemplate& LegacyAtomsTemplateEditGateway::atomsTemplate() const {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:18:void LegacyAtomsTemplateEditGateway::RequestSection(edit::domain::EditSection section) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:20:    case edit::domain::EditSection::Atoms:
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:21:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Atoms);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:23:    case edit::domain::EditSection::Bonds:
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:24:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Bonds);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:26:    case edit::domain::EditSection::Cell:
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:27:        atomsTemplate().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Cell);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:32:void LegacyAtomsTemplateEditGateway::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:33:    atomsTemplate().RenderCreatedAtomsWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:36:void LegacyAtomsTemplateEditGateway::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:37:    atomsTemplate().RenderBondsManagementWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:40:void LegacyAtomsTemplateEditGateway::RenderCellInformationWindow(bool* openWindow) {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:41:    atomsTemplate().RenderCellInformationWindow(openWindow);
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:44:void LegacyAtomsTemplateEditGateway::ApplyAtomChanges() {
+src\edit\infrastructure\legacy_atoms_template_edit_gateway.cpp:48:void LegacyAtomsTemplateEditGateway::ApplyCellChanges() {
+src\build\domain\build_section.h:3: * @brief Build 메뉴가 열 수 있는 기능 section 식별자를 선언한다.
+src\build\domain\build_section.h:6: * Build feature domain enum을 사용한다. enum 값은 UI label 계약을 바꾸지 않는다.
+src\build\domain\build_section.h:13: * @brief Build feature의 사용자 진입 section.
+src\build\domain\build_section.h:15:enum class BuildSection {
+src\ui\build\periodic_table_ui.h:5: * @details PeriodicTableUI는 ElementDatabase의 원소 metadata와 periodic table 위치 정보를 ImGui
+src\ui\build\periodic_table_ui.h:6: * button grid로 표시한다. 사용자가 원소와 좌표를 선택하면 BuildService와 legacy gateway를 통해
+src\ui\build\periodic_table_ui.h:36: * 보관하며, atom 생성과 renderer/domain state 갱신은 Build application gateway에 위임한다.
+src\ui\build\periodic_table_ui.h:38:class PeriodicTableUI {
+src\ui\build\periodic_table_ui.h:47:    explicit PeriodicTableUI(AtomsTemplate* parent);
+src\ui\build\periodic_table_ui.h:52:    ~PeriodicTableUI() = default;
+src\ui\build\periodic_table_ui.h:57:     * @details AtomsTemplate의 Crystal Builder section 또는 main window UI에서 호출된다. 선택된 원소가
+src\ui\app_shell\dockspace_shell.h:18:    ImGuiID dockspaceId = 0;                              ///< DockBuilder와 DockSpace에 사용할 id.
+src\build\application\build_window_controller.h:3: * @brief Build split window 렌더링 진입점을 선언한다.
+src\build\application\build_window_controller.h:5: * @details App은 이 controller를 통해 Build window 렌더링을 요청하고, 실제 legacy UI 연결은
+src\build\application\build_window_controller.h:6: * BuildAtomsGateway 구현체가 담당한다. header에는 ImGui 타입을 노출하지 않는다.
+src\build\application\build_window_controller.h:15: * @brief Build split window render facade.
+src\build\application\build_window_controller.h:17:class BuildWindowController {
+src\build\application\build_window_controller.h:19:    static void RenderPeriodicTable(BuildAtomsGateway& gateway, bool* openWindow);
+src\build\application\build_window_controller.h:20:    static void RenderCrystalTemplates(BuildAtomsGateway& gateway, bool* openWindow);
+src\edit\application\edit_window_controller.h:3: * @brief Edit split window 렌더링 진입점을 선언한다.
+src\edit\application\edit_window_controller.h:12: * @brief Edit split window render facade.
+src\edit\application\edit_window_controller.h:14:class EditWindowController {
+src\edit\application\edit_window_controller.h:16:    static void RenderCreatedAtoms(EditAtomsGateway& gateway, bool* openWindow);
+src\edit\application\edit_window_controller.h:17:    static void RenderBondsManagement(EditAtomsGateway& gateway, bool* openWindow);
+src\edit\application\edit_window_controller.h:18:    static void RenderCellInformation(EditAtomsGateway& gateway, bool* openWindow);
+src\atoms\ui\charge_density_ui.cpp:1071:                const bool inputDeactivatedAfterEdit = ImGui::IsItemDeactivatedAfterEdit();
+src\atoms\ui\charge_density_ui.cpp:1078:                if (inputCommitted || inputDeactivatedAfterEdit) {
+src\atoms\ui\charge_density_ui.cpp:1218:            if (ImGui::ColorEdit4("Color##iso", m_isoColor, 
+src\atoms\ui\charge_density_ui.cpp:1219:                    ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {
+src\atoms\ui\charge_density_ui.cpp:1271:            if (ImGui::ColorEdit4("+ Color", m_isoColorPositive, 
+src\atoms\ui\charge_density_ui.cpp:1272:                    ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {
+src\atoms\ui\charge_density_ui.cpp:1295:            if (ImGui::ColorEdit4("- Color", m_isoColorNegative, 
+src\atoms\ui\charge_density_ui.cpp:1296:                    ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {
+src\atoms\ui\charge_density_ui.cpp:1435:        const bool isTextEditing = ImGui::IsItemActive() && !ImGui::IsMouseDown(ImGuiMouseButton_Left);
+src\atoms\ui\charge_density_ui.cpp:1436:        if (!isTextEditing) {
+src\atoms\ui\charge_density_ui.cpp:1440:    const bool minEditFinished = ImGui::IsItemDeactivatedAfterEdit();
+src\atoms\ui\charge_density_ui.cpp:1444:        const bool isTextEditing = ImGui::IsItemActive() && !ImGui::IsMouseDown(ImGuiMouseButton_Left);
+src\atoms\ui\charge_density_ui.cpp:1445:        if (!isTextEditing) {
+src\atoms\ui\charge_density_ui.cpp:1449:    const bool maxEditFinished = ImGui::IsItemDeactivatedAfterEdit();
+src\atoms\ui\charge_density_ui.cpp:1451:    if (minEditFinished || maxEditFinished) {
+src\atoms\ui\charge_density_ui.cpp:3189:            const bool inputDeactivatedAfterEdit = ImGui::IsItemDeactivatedAfterEdit();
+src\atoms\ui\charge_density_ui.cpp:3194:            } else if (inputCommitted || inputDeactivatedAfterEdit) {
+src\atoms\ui\charge_density_ui.cpp:3286:    if (ImGui::ColorEdit3("##ArrowColor", m_arrowColor)) {
+src\edit\domain\edit_result.h:3: * @brief Edit feature action 결과 타입을 선언한다.
+src\edit\domain\edit_result.h:10: * @brief Edit action 수행 결과.
+src\edit\domain\edit_result.h:12:struct EditResult {
+src\edit\domain\edit_result.h:16:    static EditResult Accepted() { return {}; }
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:3: * @brief Build legacy AtomsTemplate gateway 구현.
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:11:LegacyAtomsTemplateBuildGateway::LegacyAtomsTemplateBuildGateway(AtomsTemplate* atomsTemplate)
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:14:AtomsTemplate& LegacyAtomsTemplateBuildGateway::atomsTemplate() const {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:18:void LegacyAtomsTemplateBuildGateway::RequestSection(build::domain::BuildSection section) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:20:    case build::domain::BuildSection::AddAtoms:
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:21:        atomsTemplate().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:23:    case build::domain::BuildSection::BravaisLatticeTemplates:
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:24:        atomsTemplate().RequestBuilderSection(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:25:            AtomsTemplate::BuilderSectionRequest::BravaisLatticeTemplates);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:30:void LegacyAtomsTemplateBuildGateway::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:31:    atomsTemplate().RenderPeriodicTableWindow(openWindow);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:34:void LegacyAtomsTemplateBuildGateway::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:35:    atomsTemplate().RenderCrystalTemplatesWindow(openWindow);
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:38:bool LegacyAtomsTemplateBuildGateway::HasUnitCell() const {
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:42:void LegacyAtomsTemplateBuildGateway::CreateAtom(
+src\build\infrastructure\legacy_atoms_template_build_gateway.cpp:50:void LegacyAtomsTemplateBuildGateway::ApplyBravaisLattice(
+src\ui\build\build_windows.cpp:3: * @brief Build feature UI instance ownership과 content rendering을 구현한다.
+src\ui\build\build_windows.cpp:18:PeriodicTableUI& PeriodicTable(AtomsTemplate& atomsTemplate) {
+src\ui\build\build_windows.cpp:19:    static std::unique_ptr<PeriodicTableUI> ui;
+src\ui\build\build_windows.cpp:21:        ui = std::make_unique<PeriodicTableUI>(&atomsTemplate);
+src\ui\build\build_windows.cpp:29:BravaisLatticeUI& BravaisLattice(AtomsTemplate& atomsTemplate) {
+src\ui\build\build_windows.cpp:30:    static std::unique_ptr<BravaisLatticeUI> ui;
+src\ui\build\build_windows.cpp:32:        ui = std::make_unique<BravaisLatticeUI>(&atomsTemplate);
+src\ui\build\build_windows.cpp:39:void BuildWindows::RenderPeriodicTableContent(AtomsTemplate& atomsTemplate) {
+src\ui\build\build_windows.cpp:43:void BuildWindows::RenderCrystalTemplatesContent(AtomsTemplate& atomsTemplate) {
+src\ui\build\bravais_lattice_ui.cpp:3: * @brief BravaisLatticeUI의 결정계 filter, lattice parameter table, overlap warning popup을 구현한다.
+src\ui\build\bravais_lattice_ui.cpp:6: * BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는 적용은 먼저 새 cell matrix로
+src\ui\build\bravais_lattice_ui.cpp:10: * 갱신하므로 UI에서는 Build application gateway를 통해서만 적용해야 한다.
+src\ui\build\bravais_lattice_ui.cpp:47:BravaisLatticeUI::BravaisLatticeUI(AtomsTemplate* parent)
+src\ui\build\bravais_lattice_ui.cpp:66:    SPDLOG_DEBUG("BravaisLatticeUI initialized");
+src\ui\build\bravais_lattice_ui.cpp:73:void BravaisLatticeUI::initializeDefaultParameters() {
+src\ui\build\bravais_lattice_ui.cpp:167:void BravaisLatticeUI::render() {
+src\ui\build\bravais_lattice_ui.cpp:195:void BravaisLatticeUI::renderCategoryFilter() {
+src\ui\build\bravais_lattice_ui.cpp:245:void BravaisLatticeUI::renderLatticeTable() {
+src\ui\build\bravais_lattice_ui.cpp:294:void BravaisLatticeUI::renderParameterInputs(int latticeIndex) {
+src\ui\build\bravais_lattice_ui.cpp:418:void BravaisLatticeUI::renderLatticeDescription() {
+src\ui\build\bravais_lattice_ui.cpp:438:void BravaisLatticeUI::onLatticeSelected(int latticeIndex) {
+src\ui\build\bravais_lattice_ui.cpp:469:        ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:470:        ::build::application::BuildService::ApplyBravaisLattice(
+src\ui\build\bravais_lattice_ui.cpp:476:void BravaisLatticeUI::renderOverlapWarningPopup() {
+src\ui\build\bravais_lattice_ui.cpp:508:                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:509:                ::build::application::BuildService::ApplyBravaisLattice(
+src\ui\build\bravais_lattice_ui.cpp:528:                ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\bravais_lattice_ui.cpp:529:                ::build::application::BuildService::ApplyBravaisLattice(
+src\ui\build\bravais_lattice_ui.cpp:546:bool BravaisLatticeUI::checkPredictedOverlap(
+src\ui\build\bravais_lattice_ui.cpp:618:bool BravaisLatticeUI::isLatticeVisible(int latticeIndex) const {
+src\ui\build\bravais_lattice_ui.cpp:646:const char* BravaisLatticeUI::getLatticeName(int latticeIndex) const {
+src\ui\build\bravais_lattice_ui.cpp:652:void BravaisLatticeUI::clearSelection() {
+src\build\domain\build_result.h:3: * @brief Build feature action 결과를 표현하는 작은 값 타입을 선언한다.
+src\build\domain\build_result.h:10: * @brief Build action 수행 결과.
+src\build\domain\build_result.h:15:struct BuildResult {
+src\build\domain\build_result.h:22:    static BuildResult Accepted() { return {}; }
+src\ui\build\periodic_table_ui.cpp:3: * @brief PeriodicTableUI의 classification filter, periodic table button grid, atom 생성 form을 구현한다.
+src\ui\build\periodic_table_ui.cpp:7: * BuildService와 legacy gateway로 atom 생성과 renderer/domain 갱신을 위임한다.
+src\ui\build\periodic_table_ui.cpp:28:PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
+src\ui\build\periodic_table_ui.cpp:36:    SPDLOG_DEBUG("PeriodicTableUI initialized");
+src\ui\build\periodic_table_ui.cpp:43:void PeriodicTableUI::render() {
+src\ui\build\periodic_table_ui.cpp:80:void PeriodicTableUI::renderCategoryFilter() {
+src\ui\build\periodic_table_ui.cpp:112:void PeriodicTableUI::renderMainPeriodicTable() {
+src\ui\build\periodic_table_ui.cpp:162:void PeriodicTableUI::renderLanthanides() {
+src\ui\build\periodic_table_ui.cpp:206:void PeriodicTableUI::renderActinides() {
+src\ui\build\periodic_table_ui.cpp:250:void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& element, 
+src\ui\build\periodic_table_ui.cpp:317:void PeriodicTableUI::renderElementTooltip(const atoms::domain::ElementInfo& element) {
+src\ui\build\periodic_table_ui.cpp:338:void PeriodicTableUI::renderSelectedElementDetails() {
+src\ui\build\periodic_table_ui.cpp:350:    ::build::infrastructure::LegacyAtomsTemplateBuildGateway buildGateway(m_parent);
+src\ui\build\periodic_table_ui.cpp:393:            // Phase 6 책임 분리: atom 생성 side effect는 BuildService와 legacy gateway를 거쳐 보존한다.
+src\ui\build\periodic_table_ui.cpp:394:            ::build::application::BuildService::CreateAtom(
+src\ui\build\periodic_table_ui.cpp:412:            ::build::application::BuildService::CreateAtom(
+src\ui\build\periodic_table_ui.cpp:430:bool PeriodicTableUI::shouldShowElement(const atoms::domain::ElementInfo& element) const {
+src\ui\build\periodic_table_ui.cpp:455:ImVec4 PeriodicTableUI::calculateHoveredColor(const ImVec4& baseColor) const {
+src\ui\build\periodic_table_ui.cpp:465:ImVec4 PeriodicTableUI::calculateActiveColor(const ImVec4& baseColor) const {
+src\ui\build\periodic_table_ui.cpp:479:std::string PeriodicTableUI::getSelectedElementSymbol() const {
+src\ui\build\periodic_table_ui.cpp:483:void PeriodicTableUI::clearSelection() {
+src\build\application\build_window_controller.cpp:3: * @brief Build split window controller 구현.
+src\build\application\build_window_controller.cpp:9:void BuildWindowController::RenderPeriodicTable(BuildAtomsGateway& gateway, bool* openWindow) {
+src\build\application\build_window_controller.cpp:10:    gateway.RenderPeriodicTableWindow(openWindow);
+src\build\application\build_window_controller.cpp:13:void BuildWindowController::RenderCrystalTemplates(BuildAtomsGateway& gateway, bool* openWindow) {
+src\build\application\build_window_controller.cpp:14:    gateway.RenderCrystalTemplatesWindow(openWindow);
+src\edit\application\edit_window_controller.cpp:3: * @brief Edit split window controller 구현.
+src\edit\application\edit_window_controller.cpp:9:void EditWindowController::RenderCreatedAtoms(EditAtomsGateway& gateway, bool* openWindow) {
+src\edit\application\edit_window_controller.cpp:10:    gateway.RenderCreatedAtomsWindow(openWindow);
+src\edit\application\edit_window_controller.cpp:13:void EditWindowController::RenderBondsManagement(EditAtomsGateway& gateway, bool* openWindow) {
+src\edit\application\edit_window_controller.cpp:14:    gateway.RenderBondsManagementWindow(openWindow);
+src\edit\application\edit_window_controller.cpp:17:void EditWindowController::RenderCellInformation(EditAtomsGateway& gateway, bool* openWindow) {
+src\edit\application\edit_window_controller.cpp:18:    gateway.RenderCellInformationWindow(openWindow);
+src\build\application\build_atoms_gateway.h:3: * @brief Build application layer가 atom scene에 접근하기 위한 port를 선언한다.
+src\build\application\build_atoms_gateway.h:5: * @details Phase 6 책임 분리: Build application/service는 AtomsTemplate singleton을 직접 include하지
+src\build\application\build_atoms_gateway.h:17: * @brief Build feature가 필요로 하는 legacy scene/editor 작업 port.
+src\build\application\build_atoms_gateway.h:19:class BuildAtomsGateway {
+src\build\application\build_atoms_gateway.h:21:    virtual ~BuildAtomsGateway() = default;
+src\build\application\build_atoms_gateway.h:24:     * @brief Build menu section request를 legacy scene에 전달한다.
+src\build\application\build_atoms_gateway.h:26:    virtual void RequestSection(build::domain::BuildSection section) = 0;
+src\build\application\build_atoms_gateway.h:31:    virtual void RenderPeriodicTableWindow(bool* openWindow) = 0;
+src\build\application\build_atoms_gateway.h:36:    virtual void RenderCrystalTemplatesWindow(bool* openWindow) = 0;
+src\ui\menu\menu_visibility_policy.cpp:17:    return !platform::IsVscodeExtensionBuild();
+src\ui\build\build_windows.h:3: * @brief Build feature ImGui content renderer를 선언한다.
+src\ui\build\build_windows.h:15: * @brief Build split/legacy window content renderer.
+src\ui\build\build_windows.h:17:class BuildWindows {
+src\ui\build\bravais_lattice_ui.h:5: * @details BravaisLatticeUI는 14가지 Bravais lattice별 기본 parameter와 결정계 filter 상태를
+src\ui\build\bravais_lattice_ui.h:6: * 보관하고, 선택된 lattice를 BuildService와 legacy gateway로 적용한다. 기존 atom을 유지하는
+src\ui\build\bravais_lattice_ui.h:32:class BravaisLatticeUI {
+src\ui\build\bravais_lattice_ui.h:41:    explicit BravaisLatticeUI(AtomsTemplate* parent);
+src\ui\build\bravais_lattice_ui.h:46:    ~BravaisLatticeUI() = default;
+src\ui\build\bravais_lattice_ui.h:51:     * @details Crystal Builder section 또는 Build split window에서 호출된다. 선택 action은
+src\ui\build\bravais_lattice_ui.h:52:     * overlap 예측을 먼저 수행하고, 안전하면 즉시 BuildService에 lattice 적용을 요청한다.
+src\ui\build\bravais_lattice_ui.h:127: * 상태를 채운다. 안전하면 Build application gateway로 preserveExistingAtoms=true 적용을 요청한다.
+src\ui\menu\main_menu_bar.cpp:108:void RenderEditMenu(const MainMenuBarActions& actions) {
+src\ui\menu\main_menu_bar.cpp:109:    if (ImGui::BeginMenu("  Edit")) {
+src\ui\menu\main_menu_bar.cpp:111:            if (actions.openEditAtoms) {
+src\ui\menu\main_menu_bar.cpp:112:                actions.openEditAtoms();
+src\ui\menu\main_menu_bar.cpp:116:            if (actions.openEditBonds) {
+src\ui\menu\main_menu_bar.cpp:117:                actions.openEditBonds();
+src\ui\menu\main_menu_bar.cpp:121:            if (actions.openEditCell) {
+src\ui\menu\main_menu_bar.cpp:122:                actions.openEditCell();
+src\ui\menu\main_menu_bar.cpp:129:void RenderBuildMenu(const MainMenuBarActions& actions) {
+src\ui\menu\main_menu_bar.cpp:130:    if (ImGui::BeginMenu("  Build")) {
+src\ui\menu\main_menu_bar.cpp:132:            if (actions.openBuildAddAtoms) {
+src\ui\menu\main_menu_bar.cpp:133:                actions.openBuildAddAtoms();
+src\ui\menu\main_menu_bar.cpp:137:            if (actions.openBuildBravais) {
+src\ui\menu\main_menu_bar.cpp:138:                actions.openBuildBravais();
+src\ui\menu\main_menu_bar.cpp:271:void RenderWindowsMenu(MainMenuBarState state) {
+src\ui\menu\main_menu_bar.cpp:310:    RenderEditMenu(actions);
+src\ui\menu\main_menu_bar.cpp:311:    RenderBuildMenu(actions);
+src\ui\menu\main_menu_bar.cpp:316:    RenderWindowsMenu(state);
+src\atoms\ui\atoms_template_main_window_ui.h:16: * - 하위 UI 모듈(AtomEditorUI/BondUI/...) 호출
+src\build\application\build_service.cpp:3: * @brief Build feature service 구현.
+src\build\application\build_service.cpp:9:build::domain::BuildResult BuildService::RequestSection(
+src\build\application\build_service.cpp:10:    BuildAtomsGateway& gateway,
+src\build\application\build_service.cpp:11:    build::domain::BuildSection section) {
+src\build\application\build_service.cpp:12:    gateway.RequestSection(section);
+src\build\application\build_service.cpp:13:    return build::domain::BuildResult::Accepted();
+src\build\application\build_service.cpp:16:build::domain::BuildResult BuildService::CreateAtom(
+src\build\application\build_service.cpp:17:    BuildAtomsGateway& gateway,
+src\build\application\build_service.cpp:23:    return build::domain::BuildResult::Accepted();
+src\build\application\build_service.cpp:26:build::domain::BuildResult BuildService::ApplyBravaisLattice(
+src\build\application\build_service.cpp:27:    BuildAtomsGateway& gateway,
+src\build\application\build_service.cpp:30:    return build::domain::BuildResult::Accepted();
+src\ui\edit\edit_windows.h:3: * @brief Edit feature ImGui content renderer를 선언한다.
+src\ui\edit\edit_windows.h:15: * @brief Edit split/legacy window content renderer.
+src\ui\edit\edit_windows.h:17:class EditWindows {
+src\edit\application\cell_edit_service.cpp:9:edit::domain::EditResult CellEditService::Apply(
+src\edit\application\cell_edit_service.cpp:10:    EditAtomsGateway& gateway,
+src\edit\application\cell_edit_service.cpp:11:    const edit::domain::CellEditCommand&) {
+src\edit\application\cell_edit_service.cpp:13:    return edit::domain::EditResult::Accepted();
+src\edit\application\edit_atoms_gateway.h:3: * @brief Edit application layer가 legacy atom scene에 접근하기 위한 port를 선언한다.
+src\edit\application\edit_atoms_gateway.h:12: * @brief Edit feature가 필요로 하는 legacy scene/editor 작업 port.
+src\edit\application\edit_atoms_gateway.h:14:class EditAtomsGateway {
+src\edit\application\edit_atoms_gateway.h:16:    virtual ~EditAtomsGateway() = default;
+src\edit\application\edit_atoms_gateway.h:18:    virtual void RequestSection(edit::domain::EditSection section) = 0;
+src\edit\application\edit_atoms_gateway.h:19:    virtual void RenderCreatedAtomsWindow(bool* openWindow) = 0;
+src\edit\application\edit_atoms_gateway.h:20:    virtual void RenderBondsManagementWindow(bool* openWindow) = 0;
+src\edit\application\edit_atoms_gateway.h:21:    virtual void RenderCellInformationWindow(bool* openWindow) = 0;
+src\edit\application\edit_actions.cpp:3: * @brief Edit feature action facade 구현.
+src\edit\application\edit_actions.cpp:13:void RequestSection(infrastructure::LegacyAtomsTemplateEditGateway& gateway, domain::EditSection section) {
+src\edit\application\edit_actions.cpp:14:    gateway.RequestSection(section);
+src\edit\application\edit_actions.cpp:19:void EditActions::OpenAtoms(
+src\edit\application\edit_actions.cpp:20:    windows::domain::WindowState& windows,
+src\edit\application\edit_actions.cpp:27:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:28:    RequestSection(gateway, domain::EditSection::Atoms);
+src\edit\application\edit_actions.cpp:31:void EditActions::OpenBonds(
+src\edit\application\edit_actions.cpp:32:    windows::domain::WindowState& windows,
+src\edit\application\edit_actions.cpp:39:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:40:    RequestSection(gateway, domain::EditSection::Bonds);
+src\edit\application\edit_actions.cpp:43:void EditActions::OpenCell(
+src\edit\application\edit_actions.cpp:44:    windows::domain::WindowState& windows,
+src\edit\application\edit_actions.cpp:51:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:52:    RequestSection(gateway, domain::EditSection::Cell);
+src\edit\application\edit_actions.cpp:55:void EditActions::RenderCreatedAtomsWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:56:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:57:    EditWindowController::RenderCreatedAtoms(gateway, openWindow);
+src\edit\application\edit_actions.cpp:60:void EditActions::RenderBondsManagementWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:61:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:62:    EditWindowController::RenderBondsManagement(gateway, openWindow);
+src\edit\application\edit_actions.cpp:65:void EditActions::RenderCellInformationWindow(bool* openWindow) {
+src\edit\application\edit_actions.cpp:66:    infrastructure::LegacyAtomsTemplateEditGateway gateway;
+src\edit\application\edit_actions.cpp:67:    EditWindowController::RenderCellInformation(gateway, openWindow);
+src\build\application\build_service.h:3: * @brief Build UI action을 legacy scene gateway 호출로 변환하는 service를 선언한다.
+src\build\application\build_service.h:13: * @brief Build feature use case service.
+src\build\application\build_service.h:18:class BuildService {
+src\build\application\build_service.h:20:    static build::domain::BuildResult RequestSection(
+src\build\application\build_service.h:21:        BuildAtomsGateway& gateway,
+src\build\application\build_service.h:22:        build::domain::BuildSection section);
+src\build\application\build_service.h:24:    static build::domain::BuildResult CreateAtom(
+src\build\application\build_service.h:25:        BuildAtomsGateway& gateway,
+src\build\application\build_service.h:31:    static build::domain::BuildResult ApplyBravaisLattice(
+src\build\application\build_service.h:32:        BuildAtomsGateway& gateway,
+src\build\application\build_actions.h:3: * @brief App/menu가 호출하는 Build feature facade를 선언한다.
+src\build\application\build_actions.h:15: * @brief Build menu와 split window render action facade.
+src\build\application\build_actions.h:17: * @details Phase 6 책임 분리: App은 BuildActions만 알고 AtomsTemplate section enum과 render wrapper를
+src\build\application\build_actions.h:20:class BuildActions {
+src\build\application\build_actions.h:25:        windows::domain::WindowState& windows,
+src\build\application\build_actions.h:29:        windows::domain::WindowState& windows,
+src\build\application\build_actions.h:32:    static void RenderPeriodicTableWindow(bool* openWindow);
+src\build\application\build_actions.h:33:    static void RenderCrystalTemplatesWindow(bool* openWindow);
+src\ui\menu\main_menu_bar.h:47:    windows::domain::WindowState& windows;        ///< 주요 window visibility state.
+src\ui\menu\main_menu_bar.h:62:    std::function<void()> openEditAtoms;          ///< Created Atoms 창/section 요청.
+src\ui\menu\main_menu_bar.h:63:    std::function<void()> openEditBonds;          ///< Bonds 창/section 요청.
+src\ui\menu\main_menu_bar.h:64:    std::function<void()> openEditCell;           ///< Cell 창/section 요청.
+src\ui\menu\main_menu_bar.h:65:    std::function<void()> openBuildAddAtoms;      ///< Periodic Table 창/section 요청.
+src\ui\menu\main_menu_bar.h:66:    std::function<void()> openBuildBravais;       ///< Crystal Templates 창/section 요청.
+src\edit\application\cell_edit_service.h:16:class CellEditService {
+src\edit\application\cell_edit_service.h:18:    static edit::domain::EditResult Apply(
+src\edit\application\cell_edit_service.h:19:        EditAtomsGateway& gateway,
+src\edit\application\cell_edit_service.h:20:        const edit::domain::CellEditCommand& command = {});
+src\atoms\ui\atoms_template_main_window_ui.cpp:18:    // Phase 6 책임 분리: Build/Edit UI 소유권은 ui/build, ui/edit wrapper가 가진다.
+src\atoms\ui\atoms_template_main_window_ui.cpp:34:                ui::edit::EditWindows::RenderCreatedAtomsContent(*m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:38:                ui::edit::EditWindows::RenderBondsManagementContent(*m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:42:                ui::edit::EditWindows::RenderCellInformationContent(*m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:50:                ui::build::BuildWindows::RenderPeriodicTableContent(*m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:54:                ui::build::BuildWindows::RenderCrystalTemplatesContent(*m_parent);
+src\edit\application\edit_actions.h:3: * @brief App/menu가 호출하는 Edit feature facade를 선언한다.
+src\edit\application\edit_actions.h:15: * @brief Edit menu와 split window render action facade.
+src\edit\application\edit_actions.h:17:class EditActions {
+src\edit\application\edit_actions.h:22:        windows::domain::WindowState& windows,
+src\edit\application\edit_actions.h:26:        windows::domain::WindowState& windows,
+src\edit\application\edit_actions.h:30:        windows::domain::WindowState& windows,
+src\edit\application\edit_actions.h:33:    static void RenderCreatedAtomsWindow(bool* openWindow);
+src\edit\application\edit_actions.h:34:    static void RenderBondsManagementWindow(bool* openWindow);
+src\edit\application\edit_actions.h:35:    static void RenderCellInformationWindow(bool* openWindow);
+src\ui\edit\bond_ui.cpp:3: * @brief BondUI의 결합 생성/삭제, style, 거리 parameter, 성능 통계 ImGui section을 구현한다.
+src\ui\edit\bond_ui.cpp:20:BondUI::BondUI(AtomsTemplate* parent)
+src\ui\edit\bond_ui.cpp:22:    SPDLOG_DEBUG("BondUI initialized");
+src\ui\edit\bond_ui.cpp:25:void BondUI::render() {
+src\ui\edit\bond_ui.cpp:46:void BondUI::renderBondOperationsSection() {
+src\ui\edit\bond_ui.cpp:85:void BondUI::renderBondStyleSection() {
+src\ui\edit\bond_ui.cpp:143:void BondUI::renderBondDistanceSection() {
+src\ui\edit\bond_ui.cpp:206:void BondUI::renderPerformanceSection() {
+src\edit\application\bond_edit_service.h:6: * API에 남아 있다. 이 service는 Edit 경계의 후속 분리 위치를 명시한다.
+src\edit\application\bond_edit_service.h:15:class BondEditService {
+src\edit\application\bond_edit_service.h:17:    static edit::domain::EditResult MarkHandled(const edit::domain::BondEditCommand& command = {});
+src\ui\edit\edit_windows.cpp:3: * @brief Edit feature UI instance ownership과 content rendering을 구현한다.
+src\ui\edit\edit_windows.cpp:19:AtomEditorUI& AtomEditor(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:20:    static std::unique_ptr<AtomEditorUI> ui;
+src\ui\edit\edit_windows.cpp:22:        ui = std::make_unique<AtomEditorUI>(&atomsTemplate);
+src\ui\edit\edit_windows.cpp:30:BondUI& BondEditor(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:31:    static std::unique_ptr<BondUI> ui;
+src\ui\edit\edit_windows.cpp:33:        ui = std::make_unique<BondUI>(&atomsTemplate);
+src\ui\edit\edit_windows.cpp:41:CellInfoUI& CellEditor(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:42:    static std::unique_ptr<CellInfoUI> ui;
+src\ui\edit\edit_windows.cpp:44:        ui = std::make_unique<CellInfoUI>(&atomsTemplate);
+src\ui\edit\edit_windows.cpp:51:void EditWindows::RenderCreatedAtomsContent(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:52:    AtomEditor(atomsTemplate).render();
+src\ui\edit\edit_windows.cpp:55:void EditWindows::RenderBondsManagementContent(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:56:    BondEditor(atomsTemplate).render();
+src\ui\edit\edit_windows.cpp:59:void EditWindows::RenderCellInformationContent(AtomsTemplate& atomsTemplate) {
+src\ui\edit\edit_windows.cpp:60:    CellEditor(atomsTemplate).render();
+src\build\application\build_actions.cpp:3: * @brief Build feature action facade 구현.
+src\build\application\build_actions.cpp:14:void BuildActions::OpenAddAtoms(
+src\build\application\build_actions.cpp:15:    windows::domain::WindowState& windows,
+src\build\application\build_actions.cpp:22:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:23:    BuildService::RequestSection(gateway, domain::BuildSection::AddAtoms);
+src\build\application\build_actions.cpp:26:void BuildActions::OpenBravaisLatticeTemplates(
+src\build\application\build_actions.cpp:27:    windows::domain::WindowState& windows,
+src\build\application\build_actions.cpp:34:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:35:    BuildService::RequestSection(gateway, domain::BuildSection::BravaisLatticeTemplates);
+src\build\application\build_actions.cpp:38:void BuildActions::RenderPeriodicTableWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:39:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:40:    BuildWindowController::RenderPeriodicTable(gateway, openWindow);
+src\build\application\build_actions.cpp:43:void BuildActions::RenderCrystalTemplatesWindow(bool* openWindow) {
+src\build\application\build_actions.cpp:44:    infrastructure::LegacyAtomsTemplateBuildGateway gateway;
+src\build\application\build_actions.cpp:45:    BuildWindowController::RenderCrystalTemplates(gateway, openWindow);
+src\ui\edit\cell_info_ui.cpp:3: * @brief CellInfoUI의 edit mode toggle과 3x3 unit cell matrix table을 구현한다.
+src\ui\edit\cell_info_ui.cpp:6: * 수정한다. 입력 중에는 modified flag만 세우고, edit mode 종료 시 EditService와 legacy gateway로
+src\ui\edit\cell_info_ui.cpp:23:CellInfoUI::CellInfoUI(AtomsTemplate* parent)
+src\ui\edit\cell_info_ui.cpp:25:    SPDLOG_DEBUG("CellInfoUI initialized");
+src\ui\edit\cell_info_ui.cpp:28:void CellInfoUI::applyCellChangesOnEditEnd() {
+src\ui\edit\cell_info_ui.cpp:31:        SPDLOG_ERROR("CellInfoUI::applyCellChangesOnEditEnd called with null parent");
+src\ui\edit\cell_info_ui.cpp:35:    // Phase 6 책임 분리: 실제 cell 적용은 EditService와 legacy gateway를 거쳐 기존 계약을 보존한다.
+src\ui\edit\cell_info_ui.cpp:36:    ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\cell_info_ui.cpp:37:    ::edit::application::CellEditService::Apply(editGateway);
+src\ui\edit\cell_info_ui.cpp:40:void CellInfoUI::render() {
+src\ui\edit\cell_info_ui.cpp:44:                           "CellInfoUI: AtomsTemplate is not available.");
+src\ui\edit\cell_info_ui.cpp:56:    // Edit mode 토글
+src\ui\edit\cell_info_ui.cpp:58:    ImGui::Checkbox("Edit mode##cellEdit", &m_editMode);
+src\ui\edit\cell_info_ui.cpp:60:    // Edit mode 종료( true → false ) 시 셀 변경 적용
+src\ui\edit\cell_info_ui.cpp:62:    if (m_prevEditMode && !m_editMode) {
+src\ui\edit\cell_info_ui.cpp:63:        applyCellChangesOnEditEnd();
+src\ui\edit\cell_info_ui.cpp:65:    m_prevEditMode = m_editMode;
+src\ui\edit\cell_info_ui.cpp:116:    // Edit mode 안내 메시지
+src\ui\edit\cell_info_ui.cpp:120:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "[Edit Mode Active]");
+src\ui\edit\cell_info_ui.cpp:122:                           "Uncheck 'Edit mode' to apply cell changes");
+src\ui\dialogs\about_dialog.cpp:67:        const char* phaseTitle = "Build/Edit Feature Separation";
+src\ui\dialogs\about_dialog.cpp:72:            "Build and Edit menu actions, panels, and atom editing responsibilities separated";
+src\ui\dialogs\about_dialog.cpp:81:        ImGui::Text("Build target: %s", platform::BuildProfileName());
+src\ui\edit\atom_editor_ui.cpp:3: * @brief AtomEditorUI의 Created Atoms table, 선택/이동/radius 편집 UI를 구현한다.
+src\ui\edit\atom_editor_ui.cpp:33:AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
+src\ui\edit\atom_editor_ui.cpp:35:    SPDLOG_DEBUG("AtomEditorUI initialized");
+src\ui\edit\atom_editor_ui.cpp:38:void AtomEditorUI::render() {
+src\ui\edit\atom_editor_ui.cpp:84:    bool previousEditMode = editMode;
+src\ui\edit\atom_editor_ui.cpp:85:    if (ImGui::Checkbox("Edit mode##atomEdit", &editMode)) {
+src\ui\edit\atom_editor_ui.cpp:86:        if (!editMode && previousEditMode && hasChanges) {
+src\ui\edit\atom_editor_ui.cpp:90:                ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:91:                ::edit::application::AtomEditService::Apply(editGateway);
+src\ui\edit\atom_editor_ui.cpp:95:        } else if (editMode && !previousEditMode) {
+src\ui\edit\atom_editor_ui.cpp:121:bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
+src\ui\edit\atom_editor_ui.cpp:168:    // edit mode에서는 변경 표시용 Edit column이 추가된다. Select와 Radius는 두 mode 모두 표시한다.
+src\ui\edit\atom_editor_ui.cpp:178:            ImGui::TableSetupColumn("Edit", ImGuiTableColumnFlags_WidthFixed);
+src\ui\edit\atom_editor_ui.cpp:233:            // Edit column은 row가 ORIGINAL이고 임시 값이 변경되었는지 표시한다.
+src\ui\edit\atom_editor_ui.cpp:262:                                        "\nEditable: " + (isOriginal ? "Yes" : "No");
+src\ui\edit\atom_editor_ui.cpp:511:        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.0f, 1.0f), "[Edit + Select Mode]");
+src\ui\edit\atom_editor_ui.cpp:700:            ImGui::TextColored(ImVec4(0.6f, 0.6f, 1.0f, 1.0f), "Uncheck 'Edit mode' to apply changes");
+src\ui\edit\atom_editor_ui.cpp:716:void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords, bool* hasChanges) {
+src\ui\edit\atom_editor_ui.cpp:837:            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:838:            ::edit::application::AtomEditService::Apply(editGateway);
+src\ui\edit\atom_editor_ui.cpp:886:            ::edit::infrastructure::LegacyAtomsTemplateEditGateway editGateway(m_parent);
+src\ui\edit\atom_editor_ui.cpp:887:            ::edit::application::AtomEditService::Apply(editGateway);
+src\edit\application\atom_edit_service.h:16:class AtomEditService {
+src\edit\application\atom_edit_service.h:18:    static edit::domain::EditResult Apply(
+src\edit\application\atom_edit_service.h:19:        EditAtomsGateway& gateway,
+src\edit\application\atom_edit_service.h:20:        const edit::domain::AtomEditCommand& command = {});
+src\ui\edit\atom_editor_ui.h:3: * @brief Created Atoms 편집 섹션을 렌더링하는 AtomEditorUI를 선언한다.
+src\ui\edit\atom_editor_ui.h:5: * @details AtomEditorUI는 AtomsTemplate가 소유한 atom/bond/cell 상태를 ImGui 편집 UI로 노출한다.
+src\ui\edit\atom_editor_ui.h:31:class AtomEditorUI {
+src\ui\edit\atom_editor_ui.h:41:    explicit AtomEditorUI(AtomsTemplate* parent);
+src\ui\edit\atom_editor_ui.h:47:     * EditService와 legacy gateway를 통해 기존 AtomsTemplate apply 계약으로 적용한다.
+src\ui\edit\bond_ui.h:3: * @brief Bonds Management 편집 섹션을 렌더링하는 BondUI를 선언한다.
+src\ui\edit\bond_ui.h:5: * @details BondUI는 AtomsTemplate가 소유한 결합 생성/삭제 API, bond style 값, 거리 판정
+src\ui\edit\bond_ui.h:27:class BondUI {
+src\ui\edit\bond_ui.h:37:    explicit BondUI(AtomsTemplate* parent);
+src\edit\application\bond_edit_service.cpp:9:edit::domain::EditResult BondEditService::MarkHandled(const edit::domain::BondEditCommand&) {
+src\edit\application\bond_edit_service.cpp:10:    return edit::domain::EditResult::Accepted();
+src\ui\edit\cell_info_ui.h:3: * @brief Cell Information 섹션에서 unit cell matrix를 표시/편집하는 CellInfoUI를 선언한다.
+src\ui\edit\cell_info_ui.h:5: * @details CellInfoUI는 전역 cellInfo.matrix를 ImGui table로 노출하고, edit mode 동안 입력된 값을
+src\ui\edit\cell_info_ui.h:7: * 좌표 재계산, surrounding atom 재생성은 edit mode 종료 시 EditService와 legacy gateway로 위임한다.
+src\ui\edit\cell_info_ui.h:27:class CellInfoUI {
+src\ui\edit\cell_info_ui.h:34:    explicit CellInfoUI(AtomsTemplate* parent);
+src\ui\edit\cell_info_ui.h:50:    /// @name Edit mode state
+src\ui\edit\cell_info_ui.h:53:    bool m_prevEditMode = false;  ///< 이전 frame의 edit mode. true->false 전환 감지에 사용한다.
+src\ui\edit\cell_info_ui.h:59:     * @details EditService는 legacy AtomsTemplate apply 경로를 호출하며, 그 경로는 BatchGuard를 사용해 inverse matrix, unit cell,
+src\ui\edit\cell_info_ui.h:62:    void applyCellChangesOnEditEnd();
+src\atoms\domain\crystal_structure.h:5: * @details CrystalStructureGenerator는 BravaisLatticeUI에서 선택한 lattice type과
+src\atoms\domain\crystal_structure.h:9: * @warning BravaisLatticeType의 값 순서는 BravaisLatticeUI의 parameter 배열 index와 직접 연결된다.
+src\atoms\domain\crystal_structure.h:10: * type을 추가하거나 순서를 바꾸면 CrystalSystemMapper, BravaisLatticeUI, special point/default path
+src\atoms\domain\atom_manager.h:10: * @warning AtomInfo 또는 AtomGroupInfo의 필드를 바꾸면 AtomsTemplate, AtomEditorUI,
+src\atoms\domain\atom_manager.h:48: * tempPosition/tempFracPosition/tempRadius/tempSymbol은 AtomEditorUI 편집 중인 값을 저장한다.
+src\atoms\domain\atom_manager.h:65:    // Editing state
+src\atoms\domain\atom_manager.h:67:    std::string tempSymbol; ///< AtomEditorUI 편집 중인 원소 기호.
+src\atoms\domain\atom_manager.h:68:    float tempPosition[3]; ///< AtomEditorUI 편집 중인 Cartesian 좌표.
+src\atoms\domain\atom_manager.h:69:    float tempFracPosition[3]; ///< AtomEditorUI 편집 중인 Fractional 좌표.
+src\atoms\domain\atom_manager.h:70:    float tempRadius; ///< AtomEditorUI 편집 중인 표시 반지름.
+src\atoms\domain\atom_manager.h:112:        // Editor temp 값은 현재 확정 값과 같은 값으로 시작한다.
+src\atoms\domain\atom_manager.h:282: * @brief AtomEditorUI의 temp 편집값을 createdAtoms와 atomGroups에 적용한다.
+src\atoms\domain\bond_manager.h:10: * BatchUpdateSystem, BondRenderer, VTKRenderer, BondUI의 동기화 경로를 함께 확인해야 한다.
+src\atoms\domain\atom_manager.cpp:7: * AtomEditorUI의 temp 편집값 적용 시에는 AtomInfo, atomGroups, surrounding atom, bond
+src\atoms\domain\atom_manager.cpp:56:    // 1) AtomEditorUI가 modified로 표시한 original atom index를 먼저 수집한다.
+src\atoms\domain\cell_manager.h:6: * cell matrix는 CellInfoUI, structure parser, AtomsTemplate의 unit cell 생성 흐름에서 공유되며,
+src\atoms\domain\cell_manager.h:12: * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZPlotController, file I/O parser 경로를
+src\atoms\domain\cell_manager.h:30: * @note modified는 CellInfoUI 편집 적용 여부를 추적한다. hasCell은 유효한 unit cell actor와
+src\atoms\domain\cell_manager.h:128: * @details CellInfoUI가 edit mode 종료 시 호출하는 적용 경로이다. inverse matrix를 재계산하고
+src\edit\application\atom_edit_service.cpp:9:edit::domain::EditResult AtomEditService::Apply(
+src\edit\application\atom_edit_service.cpp:10:    EditAtomsGateway& gateway,
+src\edit\application\atom_edit_service.cpp:11:    const edit::domain::AtomEditCommand&) {
+src\edit\application\atom_edit_service.cpp:13:    return edit::domain::EditResult::Accepted();
+src\atoms\domain\crystal_structure.cpp:5: * @details BravaisLatticeUI가 전달한 parameter를 기반으로 row-vector 형식의 cell matrix를 계산한다.

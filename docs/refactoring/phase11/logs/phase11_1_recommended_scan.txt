@@ -1,0 +1,103 @@
+Phase 11-1 Recommended Scan
+Date: 2026-08-28
+Scope: App/Window/Web shell legacy boundary cleanup. No Phase 11 completed judgment.
+
+1. App/Window controller and visibility scan
+
+Command:
+rg -n "LegacyAppWindowController|AppWindowShellController|Show.*Window|Focus.*Window|WindowVisibilityStore|WindowShellService" src
+
+Key results:
+- No `LegacyAppWindowController` source hit remains.
+- src/windows/infrastructure/app_window_shell_controller.h:16-23 exposes the compatibility adapter.
+- src/windows/infrastructure/app_window_shell_controller.cpp:12-17 delegates show/focus to App::ShowWindow/App::FocusWindow.
+- src/windows/application/window_shell_service.h:18 declares the WindowId-based shell service.
+- src/windows/application/window_shell_service.cpp:10-25 owns WindowState show and focus request routing.
+- src/app.h:300,307 exposes App::ShowWindow/App::FocusWindow.
+- src/app.cpp:692-701 delegates those entries to WindowShellService.
+
+Window visibility contract hits:
+- src/windows/application/window_visibility_store.h:7,18,28
+- src/windows/application/window_visibility_store.cpp:21 kDirectVisibilityKeys
+- src/windows/application/window_visibility_store.cpp:39 WriteLegacyGroupKeys
+- src/windows/application/window_visibility_store.cpp:59 ApplyLegacyGroupKey
+- src/windows/application/window_visibility_store.cpp:83 ApplyDirectWindowKey
+- src/windows/application/window_visibility_store.cpp:98 Save
+- src/windows/application/window_visibility_store.cpp:106 legacy/split key order contract comment
+- src/windows/application/window_visibility_store.cpp:109-111 legacy group then split window write order
+- src/windows/application/window_visibility_store.cpp:117 Load
+- src/windows/application/window_visibility_store.cpp:139-143 legacy group first, split key override load contract
+
+2. ImGui/Dock concrete boundary scan
+
+Command:
+rg -n "#include <imgui.h>|ImGui::|DockBuilder|SetWindowFocus" src/windows
+
+Result:
+- No matches.
+
+Command:
+rg -n "#include <imgui.h>|ImGui::|DockBuilder|SetWindowFocus" src/app.cpp src/ui/app_shell
+
+Key results:
+- src/app.cpp retains top-level App shell ImGui coordination for settings, reset geometry, popup helpers, and existing render flow.
+- src/ui/app_shell/focus_shell.cpp:8,29,50 owns ImGui focus application.
+- src/ui/app_shell/layout_preset_shell.cpp:18-166 owns DockBuilder concrete layout application.
+- src/ui/app_shell/dockspace_shell.cpp and src/ui/app_shell/layout_bar.cpp retain existing UI shell ImGui rendering.
+
+3. Web workbench cache-busting and bootstrap scan
+
+Command:
+rg -n "new Date\(\)\.getTime|VTK-Workbench\.js\?v=" app/workbench/page.tsx
+
+Result:
+- No matches.
+
+Command:
+rg -n "WASM_ASSET_VERSION|wasmAssetUrl|createViewer|locateFile|VTK-Workbench\.js" app/workbench/page.tsx
+
+Key results:
+- app/workbench/page.tsx:38 declares stable WASM_ASSET_VERSION.
+- app/workbench/page.tsx:40 declares wasmAssetUrl().
+- app/workbench/page.tsx:402-404 keeps locateFile for .wasm and uses stable wasmAssetUrl().
+- app/workbench/page.tsx:410 keeps createViewer(moduleConfig).
+- app/workbench/page.tsx:496 loads VTK-Workbench.js through stable wasmAssetUrl().
+
+4. BZ special point/lattice detection scan
+
+Command:
+rg -n "SpecialPointTableCache|SameCellMatrix|BuildTableForCell|BuildSpecialPointTable|detectLatticeType|Lattice Type Detection|GetSpecialPointTable" src/utilities src/ui src/atoms
+
+Key results:
+- src/ui/utilities/bz_plot_ui.cpp:209 still requests the current special point table through UtilitiesActions.
+- src/utilities/application/utilities_actions.cpp:66-67 delegates table creation to BrillouinZoneService.
+- src/utilities/application/brillouin_zone_service.cpp:18,24-25 adds the current-cell cache.
+- src/utilities/application/brillouin_zone_service.cpp:39 compares cell matrix changes with a small tolerance.
+- src/utilities/application/brillouin_zone_service.cpp:51-58 builds the table only on cache miss.
+- src/utilities/application/brillouin_zone_service.cpp:118,128-136 returns cached table for unchanged cells.
+- src/utilities/domain/special_points.h:242,280 still owns lattice detection and diagnostic logging.
+- src/utilities/application/brillouin_zone_controller.cpp:47 and src/utilities/infrastructure/vtk_brillouin_zone_plot_session.cpp:96 still call lattice detection on BZ mode creation paths.
+
+5. Protected public contract scan
+
+Command:
+rg -n "EXPORT_NAME|EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|_onBrowserResize|callMain|EMSCRIPTEN_BINDINGS|function\(|MenuVisibilityPolicy|ShouldShowBrowserStructureImport|exportFile|createObjectURL|/api/integrate-xsf|FS\.createDataFile|writeChunk|closeFile|processFileInBackground" CMakeLists.txt src/bind_function.cpp src/ui/menu src/file/infrastructure app/workbench/page.tsx
+
+Key results:
+- CMakeLists.txt:441-444 preserves web `_main`, `_malloc`, `_free`, FS, WORKERFS, createViewer export contract.
+- CMakeLists.txt:451-452 preserves vscode `_main`, `_malloc`, `_free`, `_onBrowserResize`, FS, WORKERFS, callMain contract.
+- src/bind_function.cpp:9-26 preserves embind public API names.
+- src/ui/menu/menu_visibility_policy.cpp:16 and src/ui/menu/main_menu_bar.cpp:73 preserve File menu host visibility gate.
+- app/workbench/page.tsx:93-173 preserves MemFS/chunked file transfer paths.
+- src/file/infrastructure/host_export_bridge.cpp:87 preserves `exportFile` postMessage priority.
+- src/file/infrastructure/host_export_bridge.cpp:103 preserves browser Blob download fallback.
+- src/file/infrastructure/host_export_bridge.cpp:175-176 preserves `/api/integrate-xsf` POST route.
+
+Result:
+- P1-VAL-01: replaced by table-driven WindowVisibilityStore key contract.
+- P2-WIN-01: closed; LegacyAppWindowController removed.
+- P3-WEB-01: closed; render-time timestamp URL no longer present.
+- P3-UTIL-LOG-01: closed; special point table render path now uses current-cell cache.
+- P4-WIN-01: closed; windows/application no longer owns ImGui/DockBuilder concrete calls.
+- P4-APP-01: replaced; App shell delegates window show/focus and concrete focus/layout application.
+- P9-UTIL-05 App/Window shell part: replaced by WindowShellService; BZ/Data visibility ownership remains tracked by P9-UTIL-01/P9-UTIL-07.

@@ -1,0 +1,4 @@
+﻿webassembly/src/mesh/domain/volume_render_settings.h -> src/mesh/domain/volume_render_settings.h : True
+webassembly/src/mesh/infrastructure/mesh_scene_runtime.cpp -> src/mesh/infrastructure/mesh_scene_runtime.cpp : True
+webassembly/src/mesh/infrastructure/mesh_scene_runtime.h -> src/mesh/infrastructure/mesh_scene_runtime.h : True
+EXIT_CODE=0

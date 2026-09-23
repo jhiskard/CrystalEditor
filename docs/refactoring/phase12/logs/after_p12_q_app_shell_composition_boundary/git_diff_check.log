@@ -1,0 +1,8 @@
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/application/mesh_ui_actions.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/infrastructure/mesh_ui_actions.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/app_shell/app_runtime.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/app_shell/app_runtime.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/dialogs/about_dialog.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/viewer/application/viewer_actions.cpp', LF will be replaced by CRLF the next time Git touches it
+EXIT_CODE=0

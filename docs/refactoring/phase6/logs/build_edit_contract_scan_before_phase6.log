@@ -1,0 +1,42 @@
+﻿src/app.cpp:363:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src/app.cpp:416:        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Atoms);
+src/app.cpp:421:        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Bonds);
+src/app.cpp:426:        AtomsTemplate::Instance().RequestEditorSection(AtomsTemplate::EditorSectionRequest::Cell);
+src/app.cpp:431:        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::AddAtoms);
+src/app.cpp:436:        AtomsTemplate::Instance().RequestBuilderSection(
+src/app.cpp:441:        return AtomsTemplate::Instance().GetMeasurementMode() == toMeasurementMode(item);
+src/app.cpp:444:        AtomsTemplate::Instance().EnterMeasurementMode(toMeasurementMode(item));
+src/app.cpp:451:        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Isosurface);
+src/app.cpp:457:        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Surface);
+src/app.cpp:463:        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Volumetric);
+src/app.cpp:469:        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::Plane);
+src/app.cpp:475:        AtomsTemplate::Instance().RequestDataMenu(AtomsTemplate::DataMenuRequest::MagnetizationArrow);
+src/app.cpp:480:        AtomsTemplate::Instance().RequestBuilderSection(AtomsTemplate::BuilderSectionRequest::BrillouinZone);
+src/app.cpp:484:        return AtomsTemplate::Instance().IsNodeInfoEnabled();
+src/app.cpp:487:        AtomsTemplate::Instance().SetNodeInfoEnabled(enabled);
+src/app.cpp:544:            AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src/app.cpp:580:    AtomsTemplate& atomsTemplate = AtomsTemplate::Instance();
+src/app.cpp:582:        atomsTemplate.RenderPeriodicTableWindow(&m_WindowState.periodicTable);
+src/app.cpp:585:        atomsTemplate.RenderCrystalTemplatesWindow(&m_WindowState.crystalTemplates);
+src/app.cpp:591:        atomsTemplate.RenderCreatedAtomsWindow(&m_WindowState.createdAtoms);
+src/app.cpp:594:        atomsTemplate.RenderBondsManagementWindow(&m_WindowState.bondsManagement);
+src/app.cpp:597:        atomsTemplate.RenderCellInformationWindow(&m_WindowState.cellInformation);
+src/atoms\atoms_template.h:577:    void RequestBuilderSection(BuilderSectionRequest section);
+src/atoms\atoms_template.h:580:    void RequestEditorSection(EditorSectionRequest section);
+src/atoms\atoms_template.h:606:    void RenderCrystalTemplatesWindow(bool* openWindow = nullptr);
+src/atoms\atoms_template.h:609:    void RenderPeriodicTableWindow(bool* openWindow = nullptr);
+src/atoms\atoms_template.h:615:    void RenderCreatedAtomsWindow(bool* openWindow = nullptr);
+src/atoms\atoms_template.h:618:    void RenderBondsManagementWindow(bool* openWindow = nullptr);
+src/atoms\atoms_template.h:621:    void RenderCellInformationWindow(bool* openWindow = nullptr);
+src/atoms\atoms_template.cpp:1352:    AtomsTemplate::Instance().initializeUnifiedAtomGroupVTK(symbol, radius);
+src/atoms\atoms_template.cpp:1359:    AtomsTemplate::Instance().updateUnifiedAtomGroupVTK(symbol);
+src/atoms\atoms_template.cpp:1371:        if (auto* batch = AtomsTemplate::Instance().batchSystem()) {
+src/atoms\atoms_template.cpp:1407:    AtomsTemplate::Instance().initializeBondGroupVTK(key, radius);
+src/atoms\atoms_template.cpp:1418:        AtomsTemplate::Instance().clearAllBondGroupsVTK();
+src/atoms\atoms_template.cpp:1777:void AtomsTemplate::RequestBuilderSection(BuilderSectionRequest section) {
+src/atoms\atoms_template.cpp:1791:void AtomsTemplate::RequestEditorSection(EditorSectionRequest section) {
+src/atoms\atoms_template.cpp:2122:void AtomsTemplate::RenderCrystalTemplatesWindow(bool* openWindow) {
+src/atoms\atoms_template.cpp:2141:void AtomsTemplate::RenderPeriodicTableWindow(bool* openWindow) {
+src/atoms\atoms_template.cpp:2179:void AtomsTemplate::RenderCreatedAtomsWindow(bool* openWindow) {
+src/atoms\atoms_template.cpp:2198:void AtomsTemplate::RenderBondsManagementWindow(bool* openWindow) {
+src/atoms\atoms_template.cpp:2217:void AtomsTemplate::RenderCellInformationWindow(bool* openWindow) {

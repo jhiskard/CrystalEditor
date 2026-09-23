@@ -1,0 +1,15 @@
+﻿Icon header location scan:
+src\ui\icons\CodIcons.h
+src\ui\icons\FontAudio.h
+src\ui\icons\FontAwesome4.h
+src\ui\icons\FontAwesome5.h
+src\ui\icons\FontAwesome5Brands.h
+src\ui\icons\FontAwesome6.h
+src\ui\icons\FontAwesome6Brands.h
+src\ui\icons\ForkAwesome.h
+src\ui\icons\Kenney.h
+src\ui\icons\Lucide.h
+src\ui\icons\MaterialDesign.h
+src\ui\icons\MaterialDesignIcons.h
+src\ui\icons\MaterialSymbols.h
+RESULT=PASS if all listed paths start with src\ui\icons\.

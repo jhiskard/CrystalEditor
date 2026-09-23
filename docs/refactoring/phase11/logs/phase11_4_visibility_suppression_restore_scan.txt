@@ -1,0 +1,54 @@
+﻿Phase 11-4 BZ/Data/Measurement visibility suppression-restore scan
+
+## Utilities application owner
+src\utilities\application\brillouin_zone_visibility_service.cpp:10:BrillouinZoneVisibilityState& MutableState() {
+src\utilities\application\brillouin_zone_visibility_service.cpp:11:    static BrillouinZoneVisibilityState state {};
+src\utilities\application\brillouin_zone_visibility_service.cpp:17:const BrillouinZoneVisibilityState& BrillouinZoneVisibilityService::BeginSuppression(
+src\utilities\application\brillouin_zone_visibility_service.cpp:19:    BrillouinZoneVisibilityState& state = MutableState();
+src\utilities\application\brillouin_zone_visibility_service.cpp:21:    state.hadVisibleGridData =
+src\utilities\application\brillouin_zone_visibility_service.cpp:30:void BrillouinZoneVisibilityService::RestoreSuppression(
+src\utilities\application\brillouin_zone_visibility_service.cpp:32:    BrillouinZoneVisibilityState& state = MutableState();
+src\utilities\application\brillouin_zone_visibility_service.cpp:42:    state.hadVisibleGridData = false;
+src\utilities\application\brillouin_zone_visibility_service.cpp:45:const BrillouinZoneVisibilityState& BrillouinZoneVisibilityService::CurrentState() {
+src\utilities\application\brillouin_zone_service.cpp:81:        BrillouinZoneVisibilityService::BeginSuppression(visibilityGateway);
+src\utilities\application\brillouin_zone_service.cpp:87:        BrillouinZoneVisibilityService::RestoreSuppression(visibilityGateway);
+src\utilities\application\brillouin_zone_service.cpp:91:    if (visibilityState.hadVisibleGridData) {
+src\utilities\application\brillouin_zone_service.cpp:103:    BrillouinZoneVisibilityService::RestoreSuppression(visibilityGateway);
+src\utilities\application\brillouin_zone_visibility_service.h:17:struct BrillouinZoneVisibilityState {
+src\utilities\application\brillouin_zone_visibility_service.h:20:    bool hadVisibleGridData = false; ///< 진입 직전 표시 중인 Data grid가 있었는지 여부.
+src\utilities\application\brillouin_zone_visibility_service.h:26:class BrillouinZoneVisibilityService {
+src\utilities\application\brillouin_zone_visibility_service.h:32:     * RestoreSuppression()이 같은 target structure id로 복원할 수 있게 snapshot을 저장한다.
+src\utilities\application\brillouin_zone_visibility_service.h:34:    static const BrillouinZoneVisibilityState& BeginSuppression(
+src\utilities\application\brillouin_zone_visibility_service.h:42:    static void RestoreSuppression(BrillouinZoneVisibilityGateway& gateway);
+src\utilities\application\brillouin_zone_visibility_service.h:45:    static const BrillouinZoneVisibilityState& CurrentState();
+
+## Explicit visibility gateway
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:187:int32_t AtomsTemplateUtilitiesAdapter::TargetStructureIdForBrillouinZoneSuppression() const {
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:194:bool AtomsTemplateUtilitiesAdapter::IsChargeDensityGridDataVisibleForStructure(
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:199:void AtomsTemplateUtilitiesAdapter::SetChargeDensityGridDataSuppressedForBZ(
+src\utilities\infrastructure\atoms_template_utilities_adapter.cpp:205:void AtomsTemplateUtilitiesAdapter::SetMeasurementVisibilitySuppressedForBZ(
+src\utilities\infrastructure\atoms_template_utilities_adapter.h:59:    int32_t TargetStructureIdForBrillouinZoneSuppression() const override;
+src\utilities\infrastructure\atoms_template_utilities_adapter.h:60:    bool IsChargeDensityGridDataVisibleForStructure(int32_t structureId) const override;
+src\utilities\infrastructure\atoms_template_utilities_adapter.h:61:    void SetChargeDensityGridDataSuppressedForBZ(
+src\utilities\infrastructure\atoms_template_utilities_adapter.h:64:    void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) override;
+src\utilities\application\brillouin_zone_visibility_gateway.h:24:    virtual int32_t TargetStructureIdForBrillouinZoneSuppression() const = 0;
+src\utilities\application\brillouin_zone_visibility_gateway.h:29:    virtual bool IsChargeDensityGridDataVisibleForStructure(int32_t structureId) const = 0;
+src\utilities\application\brillouin_zone_visibility_gateway.h:34:    virtual void SetChargeDensityGridDataSuppressedForBZ(
+src\utilities\application\brillouin_zone_visibility_gateway.h:41:    virtual void SetMeasurementVisibilitySuppressedForBZ(bool suppressed) = 0;
+
+## Concrete Data/Measurement state hosts
+src\atoms\atoms_template.h:1234:    void setChargeDensityGridDataSuppressedForBZ(int32_t structureId, bool suppressed);
+src\atoms\atoms_template.h:1392:    void setMeasurementVisibilitySuppressedByBZ(bool suppressed);
+src\measurement\application\measurement_state.h:95:    bool visibilitySuppressedByBZ = false;
+src\atoms\atoms_template.cpp:1883:    if (!m_ChargeDensityViewState.gridDataSuppressedByBZ) {
+src\atoms\atoms_template.cpp:1988:void AtomsTemplate::setChargeDensityGridDataSuppressedForBZ(
+src\atoms\atoms_template.cpp:1990:    m_ChargeDensityViewState.gridDataSuppressedByBZ = suppressed;
+src\atoms\atoms_template.cpp:3589:        const bool visible = !m_MeasurementState.visibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4396:    const bool effectiveVisible = !m_MeasurementState.visibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4405:    const bool effectiveVisible = !m_MeasurementState.visibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4414:    const bool effectiveVisible = !m_MeasurementState.visibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4423:    const bool effectiveVisible = !m_MeasurementState.visibilitySuppressedByBZ &&
+src\atoms\atoms_template.cpp:4431:void AtomsTemplate::setMeasurementVisibilitySuppressedByBZ(bool suppressed) {
+src\atoms\atoms_template.cpp:4432:    if (m_MeasurementState.visibilitySuppressedByBZ == suppressed) {
+src\atoms\atoms_template.cpp:4435:    m_MeasurementState.visibilitySuppressedByBZ = suppressed;
+src\data\application\charge_density_view_state.h:55:    bool gridDataSuppressedByBZ = false; ///< BZ mode에서 Data grid를 임시 숨긴 상태.

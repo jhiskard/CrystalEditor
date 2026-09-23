@@ -1,0 +1,683 @@
+﻿Step: P11-2 inactive file deletion
+## emscripten source usage
+src\app.h:180:     * @return emscripten_get_device_pixel_ratio()가 반환한 배율.
+src\app.cpp:48:#include <emscripten/emscripten.h>
+src\app.cpp:167:    EM_ASM({
+src\app.cpp:247:    EM_ASM({
+src\app.cpp:260:    EM_ASM({
+src\app.cpp:303:    int colorStyle = EM_ASM_INT({
+src\app.cpp:327:    int fontSizePreset = EM_ASM_INT({
+src\app.cpp:476:        EM_ASM({
+src\app.cpp:627:    return emscripten_get_device_pixel_ratio();
+src\bind_function.cpp:6:#include <emscripten/bind.h>
+src\bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+src\bind_function.cpp:11:    emscripten::function("saveImGuiIniFile", &App::SaveImGuiIniFile);
+src\bind_function.cpp:12:    emscripten::function("loadImGuiIniFile", &App::LoadImGuiIniFile);
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:15:    emscripten::function("loadChgcarFile", &FileLoader::LoadChgcarFile);
+src\bind_function.cpp:17:    emscripten::function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:20:    emscripten::function("printMeshTree", &MeshManager::PrintMeshTree);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+src\file_loader.cpp:29:#include <emscripten/emscripten.h>
+src\file_loader.cpp:30:#include <emscripten/threading.h>
+src\file_loader.cpp:133:    emscripten_sync_run_in_main_runtime_thread(
+src\file_loader.cpp:148:    emscripten_async_run_in_main_runtime_thread(
+src\atoms\ui\charge_density_ui.cpp:25:#include <emscripten/emscripten.h>
+src\atoms\ui\charge_density_ui.cpp:47:EM_JS(void, download_slice_png, (const uint8_t* data, int width, int height, const char* filename, int nameLength), {
+src\main.cpp:22:#include <emscripten/emscripten.h>
+src\main.cpp:23:#include <emscripten/html5.h>
+src\main.cpp:35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+src\main.cpp:37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+src\main.cpp:105:    emscripten_get_canvas_element_size("#canvas", &width, &height);
+src\file\infrastructure\host_import_bridge.cpp:13:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_import_bridge.cpp:20:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:71:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:120:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:181:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:223:    EM_ASM({
+src\file\infrastructure\host_import_bridge.cpp:264:    EM_ASM({
+src\file\infrastructure\host_export_bridge.cpp:14:#include <emscripten/emscripten.h>
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:123:EM_JS(void, post_xsf_to_api,
+src\unv_reader.cpp:25:#include <emscripten/emscripten.h>
+src\vtk_viewer.cpp:26:#include <emscripten/emscripten.h>
+src\vtk_viewer.cpp:27:#include <emscripten/html5.h>
+src\vtk_viewer.cpp:1165:    emscripten_get_canvas_element_size("canvas", &canvasWidth, &canvasHeight);
+src\vtk_viewer.cpp:1169:    emscripten_get_element_css_size("canvas", &css_width, &css_height);
+src\vtk_viewer.cpp:1186:    emscripten_set_element_css_size("canvas", css_width, css_height);       // Set css size
+src\vtk_viewer.cpp:2383:    EM_ASM({
+src\vtk_viewer.cpp:2392:    EM_ASM({
+src\platform\vscode_webview_bridge.cpp:18:#include <emscripten/emscripten.h>
+src\platform\vscode_webview_bridge.cpp:35:    EM_ASM({
+## build target flags
+build-wasm-linux.sh:67:      PTHREADS_OPT=OFF
+build-wasm-linux.sh:69:      PTHREADS_OPT=ON
+build-wasm-linux.sh:78:    echo "[INFO] WB_USE_PTHREADS=$PTHREADS_OPT"
+build-wasm-linux.sh:87:      -DWB_USE_PTHREADS=$PTHREADS_OPT \
+build-wasm-windows.bat:69:  /bin/bash -lc "set -e; case $BUILD_TARGET in vscode) PTHREADS_OPT=OFF ;; web) PTHREADS_OPT=ON ;; *) echo ERROR: Unknown BUILD_TARGET=$BUILD_TARGET; echo Allowed values: vscode, web; exit 1 ;; esac; echo [INFO] SRC_DIR=$SRC_DIR; echo [INFO] BUILD_TARGET=$BUILD_TARGET; echo [INFO] WB_USE_PTHREADS=$PTHREADS_OPT; rm -rf /tmp/vtk-workbench-build; rm -rf /out/*; emcmake cmake -GNinja -S/work -B/tmp/vtk-workbench-build -DCMAKE_BUILD_TYPE=Release -DWB_USE_PTHREADS=$PTHREADS_OPT -DVTK_DIR=/work/webassembly/dependencies/VTK/Release/lib/cmake/vtk; cmake --build /tmp/vtk-workbench-build; cp /tmp/vtk-workbench-build/VTK-Workbench.wasm /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.js /out/; cp /tmp/vtk-workbench-build/VTK-Workbench.data /out/; echo === /out ===; ls -lh /out"
+CMakeLists.txt:10:option(WB_USE_PTHREADS "Build WASM with pthreads enabled" ON)
+CMakeLists.txt:11:#option(WB_USE_PTHREADS "Build WASM with pthreads enabled" OFF)
+CMakeLists.txt:16:if (WB_USE_PTHREADS)
+CMakeLists.txt:17:  set(WB_PTHREAD_COMPILER_FLAG "-pthread")
+CMakeLists.txt:410:if (WB_USE_PTHREADS)
+CMakeLists.txt:412:    "SHELL:-sSHARED_MEMORY=1"
+CMakeLists.txt:435:if (WB_USE_PTHREADS)
+CMakeLists.txt:439:    "SHELL:-sUSE_PTHREADS=1"
+CMakeLists.txt:441:    "SHELL:-Wno-pthreads-mem-growth"
+CMakeLists.txt:442:    "SHELL:-sSHARED_MEMORY=1"
+CMakeLists.txt:443:    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']" # old version before vscode    
+CMakeLists.txt:444:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:445:    "SHELL:-sMODULARIZE=1" # SHOULD keep @ multiple threads build
+CMakeLists.txt:446:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:452:    "SHELL:-sUSE_PTHREADS=0"
+CMakeLists.txt:453:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:454:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+CMakeLists.txt:467:if (WB_USE_PTHREADS)
+CMakeLists.txt:470:      WB_USE_PTHREADS=1
+CMakeLists.txt:471:      WB_VSCODE_EXTENSION=0
+CMakeLists.txt:476:      WB_USE_PTHREADS=0
+CMakeLists.txt:477:      WB_VSCODE_EXTENSION=1
+## bootstrap/runtime symbols
+CMakeLists.txt:436:  # Phase 3 계약 보호: web build는 Next.js workbench의 createViewer bootstrap을 유지한다.
+CMakeLists.txt:437:  # public host bootstrap에 callMain을 추가하지 않고 FS/WORKERFS runtime method만 export한다.
+CMakeLists.txt:444:    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','WORKERFS']" # old version before vscode
+CMakeLists.txt:446:    "SHELL:-sEXPORT_NAME='createViewer'"  # SHOULD keep @ multiple threads build
+CMakeLists.txt:449:  # Phase 3 계약 보호: vscode build는 non-modular callMain bootstrap과
+CMakeLists.txt:450:  # VSCode/WebView host가 호출하는 _onBrowserResize export 이름을 유지한다.
+CMakeLists.txt:453:    "SHELL:-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_onBrowserResize" #for vscode    
+CMakeLists.txt:454:    "SHELL:-sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,callMain" # for vscode
+src\app.cpp:169:        VtkModule.FS.mkdir(path);
+src\app.cpp:170:        VtkModule.FS.mount(IDBFS, {}, path);
+src\app.cpp:171:        console.log(`IDBFS mounted on "${path}"`);
+src\app.cpp:172:    }, Instance().IDBFS_MOUNT_PATH);
+src\app.h:47:     * @brief ImGui 설정 저장에 사용할 IDBFS 경로를 mount한다.
+src\app.h:49:     * @details Emscripten FS에서 /settings를 IDBFS로 mount한다.
+src\app.h:51:     * @pre Emscripten module과 VtkModule.FS가 초기화되어 있어야 한다.
+src\app.h:321:    const char* IDBFS_MOUNT_PATH { "/settings" };                      ///< IDBFS mount 경로.
+src\bind_function.cpp:10:    emscripten::function("initIdbfs", &App::InitIdbfs);
+app\workbench\page.tsx:7:  FS: {
+app\workbench\page.tsx:24:  HEAPU8?: Uint8Array;
+app\workbench\page.tsx:26:  initIdbfs: () => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:101:      vm.HEAPU8.set(chunk, ptr);
+app\workbench\page.tsx:152:    if (!vm?.FS || !vm.FS.createDataFile) {
+app\workbench\page.tsx:153:      throw new Error("VtkModule FS is not ready");
+app\workbench\page.tsx:157:      vm.FS.unlink?.(`/${safeName}`);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:169:      vm.FS.createDataFile("/", safeName, bytes, true, false, true);
+app\workbench\page.tsx:269:              console.debug('[WorkbenchBridge][child] structure imported via MemFS', fileName, 'bytes=', bytes.length);
+app\workbench\page.tsx:406:    createViewer(moduleConfig).then((module) => {
+app\workbench\page.tsx:412:      // Mount IDBFS
+app\workbench\page.tsx:413:      module.initIdbfs();
+src\atoms\ui\charge_density_ui.cpp:48:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:49:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\atoms\ui\charge_density_ui.cpp:50:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\atoms\ui\charge_density_ui.cpp:52:        console.error("HEAPU8 is not available for PNG download.");
+src\font_manager.cpp:1228:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\font_manager.cpp:2923:        ImGui::TableSetColumnIndex(1); ImGui::Text(ICON_FA6_HANDCUFFS"  ICON_FA6_HANDCUFFS");
+src\font_manager.cpp:10166:        ImGui::TableSetColumnIndex(3); ImGui::Text(ICON_FK_IPFS"  ICON_FK_IPFS");
+src\font_manager.cpp:19418://         ImGui::TableSetColumnIndex(4); ImGui::Text(ICON_MDI_HANDCUFFS"  ICON_MDI_HANDCUFFS");
+src\file_loader.h:13: * WASM FS 적재 흐름, progress popup, background thread에서 main runtime thread로 돌아오는 apply
+src\file_loader.h:38: * @details 브라우저 file input 또는 JS에서 넘긴 MemFS 파일명을 받아 일반 mesh 파일과 atomistic
+src\file_loader.h:71:     * @pre Emscripten module과 VtkModule.FS가 준비되어 있어야 한다.
+src\file_loader.h:72:     * @post 선택된 파일은 MemFS root에 생성되고 mesh loading 경로로 전달된다.
+src\file_loader.h:115:     * @post 선택 파일은 MemFS에 생성되고 HandleXSFGridFile()로 전달된다.
+src\file_loader.h:120:     * @brief MemFS에 올라간 일반 mesh 파일 또는 XSF 파일을 읽는다.
+src\file_loader.h:122:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:134:     * @param[in] fileName streaming 대상 MemFS 파일명.
+src\file_loader.h:152:     * @param[in] fileName 닫을 MemFS 파일명.
+src\file_loader.h:159:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:166:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:175:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:186:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:193:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:200:     * @param[in] fileName MemFS root 기준 파일명.
+src\file_loader.h:233:     * @param[in] filename MemFS root 기준 파일명.
+src\file_loader.h:279:    static std::unordered_map<std::string, FILE*> s_FileMap; ///< WriteChunk()/CloseFile() 사이에 열린 MemFS FILE* handle map.
+src\file_loader.h:303:    std::string m_DeferredStructureFileName; ///< replace 확인 전 이미 MemFS에 올라온 구조 파일명.
+src\file_loader.cpp:5: * @details App 메뉴와 JS embind에서 들어온 파일 요청을 MemFS 파일, background parser, main runtime
+src\file_loader.cpp:717:    // JS streaming handle과 MemFS 임시 파일은 reader가 데이터를 읽은 뒤 정리한다.
+src\file_loader.cpp:1209:    // 모든 성공/실패 경로에서 MemFS 임시 파일과 progress popup을 정리한다.
+src\file_loader.cpp:1230:    // MemFS absolute path에서 표시용 파일명만 추출한다.
+src\file_loader.cpp:1599:    // parser/apply 모든 경로에서 MemFS 파일과 progress popup을 정리한다.
+src\file\domain\import_error.h:17:    std::string filePath; ///< cleanup 대상 MemFS path. 예: `/POSCAR`.
+src\file\domain\import_request.h:5: * @details Phase 5에서는 embind public API와 MemFS file name 계약을 유지하기 위해
+src\file\domain\import_request.h:6: * request가 MemFS root 기준 파일명만 소유한다. 실제 parser와 scene 적용은 legacy
+src\file\domain\import_request.h:16: * @brief MemFS에 이미 올라간 structure file import 요청.
+src\file\domain\import_request.h:19:    std::string fileName; ///< MemFS root 기준 파일명. 앞의 '/'는 포함하지 않는다.
+src\file\infrastructure\host_import_bridge.cpp:36:            // 같은 이름의 MemFS 파일이 이미 있으면 unlink 후 새 bytes를 올려 stale data를 피한다.
+src\file\infrastructure\host_import_bridge.cpp:44:                        if (VtkModule.FS.analyzePath(memfsPath).exists) {
+src\file\infrastructure\host_import_bridge.cpp:45:                            VtkModule.FS.unlink(memfsPath);
+src\file\infrastructure\host_import_bridge.cpp:49:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:85:            // 선택 파일은 먼저 MemFS root에 올린 뒤 C++ loader에 파일명만 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:91:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:152:                    VtkModule.HEAPU8.set(value, buffer);
+src\file\infrastructure\host_import_bridge.cpp:201:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:242:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_import_bridge.cpp:278:            // 선택 파일을 MemFS에 올린 뒤 CHGCAR parser wrapper로 전달한다.
+src\file\infrastructure\host_import_bridge.cpp:284:                    VtkModule.FS.createDataFile('/', file.name, data, true, false, true);
+src\file\infrastructure\host_export_bridge.cpp:21:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:22:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:23:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:125:    const heap = (typeof HEAPU8 !== 'undefined') ? HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:126:                 ((typeof Module !== 'undefined' && Module.HEAPU8) ? Module.HEAPU8 :
+src\file\infrastructure\host_export_bridge.cpp:127:                 ((typeof VtkModule !== 'undefined' && VtkModule.HEAPU8) ? VtkModule.HEAPU8 : null));
+src\file\infrastructure\host_export_bridge.cpp:129:        console.error("HEAPU8 is not available for integrate request.");
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:17: * @brief 구조 파일 선택용 browser file input을 열고 선택 파일을 MemFS와 embind 경로로 전달한다.
+src\file\infrastructure\host_import_bridge.h:19: * @post 선택 파일은 `VtkModule.FS.createDataFile('/', file.name, ...)`로 생성되고
+src\file\infrastructure\host_import_bridge.h:25: * @brief 일반 mesh 파일 선택 dialog를 열고 `.vtk/.vtu/.unv` MemFS 전달 계약을 실행한다.
+src\file\infrastructure\host_import_bridge.h:38: * MemFS `FILE*`로 전달되고 기존 close/load callback 이름을 유지한다.
+src\file\application\structure_import_coordinator.h:6: * scene replace 결정, deferred MemFS 파일 처리, format별 routing switch는 application 경계로 옮긴다.
+src\file\application\structure_import_coordinator.h:24:    std::string& deferredStructureFileName;  ///< 확인 전 보관한 MemFS 파일명.
+src\file\application\structure_import_coordinator.h:58:     * @brief MemFS 파일명을 받아 replace 확인 또는 parser routing 시작을 결정한다.
+src\icon\ForkAwesome.h:822:#define ICON_FK_IPFS "\xef\x8d\xb2"	// U+f372
+src\icon\FontAwesome6.h:641:#define ICON_FA6_HANDCUFFS "\xee\x93\xb8"	// U+e4f8
+src\icon\MaterialDesignIcons.h:3658:#define ICON_MDI_HANDCUFFS "\xf3\xb1\x84\xbe"	// U+F113E
+src\file\application\file_format_registry.h:19: * @param[in] filePath MemFS absolute path. 예: `/CHGCAR`.
+src\platform\vscode_webview_bridge.h:7: * @details Phase 1 리팩터링에서 `_onBrowserResize` export 계약과 GLFW/ImGui/OpenGL viewport
+src\platform\vscode_webview_bridge.h:11: * @warning CMake의 `_onBrowserResize` export 이름, VSCode extension WebView script의 호출 이름,
+src\platform\vscode_webview_bridge.h:25: * @post VSCode/WebView build에서는 `_onBrowserResize(w,h)` 호출 시 이 window 크기와 ImGui/OpenGL
+src\platform\vscode_webview_bridge.cpp:6: * 이 파일이 VSCode/WebView 전용 `_onBrowserResize` C symbol과 callback 구현을 소유한다.
+src\platform\vscode_webview_bridge.cpp:7: * Phase 3에서는 C linkage, `EMSCRIPTEN_KEEPALIVE`, build guard, resize 갱신 순서를
+src\platform\vscode_webview_bridge.cpp:29: * @details Emscripten은 C symbol `_onBrowserResize`를 export하므로 C++ 함수 이름은
+src\platform\vscode_webview_bridge.cpp:33:EMSCRIPTEN_KEEPALIVE
+src\platform\host_capabilities.h:32:    bool canUseResizeCallback = false;    ///< host가 `_onBrowserResize(w,h)` callback을 호출할 수 있는지 여부.
+src\platform\build_profile.h:11: * @warning 반환값을 바꾸면 `BUILD_TARGET=web`의 `createViewer` 계약, VSCode/WebView의
+src\platform\build_profile.h:12: * `_onBrowserResize` 계약, File menu visibility, default font preset smoke test를 함께 확인해야 한다.
+src\settings\application\settings_store.h:5: * @details Phase 2에서는 계약만 정의한다. localStorage, IDBFS, legacy
+## import API symbols
+src\app.h:236:    static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
+src\app.h:445:    void showProgressPopup(bool show);
+src\app.h:453:    void setProgressPopupText(const std::string& title, const std::string& text);
+src\app.cpp:665:void App::showProgressPopup(bool show) {
+src\app.cpp:677:    Instance().setProgressPopupText(title, text);
+src\app.cpp:698:void App::setProgressPopupText(const std::string& title, const std::string& text) {
+src\bind_function.cpp:13:    emscripten::function("loadArrayBuffer", &FileLoader::LoadArrayBuffer);
+src\bind_function.cpp:18:    emscripten::function("handleStructureFile", &FileLoader::HandleStructureFile);
+src\bind_function.cpp:22:    emscripten::function("writeChunk", &FileLoader::WriteChunk);
+src\bind_function.cpp:23:    emscripten::function("closeFile", &FileLoader::CloseFile);
+src\bind_function.cpp:24:    emscripten::function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+app\workbench\page.tsx:18:  loadArrayBuffer: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:19:  handleStructureFile?: (name: string) => void;
+app\workbench\page.tsx:20:  writeChunk?: (name: string, offset: number, ptr: number, length: number) => void;
+app\workbench\page.tsx:21:  closeFile?: (name: string) => void;
+app\workbench\page.tsx:25:  processFileInBackground?: (name: string, deleteFile?: boolean) => void;
+app\workbench\page.tsx:29:  showProgressPopup?: (show: boolean) => void;
+app\workbench\page.tsx:30:  setProgressPopupText?: (title: string, text: string) => void;
+app\workbench\page.tsx:89:    if (!vm.writeChunk || !vm._malloc || !vm._free || !vm.HEAPU8) {
+app\workbench\page.tsx:102:      vm.writeChunk(safeName, offset, ptr, chunk.length);
+app\workbench\page.tsx:107:      vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading... ${percent}%`);
+app\workbench\page.tsx:111:    vm.closeFile?.(safeName);
+app\workbench\page.tsx:162:    vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading, please wait...`);
+app\workbench\page.tsx:163:    vm.showProgressPopup?.(true);
+app\workbench\page.tsx:166:    if (bytes.length >= streamThreshold && vm.writeChunk && vm._malloc && vm._free && vm.HEAPU8) {
+app\workbench\page.tsx:172:    if (typeof vm.handleStructureFile === "function") {
+app\workbench\page.tsx:173:      vm.handleStructureFile(safeName);
+app\workbench\page.tsx:176:    if (typeof vm.loadArrayBuffer === "function") {
+app\workbench\page.tsx:177:      vm.loadArrayBuffer(safeName, true);
+src\atoms\ui\charge_density_ui.cpp:610:        ImGui::TextDisabled("Use menu: File > Open Structure File");
+src\file_loader.h:69:     * false이면 processFileInBackground()를 통해 pthread 빌드에서 background loading을 시도한다.
+src\file_loader.h:80:     * false이면 processFileInBackground()로 전달한다.
+src\file_loader.h:97:     * @brief 구조 파일용 browser file input을 열고 선택 파일을 handleStructureFile()로 전달한다.
+src\file_loader.h:204:    void handleStructureFile(const std::string& fileName);
+src\file_loader.h:350:    void processFileInBackground(
+src\file_loader.cpp:419:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:601:    // XSF 전용 legacy entry이다. 일반 구조 import에서는 handleStructureFile()이 XSF를 자동 판별한다.
+src\file_loader.cpp:623:        Instance().handleStructureFile(fileName);
+src\file_loader.cpp:651:void FileLoader::handleStructureFile(const std::string& fileName) {
+src\file_loader.cpp:669:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:844:    FileLoader::Instance().processFileInBackground(fileName, deleteFile);
+src\file_loader.cpp:847:void FileLoader::processFileInBackground(const std::string& fileName, bool deleteFile) {
+src\file_loader.cpp:2010:            handleStructureFile(deferredFileName);
+src\file\infrastructure\host_import_bridge.cpp:33:            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:34:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:50:                    VtkModule.handleStructureFile(file.name);
+src\file\infrastructure\host_import_bridge.cpp:54:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:59:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:82:            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:83:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:95:                        VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:96:                        VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:99:                        VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:140:                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:141:                VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:153:                    VtkModule.writeChunk(file.name, offset, buffer, value.length);
+src\file\infrastructure\host_import_bridge.cpp:162:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:163:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:166:                    VtkModule.processFileInBackground(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:192:            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:193:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:202:                    VtkModule.loadArrayBuffer(file.name, true);
+src\file\infrastructure\host_import_bridge.cpp:206:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:211:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:234:            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:235:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:247:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:252:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:275:            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:276:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:289:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:294:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.h:10: * @warning 선택된 파일은 MemFS root에 같은 파일명으로 올라가고, embind `handleStructureFile(file.name)`
+src\file\infrastructure\host_import_bridge.h:20: * `VtkModule.handleStructureFile(file.name)`이 호출된다.
+src\file\infrastructure\host_import_bridge.h:27: * @param[in] useMainThread true이면 `loadArrayBuffer(file.name, true)`, false이면
+src\file\infrastructure\host_import_bridge.h:28: * `processFileInBackground(file.name, true)`로 전달한다.
+src\file\infrastructure\host_import_bridge.h:37: * @post JS chunk는 `_malloc` buffer와 `writeChunk(file.name, offset, ptr, length)`를 거쳐
+src\file\infrastructure\host_import_bridge.h:43: * @brief legacy XSF 전용 file dialog를 열고 기존 `loadArrayBuffer(file.name, true)` 경로로 전달한다.
+src\file\application\structure_import_coordinator.cpp:34:        if (runtime.showProgressPopup) {
+src\file\application\structure_import_coordinator.cpp:35:            runtime.showProgressPopup(false);
+src\file\application\structure_import_coordinator.h:30:    std::function<void(bool)> showProgressPopup; ///< progress popup 표시 상태를 바꾼다.
+src\ui\menu\main_menu_bar.cpp:74:            if (ImGui::MenuItem("Open Structure File")) {
+src\ui\menu\main_menu_bar.cpp:79:            AddTooltip("Open Structure File", "Import XSF, XSF(Grid), CIF, Mol, CHGCAR, POSCAR, CONTCAR, or FDF");
+## export host symbols
+src\app.h:338:    bool m_bFullDockSpace = true;                                      ///< DockSpace parent window를 viewport 전체로 확장할지 여부.
+src\custom_ui.cpp:7:    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));  // Set transparent button
+src\custom_ui.cpp:9:    ImGui::PopStyleColor();  // Reset transparent to default
+app\workbench\page.tsx:9:      parent: string,
+app\workbench\page.tsx:299:      window.parent?.postMessage(req, "*");
+app\workbench\page.tsx:300:      window.opener?.postMessage(req, "*");
+app\workbench\page.tsx:303:      console.error("Failed to request XSF from parent/opener", err);
+app\workbench\page.tsx:437:        window.parent?.postMessage(req, "*");
+app\workbench\page.tsx:438:        window.opener?.postMessage(req, "*");
+src\atoms\atoms_template.cpp:1199:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1200:        if (!parent || parent->GetId() != targetStructureId) {
+src\atoms\atoms_template.cpp:1455:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1456:        if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1459:        const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1460:        if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1789:                    const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1790:                    if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1793:                    const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1794:                    if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1918:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1919:        if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1922:        const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1923:        if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1980:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1981:        if (!parent || parent->GetId() <= 0) {
+src\atoms\atoms_template.cpp:5052:        const int32_t parentId = m_CurrentStructureId >= 0 ? m_CurrentStructureId : 0;
+src\atoms\atoms_template.cpp:5098:            Mesh* mesh = meshManager.InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
+src\atoms\atoms_template.cpp:5106:            mesh->SetVolumeMeshVisibility(IsStructureVisible(parentId));
+app\api\integrate-xsf\route.ts:10:        // Return HTML that sends postMessage to parent window
+app\api\integrate-xsf\route.ts:27:        // Send to parent window (FlowMain.js)
+app\api\integrate-xsf\route.ts:35:        if (window.parent && window.parent !== window) {
+app\api\integrate-xsf\route.ts:36:          window.parent.postMessage(payload, '*');
+app\api\integrate-xsf\route.ts:37:          console.log('[integrate-xsf-bridge] Posted to parent:', filename, xsfData.length, 'bytes');
+app\api\integrate-xsf\route.ts:40:        if (window.opener) {
+app\api\integrate-xsf\route.ts:41:          window.opener.postMessage(payload, '*');
+app\api\integrate-xsf\route.ts:42:          console.log('[integrate-xsf-bridge] Posted to opener:', filename, xsfData.length, 'bytes');
+src\atoms\ui\charge_density_ui.cpp:102:    canvas.toBlob((blob) => {
+src\atoms\domain\atom_manager.cpp:43:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\domain\atom_manager.cpp:47:    if (!parent) {
+src\atoms\domain\atom_manager.cpp:48:        SPDLOG_ERROR("applyAtomChanges called with null parent");
+src\atoms\domain\atom_manager.cpp:97:                if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:126:            parent->initializeUnifiedAtomGroupVTK(atom.symbol, atom.radius);
+src\atoms\domain\atom_manager.cpp:138:            if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:188:                            if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:200:            if (parent->isSurroundingsVisible() && atom.id != 0 && (hasPositionChange || radiusChanged)) {
+src\atoms\domain\atom_manager.cpp:296:                    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:338:    bool wasSurroundingsVisible = parent->isSurroundingsVisible();
+src\atoms\domain\atom_manager.cpp:342:        parent->hideSurroundingAtoms();
+src\atoms\domain\atom_manager.cpp:347:    parent->createAllBonds();
+src\atoms\domain\atom_manager.cpp:353:        parent->createSurroundingAtoms();
+src\atoms\infrastructure\batch_update_system.cpp:13:BatchUpdateSystem::BatchUpdateSystem(AtomsTemplate* parent)
+src\atoms\infrastructure\batch_update_system.cpp:14:    : parent(parent)
+src\atoms\infrastructure\batch_update_system.cpp:54:            if (parent) {
+src\atoms\infrastructure\batch_update_system.cpp:55:                parent->updateBondGroupVTK(bondKey);
+src\atoms\infrastructure\batch_update_system.cpp:68:        // 5. batch 처리 시간을 계산하고 parent 성능 통계로 전달한다.
+src\atoms\infrastructure\batch_update_system.cpp:129:    // parent가 성능 통계 누적 위치를 소유하므로 batch system은 측정값만 전달한다.
+src\atoms\infrastructure\batch_update_system.cpp:130:    parent->updatePerformanceStatsInternal(duration,
+src\atoms\domain\atom_manager.h:284: * @param[in,out] parent renderer/batch/bond 재생성 API를 제공하는 AtomsTemplate facade.
+src\atoms\domain\atom_manager.h:292:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\infrastructure\batch_update_system.h:30:     * @param parent atom/bond renderer 갱신과 성능 통계 기록을 수행할 상위 AtomsTemplate 객체.
+src\atoms\infrastructure\batch_update_system.h:32:     * `parent`는 updatePerformanceStats()와 bond group 갱신에서 사용되므로 정상 경로에서는
+src\atoms\infrastructure\batch_update_system.h:35:    explicit BatchUpdateSystem(AtomsTemplate* parent);
+src\atoms\infrastructure\batch_update_system.h:52:     * atom group은 `updateUnifiedAtomGroupVTK()`, bond group은 parent의
+src\atoms\infrastructure\batch_update_system.h:147:    AtomsTemplate* parent;
+src\atoms\infrastructure\batch_update_system.h:162:     * @brief batch update 성능 통계를 parent에 전달한다.
+src\atoms\domain\bond_manager.cpp:34:void initializeBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey, float radius) {
+src\atoms\domain\bond_manager.cpp:35:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:38:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:42:    parent->initializeBondGroupVTK(bondTypeKey, radius);
+src\atoms\domain\bond_manager.cpp:48:void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey) {
+src\atoms\domain\bond_manager.cpp:49:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:53:    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:59:    // 2) parent batch 상태 fallback도 같은 queue 경로로 처리한다.
+src\atoms\domain\bond_manager.cpp:60:    if (parent->isBatchMode()) {
+src\atoms\domain\bond_manager.cpp:61:        if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:72:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:77:    parent->updateBondGroupVTK(bondTypeKey);
+src\atoms\domain\bond_manager.cpp:84:void clearAllBondGroupsRenderer(AtomsTemplate* parent) {
+src\atoms\domain\bond_manager.cpp:85:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:88:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:92:    parent->clearAllBondGroupsVTK();
+src\atoms\domain\bond_manager.cpp:409:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:418:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:419:        SPDLOG_ERROR("createBond called with null parent");
+src\atoms\domain\bond_manager.cpp:428:    initializeBondGroupRenderer(parent, bondTypeKey, bondRadius);
+src\atoms\domain\bond_manager.cpp:438:    uint32_t bondId = parent->generateUniqueBondId();
+src\atoms\domain\bond_manager.cpp:517:    updateBondGroupRenderer(parent, bondTypeKey);
+src\atoms\domain\bond_manager.cpp:524:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:532:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:533:        SPDLOG_ERROR("createBondsForAtoms called with null parent");
+src\atoms\domain\bond_manager.cpp:546:            clearAllBondGroupsRenderer(parent);
+src\atoms\domain\bond_manager.cpp:576:    if (includeSurrounding && parent->isSurroundingsVisible()) {
+src\atoms\domain\bond_manager.cpp:782:                        createBond(parent, *atom1, *atom2, bondType, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:809:               newBondsCreated, parent->isBatchMode() ? "active" : "individual");
+src\atoms\domain\bond_manager.cpp:812:void clearAllBonds(AtomsTemplate* parent) {
+src\atoms\domain\bond_manager.cpp:823:        clearAllBondGroupsRenderer(parent);
+src\atoms\domain\bond_manager.cpp:843:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:848:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:849:        SPDLOG_ERROR("addBondsToGroups called with null parent");
+src\atoms\domain\bond_manager.cpp:871:                createBond(parent, targetAtom, otherAtom, atoms::domain::BondType::ORIGINAL, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:877:        if (parent->isSurroundingsVisible()) {
+src\atoms\domain\bond_manager.cpp:880:                    createBond(parent, targetAtom, surroundingAtom, atoms::domain::BondType::SURROUNDING, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:888:                    parent->isBatchMode() ? "scheduled" : "immediate");
+src\atoms\domain\bond_manager.cpp:896:void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness) {
+src\atoms\domain\bond_manager.cpp:897:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:898:        SPDLOG_ERROR("updateAllBondGroupThickness called with null parent");
+src\atoms\domain\bond_manager.cpp:903:    auto* renderer = parent->vtkRenderer();
+src\atoms\domain\bond_manager.cpp:909:    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:917:void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity) {
+src\atoms\domain\bond_manager.cpp:918:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:919:        SPDLOG_ERROR("updateAllBondGroupOpacity called with null parent");
+src\atoms\domain\bond_manager.cpp:924:    auto* renderer = parent->vtkRenderer();
+src\atoms\domain\bond_manager.cpp:930:    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.h:150:void clearAllBonds(AtomsTemplate* parent);
+src\atoms\domain\bond_manager.h:192:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:207:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:218:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:225:void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness);
+src\atoms\domain\bond_manager.h:228:void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity);
+src\atoms\domain\cell_manager.cpp:70:void applyCellChanges(::AtomsTemplate* parent) {
+src\atoms\domain\cell_manager.cpp:71:    // 1) Renderer와 surrounding atom 갱신은 parent facade가 필요하므로 null 입력은 중단한다.
+src\atoms\domain\cell_manager.cpp:72:    if (!parent) {
+src\atoms\domain\cell_manager.cpp:73:        SPDLOG_ERROR("applyCellChanges called with null parent");
+src\atoms\domain\cell_manager.cpp:82:    parent->clearUnitCell();
+src\atoms\domain\cell_manager.cpp:83:    parent->createUnitCell(cellInfo.matrix);
+src\atoms\domain\cell_manager.cpp:98:    if (parent->isSurroundingsVisible()) {
+src\atoms\domain\cell_manager.cpp:100:        parent->hideSurroundingAtoms();
+src\atoms\domain\cell_manager.cpp:101:        parent->createSurroundingAtoms();
+src\atoms\domain\cell_manager.h:126: * @param[in,out] parent unit cell actor와 surrounding atom 재생성을 위임할 AtomsTemplate facade.
+src\atoms\domain\cell_manager.h:132: * @pre parent는 유효해야 한다.
+src\atoms\domain\cell_manager.h:133: * @post parent가 batch guard를 통해 호출한 경우 renderer 갱신이 batch에 포함된다.
+src\atoms\domain\cell_manager.h:134: * @warning parent가 nullptr이면 로그만 남기고 아무 상태도 변경하지 않는다.
+src\atoms\domain\cell_manager.h:136:void applyCellChanges(::AtomsTemplate* parent);
+src\atoms\infrastructure\file_io_manager.cpp:401:FileIOManager::FileIOManager(::AtomsTemplate* parent) 
+src\atoms\infrastructure\file_io_manager.cpp:402:    : m_parent(parent) {
+src\atoms\infrastructure\file_io_manager.cpp:509:bool FileIOManager::initializeStructureFromXSF(const std::string& filePath, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+src\atoms\infrastructure\file_io_manager.cpp:516:    return initializeStructure(result.cellVectors, result.atoms, parent, errorMessage, outNewAtomIds);
+src\atoms\infrastructure\file_io_manager.cpp:519:bool FileIOManager::initializeStructure(const float cellVectors[3][3], const std::vector<AtomData>& atomsData, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+src\atoms\infrastructure\file_io_manager.cpp:520:    if (!parent) {
+src\atoms\infrastructure\file_io_manager.cpp:521:        errorMessage = "AtomsTemplate parent is null";
+src\atoms\infrastructure\file_io_manager.cpp:534:        parent->createUnitCell(cellInfo.matrix);
+src\atoms\infrastructure\file_io_manager.cpp:544:            parent->createAtomSphere(symbol.c_str(), color, radius, position);
+src\file\infrastructure\host_export_bridge.h:7: * @details Phase 1 리팩터링에서 FileLoader가 생성한 text payload를 VSCode WebView postMessage,
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.h:25: * @post VSCode/WebView에서는 extension host postMessage를 우선 시도하고, 실패하거나 일반 browser이면
+src\file\infrastructure\host_export_bridge.h:26: * Blob download fallback을 실행한다.
+src\atoms\infrastructure\file_io_manager.h:140:     * @param[in] parent legacy initializeStructure* helper에서 사용할 AtomsTemplate 포인터.
+src\atoms\infrastructure\file_io_manager.h:142:    explicit FileIOManager(::AtomsTemplate* parent);
+src\atoms\infrastructure\file_io_manager.h:188:     * @param[in] parent 적용 대상 AtomsTemplate.
+src\atoms\infrastructure\file_io_manager.h:197:        ::AtomsTemplate* parent,
+src\atoms\infrastructure\file_io_manager.h:206:     * @param[in] parent 적용 대상 AtomsTemplate.
+src\atoms\infrastructure\file_io_manager.h:216:        ::AtomsTemplate* parent,
+src\atoms\infrastructure\file_io_manager.h:256:    ::AtomsTemplate* m_parent; ///< legacy initializeStructure* helper의 기본 parent. 소유하지 않는다.
+src\file\infrastructure\host_export_bridge.cpp:6: * WebAssembly heap decoding, VSCode WebView postMessage 우선 경로, browser Blob download fallback,
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:81:    // extension.js에서 window.vscodeApi로 노출한 객체를 사용한다.
+src\file\infrastructure\host_export_bridge.cpp:82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+src\file\infrastructure\host_export_bridge.cpp:86:            window.vscodeApi.postMessage({
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:95:            console.error("[export] failed to postMessage to VS Code extension host.", e);
+src\file\infrastructure\host_export_bridge.cpp:101:        const blob = new Blob([dataCopy], { type: 'text/plain;charset=utf-8' });
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\atoms\domain\surrounding_atom_manager.cpp:19:SurroundingAtomManager::SurroundingAtomManager(::AtomsTemplate* parent)
+src\atoms\domain\surrounding_atom_manager.cpp:20:    : m_parent(parent) {}
+src\atoms\domain\surrounding_atom_manager.cpp:23:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:30:    if (m_parent->isSurroundingsVisible()) {
+src\atoms\domain\surrounding_atom_manager.cpp:62:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:268:                m_parent->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
+src\atoms\domain\surrounding_atom_manager.cpp:288:        m_parent->setSurroundingsVisible(true);
+src\atoms\domain\surrounding_atom_manager.cpp:303:                        if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:315:        m_parent->createBondsForAtoms({}, true, true, false);
+src\atoms\domain\surrounding_atom_manager.cpp:330:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:339:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:347:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:359:        m_parent->resetBondIdCounter(1);
+src\atoms\domain\surrounding_atom_manager.cpp:371:                    if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:380:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:387:        m_parent->createBondsForAtoms({}, true, false, false);
+src\atoms\domain\surrounding_atom_manager.cpp:397:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:406:    return m_parent ? m_parent->isSurroundingsVisible() : false;
+src\atoms\domain\surrounding_atom_manager.cpp:410:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:413:    m_parent->setSurroundingsVisible(visible);
+src\atoms\domain\surrounding_atom_manager.h:26: * @note 표시 상태 자체는 parent AtomsTemplate의 surroundings flag를 통해 조회/저장한다.
+src\atoms\domain\surrounding_atom_manager.h:34:     * @param[in] parent surrounding atom 생성/삭제, renderer 갱신, batch system 접근을 제공하는 owner.
+src\atoms\domain\surrounding_atom_manager.h:37:    explicit SurroundingAtomManager(::AtomsTemplate* parent);
+src\atoms\domain\surrounding_atom_manager.h:46:     * @post 성공 시 parent surroundings flag가 `true`가 되고 surrounding bond가 재생성된다.
+src\atoms\domain\surrounding_atom_manager.h:57:     * @post 성공 시 parent surroundings flag가 `false`가 된다.
+src\atoms\domain\surrounding_atom_manager.h:63:     * @brief parent에 저장된 surrounding atom 표시 상태를 반환한다.
+src\atoms\domain\surrounding_atom_manager.h:65:     * @return parent가 있으면 `AtomsTemplate::isSurroundingsVisible()` 값, 없으면 `false`.
+src\atoms\domain\surrounding_atom_manager.h:70:     * @brief parent의 surrounding atom 표시 flag를 직접 설정한다.
+src\atoms\domain\surrounding_atom_manager.h:79:    ::AtomsTemplate* m_parent = nullptr; ///< Renderer/batch/visibility 상태 접근을 위한 owner pointer.
+src\file\application\structure_export_coordinator.h:59:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\mouse_interactor_style.h:40:     * @details 현재 구현은 선택 동작을 수행하지 않고 parent trackball camera style에 event를 위임한다.
+src\mesh_manager.h:84:     * @param[in] parentId 새 tree node가 붙을 parent node id. 일반 Mesh는 root, grid Mesh는 structure node가 될 수 있다.
+src\mesh_manager.h:85:     * @return 등록된 Mesh 포인터. 입력 검증이나 parent 검색에 실패하면 nullptr.
+src\mesh_manager.h:91:     * @pre parentId는 0 이상이고 m_MeshTree 안에 존재해야 한다.
+src\mesh_manager.h:96:        int32_t parentId = 0);
+src\mesh_manager.h:124:     * @post parent node의 icon state가 children 상태에 맞게 재계산된다.
+src\mesh_manager.h:215:     * @brief parent node의 직접 child icon state를 합산해 visibility 상태를 판정한다.
+src\mesh_manager.h:217:     * @param[in] parentNode 검사할 parent node.
+src\mesh_manager.h:220:    IconState GetChildrenVisibility(const TreeNode* parentNode) const;
+src\mesh_manager.h:225:     * @post root까지 올라가며 parent icon state가 VISIBLE/HIDDEN/PARTIAL 중 하나로 정리된다.
+src\mesh_manager.h:238:     * @details XSF/CHGCAR grid Mesh는 이후 이 id를 parentId로 사용해 structure node 아래에 붙는다.
+src\mesh_manager.h:289:     * @brief DEBUG_BUILD에서 tree traversal과 parent/child/sibling link 확인용 test Mesh를 만든다.
+src\mouse_interactor_style.cpp:36:    // 현재는 camera trackball interaction을 유지하기 위해 parent class 처리만 실행한다.
+src\mouse_interactor_style.cpp:102:    // Execute callbacks for parent class
+src\mesh_manager.cpp:137:    int32_t parentId) {
+src\mesh_manager.cpp:138:    if (parentId < 0) {
+src\mesh_manager.cpp:149:    TreeNode* parentNode = m_MeshTree->GetTreeNodeByIdMutable(parentId);
+src\mesh_manager.cpp:150:    if (parentNode == nullptr) {
+src\mesh_manager.cpp:167:    TreeNode* addedNode = m_MeshTree->InsertItem(newMesh->GetId(), newMesh->GetName(), parentNode);
+src\mesh_manager.cpp:302:IconState MeshManager::GetChildrenVisibility(const TreeNode* parentNode) const {
+src\mesh_manager.cpp:303:    if (parentNode == nullptr) {
+src\mesh_manager.cpp:308:    int32_t childCount = parentNode->GetChildCount();
+src\mesh_manager.cpp:312:    const TreeNode* childNode = parentNode->GetLeftChild();
+src\mesh_manager.cpp:436:// XSF/POSCAR/CHGCAR structure node는 actor 없는 placeholder Mesh이며, grid Mesh의 parent anchor로 쓰인다.
+src\model_tree.cpp:2198:        Mesh* parentMesh = meshManager.GetMeshByIdMutable(node->GetParent()->GetId());
+src\model_tree.cpp:2199:        if (parentMesh && parentMesh->IsXsfStructure() && !mesh->IsXsfStructure()) {
+src\lcrs_tree.h:32: * @details 각 노드는 id, 표시 label, parent, 첫 번째 child, 좌우 sibling 포인터를 가진다.
+src\lcrs_tree.h:70:     * @brief parent node를 읽기 전용 포인터로 반환한다.
+src\lcrs_tree.h:74:     * @brief parent node를 수정 가능한 포인터로 반환한다.
+src\lcrs_tree.h:137:    TreeNode* m_Parent; ///< parent node. root에서는 nullptr이다.
+src\lcrs_tree.h:139:    TreeNode* m_RightSibling; ///< 같은 parent를 공유하는 다음 sibling node.
+src\lcrs_tree.h:140:    TreeNode* m_LeftSibling; ///< 같은 parent를 공유하는 이전 sibling node.
+src\lcrs_tree.h:144:    /// LcrsTree만 parent/child/sibling 링크를 재배치할 수 있다.
+src\lcrs_tree.h:210:     * @brief parent 아래에 새 node를 삽입한다.
+src\lcrs_tree.h:214:     * @param[in,out] parent 삽입할 parent node. nullptr이면 root 아래에 삽입한다.
+src\lcrs_tree.h:217:     * @post 새 node는 parent의 마지막 child로 연결된다.
+src\lcrs_tree.h:219:    TreeNode* InsertItem(int32_t id, const char* label, TreeNode* parent = nullptr);
+src\lcrs_tree.cpp:5: * @details 이 구현 파일은 TreeNode의 parent/child/sibling 포인터를 LcrsTree 내부에서만
+src\lcrs_tree.cpp:28:    // LcrsTree가 이미 parent/sibling link를 정리한 뒤 node를 삭제한다.
+src\lcrs_tree.cpp:55:    TreeNode* parent = m_Parent;
+src\lcrs_tree.cpp:57:    // Root의 parent는 nullptr이므로 root depth는 0이다.
+src\lcrs_tree.cpp:58:    while (parent != nullptr) {
+src\lcrs_tree.cpp:60:        parent = parent->m_Parent;
+src\lcrs_tree.cpp:106:    TreeNode* parent) {
+src\lcrs_tree.cpp:111:    // parent 생략은 Mesh tree root 아래에 일반 mesh를 붙이는 기본 경로다.
+src\lcrs_tree.cpp:112:    if (parent == nullptr) {
+src\lcrs_tree.cpp:113:        parent = m_Root;
+src\lcrs_tree.cpp:118:    if (parent->m_LeftChild == nullptr) {
+src\lcrs_tree.cpp:119:        parent->m_LeftChild = newNode;
+src\lcrs_tree.cpp:120:        newNode->m_Parent = parent;
+src\lcrs_tree.cpp:124:        TreeNode* sibling = parent->m_LeftChild;
+src\lcrs_tree.cpp:130:        newNode->m_Parent = parent;
+src\lcrs_tree.cpp:147:    TreeNode* parent = node->m_Parent;
+src\lcrs_tree.cpp:152:    if (parent->m_LeftChild == node) {
+src\lcrs_tree.cpp:153:        parent->m_LeftChild = rightSibling;
+src\platform\host_capabilities.h:29:    bool canUseVscodePostMessage = false; ///< `window.vscodeApi.postMessage` bridge 사용 가능 여부.
+src\platform\host_capabilities.h:30:    bool canUseBrowserDownload = true;    ///< Browser Blob download fallback 사용 가능 여부.
+src\platform\host_capabilities.h:31:    bool canUseParentPostMessage = true;  ///< parent/opener `postMessage` bridge 사용 가능 여부.
+src\vtk_viewer.h:334:     * @details 전환 전후 apparent zoom이 크게 튀지 않도록 view angle과 parallel scale을 환산한다.
+src\vtk_viewer.cpp:2749:        // Preserve apparent zoom when switching perspective -> parallel.
+src\vtk_viewer.cpp:2761:        // Preserve apparent zoom when switching parallel -> perspective.
+src\ui\app_shell\dockspace_shell.h:3: * @brief 최상위 DockSpace parent window 렌더링 helper를 선언한다.
+src\ui\app_shell\dockspace_shell.h:15: * @brief 한 frame의 DockSpace parent window 상태.
+src\ui\app_shell\dockspace_shell.h:29:     * @brief DockSpace parent window를 시작한다.
+src\ui\app_shell\dockspace_shell.h:42:     * @brief DockSpace parent window를 종료한다.
+src\viewer\infrastructure\vtk_scene_gateway.h:68:        bool transparentBackground = true,
+src\ui\app_shell\dockspace_shell.cpp:3: * @brief 최상위 DockSpace parent window 렌더링 helper 구현.
+src\ui\app_shell\dockspace_shell.cpp:23:    // Phase 4 책임 분리: parent DockSpace window setup만 shell helper가 소유한다.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:65:    bool transparentBackground,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:74:        transparentBackground,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:47:        bool transparentBackground = true,
+src\ui\viewer\toolbar.cpp:207:// This older Render() path created a separate transparent ImGui window named "Toolbar".
+src\ui\viewer\toolbar.cpp:222://    ImGui::SetNextWindowBgAlpha(0.0f);  // Set transparent background
+src\main.cpp:142:    io.ConfigDockingTransparentPayload = true;
+src\ui\edit\atom_editor_ui.h:7: * 읽기 전용 row로 취급한다. 실제 atom 생성, 삭제, batch update, renderer 동기화는 parent
+src\ui\edit\atom_editor_ui.h:29: * parent pointer만 보관하며, atom domain container의 수명은 소유하지 않는다.
+src\ui\edit\atom_editor_ui.h:34:     * @brief parent AtomsTemplate에 연결된 editor UI를 생성한다.
+src\ui\edit\atom_editor_ui.h:36:     * @param[in] parent atom domain 상태와 renderer update API를 제공하는 상위 객체.
+src\ui\edit\atom_editor_ui.h:38:     * @warning parent가 nullptr이면 표시 전용 일부 UI는 그려질 수 있지만, 선택 시각화 동기화,
+src\ui\edit\atom_editor_ui.h:41:    explicit AtomEditorUI(AtomsTemplate* parent);
+src\ui\edit\atom_editor_ui.h:54:    AtomsTemplate* m_parent;  ///< 도메인/상태에 접근하기 위한 상위 객체 포인터.
+src\ui\edit\atom_editor_ui.h:59:    bool m_boundaryAtomsEnabled = false;  ///< boundary atom 표시 checkbox와 parent surroundings 상태를 동기화한다.
+src\ui\edit\atom_editor_ui.cpp:11: * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
+src\ui\edit\atom_editor_ui.cpp:32:AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
+src\ui\edit\atom_editor_ui.cpp:33:    : m_parent(parent) {
+src\ui\edit\atom_editor_ui.cpp:60:    // Boundary atom checkbox는 parent의 surroundings 상태를 표시 직전에 다시 읽어 UI drift를 막는다.
+src\ui\edit\atom_editor_ui.cpp:61:    if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:62:        m_boundaryAtomsEnabled = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:67:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:71:            m_parent->SetBoundaryAtomsEnabled(boundaryAtomsEnabled);
+src\ui\edit\atom_editor_ui.cpp:88:            if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:89:                ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\atom_editor_ui.cpp:107:    // parent가 batch mode이면 사용자가 지연/최적화된 renderer update 상태를 알 수 있도록 표시한다.
+src\ui\edit\atom_editor_ui.cpp:108:    if (m_parent && m_parent->isBatchMode()) {
+src\ui\edit\atom_editor_ui.cpp:123:    // bool 값은 ORIGINAL 여부이며, SURROUNDING atom은 parent에서 boundary 표시가 켜졌을 때만 포함한다.
+src\ui\edit\atom_editor_ui.cpp:130:    if (m_parent && m_parent->isSurroundingsVisible()) {
+src\ui\edit\atom_editor_ui.cpp:214:                    if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:215:                        m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:575:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:583:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:585:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:588:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:619:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:621:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:623:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:635:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:636:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:638:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:641:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:644:                m_parent->createAtomSphere(
+src\ui\edit\atom_editor_ui.cpp:654:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:656:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:658:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:744:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:745:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:753:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:754:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:762:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:763:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:784:            if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:785:                m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:834:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:835:            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\atom_editor_ui.cpp:849:    // parent의 applyAtomChanges() 경로로 renderer를 갱신한다.
+src\ui\edit\atom_editor_ui.cpp:882:        if (anySelected && m_parent) {
+src\ui\edit\atom_editor_ui.cpp:883:            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\bond_ui.h:7: * surroundingBonds, VTK renderer 갱신은 parent AtomsTemplate와 bond domain layer가 수행한다.
+src\ui\edit\bond_ui.h:23: * @details render()는 parent 연결 상태를 확인한 뒤 결합 작업, 시각 style, 거리 생성 parameter,
+src\ui\edit\bond_ui.h:24: * 성능 통계 섹션을 순서대로 렌더링한다. 이 class는 parent pointer만 보관하며 결합 데이터와 VTK
+src\ui\edit\bond_ui.h:30:     * @brief parent AtomsTemplate에 연결된 bond 관리 UI를 생성한다.
+src\ui\edit\bond_ui.h:32:     * @param[in] parent bond domain 상태와 renderer update API를 제공하는 상위 객체.
+src\ui\edit\bond_ui.h:34:     * @warning parent가 nullptr이면 render()는 오류 안내만 표시하고 결합 생성/삭제/갱신 action은
+src\ui\edit\bond_ui.h:37:    explicit BondUI(AtomsTemplate* parent);
+src\ui\edit\bond_ui.h:43:     * 사용자의 입력은 즉시 parent API로 전달되며, 거리 parameter 변경처럼 재생성이 필요한 action은
+src\ui\edit\bond_ui.h:51:    AtomsTemplate* m_parent;  ///< bond domain 상태, renderer 갱신, batch guard에 접근하기 위한 상위 객체 포인터.
+src\ui\build\bravais_lattice_ui.cpp:45:BravaisLatticeUI::BravaisLatticeUI(AtomsTemplate* parent)
+src\ui\build\bravais_lattice_ui.cpp:46:    : m_parent(parent)
+src\ui\build\bravais_lattice_ui.cpp:446:    if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:470:            m_parent,
+src\ui\build\bravais_lattice_ui.cpp:503:        // 기존 atom을 지우는 경로는 parent가 resetStructure() 기반으로 새 unit cell만 적용하게 한다.
+src\ui\build\bravais_lattice_ui.cpp:505:            if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:508:                    m_parent,
+src\ui\build\bravais_lattice_ui.cpp:524:            if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:527:                    m_parent,
+src\ui\edit\bond_ui.cpp:20:BondUI::BondUI(AtomsTemplate* parent)
+src\ui\edit\bond_ui.cpp:21:    : m_parent(parent) {
+src\ui\edit\bond_ui.cpp:26:    // parent가 없으면 domain/container와 renderer 갱신 경로가 없으므로 action UI를 노출하지 않는다.
+src\ui\edit\bond_ui.cpp:27:    if (!m_parent) {
+src\ui\edit\bond_ui.cpp:54:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:55:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:72:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:73:        m_parent->clearAllBonds();
+src\ui\edit\bond_ui.cpp:88:    // 1. parent에 저장된 현재 thickness 값을 UI 임시 값으로 가져오고, 변경 여부만 추적한다.
+src\ui\edit\bond_ui.cpp:89:    float thickness = m_parent->getBondThickness();
+src\ui\edit\bond_ui.cpp:111:        m_parent->setBondThickness(thickness);
+src\ui\edit\bond_ui.cpp:112:        m_parent->updateAllBondGroupThickness();
+src\ui\edit\bond_ui.cpp:115:    // 3. opacity도 style 값이므로 같은 frame에서 parent 값과 renderer property를 동기화한다.
+src\ui\edit\bond_ui.cpp:116:    float opacity = m_parent->getBondOpacity();
+src\ui\edit\bond_ui.cpp:125:            "Lower values make bonds more transparent."
+src\ui\edit\bond_ui.cpp:138:        m_parent->setBondOpacity(opacity);
+src\ui\edit\bond_ui.cpp:139:        m_parent->updateAllBondGroupOpacity();
+src\ui\edit\bond_ui.cpp:148:    float scalingFactor = m_parent->getBondScalingFactor();
+src\ui\edit\bond_ui.cpp:170:        m_parent->setBondScalingFactor(scalingFactor);
+src\ui\edit\bond_ui.cpp:172:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:173:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:177:    float toleranceFactor = m_parent->getBondToleranceFactor();
+src\ui\edit\bond_ui.cpp:199:        m_parent->setBondToleranceFactor(toleranceFactor);
+src\ui\edit\bond_ui.cpp:201:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:202:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:211:    auto stats = m_parent->getBondPerformanceStats();
+src\ui\edit\bond_ui.cpp:233:    if (m_parent->isBatchMode()) {
+src\ui\edit\cell_info_ui.h:24: * false로 바뀌는 frame에서 parent에 변경 적용을 위임한다. 이 class는 UI mode 상태만 보관하며,
+src\ui\edit\cell_info_ui.h:30:     * @brief parent AtomsTemplate에 연결된 cell information UI를 생성한다.
+src\ui\edit\cell_info_ui.h:32:     * @param[in] parent cell 변경 적용과 renderer/batch update API를 제공하는 상위 객체.
+src\ui\edit\cell_info_ui.h:34:    explicit CellInfoUI(AtomsTemplate* parent);
+src\ui\edit\cell_info_ui.h:39:     * @details parent가 없으면 오류 안내만 표시한다. 정상 연결 시 cellInfo.matrix를 표시하고,
+src\ui\edit\cell_info_ui.h:47:    AtomsTemplate* m_parent;  ///< cell 변경 적용을 위임할 parent AtomsTemplate.
+src\ui\edit\cell_info_ui.h:57:     * @brief edit mode가 종료될 때 cell matrix 변경사항을 parent에 적용한다.
+src\ui\build\bravais_lattice_ui.h:10: * 기존 atom 간 예상 겹침을 검사하고, 필요하면 사용자 확인 popup을 거친 뒤 parent 상태를 바꾼다.
+src\ui\build\bravais_lattice_ui.h:30: * cell 생성, atom 재배치, bond 재생성, renderer 갱신은 parent AtomsTemplate에 위임한다.
+src\ui\build\bravais_lattice_ui.h:35:     * @brief parent AtomsTemplate에 연결된 Bravais lattice UI를 생성한다.
+src\ui\build\bravais_lattice_ui.h:37:     * @param[in] parent unit cell, atom, bond, renderer 갱신 API를 제공하는 상위 객체.
+src\ui\build\bravais_lattice_ui.h:41:    explicit BravaisLatticeUI(AtomsTemplate* parent);
+src\ui\build\bravais_lattice_ui.h:122:     * @brief lattice button 선택 시 parent 적용 또는 warning popup 요청을 처리한다.
+src\ui\build\bravais_lattice_ui.h:134:     * @details 사용자가 기존 atom을 지울지 유지할지 선택하면 pending lattice를 parent에 적용하고
+src\ui\build\bravais_lattice_ui.h:191:    AtomsTemplate* m_parent;  ///< unit cell/atom/bond 적용을 위임할 parent AtomsTemplate.
+src\ui\edit\cell_info_ui.cpp:22:CellInfoUI::CellInfoUI(AtomsTemplate* parent)
+src\ui\edit\cell_info_ui.cpp:23:    : m_parent(parent) {
+src\ui\edit\cell_info_ui.cpp:28:    // parent가 없으면 BatchGuard와 domain apply 경로가 없으므로 변경 적용을 중단한다.
+src\ui\edit\cell_info_ui.cpp:29:    if (!m_parent) {
+src\ui\edit\cell_info_ui.cpp:30:        SPDLOG_ERROR("CellInfoUI::applyCellChangesOnEditEnd called with null parent");
+src\ui\edit\cell_info_ui.cpp:35:    ::edit::application::EditActions::ApplyCellChanges(m_parent);
+src\ui\edit\cell_info_ui.cpp:39:    // parent가 없으면 cell 변경 적용이 불가능하므로 editable table을 노출하지 않는다.
+src\ui\edit\cell_info_ui.cpp:40:    if (!m_parent) {
+src\ui\build\periodic_table_ui.cpp:9: * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cellInfo.matrix가 바뀌는
+src\ui\build\periodic_table_ui.cpp:26:PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
+src\ui\build\periodic_table_ui.cpp:27:    : m_parent(parent)
+src\ui\build\periodic_table_ui.cpp:348:    bool hasCellInfo = ::build::application::BuildActions::HasUnitCell(m_parent);
+src\ui\build\periodic_table_ui.cpp:392:                m_parent,
+src\ui\build\periodic_table_ui.cpp:410:                m_parent,
+src\ui\build\periodic_table_ui.h:41:     * @brief parent AtomsTemplate에 연결된 Periodic Table UI를 생성한다.
+src\ui\build\periodic_table_ui.h:43:     * @param[in] parent atom 생성과 unit cell 상태 조회 API를 제공하는 상위 객체.
+src\ui\build\periodic_table_ui.h:45:     * @pre renderSelectedElementDetails()는 parent가 non-null이라고 가정한다.
+src\ui\build\periodic_table_ui.h:47:    explicit PeriodicTableUI(AtomsTemplate* parent);
+src\ui\build\periodic_table_ui.h:107:     * @details Cartesian 입력은 항상 가능하고, fractional 입력은 parent가 unit cell을 가진 경우에만
+src\ui\build\periodic_table_ui.h:160:    AtomsTemplate* m_parent;                      ///< atom 생성과 unit cell 상태 조회를 위임할 parent.
+src\ui\menu\main_menu_bar.cpp:103:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.

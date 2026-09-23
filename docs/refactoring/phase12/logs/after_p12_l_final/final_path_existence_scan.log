@@ -1,0 +1,13 @@
+﻿src/atoms/atoms_template.cpp: False
+src/atoms/atoms_template.h: False
+src/atoms/ui: False
+src/build/infrastructure: False
+src/edit/infrastructure: False
+src/windows/infrastructure: False
+src/utilities/domain: False
+src/utilities/infrastructure: False
+src/viewer/domain: False
+src/ui/common: False
+src/icon: False
+src/ui/mesh: False
+src/atoms/application: False

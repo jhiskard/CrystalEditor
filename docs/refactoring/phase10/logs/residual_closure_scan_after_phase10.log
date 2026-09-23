@@ -1,0 +1,51 @@
+﻿### App::UiScale|App::TextBaseWidth
+NO_MATCHES
+
+### vtk raw pointers in application/domain public boundaries
+NO_MATCHES
+
+### direct MeasurementActions/old measurement-specific viewer route
+src\viewer\application\viewer_input_dispatcher.cpp:12:    return measurement::application::MeasurementActions::IsAnyModeActive();
+src\viewer\application\viewer_input_dispatcher.cpp:16:    return measurement::application::MeasurementActions::IsDragSelectionEnabled();
+src\viewer\application\viewer_input_dispatcher.cpp:21:    measurement::application::MeasurementActions::HandlePick(pick);
+src\viewer\application\viewer_input_dispatcher.cpp:25:    measurement::application::MeasurementActions::HandleEmptyClick();
+src\viewer\application\viewer_input_dispatcher.cpp:30:    measurement::application::MeasurementActions::HandleDragSelectionInScreenRect(rect);
+src\viewer\application\viewer_input_dispatcher.cpp:34:    measurement::application::MeasurementActions::RenderModeOverlay();
+NOTE: remaining MeasurementActions references are inside viewer_input_dispatcher.cpp, the intended feature route adapter.
+
+### generic AtomsTemplate drag selection note
+1443:                    atomsTemplate.HandleDragSelectionInScreenRect(
+NOTE: remaining VtkViewer call is the non-feature atom drag-selection path, not MeasurementActions routing.
+
+### VtkViewer::Instance scoped residuals
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:74:    VtkViewer::Instance().ResetView();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:117:    vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:148:    vtkCamera* camera = VtkViewer::Instance().GetActiveCamera();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:180:    VtkViewer::Instance().FitViewToVisibleProps();
+src\utilities\infrastructure\legacy_atoms_template_utilities_gateway.cpp:184:    VtkViewer::Instance().RequestRender();
+NOTE: remaining Utilities references are legacy infrastructure gateway calls, not BZ domain/controller/layer direct coupling.
+
+### old BZ controller/layer/VTKRenderer symbols
+NO_MATCHES
+
+### BZ domain parser/database retained in normalized folder
+src\utilities\infrastructure\vtk_brillouin_zone_plot_session.cpp:93:        auto pathSegments = utilities::brillouin_zone::PathParser::parse(pathInput);
+src\utilities\infrastructure\vtk_brillouin_zone_plot_session.cpp:96:                utilities::brillouin_zone::SpecialPointsDatabase::detectLatticeType(cellInfo.cell);
+src\utilities\infrastructure\vtk_brillouin_zone_plot_session.cpp:98:                utilities::brillouin_zone::SpecialPointsDatabase::getSpecialPoints(latticeType);
+src\utilities\infrastructure\vtk_brillouin_zone_plot_session.cpp:103:                    utilities::brillouin_zone::SpecialPointsDatabase::fractionalToCartesian(
+src\utilities\domain\special_points.h:20: * @ref SpecialPointsDatabase::fractionalToCartesian()에서 Cartesian k-space 좌표로 변환된다.
+src\utilities\domain\special_points.h:43:class SpecialPointsDatabase {
+src\utilities\domain\special_points.h:419: * PathParser::parse("GX");       // [["G", "X"]]
+src\utilities\domain\special_points.h:420: * PathParser::parse("GXMGRX");   // [["G", "X", "M", "G", "R", "X"]]
+src\utilities\domain\special_points.h:421: * PathParser::parse("GXMGRX,MR"); // [["G", "X", "M", "G", "R", "X"], ["M", "R"]]
+src\utilities\domain\special_points.h:424:class PathParser {
+src\utilities\domain\special_points.h:568:     * @param pathSegments @ref PathParser::parse()가 반환한 branch별 라벨 목록.
+src\utilities\application\brillouin_zone_service.cpp:74:        brillouin_zone::SpecialPointsDatabase::detectLatticeType(cell);
+src\utilities\application\brillouin_zone_service.cpp:76:        brillouin_zone::SpecialPointsDatabase::getSpecialPoints(table.latticeType);
+src\utilities\application\brillouin_zone_controller.cpp:47:            utilities::brillouin_zone::SpecialPointsDatabase::detectLatticeType(cellInfo.cell);
+src\utilities\application\brillouin_zone_controller.cpp:48:        path = utilities::brillouin_zone::SpecialPointsDatabase::getDefaultPath(latticeType);
+src\utilities\domain\brillouin_zone_calculator.h:159: *          `special_points.h`의 `SpecialPointsDatabase`, `PathParser`,
+NOTE: retained under src/utilities/domain as normalized BZ domain responsibility.
+
+### utilities/brillouin_zone path
+NO_MATCHES

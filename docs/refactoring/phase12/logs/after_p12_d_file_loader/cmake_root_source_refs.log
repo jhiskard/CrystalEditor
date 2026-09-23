@@ -1,0 +1,21 @@
+﻿231:  webassembly/src/mesh/application/mesh_volume_settings_gateway.h
+232:  webassembly/src/mesh/application/volume_display_settings_service.cpp
+233:  webassembly/src/mesh/application/volume_display_settings_service.h
+234:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.cpp
+235:  webassembly/src/mesh/infrastructure/legacy_mesh_volume_settings_gateway.h
+300:  webassembly/src/vtk_viewer.cpp              webassembly/src/vtk_viewer.h
+302:  webassembly/src/test_window.cpp             webassembly/src/test_window.h
+303:  webassembly/src/font_manager.cpp            webassembly/src/font_manager.h
+305:  webassembly/src/lcrs_tree.cpp               webassembly/src/lcrs_tree.h
+306:  webassembly/src/mesh.cpp                    webassembly/src/mesh.h
+307:  webassembly/src/mesh_manager.cpp            webassembly/src/mesh_manager.h
+308:  webassembly/src/model_tree.cpp              webassembly/src/model_tree.h
+314:  webassembly/src/mesh_detail.cpp             webassembly/src/mesh_detail.h
+315:  webassembly/src/mesh/infrastructure/unv_reader.cpp              webassembly/src/mesh/infrastructure/unv_reader.h
+318:  webassembly/src/mesh_group.cpp              webassembly/src/mesh_group.h
+319:  webassembly/src/mesh_group_detail.cpp       webassembly/src/mesh_group_detail.h
+322:  webassembly/src/atoms/atoms_template.cpp 
+323:  webassembly/src/atoms/atoms_template.h 
+365:  webassembly/src/atoms/ui/charge_density_ui.cpp
+
+LASTEXITCODE=0

@@ -1,0 +1,144 @@
+Phase 11-3 Build/Edit regression smoke
+Generated: 2026-08-28 14:20:30 +09:00
+
+Build artifacts
+- WASM web: PASS
+- WASM vscode: PASS
+
+Regression checkpoints
+- BuildActions open/render paths use DefaultBuildAtomsGateway and BuildWindowController.
+- PeriodicTableUI and BravaisLatticeUI keep static UI state but receive BuildAtomsGateway per render.
+- EditActions open/render paths use DefaultEditAtomsGateway and EditWindowController.
+- AtomEditorUI/BondUI/CellInfoUI keep UI state and use EditAtomsGateway for mutation/apply/rebuild side effects.
+- AtomsTemplate friend surface keeps only Edit adapter compatibility for private apply methods.
+
+## Build/Edit legacy gateway scan
+> rg -n LegacyAtomsTemplateBuildGateway|LegacyAtomsTemplateEditGateway|legacy_atoms_template_build_gateway|legacy_atoms_template_edit_gateway src/build src/edit src/ui src/atoms/atoms_template.h CMakeLists.txt
+(no matches)
+
+## Build UI gateway injection scan
+> rg -n DefaultBuildAtomsGateway|AtomsTemplateBuildAdapter|BuildWindowController|BuildService::CreateAtom|BuildService::ApplyBravaisLattice|render\(::build::application::BuildAtomsGateway src/build src/ui/build
+src/ui/build\periodic_table_ui.h:55:    void render(::build::application::BuildAtomsGateway& gateway);
+src/ui/build\periodic_table_ui.cpp:40:void PeriodicTableUI::render(::build::application::BuildAtomsGateway& gateway) {
+src/ui/build\periodic_table_ui.cpp:391:            ::build::application::BuildService::CreateAtom(
+src/ui/build\periodic_table_ui.cpp:409:            ::build::application::BuildService::CreateAtom(
+src/ui/build\build_windows.cpp:42:    ::build::infrastructure::AtomsTemplateBuildAdapter gateway(&atomsTemplate);
+src/ui/build\build_windows.cpp:48:    ::build::infrastructure::AtomsTemplateBuildAdapter gateway(&atomsTemplate);
+src/build\infrastructure\atoms_template_build_adapter.h:20:class AtomsTemplateBuildAdapter final : public build::application::BuildAtomsGateway {
+src/build\infrastructure\atoms_template_build_adapter.h:22:    explicit AtomsTemplateBuildAdapter(AtomsTemplate* atomsTemplate = nullptr);
+src/build\infrastructure\atoms_template_build_adapter.h:44:build::application::BuildAtomsGateway& DefaultBuildAtomsGateway();
+src/ui/build\bravais_lattice_ui.h:50:    void render(::build::application::BuildAtomsGateway& gateway);
+src/build\infrastructure\atoms_template_build_adapter.cpp:11:AtomsTemplateBuildAdapter::AtomsTemplateBuildAdapter(AtomsTemplate* atomsTemplate)
+src/build\infrastructure\atoms_template_build_adapter.cpp:14:AtomsTemplate& AtomsTemplateBuildAdapter::atomsTemplate() const {
+src/build\infrastructure\atoms_template_build_adapter.cpp:18:void AtomsTemplateBuildAdapter::RequestSection(build::domain::BuildSection section) {
+src/build\infrastructure\atoms_template_build_adapter.cpp:30:void AtomsTemplateBuildAdapter::RenderPeriodicTableWindow(bool* openWindow) {
+src/build\infrastructure\atoms_template_build_adapter.cpp:34:void AtomsTemplateBuildAdapter::RenderCrystalTemplatesWindow(bool* openWindow) {
+src/build\infrastructure\atoms_template_build_adapter.cpp:38:bool AtomsTemplateBuildAdapter::HasUnitCell() const {
+src/build\infrastructure\atoms_template_build_adapter.cpp:42:void AtomsTemplateBuildAdapter::CreateAtom(
+src/build\infrastructure\atoms_template_build_adapter.cpp:50:void AtomsTemplateBuildAdapter::ApplyBravaisLattice(
+src/build\infrastructure\atoms_template_build_adapter.cpp:55:build::application::BuildAtomsGateway& DefaultBuildAtomsGateway() {
+src/build\infrastructure\atoms_template_build_adapter.cpp:56:    static AtomsTemplateBuildAdapter adapter;
+src/ui/build\bravais_lattice_ui.cpp:165:void BravaisLatticeUI::render(::build::application::BuildAtomsGateway& gateway) {
+src/ui/build\bravais_lattice_ui.cpp:469:    ::build::application::BuildService::ApplyBravaisLattice(
+src/ui/build\bravais_lattice_ui.cpp:506:            ::build::application::BuildService::ApplyBravaisLattice(
+src/ui/build\bravais_lattice_ui.cpp:523:            ::build::application::BuildService::ApplyBravaisLattice(
+src/build\application\build_actions.cpp:23:        infrastructure::DefaultBuildAtomsGateway(),
+src/build\application\build_actions.cpp:36:        infrastructure::DefaultBuildAtomsGateway(),
+src/build\application\build_actions.cpp:41:    BuildWindowController::RenderPeriodicTable(
+src/build\application\build_actions.cpp:42:        infrastructure::DefaultBuildAtomsGateway(),
+src/build\application\build_actions.cpp:47:    BuildWindowController::RenderCrystalTemplates(
+src/build\application\build_actions.cpp:48:        infrastructure::DefaultBuildAtomsGateway(),
+src/build\application\build_service.cpp:16:build::domain::BuildResult BuildService::CreateAtom(
+src/build\application\build_service.cpp:26:build::domain::BuildResult BuildService::ApplyBravaisLattice(
+src/build\application\build_window_controller.cpp:9:void BuildWindowController::RenderPeriodicTable(BuildAtomsGateway& gateway, bool* openWindow) {
+src/build\application\build_window_controller.cpp:13:void BuildWindowController::RenderCrystalTemplates(BuildAtomsGateway& gateway, bool* openWindow) {
+src/build\application\build_window_controller.h:17:class BuildWindowController {
+
+## Edit UI gateway injection scan
+> rg -n DefaultEditAtomsGateway|AtomsTemplateEditAdapter|EditWindowController|AtomEditService::Apply|CellEditService::Apply|render\(::edit::application::EditAtomsGateway|DeleteSelectedAtoms|RestoreDeletedAtoms|RecreateAllBonds|ClearAllBonds src/edit src/ui/edit src/atoms/atoms_template.h
+src/atoms/atoms_template.h:76:    class AtomsTemplateEditAdapter;
+src/atoms/atoms_template.h:1580:    friend class edit::infrastructure::AtomsTemplateEditAdapter; ///< Phase 11-3 Edit adapter가 기존 apply 계약에만 접근한다.
+src/ui/edit\edit_windows.cpp:54:    ::edit::infrastructure::AtomsTemplateEditAdapter gateway(&atomsTemplate);
+src/ui/edit\edit_windows.cpp:60:    ::edit::infrastructure::AtomsTemplateEditAdapter gateway(&atomsTemplate);
+src/ui/edit\edit_windows.cpp:66:    ::edit::infrastructure::AtomsTemplateEditAdapter gateway(&atomsTemplate);
+src/ui/edit\bond_ui.h:46:    void render(::edit::application::EditAtomsGateway& gateway);
+src/ui/edit\cell_info_ui.h:42:    void render(::edit::application::EditAtomsGateway& gateway);
+src/ui/edit\bond_ui.cpp:22:void BondUI::render(::edit::application::EditAtomsGateway& gateway) {
+src/ui/edit\bond_ui.cpp:44:        gateway.RecreateAllBonds();
+src/ui/edit\bond_ui.cpp:61:        gateway.ClearAllBonds();
+src/ui/edit\bond_ui.cpp:159:        gateway.RecreateAllBonds();
+src/ui/edit\bond_ui.cpp:186:        gateway.RecreateAllBonds();
+src/ui/edit\cell_info_ui.cpp:29:    ::edit::application::CellEditService::Apply(gateway);
+src/ui/edit\cell_info_ui.cpp:32:void CellInfoUI::render(::edit::application::EditAtomsGateway& gateway) {
+src/edit\infrastructure\atoms_template_edit_adapter.h:20:class AtomsTemplateEditAdapter final : public edit::application::EditAtomsGateway {
+src/edit\infrastructure\atoms_template_edit_adapter.h:22:    explicit AtomsTemplateEditAdapter(AtomsTemplate* atomsTemplate = nullptr);
+src/edit\infrastructure\atoms_template_edit_adapter.h:38:    void DeleteSelectedAtoms(std::vector<atoms::domain::AtomInfo>& lastDeletedAtoms) override;
+src/edit\infrastructure\atoms_template_edit_adapter.h:39:    void RestoreDeletedAtoms(const std::vector<atoms::domain::AtomInfo>& lastDeletedAtoms) override;
+src/edit\infrastructure\atoms_template_edit_adapter.h:40:    void RecreateAllBonds() override;
+src/edit\infrastructure\atoms_template_edit_adapter.h:41:    void ClearAllBonds() override;
+src/edit\infrastructure\atoms_template_edit_adapter.h:63:edit::application::EditAtomsGateway& DefaultEditAtomsGateway();
+src/ui/edit\atom_editor_ui.h:48:    void render(::edit::application::EditAtomsGateway& gateway);
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:15:AtomsTemplateEditAdapter::AtomsTemplateEditAdapter(AtomsTemplate* atomsTemplate)
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:18:AtomsTemplate& AtomsTemplateEditAdapter::atomsTemplate() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:22:void AtomsTemplateEditAdapter::RequestSection(edit::domain::EditSection section) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:36:void AtomsTemplateEditAdapter::RenderCreatedAtomsWindow(bool* openWindow) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:40:void AtomsTemplateEditAdapter::RenderBondsManagementWindow(bool* openWindow) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:44:void AtomsTemplateEditAdapter::RenderCellInformationWindow(bool* openWindow) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:48:void AtomsTemplateEditAdapter::ApplyAtomChanges() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:52:void AtomsTemplateEditAdapter::ApplyCellChanges() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:56:bool AtomsTemplateEditAdapter::IsSurroundingsVisible() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:60:void AtomsTemplateEditAdapter::SetBoundaryAtomsEnabled(bool enabled) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:64:bool AtomsTemplateEditAdapter::IsBatchMode() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:68:void AtomsTemplateEditAdapter::SyncCreatedAtomSelectionVisualsFromState() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:72:void AtomsTemplateEditAdapter::SetCreatedAtomSelected(uint32_t atomId, bool selected) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:82:void AtomsTemplateEditAdapter::SetAllCreatedAtomsSelected(bool selected) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:89:void AtomsTemplateEditAdapter::InvertCreatedAtomSelection() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:96:void AtomsTemplateEditAdapter::SetCreatedAtomsSelectedBySymbol(
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:107:void AtomsTemplateEditAdapter::DeleteSelectedAtoms(
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:163:void AtomsTemplateEditAdapter::RestoreDeletedAtoms(
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:194:void AtomsTemplateEditAdapter::RecreateAllBonds() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:200:void AtomsTemplateEditAdapter::ClearAllBonds() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:206:float AtomsTemplateEditAdapter::GetBondThickness() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:210:void AtomsTemplateEditAdapter::SetBondThickness(float value) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:214:float AtomsTemplateEditAdapter::GetBondOpacity() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:218:void AtomsTemplateEditAdapter::SetBondOpacity(float value) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:222:float AtomsTemplateEditAdapter::GetBondScalingFactor() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:226:void AtomsTemplateEditAdapter::SetBondScalingFactor(float value) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:230:float AtomsTemplateEditAdapter::GetBondToleranceFactor() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:234:void AtomsTemplateEditAdapter::SetBondToleranceFactor(float value) {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:238:void AtomsTemplateEditAdapter::UpdateAllBondGroupThickness() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:242:void AtomsTemplateEditAdapter::UpdateAllBondGroupOpacity() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:246:AtomsTemplateEditAdapter::BondPerformanceStats
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:247:AtomsTemplateEditAdapter::GetBondPerformanceStats() const {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:256:edit::application::EditAtomsGateway& DefaultEditAtomsGateway() {
+src/edit\infrastructure\atoms_template_edit_adapter.cpp:257:    static AtomsTemplateEditAdapter adapter;
+src/ui/edit\atom_editor_ui.cpp:34:void AtomEditorUI::render(::edit::application::EditAtomsGateway& gateway) {
+src/ui/edit\atom_editor_ui.cpp:82:            ::edit::application::AtomEditService::Apply(gateway);
+src/ui/edit\atom_editor_ui.cpp:567:        gateway.DeleteSelectedAtoms(lastDeletedAtoms);
+src/ui/edit\atom_editor_ui.cpp:577:        gateway.RestoreDeletedAtoms(lastDeletedAtoms);
+src/ui/edit\atom_editor_ui.cpp:734:        ::edit::application::AtomEditService::Apply(gateway);
+src/ui/edit\atom_editor_ui.cpp:781:            ::edit::application::AtomEditService::Apply(gateway);
+src/edit\application\atom_edit_service.cpp:9:edit::domain::EditResult AtomEditService::Apply(
+src/edit\application\cell_edit_service.cpp:9:edit::domain::EditResult CellEditService::Apply(
+src/edit\application\edit_actions.cpp:27:    RequestSection(infrastructure::DefaultEditAtomsGateway(), domain::EditSection::Atoms);
+src/edit\application\edit_actions.cpp:38:    RequestSection(infrastructure::DefaultEditAtomsGateway(), domain::EditSection::Bonds);
+src/edit\application\edit_actions.cpp:49:    RequestSection(infrastructure::DefaultEditAtomsGateway(), domain::EditSection::Cell);
+src/edit\application\edit_actions.cpp:53:    EditWindowController::RenderCreatedAtoms(
+src/edit\application\edit_actions.cpp:54:        infrastructure::DefaultEditAtomsGateway(),
+src/edit\application\edit_actions.cpp:59:    EditWindowController::RenderBondsManagement(
+src/edit\application\edit_actions.cpp:60:        infrastructure::DefaultEditAtomsGateway(),
+src/edit\application\edit_actions.cpp:65:    EditWindowController::RenderCellInformation(
+src/edit\application\edit_actions.cpp:66:        infrastructure::DefaultEditAtomsGateway(),
+src/edit\application\edit_window_controller.cpp:9:void EditWindowController::RenderCreatedAtoms(EditAtomsGateway& gateway, bool* openWindow) {
+src/edit\application\edit_window_controller.cpp:13:void EditWindowController::RenderBondsManagement(EditAtomsGateway& gateway, bool* openWindow) {
+src/edit\application\edit_window_controller.cpp:17:void EditWindowController::RenderCellInformation(EditAtomsGateway& gateway, bool* openWindow) {
+src/edit\application\edit_atoms_gateway.h:108:    virtual void DeleteSelectedAtoms(std::vector<atoms::domain::AtomInfo>& lastDeletedAtoms) = 0;
+src/edit\application\edit_atoms_gateway.h:113:    virtual void RestoreDeletedAtoms(const std::vector<atoms::domain::AtomInfo>& lastDeletedAtoms) = 0;
+src/edit\application\edit_atoms_gateway.h:118:    virtual void RecreateAllBonds() = 0;
+src/edit\application\edit_atoms_gateway.h:123:    virtual void ClearAllBonds() = 0;
+src/edit\application\edit_window_controller.h:14:class EditWindowController {
+
+## UI direct parent member scan
+> rg -n m_parent|AtomsTemplate\* parent|LegacyAtomsTemplate src/ui/build src/ui/edit src/build src/edit
+(no matches)
+

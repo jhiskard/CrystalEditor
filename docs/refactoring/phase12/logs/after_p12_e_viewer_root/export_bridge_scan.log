@@ -1,0 +1,405 @@
+﻿Export/integrate bridge source scan:
+app\workbench\page.tsx:9:      parent: string,
+app\workbench\page.tsx:299:      window.parent?.postMessage(req, "*");
+app\workbench\page.tsx:300:      window.opener?.postMessage(req, "*");
+app\workbench\page.tsx:303:      console.error("Failed to request XSF from parent/opener", err);
+app\workbench\page.tsx:437:        window.parent?.postMessage(req, "*");
+app\workbench\page.tsx:438:        window.opener?.postMessage(req, "*");
+src\lcrs_tree.cpp:5: * @details 이 구현 파일은 TreeNode의 parent/child/sibling 포인터를 LcrsTree 내부에서만
+src\lcrs_tree.cpp:28:    // LcrsTree가 이미 parent/sibling link를 정리한 뒤 node를 삭제한다.
+src\lcrs_tree.cpp:55:    TreeNode* parent = m_Parent;
+src\lcrs_tree.cpp:57:    // Root의 parent는 nullptr이므로 root depth는 0이다.
+src\lcrs_tree.cpp:58:    while (parent != nullptr) {
+src\lcrs_tree.cpp:60:        parent = parent->m_Parent;
+src\lcrs_tree.cpp:106:    TreeNode* parent) {
+src\lcrs_tree.cpp:111:    // parent 생략은 Mesh tree root 아래에 일반 mesh를 붙이는 기본 경로다.
+src\lcrs_tree.cpp:112:    if (parent == nullptr) {
+src\lcrs_tree.cpp:113:        parent = m_Root;
+src\lcrs_tree.cpp:118:    if (parent->m_LeftChild == nullptr) {
+src\lcrs_tree.cpp:119:        parent->m_LeftChild = newNode;
+src\lcrs_tree.cpp:120:        newNode->m_Parent = parent;
+src\lcrs_tree.cpp:124:        TreeNode* sibling = parent->m_LeftChild;
+src\lcrs_tree.cpp:130:        newNode->m_Parent = parent;
+src\lcrs_tree.cpp:147:    TreeNode* parent = node->m_Parent;
+src\lcrs_tree.cpp:152:    if (parent->m_LeftChild == node) {
+src\lcrs_tree.cpp:153:        parent->m_LeftChild = rightSibling;
+src\main.cpp:142:    io.ConfigDockingTransparentPayload = true;
+app\api\integrate-xsf\route.ts:10:        // Return HTML that sends postMessage to parent window
+app\api\integrate-xsf\route.ts:27:        // Send to parent window (FlowMain.js)
+app\api\integrate-xsf\route.ts:35:        if (window.parent && window.parent !== window) {
+app\api\integrate-xsf\route.ts:36:          window.parent.postMessage(payload, '*');
+app\api\integrate-xsf\route.ts:37:          console.log('[integrate-xsf-bridge] Posted to parent:', filename, xsfData.length, 'bytes');
+app\api\integrate-xsf\route.ts:40:        if (window.opener) {
+app\api\integrate-xsf\route.ts:41:          window.opener.postMessage(payload, '*');
+app\api\integrate-xsf\route.ts:42:          console.log('[integrate-xsf-bridge] Posted to opener:', filename, xsfData.length, 'bytes');
+src\atoms\ui\charge_density_ui.cpp:102:    canvas.toBlob((blob) => {
+src\lcrs_tree.h:32: * @details 각 노드는 id, 표시 label, parent, 첫 번째 child, 좌우 sibling 포인터를 가진다.
+src\lcrs_tree.h:70:     * @brief parent node를 읽기 전용 포인터로 반환한다.
+src\lcrs_tree.h:74:     * @brief parent node를 수정 가능한 포인터로 반환한다.
+src\lcrs_tree.h:137:    TreeNode* m_Parent; ///< parent node. root에서는 nullptr이다.
+src\lcrs_tree.h:139:    TreeNode* m_RightSibling; ///< 같은 parent를 공유하는 다음 sibling node.
+src\lcrs_tree.h:140:    TreeNode* m_LeftSibling; ///< 같은 parent를 공유하는 이전 sibling node.
+src\lcrs_tree.h:144:    /// LcrsTree만 parent/child/sibling 링크를 재배치할 수 있다.
+src\lcrs_tree.h:210:     * @brief parent 아래에 새 node를 삽입한다.
+src\lcrs_tree.h:214:     * @param[in,out] parent 삽입할 parent node. nullptr이면 root 아래에 삽입한다.
+src\lcrs_tree.h:217:     * @post 새 node는 parent의 마지막 child로 연결된다.
+src\lcrs_tree.h:219:    TreeNode* InsertItem(int32_t id, const char* label, TreeNode* parent = nullptr);
+src\model_tree.cpp:2198:        Mesh* parentMesh = meshManager.GetMeshByIdMutable(node->GetParent()->GetId());
+src\model_tree.cpp:2199:        if (parentMesh && parentMesh->IsXsfStructure() && !mesh->IsXsfStructure()) {
+src\mesh_manager.h:84:     * @param[in] parentId 새 tree node가 붙을 parent node id. 일반 Mesh는 root, grid Mesh는 structure node가 될 수 있다.
+src\mesh_manager.h:85:     * @return 등록된 Mesh 포인터. 입력 검증이나 parent 검색에 실패하면 nullptr.
+src\mesh_manager.h:91:     * @pre parentId는 0 이상이고 m_MeshTree 안에 존재해야 한다.
+src\mesh_manager.h:96:        int32_t parentId = 0);
+src\mesh_manager.h:124:     * @post parent node의 icon state가 children 상태에 맞게 재계산된다.
+src\mesh_manager.h:215:     * @brief parent node의 직접 child icon state를 합산해 visibility 상태를 판정한다.
+src\mesh_manager.h:217:     * @param[in] parentNode 검사할 parent node.
+src\mesh_manager.h:220:    IconState GetChildrenVisibility(const TreeNode* parentNode) const;
+src\mesh_manager.h:225:     * @post root까지 올라가며 parent icon state가 VISIBLE/HIDDEN/PARTIAL 중 하나로 정리된다.
+src\mesh_manager.h:238:     * @details XSF/CHGCAR grid Mesh는 이후 이 id를 parentId로 사용해 structure node 아래에 붙는다.
+src\mesh_manager.h:289:     * @brief DEBUG_BUILD에서 tree traversal과 parent/child/sibling link 확인용 test Mesh를 만든다.
+src\mesh_manager.cpp:137:    int32_t parentId) {
+src\mesh_manager.cpp:138:    if (parentId < 0) {
+src\mesh_manager.cpp:149:    TreeNode* parentNode = m_MeshTree->GetTreeNodeByIdMutable(parentId);
+src\mesh_manager.cpp:150:    if (parentNode == nullptr) {
+src\mesh_manager.cpp:167:    TreeNode* addedNode = m_MeshTree->InsertItem(newMesh->GetId(), newMesh->GetName(), parentNode);
+src\mesh_manager.cpp:302:IconState MeshManager::GetChildrenVisibility(const TreeNode* parentNode) const {
+src\mesh_manager.cpp:303:    if (parentNode == nullptr) {
+src\mesh_manager.cpp:308:    int32_t childCount = parentNode->GetChildCount();
+src\mesh_manager.cpp:312:    const TreeNode* childNode = parentNode->GetLeftChild();
+src\mesh_manager.cpp:436:// XSF/POSCAR/CHGCAR structure node는 actor 없는 placeholder Mesh이며, grid Mesh의 parent anchor로 쓰인다.
+src\file\application\structure_export_coordinator.h:59:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\file\infrastructure\host_export_bridge.h:7: * @details Phase 1 리팩터링에서 FileLoader가 생성한 text payload를 VSCode WebView postMessage,
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.h:25: * @post VSCode/WebView에서는 extension host postMessage를 우선 시도하고, 실패하거나 일반 browser이면
+src\file\infrastructure\host_export_bridge.h:26: * Blob download fallback을 실행한다.
+src\file\infrastructure\host_export_bridge.cpp:6: * WebAssembly heap decoding, VSCode WebView postMessage 우선 경로, browser Blob download fallback,
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+src\file\infrastructure\host_export_bridge.cpp:86:            window.vscodeApi.postMessage({
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:95:            console.error("[export] failed to postMessage to VS Code extension host.", e);
+src\file\infrastructure\host_export_bridge.cpp:101:        const blob = new Blob([dataCopy], { type: 'text/plain;charset=utf-8' });
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\atoms\domain\cell_manager.h:126: * @param[in,out] parent unit cell actor와 surrounding atom 재생성을 위임할 AtomsTemplate facade.
+src\atoms\domain\cell_manager.h:132: * @pre parent는 유효해야 한다.
+src\atoms\domain\cell_manager.h:133: * @post parent가 batch guard를 통해 호출한 경우 renderer 갱신이 batch에 포함된다.
+src\atoms\domain\cell_manager.h:134: * @warning parent가 nullptr이면 로그만 남기고 아무 상태도 변경하지 않는다.
+src\atoms\domain\cell_manager.h:136:void applyCellChanges(::AtomsTemplate* parent);
+src\atoms\domain\atom_manager.h:284: * @param[in,out] parent renderer/batch/bond 재생성 API를 제공하는 AtomsTemplate facade.
+src\atoms\domain\atom_manager.h:292:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\domain\cell_manager.cpp:70:void applyCellChanges(::AtomsTemplate* parent) {
+src\atoms\domain\cell_manager.cpp:71:    // 1) Renderer와 surrounding atom 갱신은 parent facade가 필요하므로 null 입력은 중단한다.
+src\atoms\domain\cell_manager.cpp:72:    if (!parent) {
+src\atoms\domain\cell_manager.cpp:73:        SPDLOG_ERROR("applyCellChanges called with null parent");
+src\atoms\domain\cell_manager.cpp:82:    parent->clearUnitCell();
+src\atoms\domain\cell_manager.cpp:83:    parent->createUnitCell(cellInfo.matrix);
+src\atoms\domain\cell_manager.cpp:98:    if (parent->isSurroundingsVisible()) {
+src\atoms\domain\cell_manager.cpp:100:        parent->hideSurroundingAtoms();
+src\atoms\domain\cell_manager.cpp:101:        parent->createSurroundingAtoms();
+src\atoms\domain\atom_manager.cpp:43:void applyAtomChanges(::AtomsTemplate* parent,
+src\atoms\domain\atom_manager.cpp:47:    if (!parent) {
+src\atoms\domain\atom_manager.cpp:48:        SPDLOG_ERROR("applyAtomChanges called with null parent");
+src\atoms\domain\atom_manager.cpp:97:                if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:126:            parent->initializeUnifiedAtomGroupVTK(atom.symbol, atom.radius);
+src\atoms\domain\atom_manager.cpp:138:            if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:188:                            if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:200:            if (parent->isSurroundingsVisible() && atom.id != 0 && (hasPositionChange || radiusChanged)) {
+src\atoms\domain\atom_manager.cpp:296:                    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\atom_manager.cpp:338:    bool wasSurroundingsVisible = parent->isSurroundingsVisible();
+src\atoms\domain\atom_manager.cpp:342:        parent->hideSurroundingAtoms();
+src\atoms\domain\atom_manager.cpp:347:    parent->createAllBonds();
+src\atoms\domain\atom_manager.cpp:353:        parent->createSurroundingAtoms();
+src\atoms\domain\bond_manager.h:150:void clearAllBonds(AtomsTemplate* parent);
+src\atoms\domain\bond_manager.h:192:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:207:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:218:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.h:225:void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness);
+src\atoms\domain\bond_manager.h:228:void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity);
+src\atoms\domain\bond_manager.cpp:33:void initializeBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey, float radius) {
+src\atoms\domain\bond_manager.cpp:34:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:37:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:41:    parent->initializeBondGroupVTK(bondTypeKey, radius);
+src\atoms\domain\bond_manager.cpp:47:void updateBondGroupRenderer(AtomsTemplate* parent, const std::string& bondTypeKey) {
+src\atoms\domain\bond_manager.cpp:48:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:52:    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:58:    // 2) parent batch 상태 fallback도 같은 queue 경로로 처리한다.
+src\atoms\domain\bond_manager.cpp:59:    if (parent->isBatchMode()) {
+src\atoms\domain\bond_manager.cpp:60:        if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:71:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:73:        parent->RequestViewerRender();
+src\atoms\domain\bond_manager.cpp:76:    parent->updateBondGroupVTK(bondTypeKey);
+src\atoms\domain\bond_manager.cpp:77:    parent->RequestViewerRender();
+src\atoms\domain\bond_manager.cpp:83:void clearAllBondGroupsRenderer(AtomsTemplate* parent) {
+src\atoms\domain\bond_manager.cpp:84:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:87:    if (auto* renderer = parent->bondRenderer()) {
+src\atoms\domain\bond_manager.cpp:91:    parent->clearAllBondGroupsVTK();
+src\atoms\domain\bond_manager.cpp:408:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:417:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:418:        SPDLOG_ERROR("createBond called with null parent");
+src\atoms\domain\bond_manager.cpp:427:    initializeBondGroupRenderer(parent, bondTypeKey, bondRadius);
+src\atoms\domain\bond_manager.cpp:437:    uint32_t bondId = parent->generateUniqueBondId();
+src\atoms\domain\bond_manager.cpp:516:    updateBondGroupRenderer(parent, bondTypeKey);
+src\atoms\domain\bond_manager.cpp:523:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:531:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:532:        SPDLOG_ERROR("createBondsForAtoms called with null parent");
+src\atoms\domain\bond_manager.cpp:545:            clearAllBondGroupsRenderer(parent);
+src\atoms\domain\bond_manager.cpp:575:    if (includeSurrounding && parent->isSurroundingsVisible()) {
+src\atoms\domain\bond_manager.cpp:781:                        createBond(parent, *atom1, *atom2, bondType, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:808:               newBondsCreated, parent->isBatchMode() ? "active" : "individual");
+src\atoms\domain\bond_manager.cpp:811:void clearAllBonds(AtomsTemplate* parent) {
+src\atoms\domain\bond_manager.cpp:822:        clearAllBondGroupsRenderer(parent);
+src\atoms\domain\bond_manager.cpp:842:    AtomsTemplate* parent,
+src\atoms\domain\bond_manager.cpp:847:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:848:        SPDLOG_ERROR("addBondsToGroups called with null parent");
+src\atoms\domain\bond_manager.cpp:870:                createBond(parent, targetAtom, otherAtom, atoms::domain::BondType::ORIGINAL, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:876:        if (parent->isSurroundingsVisible()) {
+src\atoms\domain\bond_manager.cpp:879:                    createBond(parent, targetAtom, surroundingAtom, atoms::domain::BondType::SURROUNDING, bondScalingFactor, elementDB);
+src\atoms\domain\bond_manager.cpp:887:                    parent->isBatchMode() ? "scheduled" : "immediate");
+src\atoms\domain\bond_manager.cpp:895:void updateAllBondGroupThickness(AtomsTemplate* parent, float thickness) {
+src\atoms\domain\bond_manager.cpp:896:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:897:        SPDLOG_ERROR("updateAllBondGroupThickness called with null parent");
+src\atoms\domain\bond_manager.cpp:902:    auto* renderer = parent->vtkRenderer();
+src\atoms\domain\bond_manager.cpp:908:    if (auto* batch = parent->batchSystem()) {
+src\atoms\domain\bond_manager.cpp:916:void updateAllBondGroupOpacity(AtomsTemplate* parent, float opacity) {
+src\atoms\domain\bond_manager.cpp:917:    if (!parent) {
+src\atoms\domain\bond_manager.cpp:918:        SPDLOG_ERROR("updateAllBondGroupOpacity called with null parent");
+src\atoms\domain\bond_manager.cpp:923:    auto* renderer = parent->vtkRenderer();
+src\atoms\domain\bond_manager.cpp:929:    if (auto* batch = parent->batchSystem()) {
+src\atoms\atoms_template.cpp:1199:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1200:        if (!parent || parent->GetId() != targetStructureId) {
+src\atoms\atoms_template.cpp:1455:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1456:        if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1459:        const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1460:        if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1789:                    const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1790:                    if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1793:                    const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1794:                    if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1918:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1919:        if (!parent || parent->GetId() == 0) {
+src\atoms\atoms_template.cpp:1922:        const Mesh* parentMesh = meshManager.GetMeshById(parent->GetId());
+src\atoms\atoms_template.cpp:1923:        if (!parentMesh || !parentMesh->IsXsfStructure()) {
+src\atoms\atoms_template.cpp:1980:        const TreeNode* parent = node->GetParent();
+src\atoms\atoms_template.cpp:1981:        if (!parent || parent->GetId() <= 0) {
+src\atoms\atoms_template.cpp:5056:        const int32_t parentId = m_CurrentStructureId >= 0 ? m_CurrentStructureId : 0;
+src\atoms\atoms_template.cpp:5102:            Mesh* mesh = meshManager.InsertMesh(gridName.c_str(), nullptr, nullptr, surfaceDataSet, parentId);
+src\atoms\atoms_template.cpp:5110:            mesh->SetVolumeMeshVisibility(IsStructureVisible(parentId));
+src\atoms\domain\surrounding_atom_manager.h:26: * @note 표시 상태 자체는 parent AtomsTemplate의 surroundings flag를 통해 조회/저장한다.
+src\atoms\domain\surrounding_atom_manager.h:34:     * @param[in] parent surrounding atom 생성/삭제, renderer 갱신, batch system 접근을 제공하는 owner.
+src\atoms\domain\surrounding_atom_manager.h:37:    explicit SurroundingAtomManager(::AtomsTemplate* parent);
+src\atoms\domain\surrounding_atom_manager.h:46:     * @post 성공 시 parent surroundings flag가 `true`가 되고 surrounding bond가 재생성된다.
+src\atoms\domain\surrounding_atom_manager.h:57:     * @post 성공 시 parent surroundings flag가 `false`가 된다.
+src\atoms\domain\surrounding_atom_manager.h:63:     * @brief parent에 저장된 surrounding atom 표시 상태를 반환한다.
+src\atoms\domain\surrounding_atom_manager.h:65:     * @return parent가 있으면 `AtomsTemplate::isSurroundingsVisible()` 값, 없으면 `false`.
+src\atoms\domain\surrounding_atom_manager.h:70:     * @brief parent의 surrounding atom 표시 flag를 직접 설정한다.
+src\atoms\domain\surrounding_atom_manager.h:79:    ::AtomsTemplate* m_parent = nullptr; ///< Renderer/batch/visibility 상태 접근을 위한 owner pointer.
+src\atoms\domain\surrounding_atom_manager.cpp:19:SurroundingAtomManager::SurroundingAtomManager(::AtomsTemplate* parent)
+src\atoms\domain\surrounding_atom_manager.cpp:20:    : m_parent(parent) {}
+src\atoms\domain\surrounding_atom_manager.cpp:23:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:30:    if (m_parent->isSurroundingsVisible()) {
+src\atoms\domain\surrounding_atom_manager.cpp:62:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:268:                m_parent->createAtomSphere(symbol.c_str(), color, radius, surroundingPosition, atoms::domain::AtomType::SURROUNDING);
+src\atoms\domain\surrounding_atom_manager.cpp:288:        m_parent->setSurroundingsVisible(true);
+src\atoms\domain\surrounding_atom_manager.cpp:303:                        if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:315:        m_parent->createBondsForAtoms({}, true, true, false);
+src\atoms\domain\surrounding_atom_manager.cpp:330:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:339:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:347:        m_parent ? m_parent->batchSystem() : nullptr);
+src\atoms\domain\surrounding_atom_manager.cpp:359:        m_parent->resetBondIdCounter(1);
+src\atoms\domain\surrounding_atom_manager.cpp:371:                    if (auto* batch = m_parent->batchSystem()) {
+src\atoms\domain\surrounding_atom_manager.cpp:380:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:387:        m_parent->createBondsForAtoms({}, true, false, false);
+src\atoms\domain\surrounding_atom_manager.cpp:397:        m_parent->setSurroundingsVisible(false);
+src\atoms\domain\surrounding_atom_manager.cpp:406:    return m_parent ? m_parent->isSurroundingsVisible() : false;
+src\atoms\domain\surrounding_atom_manager.cpp:410:    if (!m_parent) {
+src\atoms\domain\surrounding_atom_manager.cpp:413:    m_parent->setSurroundingsVisible(visible);
+src\atoms\infrastructure\batch_update_system.h:30:     * @param parent atom/bond renderer 갱신과 성능 통계 기록을 수행할 상위 AtomsTemplate 객체.
+src\atoms\infrastructure\batch_update_system.h:32:     * `parent`는 updatePerformanceStats()와 bond group 갱신에서 사용되므로 정상 경로에서는
+src\atoms\infrastructure\batch_update_system.h:35:    explicit BatchUpdateSystem(AtomsTemplate* parent);
+src\atoms\infrastructure\batch_update_system.h:52:     * atom group은 `updateUnifiedAtomGroupVTK()`, bond group은 parent의
+src\atoms\infrastructure\batch_update_system.h:147:    AtomsTemplate* parent;
+src\atoms\infrastructure\batch_update_system.h:162:     * @brief batch update 성능 통계를 parent에 전달한다.
+src\atoms\infrastructure\batch_update_system.cpp:13:BatchUpdateSystem::BatchUpdateSystem(AtomsTemplate* parent)
+src\atoms\infrastructure\batch_update_system.cpp:14:    : parent(parent)
+src\atoms\infrastructure\batch_update_system.cpp:54:            if (parent) {
+src\atoms\infrastructure\batch_update_system.cpp:55:                parent->updateBondGroupVTK(bondKey);
+src\atoms\infrastructure\batch_update_system.cpp:68:        // 5. batch 처리 시간을 계산하고 parent 성능 통계로 전달한다.
+src\atoms\infrastructure\batch_update_system.cpp:129:    // parent가 성능 통계 누적 위치를 소유하므로 batch system은 측정값만 전달한다.
+src\atoms\infrastructure\batch_update_system.cpp:130:    parent->updatePerformanceStatsInternal(duration,
+src\atoms\infrastructure\file_io_manager.h:140:     * @param[in] parent legacy initializeStructure* helper에서 사용할 AtomsTemplate 포인터.
+src\atoms\infrastructure\file_io_manager.h:142:    explicit FileIOManager(::AtomsTemplate* parent);
+src\atoms\infrastructure\file_io_manager.h:188:     * @param[in] parent 적용 대상 AtomsTemplate.
+src\atoms\infrastructure\file_io_manager.h:197:        ::AtomsTemplate* parent,
+src\atoms\infrastructure\file_io_manager.h:206:     * @param[in] parent 적용 대상 AtomsTemplate.
+src\atoms\infrastructure\file_io_manager.h:216:        ::AtomsTemplate* parent,
+src\atoms\infrastructure\file_io_manager.h:256:    ::AtomsTemplate* m_parent; ///< legacy initializeStructure* helper의 기본 parent. 소유하지 않는다.
+src\atoms\infrastructure\file_io_manager.cpp:401:FileIOManager::FileIOManager(::AtomsTemplate* parent) 
+src\atoms\infrastructure\file_io_manager.cpp:402:    : m_parent(parent) {
+src\atoms\infrastructure\file_io_manager.cpp:509:bool FileIOManager::initializeStructureFromXSF(const std::string& filePath, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+src\atoms\infrastructure\file_io_manager.cpp:516:    return initializeStructure(result.cellVectors, result.atoms, parent, errorMessage, outNewAtomIds);
+src\atoms\infrastructure\file_io_manager.cpp:519:bool FileIOManager::initializeStructure(const float cellVectors[3][3], const std::vector<AtomData>& atomsData, ::AtomsTemplate* parent, std::string& errorMessage, std::vector<uint32_t>* outNewAtomIds) {
+src\atoms\infrastructure\file_io_manager.cpp:520:    if (!parent) {
+src\atoms\infrastructure\file_io_manager.cpp:521:        errorMessage = "AtomsTemplate parent is null";
+src\atoms\infrastructure\file_io_manager.cpp:534:        parent->createUnitCell(cellInfo.matrix);
+src\atoms\infrastructure\file_io_manager.cpp:544:            parent->createAtomSphere(symbol.c_str(), color, radius, position);
+src\platform\host_capabilities.h:29:    bool canUseVscodePostMessage = false; ///< `window.vscodeApi.postMessage` bridge 사용 가능 여부.
+src\platform\host_capabilities.h:30:    bool canUseBrowserDownload = true;    ///< Browser Blob download fallback 사용 가능 여부.
+src\platform\host_capabilities.h:31:    bool canUseParentPostMessage = true;  ///< parent/opener `postMessage` bridge 사용 가능 여부.
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.h:47:        bool transparentBackground = true,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:65:    bool transparentBackground,
+src\viewer\infrastructure\legacy_vtk_viewer_adapter.cpp:74:        transparentBackground,
+src\ui\build\bravais_lattice_ui.h:10: * 기존 atom 간 예상 겹침을 검사하고, 필요하면 사용자 확인 popup을 거친 뒤 parent 상태를 바꾼다.
+src\ui\build\bravais_lattice_ui.h:30: * cell 생성, atom 재배치, bond 재생성, renderer 갱신은 parent AtomsTemplate에 위임한다.
+src\ui\build\bravais_lattice_ui.h:35:     * @brief parent AtomsTemplate에 연결된 Bravais lattice UI를 생성한다.
+src\ui\build\bravais_lattice_ui.h:37:     * @param[in] parent unit cell, atom, bond, renderer 갱신 API를 제공하는 상위 객체.
+src\ui\build\bravais_lattice_ui.h:41:    explicit BravaisLatticeUI(AtomsTemplate* parent);
+src\ui\build\bravais_lattice_ui.h:122:     * @brief lattice button 선택 시 parent 적용 또는 warning popup 요청을 처리한다.
+src\ui\build\bravais_lattice_ui.h:134:     * @details 사용자가 기존 atom을 지울지 유지할지 선택하면 pending lattice를 parent에 적용하고
+src\ui\build\bravais_lattice_ui.h:191:    AtomsTemplate* m_parent;  ///< unit cell/atom/bond 적용을 위임할 parent AtomsTemplate.
+src\ui\build\periodic_table_ui.h:41:     * @brief parent AtomsTemplate에 연결된 Periodic Table UI를 생성한다.
+src\ui\build\periodic_table_ui.h:43:     * @param[in] parent atom 생성과 unit cell 상태 조회 API를 제공하는 상위 객체.
+src\ui\build\periodic_table_ui.h:45:     * @pre renderSelectedElementDetails()는 parent가 non-null이라고 가정한다.
+src\ui\build\periodic_table_ui.h:47:    explicit PeriodicTableUI(AtomsTemplate* parent);
+src\ui\build\periodic_table_ui.h:107:     * @details Cartesian 입력은 항상 가능하고, fractional 입력은 parent가 unit cell을 가진 경우에만
+src\ui\build\periodic_table_ui.h:160:    AtomsTemplate* m_parent;                      ///< atom 생성과 unit cell 상태 조회를 위임할 parent.
+src\viewer\infrastructure\mouse_interactor_style.h:40:     * @details 현재 구현은 선택 동작을 수행하지 않고 parent trackball camera style에 event를 위임한다.
+src\ui\build\bravais_lattice_ui.cpp:48:BravaisLatticeUI::BravaisLatticeUI(AtomsTemplate* parent)
+src\ui\build\bravais_lattice_ui.cpp:49:    : m_parent(parent)
+src\ui\build\bravais_lattice_ui.cpp:449:    if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:473:            m_parent,
+src\ui\build\bravais_lattice_ui.cpp:506:        // 기존 atom을 지우는 경로는 parent가 resetStructure() 기반으로 새 unit cell만 적용하게 한다.
+src\ui\build\bravais_lattice_ui.cpp:508:            if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:511:                    m_parent,
+src\ui\build\bravais_lattice_ui.cpp:527:            if (m_parent) {
+src\ui\build\bravais_lattice_ui.cpp:530:                    m_parent,
+src\ui\build\periodic_table_ui.cpp:9: * @warning fractional 좌표 mode는 parent의 unit cell 존재 여부에 의존한다. cellInfo.matrix가 바뀌는
+src\ui\build\periodic_table_ui.cpp:26:PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
+src\ui\build\periodic_table_ui.cpp:27:    : m_parent(parent)
+src\ui\build\periodic_table_ui.cpp:348:    bool hasCellInfo = ::build::application::BuildActions::HasUnitCell(m_parent);
+src\ui\build\periodic_table_ui.cpp:392:                m_parent,
+src\ui\build\periodic_table_ui.cpp:410:                m_parent,
+src\viewer\infrastructure\mouse_interactor_style.cpp:36:    // 현재는 camera trackball interaction을 유지하기 위해 parent class 처리만 실행한다.
+src\viewer\infrastructure\mouse_interactor_style.cpp:102:    // Execute callbacks for parent class
+src\viewer\infrastructure\vtk_scene_gateway.h:68:        bool transparentBackground = true,
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.h:334:     * @details 전환 전후 apparent zoom이 크게 튀지 않도록 view angle과 parallel scale을 환산한다.
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2749:        // Preserve apparent zoom when switching perspective -> parallel.
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2761:        // Preserve apparent zoom when switching parallel -> perspective.
+src\ui\app_shell\dockspace_shell.h:3: * @brief 최상위 DockSpace parent window 렌더링 helper를 선언한다.
+src\ui\app_shell\dockspace_shell.h:15: * @brief 한 frame의 DockSpace parent window 상태.
+src\ui\app_shell\dockspace_shell.h:29:     * @brief DockSpace parent window를 시작한다.
+src\ui\app_shell\dockspace_shell.h:42:     * @brief DockSpace parent window를 종료한다.
+src\ui\app_shell\app_runtime.h:338:    bool m_bFullDockSpace = true;                                      ///< DockSpace parent window를 viewport 전체로 확장할지 여부.
+src\ui\app_shell\dockspace_shell.cpp:3: * @brief 최상위 DockSpace parent window 렌더링 helper 구현.
+src\ui\app_shell\dockspace_shell.cpp:23:    // Phase 4 책임 분리: parent DockSpace window setup만 shell helper가 소유한다.
+src\ui\widgets\custom_ui.cpp:7:    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));  // Set transparent button
+src\ui\widgets\custom_ui.cpp:9:    ImGui::PopStyleColor();  // Reset transparent to default
+src\ui\edit\atom_editor_ui.cpp:11: * 바꾸므로 parent AtomsTemplate의 batch guard와 selection visual sync 경로를 유지해야 한다.
+src\ui\edit\atom_editor_ui.cpp:32:AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
+src\ui\edit\atom_editor_ui.cpp:33:    : m_parent(parent) {
+src\ui\edit\atom_editor_ui.cpp:60:    // Boundary atom checkbox는 parent의 surroundings 상태를 표시 직전에 다시 읽어 UI drift를 막는다.
+src\ui\edit\atom_editor_ui.cpp:61:    if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:62:        m_boundaryAtomsEnabled = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:67:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:71:            m_parent->SetBoundaryAtomsEnabled(boundaryAtomsEnabled);
+src\ui\edit\atom_editor_ui.cpp:88:            if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:89:                ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\atom_editor_ui.cpp:107:    // parent가 batch mode이면 사용자가 지연/최적화된 renderer update 상태를 알 수 있도록 표시한다.
+src\ui\edit\atom_editor_ui.cpp:108:    if (m_parent && m_parent->isBatchMode()) {
+src\ui\edit\atom_editor_ui.cpp:123:    // bool 값은 ORIGINAL 여부이며, SURROUNDING atom은 parent에서 boundary 표시가 켜졌을 때만 포함한다.
+src\ui\edit\atom_editor_ui.cpp:130:    if (m_parent && m_parent->isSurroundingsVisible()) {
+src\ui\edit\atom_editor_ui.cpp:214:                    if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:215:                        m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:575:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:583:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:585:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:588:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:619:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:621:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:623:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:635:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:636:            bool wasSurroundingsVisible = m_parent->isSurroundingsVisible();
+src\ui\edit\atom_editor_ui.cpp:638:                m_parent->hideSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:641:            AtomsTemplate::BatchGuard guard = m_parent->createBatchGuard();
+src\ui\edit\atom_editor_ui.cpp:644:                m_parent->createAtomSphere(
+src\ui\edit\atom_editor_ui.cpp:654:            m_parent->clearAllBonds();
+src\ui\edit\atom_editor_ui.cpp:656:                m_parent->createSurroundingAtoms();
+src\ui\edit\atom_editor_ui.cpp:658:                m_parent->createAllBonds();
+src\ui\edit\atom_editor_ui.cpp:744:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:745:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:753:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:754:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:762:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:763:            m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:784:            if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:785:                m_parent->SyncCreatedAtomSelectionVisualsFromState();
+src\ui\edit\atom_editor_ui.cpp:834:        if (m_parent) {
+src\ui\edit\atom_editor_ui.cpp:835:            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\atom_editor_ui.cpp:849:    // parent의 applyAtomChanges() 경로로 renderer를 갱신한다.
+src\ui\edit\atom_editor_ui.cpp:882:        if (anySelected && m_parent) {
+src\ui\edit\atom_editor_ui.cpp:883:            ::edit::application::EditActions::ApplyAtomChanges(m_parent);
+src\ui\edit\atom_editor_ui.h:7: * 읽기 전용 row로 취급한다. 실제 atom 생성, 삭제, batch update, renderer 동기화는 parent
+src\ui\edit\atom_editor_ui.h:29: * parent pointer만 보관하며, atom domain container의 수명은 소유하지 않는다.
+src\ui\edit\atom_editor_ui.h:34:     * @brief parent AtomsTemplate에 연결된 editor UI를 생성한다.
+src\ui\edit\atom_editor_ui.h:36:     * @param[in] parent atom domain 상태와 renderer update API를 제공하는 상위 객체.
+src\ui\edit\atom_editor_ui.h:38:     * @warning parent가 nullptr이면 표시 전용 일부 UI는 그려질 수 있지만, 선택 시각화 동기화,
+src\ui\edit\atom_editor_ui.h:41:    explicit AtomEditorUI(AtomsTemplate* parent);
+src\ui\edit\atom_editor_ui.h:54:    AtomsTemplate* m_parent;  ///< 도메인/상태에 접근하기 위한 상위 객체 포인터.
+src\ui\edit\atom_editor_ui.h:59:    bool m_boundaryAtomsEnabled = false;  ///< boundary atom 표시 checkbox와 parent surroundings 상태를 동기화한다.
+src\ui\viewer\toolbar.cpp:207:// This older Render() path created a separate transparent ImGui window named "Toolbar".
+src\ui\viewer\toolbar.cpp:222://    ImGui::SetNextWindowBgAlpha(0.0f);  // Set transparent background
+src\ui\edit\bond_ui.cpp:20:BondUI::BondUI(AtomsTemplate* parent)
+src\ui\edit\bond_ui.cpp:21:    : m_parent(parent) {
+src\ui\edit\bond_ui.cpp:26:    // parent가 없으면 domain/container와 renderer 갱신 경로가 없으므로 action UI를 노출하지 않는다.
+src\ui\edit\bond_ui.cpp:27:    if (!m_parent) {
+src\ui\edit\bond_ui.cpp:54:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:55:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:72:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:73:        m_parent->clearAllBonds();
+src\ui\edit\bond_ui.cpp:88:    // 1. parent에 저장된 현재 thickness 값을 UI 임시 값으로 가져오고, 변경 여부만 추적한다.
+src\ui\edit\bond_ui.cpp:89:    float thickness = m_parent->getBondThickness();
+src\ui\edit\bond_ui.cpp:111:        m_parent->setBondThickness(thickness);
+src\ui\edit\bond_ui.cpp:112:        m_parent->updateAllBondGroupThickness();
+src\ui\edit\bond_ui.cpp:115:    // 3. opacity도 style 값이므로 같은 frame에서 parent 값과 renderer property를 동기화한다.
+src\ui\edit\bond_ui.cpp:116:    float opacity = m_parent->getBondOpacity();
+src\ui\edit\bond_ui.cpp:125:            "Lower values make bonds more transparent."
+src\ui\edit\bond_ui.cpp:138:        m_parent->setBondOpacity(opacity);
+src\ui\edit\bond_ui.cpp:139:        m_parent->updateAllBondGroupOpacity();
+src\ui\edit\bond_ui.cpp:148:    float scalingFactor = m_parent->getBondScalingFactor();
+src\ui\edit\bond_ui.cpp:170:        m_parent->setBondScalingFactor(scalingFactor);
+src\ui\edit\bond_ui.cpp:172:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:173:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:177:    float toleranceFactor = m_parent->getBondToleranceFactor();
+src\ui\edit\bond_ui.cpp:199:        m_parent->setBondToleranceFactor(toleranceFactor);
+src\ui\edit\bond_ui.cpp:201:        auto guard = m_parent->createBatchGuard();
+src\ui\edit\bond_ui.cpp:202:        m_parent->createAllBonds();
+src\ui\edit\bond_ui.cpp:211:    auto stats = m_parent->getBondPerformanceStats();
+src\ui\edit\bond_ui.cpp:233:    if (m_parent->isBatchMode()) {
+src\ui\edit\bond_ui.h:7: * surroundingBonds, VTK renderer 갱신은 parent AtomsTemplate와 bond domain layer가 수행한다.
+src\ui\edit\bond_ui.h:23: * @details render()는 parent 연결 상태를 확인한 뒤 결합 작업, 시각 style, 거리 생성 parameter,
+src\ui\edit\bond_ui.h:24: * 성능 통계 섹션을 순서대로 렌더링한다. 이 class는 parent pointer만 보관하며 결합 데이터와 VTK
+src\ui\edit\bond_ui.h:30:     * @brief parent AtomsTemplate에 연결된 bond 관리 UI를 생성한다.
+src\ui\edit\bond_ui.h:32:     * @param[in] parent bond domain 상태와 renderer update API를 제공하는 상위 객체.
+src\ui\edit\bond_ui.h:34:     * @warning parent가 nullptr이면 render()는 오류 안내만 표시하고 결합 생성/삭제/갱신 action은
+src\ui\edit\bond_ui.h:37:    explicit BondUI(AtomsTemplate* parent);
+src\ui\edit\bond_ui.h:43:     * 사용자의 입력은 즉시 parent API로 전달되며, 거리 parameter 변경처럼 재생성이 필요한 action은
+src\ui\edit\bond_ui.h:51:    AtomsTemplate* m_parent;  ///< bond domain 상태, renderer 갱신, batch guard에 접근하기 위한 상위 객체 포인터.
+src\ui\edit\cell_info_ui.cpp:22:CellInfoUI::CellInfoUI(AtomsTemplate* parent)
+src\ui\edit\cell_info_ui.cpp:23:    : m_parent(parent) {
+src\ui\edit\cell_info_ui.cpp:28:    // parent가 없으면 BatchGuard와 domain apply 경로가 없으므로 변경 적용을 중단한다.
+src\ui\edit\cell_info_ui.cpp:29:    if (!m_parent) {
+src\ui\edit\cell_info_ui.cpp:30:        SPDLOG_ERROR("CellInfoUI::applyCellChangesOnEditEnd called with null parent");
+src\ui\edit\cell_info_ui.cpp:35:    ::edit::application::EditActions::ApplyCellChanges(m_parent);
+src\ui\edit\cell_info_ui.cpp:39:    // parent가 없으면 cell 변경 적용이 불가능하므로 editable table을 노출하지 않는다.
+src\ui\edit\cell_info_ui.cpp:40:    if (!m_parent) {
+src\ui\menu\main_menu_bar.cpp:103:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
+src\ui\edit\cell_info_ui.h:24: * false로 바뀌는 frame에서 parent에 변경 적용을 위임한다. 이 class는 UI mode 상태만 보관하며,
+src\ui\edit\cell_info_ui.h:30:     * @brief parent AtomsTemplate에 연결된 cell information UI를 생성한다.
+src\ui\edit\cell_info_ui.h:32:     * @param[in] parent cell 변경 적용과 renderer/batch update API를 제공하는 상위 객체.
+src\ui\edit\cell_info_ui.h:34:    explicit CellInfoUI(AtomsTemplate* parent);
+src\ui\edit\cell_info_ui.h:39:     * @details parent가 없으면 오류 안내만 표시한다. 정상 연결 시 cellInfo.matrix를 표시하고,
+src\ui\edit\cell_info_ui.h:47:    AtomsTemplate* m_parent;  ///< cell 변경 적용을 위임할 parent AtomsTemplate.
+src\ui\edit\cell_info_ui.h:57:     * @brief edit mode가 종료될 때 cell matrix 변경사항을 parent에 적용한다.
+LASTEXITCODE=0

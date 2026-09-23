@@ -1,0 +1,153 @@
+﻿CMakeLists.txt:199:  webassembly/src/atoms/ui/periodic_table_ui.cpp 
+CMakeLists.txt:200:  webassembly/src/atoms/ui/periodic_table_ui.h 
+CMakeLists.txt:201:  webassembly/src/atoms/ui/bravais_lattice_ui.cpp 
+CMakeLists.txt:202:  webassembly/src/atoms/ui/bravais_lattice_ui.h 
+CMakeLists.txt:203:  webassembly/src/atoms/ui/atom_editor_ui.cpp 
+CMakeLists.txt:204:  webassembly/src/atoms/ui/atom_editor_ui.h 
+CMakeLists.txt:205:  webassembly/src/atoms/ui/bond_ui.cpp
+CMakeLists.txt:206:  webassembly/src/atoms/ui/bond_ui.h
+CMakeLists.txt:207:  webassembly/src/atoms/ui/cell_info_ui.cpp 
+CMakeLists.txt:208:  webassembly/src/atoms/ui/cell_info_ui.h 
+CMakeLists.txt:209:  webassembly/src/atoms/ui/bz_plot_ui.cpp 
+CMakeLists.txt:210:  webassembly/src/atoms/ui/bz_plot_ui.h 
+CMakeLists.txt:211:  webassembly/src/atoms/ui/ui_color_utils.h
+CMakeLists.txt:213:  webassembly/src/atoms/ui/charge_density_ui.cpp
+src\atoms\atoms_template.h:54:        class PeriodicTableUI;
+src\atoms\atoms_template.h:55:        class BravaisLatticeUI;
+src\atoms\atoms_template.h:56:        class AtomEditorUI;
+src\atoms\atoms_template.h:57:        class BondUI;
+src\atoms\atoms_template.h:58:        class CellInfoUI;
+src\atoms\atoms_template.h:1595:     * @brief AtomEditorUI의 atom 변경 내용을 domain에 적용하고 bond를 재생성한다.
+src\atoms\atoms_template.h:1600:     * @brief CellInfoUI의 cell matrix 변경 내용을 domain과 renderer에 적용한다.
+src\atoms\atoms_template.h:1656:    std::unique_ptr<atoms::ui::AtomEditorUI> m_atomEditorUI; ///< Created Atoms UI 소유.
+src\atoms\atoms_template.h:1657:    std::unique_ptr<atoms::ui::BondUI> m_bondUI; ///< Bonds Management UI 소유.
+src\atoms\atoms_template.h:1658:    std::unique_ptr<atoms::ui::CellInfoUI> m_cellInfoUI; ///< Cell Information UI 소유.
+src\atoms\atoms_template.h:1660:    std::unique_ptr<atoms::ui::PeriodicTableUI> m_periodicTableUI; ///< Periodic Table UI 소유.
+src\atoms\atoms_template.h:1661:    std::unique_ptr<atoms::ui::BravaisLatticeUI> m_bravaisLatticeUI; ///< Bravais lattice UI 소유.
+src\atoms\atoms_template.h:1666:    friend class atoms::infrastructure::BatchUpdateSystem;
+src\atoms\atoms_template.h:1667:    friend class atoms::infrastructure::VTKRenderer;
+src\atoms\atoms_template.h:1668:    friend class atoms::infrastructure::FileIOManager;  ///< FileIOManager가 structure 초기화 helper에 접근한다.
+src\atoms\atoms_template.h:1669:    friend class atoms::ui::PeriodicTableUI; 
+src\atoms\atoms_template.h:1670:    friend class atoms::ui::BravaisLatticeUI;
+src\atoms\atoms_template.h:1671:    friend class atoms::ui::AtomEditorUI;
+src\atoms\atoms_template.h:1672:    friend class atoms::ui::BondUI;
+src\atoms\atoms_template.h:1673:    friend class atoms::ui::CellInfoUI;
+src\atoms\atoms_template.h:1674:    friend class atoms::ui::BZPlotUI;
+src\atoms\atoms_template.cpp:1455:    m_atomEditorUI = std::make_unique<atoms::ui::AtomEditorUI>(this);
+src\atoms\atoms_template.cpp:1456:    m_bondUI = std::make_unique<atoms::ui::BondUI>(this);
+src\atoms\atoms_template.cpp:1457:    m_cellInfoUI = std::make_unique<atoms::ui::CellInfoUI>(this);
+src\atoms\atoms_template.cpp:1461:    m_periodicTableUI = std::make_unique<atoms::ui::PeriodicTableUI>(this);
+src\atoms\atoms_template.cpp:1462:    m_bravaisLatticeUI = std::make_unique<atoms::ui::BravaisLatticeUI>(this);
+src\atoms\atoms_template.cpp:3609: * @brief AtomEditorUI의 atom 변경분을 domain에 적용하고 renderer/bond를 batch로 갱신한다.
+src\file_loader.cpp:20:#include "atoms/ui/charge_density_ui.h"
+src\atoms\domain\atom_manager.cpp:7: * AtomEditorUI의 temp 편집값 적용 시에는 AtomInfo, atomGroups, surrounding atom, bond
+src\atoms\domain\atom_manager.cpp:56:    // 1) AtomEditorUI가 modified로 표시한 original atom index를 먼저 수집한다.
+src\atoms\domain\atom_manager.h:10: * @warning AtomInfo 또는 AtomGroupInfo의 필드를 바꾸면 AtomsTemplate, AtomEditorUI,
+src\atoms\domain\atom_manager.h:48: * tempPosition/tempFracPosition/tempRadius/tempSymbol은 AtomEditorUI 편집 중인 값을 저장한다.
+src\atoms\domain\atom_manager.h:67:    std::string tempSymbol; ///< AtomEditorUI 편집 중인 원소 기호.
+src\atoms\domain\atom_manager.h:68:    float tempPosition[3]; ///< AtomEditorUI 편집 중인 Cartesian 좌표.
+src\atoms\domain\atom_manager.h:69:    float tempFracPosition[3]; ///< AtomEditorUI 편집 중인 Fractional 좌표.
+src\atoms\domain\atom_manager.h:70:    float tempRadius; ///< AtomEditorUI 편집 중인 표시 반지름.
+src\atoms\domain\atom_manager.h:282: * @brief AtomEditorUI의 temp 편집값을 createdAtoms와 atomGroups에 적용한다.
+src\atoms\domain\bond_manager.h:10: * BatchUpdateSystem, BondRenderer, VTKRenderer, BondUI의 동기화 경로를 함께 확인해야 한다.
+src\atoms\domain\cell_manager.h:6: * cell matrix는 CellInfoUI, structure parser, AtomsTemplate의 unit cell 생성 흐름에서 공유되며,
+src\atoms\domain\cell_manager.h:12: * AtomEditorUI, PeriodicTableUI, SurroundingAtomManager, BZPlotController, file I/O parser 경로를
+src\atoms\domain\cell_manager.h:30: * @note modified는 CellInfoUI 편집 적용 여부를 추적한다. hasCell은 유효한 unit cell actor와
+src\atoms\domain\cell_manager.h:128: * @details CellInfoUI가 edit mode 종료 시 호출하는 적용 경로이다. inverse matrix를 재계산하고
+src\atoms\domain\crystal_structure.cpp:5: * @details BravaisLatticeUI가 전달한 parameter를 기반으로 row-vector 형식의 cell matrix를 계산한다.
+src\atoms\ui\ui_color_utils.h:1:// webassembly/src/atoms/ui/ui_color_utils.h
+src\atoms\ui\ui_color_utils.h:8:// 현재 프로젝트 구조상 UI는 webassembly/src/atoms/ui,
+src\atoms\domain\crystal_structure.h:5: * @details CrystalStructureGenerator는 BravaisLatticeUI에서 선택한 lattice type과
+src\atoms\domain\crystal_structure.h:9: * @warning BravaisLatticeType의 값 순서는 BravaisLatticeUI의 parameter 배열 index와 직접 연결된다.
+src\atoms\domain\crystal_structure.h:10: * type을 추가하거나 순서를 바꾸면 CrystalSystemMapper, BravaisLatticeUI, special point/default path
+src\atoms\ui\periodic_table_ui.h:5: * @details PeriodicTableUI는 ElementDatabase의 원소 metadata와 periodic table 위치 정보를 ImGui
+src\atoms\ui\periodic_table_ui.h:39:class PeriodicTableUI {
+src\atoms\ui\periodic_table_ui.h:48:    explicit PeriodicTableUI(AtomsTemplate* parent);
+src\atoms\ui\periodic_table_ui.h:53:    ~PeriodicTableUI() = default;
+src\atoms\ui\periodic_table_ui.cpp:3: * @brief PeriodicTableUI의 classification filter, periodic table button grid, atom 생성 form을 구현한다.
+src\atoms\ui\periodic_table_ui.cpp:27:PeriodicTableUI::PeriodicTableUI(AtomsTemplate* parent)
+src\atoms\ui\periodic_table_ui.cpp:35:    SPDLOG_DEBUG("PeriodicTableUI initialized");
+src\atoms\ui\periodic_table_ui.cpp:42:void PeriodicTableUI::render() {
+src\atoms\ui\periodic_table_ui.cpp:79:void PeriodicTableUI::renderCategoryFilter() {
+src\atoms\ui\periodic_table_ui.cpp:111:void PeriodicTableUI::renderMainPeriodicTable() {
+src\atoms\ui\periodic_table_ui.cpp:161:void PeriodicTableUI::renderLanthanides() {
+src\atoms\ui\periodic_table_ui.cpp:205:void PeriodicTableUI::renderActinides() {
+src\atoms\ui\periodic_table_ui.cpp:249:void PeriodicTableUI::renderElementButton(const atoms::domain::ElementInfo& element, 
+src\atoms\ui\periodic_table_ui.cpp:316:void PeriodicTableUI::renderElementTooltip(const atoms::domain::ElementInfo& element) {
+src\atoms\ui\periodic_table_ui.cpp:337:void PeriodicTableUI::renderSelectedElementDetails() {
+src\atoms\ui\periodic_table_ui.cpp:425:bool PeriodicTableUI::shouldShowElement(const atoms::domain::ElementInfo& element) const {
+src\atoms\ui\periodic_table_ui.cpp:450:ImVec4 PeriodicTableUI::calculateHoveredColor(const ImVec4& baseColor) const {
+src\atoms\ui\periodic_table_ui.cpp:460:ImVec4 PeriodicTableUI::calculateActiveColor(const ImVec4& baseColor) const {
+src\atoms\ui\periodic_table_ui.cpp:474:std::string PeriodicTableUI::getSelectedElementSymbol() const {
+src\atoms\ui\periodic_table_ui.cpp:478:void PeriodicTableUI::clearSelection() {
+src\atoms\ui\cell_info_ui.h:3: * @brief Cell Information 섹션에서 unit cell matrix를 표시/편집하는 CellInfoUI를 선언한다.
+src\atoms\ui\cell_info_ui.h:5: * @details CellInfoUI는 전역 cellInfo.matrix를 ImGui table로 노출하고, edit mode 동안 입력된 값을
+src\atoms\ui\cell_info_ui.h:29:class CellInfoUI {
+src\atoms\ui\cell_info_ui.h:36:    explicit CellInfoUI(AtomsTemplate* parent);
+src\atoms\ui\cell_info_ui.cpp:3: * @brief CellInfoUI의 edit mode toggle과 3x3 unit cell matrix table을 구현한다.
+src\atoms\ui\cell_info_ui.cpp:22:CellInfoUI::CellInfoUI(AtomsTemplate* parent)
+src\atoms\ui\cell_info_ui.cpp:24:    SPDLOG_DEBUG("CellInfoUI initialized");
+src\atoms\ui\cell_info_ui.cpp:27:void CellInfoUI::applyCellChangesOnEditEnd() {
+src\atoms\ui\cell_info_ui.cpp:30:        SPDLOG_ERROR("CellInfoUI::applyCellChangesOnEditEnd called with null parent");
+src\atoms\ui\cell_info_ui.cpp:39:void CellInfoUI::render() {
+src\atoms\ui\cell_info_ui.cpp:43:                           "CellInfoUI: AtomsTemplate is not available.");
+src\model_tree.cpp:26:#include "atoms/ui/charge_density_ui.h"
+src\atoms\ui\bravais_lattice_ui.h:5: * @details BravaisLatticeUI는 14가지 Bravais lattice별 기본 parameter와 결정계 filter 상태를
+src\atoms\ui\bravais_lattice_ui.h:33:class BravaisLatticeUI {
+src\atoms\ui\bravais_lattice_ui.h:42:    explicit BravaisLatticeUI(AtomsTemplate* parent);
+src\atoms\ui\bravais_lattice_ui.h:47:    ~BravaisLatticeUI() = default;
+src\atoms\ui\bravais_lattice_ui.cpp:3: * @brief BravaisLatticeUI의 결정계 filter, lattice parameter table, overlap warning popup을 구현한다.
+src\atoms\ui\bravais_lattice_ui.cpp:45:BravaisLatticeUI::BravaisLatticeUI(AtomsTemplate* parent)
+src\atoms\ui\bravais_lattice_ui.cpp:64:    SPDLOG_DEBUG("BravaisLatticeUI initialized");
+src\atoms\ui\bravais_lattice_ui.cpp:71:void BravaisLatticeUI::initializeDefaultParameters() {
+src\atoms\ui\bravais_lattice_ui.cpp:165:void BravaisLatticeUI::render() {
+src\atoms\ui\bravais_lattice_ui.cpp:193:void BravaisLatticeUI::renderCategoryFilter() {
+src\atoms\ui\bravais_lattice_ui.cpp:243:void BravaisLatticeUI::renderLatticeTable() {
+src\atoms\ui\bravais_lattice_ui.cpp:292:void BravaisLatticeUI::renderParameterInputs(int latticeIndex) {
+src\atoms\ui\bravais_lattice_ui.cpp:416:void BravaisLatticeUI::renderLatticeDescription() {
+src\atoms\ui\bravais_lattice_ui.cpp:436:void BravaisLatticeUI::onLatticeSelected(int latticeIndex) {
+src\atoms\ui\bravais_lattice_ui.cpp:471:void BravaisLatticeUI::renderOverlapWarningPopup() {
+src\atoms\ui\bravais_lattice_ui.cpp:529:bool BravaisLatticeUI::checkPredictedOverlap(
+src\atoms\ui\bravais_lattice_ui.cpp:601:bool BravaisLatticeUI::isLatticeVisible(int latticeIndex) const {
+src\atoms\ui\bravais_lattice_ui.cpp:629:const char* BravaisLatticeUI::getLatticeName(int latticeIndex) const {
+src\atoms\ui\bravais_lattice_ui.cpp:635:void BravaisLatticeUI::clearSelection() {
+src\atoms\ui\bond_ui.h:3: * @brief Bonds Management 편집 섹션을 렌더링하는 BondUI를 선언한다.
+src\atoms\ui\bond_ui.h:5: * @details BondUI는 AtomsTemplate가 소유한 결합 생성/삭제 API, bond style 값, 거리 판정
+src\atoms\ui\bond_ui.h:28:class BondUI {
+src\atoms\ui\bond_ui.h:38:    explicit BondUI(AtomsTemplate* parent);
+src\lcrs_tree.h:145:    friend class LcrsTree;
+src\atoms\ui\bond_ui.cpp:3: * @brief BondUI의 결합 생성/삭제, style, 거리 parameter, 성능 통계 ImGui section을 구현한다.
+src\atoms\ui\bond_ui.cpp:21:BondUI::BondUI(AtomsTemplate* parent)
+src\atoms\ui\bond_ui.cpp:23:    SPDLOG_DEBUG("BondUI initialized");
+src\atoms\ui\bond_ui.cpp:26:void BondUI::render() {
+src\atoms\ui\bond_ui.cpp:47:void BondUI::renderBondOperationsSection() {
+src\atoms\ui\bond_ui.cpp:86:void BondUI::renderBondStyleSection() {
+src\atoms\ui\bond_ui.cpp:144:void BondUI::renderBondDistanceSection() {
+src\atoms\ui\bond_ui.cpp:207:void BondUI::renderPerformanceSection() {
+src\atoms\ui\atom_editor_ui.h:3: * @brief Created Atoms 편집 섹션을 렌더링하는 AtomEditorUI를 선언한다.
+src\atoms\ui\atom_editor_ui.h:5: * @details AtomEditorUI는 AtomsTemplate가 소유한 atom/bond/cell 상태를 ImGui 편집 UI로 노출한다.
+src\atoms\ui\atom_editor_ui.h:32:class AtomEditorUI {
+src\atoms\ui\atom_editor_ui.h:42:    explicit AtomEditorUI(AtomsTemplate* parent);
+src\toolbar.cpp:27:#include "atoms/ui/charge_density_ui.h"
+src\atoms\ui\atom_editor_ui.cpp:3: * @brief AtomEditorUI의 Created Atoms table, 선택/이동/radius 편집 UI를 구현한다.
+src\atoms\ui\atom_editor_ui.cpp:32:AtomEditorUI::AtomEditorUI(AtomsTemplate* parent)
+src\atoms\ui\atom_editor_ui.cpp:34:    SPDLOG_DEBUG("AtomEditorUI initialized");
+src\atoms\ui\atom_editor_ui.cpp:37:void AtomEditorUI::render() {
+src\atoms\ui\atom_editor_ui.cpp:119:bool AtomEditorUI::renderAtomTable(bool editMode, bool useFractionalCoords) {
+src\atoms\ui\atom_editor_ui.cpp:696:void AtomEditorUI::renderSelectionPanel(bool editMode, bool useFractionalCoords, bool* hasChanges) {
+src\atoms\ui\atoms_template_main_window_ui.h:10:class AtomEditorUI;
+src\atoms\ui\atoms_template_main_window_ui.h:11:class BondUI;
+src\atoms\ui\atoms_template_main_window_ui.h:12:class CellInfoUI;
+src\atoms\ui\atoms_template_main_window_ui.h:14:class PeriodicTableUI;
+src\atoms\ui\atoms_template_main_window_ui.h:15:class BravaisLatticeUI;
+src\atoms\ui\atoms_template_main_window_ui.h:21: * - 하위 UI 모듈(AtomEditorUI/BondUI/...) 호출
+src\atoms\ui\atoms_template_main_window_ui.h:43:    std::unique_ptr<AtomEditorUI>     m_atomEditorUI;
+src\atoms\ui\atoms_template_main_window_ui.h:44:    std::unique_ptr<BondUI>           m_bondUI;
+src\atoms\ui\atoms_template_main_window_ui.h:45:    std::unique_ptr<CellInfoUI>       m_cellInfoUI;
+src\atoms\ui\atoms_template_main_window_ui.h:47:    std::unique_ptr<PeriodicTableUI>  m_periodicTableUI;
+src\atoms\ui\atoms_template_main_window_ui.h:48:    std::unique_ptr<BravaisLatticeUI> m_bravaisLatticeUI;
+src\atoms\ui\atoms_template_main_window_ui.cpp:22:    m_atomEditorUI     = std::make_unique<AtomEditorUI>(m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:23:    m_bondUI           = std::make_unique<BondUI>(m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:24:    m_cellInfoUI       = std::make_unique<CellInfoUI>(m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:26:    m_periodicTableUI  = std::make_unique<PeriodicTableUI>(m_parent);
+src\atoms\ui\atoms_template_main_window_ui.cpp:27:    m_bravaisLatticeUI = std::make_unique<BravaisLatticeUI>(m_parent);

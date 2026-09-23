@@ -1,0 +1,5 @@
+﻿310:  webassembly/src/mesh/domain/volume_render_settings.h
+311:  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+312:  webassembly/src/mesh/infrastructure/mesh_scene_runtime.cpp        webassembly/src/mesh/infrastructure/mesh_scene_runtime.h
+313:  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+EXIT_CODE=0

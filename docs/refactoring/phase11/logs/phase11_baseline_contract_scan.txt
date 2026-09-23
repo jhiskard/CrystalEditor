@@ -1,0 +1,148 @@
+Phase 11-0 Baseline Contract Scan
+Date: 2026-08-28
+Scope: source-level baseline scan only. No functionality code was changed. No Phase 11 completed judgment is made here.
+
+Baseline documents:
+- docs/refactoring/phase11_detailed_work_plan.md
+- docs/refactoring/phase10_detailed_work_result.md
+- docs/refactoring/phase10_1_detailed_work_result.md
+- docs/refactoring/transitional_residuals_tracking.md
+- docs/refactoring/feature_based_solid_refactoring_plan_integrated.md
+
+Path availability:
+- Test-Path webassembly/src => False
+- Test-Path vscode-extension => False
+- rg --files | rg "webassembly|vscode|extension|workbench" =>
+  app/workbench/page.tsx
+  src/platform/vscode_webview_bridge.cpp
+  src/platform/vscode_webview_bridge.h
+
+The plan-recommended webassembly/src and vscode-extension source roots are absent in this checkout, so the contract scan used the present src, app, and related platform files.
+
+1. WASM export and build profile contract
+
+Command:
+rg -n "EXPORT_NAME|EXPORTED_FUNCTIONS|EXPORTED_RUNTIME_METHODS|_main|_onBrowserResize|WB_VSCODE_EXTENSION|VTK-Workbench|createViewer|callMain" CMakeLists.txt src app package.json server.js
+
+Selected hits:
+- CMakeLists.txt:3 project(VTK-Workbench)
+- CMakeLists.txt:428-429 web build createViewer comments
+- CMakeLists.txt:435-438 web build exports: EXPORTED_FUNCTIONS ['_main','_malloc','_free'], EXPORTED_RUNTIME_METHODS ['FS','WORKERFS'], EXPORT_NAME='createViewer'
+- CMakeLists.txt:441-446 vscode build exports: _main, _malloc, _free, _onBrowserResize, runtime FS, WORKERFS, callMain
+- CMakeLists.txt:463 WB_VSCODE_EXTENSION=0
+- CMakeLists.txt:469 WB_VSCODE_EXTENSION=1
+- app/workbench/page.tsx:406 createViewer
+- app/workbench/page.tsx:492 VTK-Workbench.js script URL
+- src/platform/vscode_webview_bridge.h:7,11,25 vscode bridge declarations
+- src/platform/vscode_webview_bridge.cpp:20,29,57 vscode bridge implementation
+- src/platform/build_profile.h:7,11-12,20,26 build profile flags
+- src/ui/menu/menu_visibility_policy.h:7 menu visibility policy contract
+
+2. Embind/browser entry contract
+
+Command:
+rg -n "EMSCRIPTEN_BINDINGS|function\(" src/bind_function.cpp
+
+Hits:
+- src/bind_function.cpp:9 EMSCRIPTEN_BINDINGS(my_module)
+- src/bind_function.cpp:11 function("handleStructureFile", &FileLoader::HandleStructureFile);
+- src/bind_function.cpp:12 function("exportStructure", &FileLoader::ExportStructure);
+- src/bind_function.cpp:13 function("handleCubeFile", &FileLoader::HandleCubeFile);
+- src/bind_function.cpp:14 function("handleXSFFile", &FileLoader::HandleXSFFile);
+- src/bind_function.cpp:15 function("handleXSFGridFile", &FileLoader::HandleXSFGridFile);
+- src/bind_function.cpp:16 function("handlePOSCARFile", &FileLoader::HandlePOSCARFile);
+- src/bind_function.cpp:17 function("processFileInBackground", &FileLoader::ProcessFileInBackground);
+- src/bind_function.cpp:18 function("getLoadProgress", &FileLoader::GetLoadProgress);
+- src/bind_function.cpp:19 function("getLoadStatus", &FileLoader::GetLoadStatus);
+- src/bind_function.cpp:20 function("isLoadingComplete", &FileLoader::IsLoadingComplete);
+- src/bind_function.cpp:21 function("getProcessedContent", &FileLoader::GetProcessedContent);
+- src/bind_function.cpp:22 function("handleProcessedFileContent", &FileLoader::HandleProcessedFileContent);
+- src/bind_function.cpp:23 function("writeChunkToVirtualFile", &HostImportBridge::WriteChunkToVirtualFile);
+- src/bind_function.cpp:24 function("closeVirtualFile", &HostImportBridge::CloseVirtualFile);
+- src/bind_function.cpp:25 function("startVirtualFileProcessing", &HostImportBridge::StartVirtualFileProcessing);
+- src/bind_function.cpp:26 function("releaseVirtualFile", &HostImportBridge::ReleaseVirtualFile);
+
+3. Web loader/createViewer contract
+
+Command:
+rg -n "new Date\(\)\.getTime|VTK-Workbench\.js\?v=|createViewer|script" app/workbench/page.tsx docs/refactoring/phase3_detailed_work_result.md
+
+Hits:
+- app/workbench/page.tsx:400 returns /wasm/${path}?v=${new Date().getTime()}
+- app/workbench/page.tsx:406 createViewer
+- app/workbench/page.tsx:492 script src /wasm/VTK-Workbench.js?v=${new Date().getTime()}
+- docs/refactoring/phase3_detailed_work_result.md:141-142 records prior preload warning residual
+
+4. VSCode resize/callMain contract
+
+Command:
+rg -n "onBrowserResize|_onBrowserResize|callMain|acquireVsCodeApi|vscodeApi|Small font|font" app src .vscode
+
+Selected hits:
+- CMakeLists.txt:441-446 exports _onBrowserResize and runtime callMain for vscode build
+- src/platform/vscode_webview_bridge.cpp:34 void onBrowserResize(int w, int h)
+- src/platform/vscode_webview_bridge.cpp:36 browser console logging
+- src/platform/vscode_webview_bridge.h:25 onBrowserResize declaration
+- src/platform/build_profile.h:25 VSCode build small default font note
+- src/file/infrastructure/host_export_bridge.cpp:80-86 uses window.vscodeApi and intentionally does not call acquireVsCodeApi
+
+5. File menu visibility contract
+
+Command:
+rg -n "File|file|MenuVisibilityPolicy|ShouldShowFileMenu|WB_VSCODE_EXTENSION|isVscodeExtensionBuild|showFile|hide|OpenStructure|Export|Integrate" src/ui/menu src/platform src/app.cpp app/workbench/page.tsx
+
+Selected hits:
+- src/ui/menu/main_menu_bar.cpp:70-105 File menu items
+- src/ui/menu/main_menu_bar.cpp:300 RenderFileMenu
+- src/ui/menu/menu_visibility_policy.cpp:16 ShouldShowBrowserStructureImport
+- src/ui/menu/menu_visibility_policy.h:27 policy declaration
+- src/platform/build_profile.h:25,59 VSCode/web profile helpers
+- src/platform/host_capabilities.h:28 host capability surface
+- src/app.cpp:387-397 File menu callback wiring
+- src/app.cpp:603 File dialog rendering call
+
+6. Host import, MemFS, and progress contract
+
+Command:
+rg -n "handleStructureFile|handleXSFGridFile|showProgressPopup|setProgressPopupText|FS\.createDataFile|createDataFile|MEMFS|WORKERFS|writeChunk|closeFile|processFileInBackground" src/file/infrastructure src/file_loader.cpp src/file_loader.h src/bind_function.cpp app/workbench/page.tsx CMakeLists.txt
+
+Selected hits:
+- CMakeLists.txt:435-446 runtime exports include FS and WORKERFS
+- src/bind_function.cpp:11-17 structure/grid/background entry points
+- src/bind_function.cpp:23-26 virtual file chunk entry points
+- src/file/infrastructure/host_import_bridge.h:10,19-20,28,37,48
+- src/file/infrastructure/host_import_bridge.cpp:33-34 progress popup setters
+- src/file/infrastructure/host_import_bridge.cpp:49-50 FS.createDataFile plus handleStructureFile bridge
+- src/file/infrastructure/host_import_bridge.cpp:91,99 processFileInBackground bridge
+- src/file/infrastructure/host_import_bridge.cpp:153,166 chunk/process paths
+- src/file/infrastructure/host_import_bridge.cpp:201,242-243 virtual file close/release paths
+- app/workbench/page.tsx:8,19-21,25,29-30,89,102,107,111,152,162-173 browser host import state/handlers
+
+7. Host export and integrate contract
+
+Command:
+rg -n "window\.vscodeApi|postMessage|exportFile|downloadFile|createObjectURL|/api/integrate-xsf" src/file/infrastructure/host_export_bridge.cpp src/file/infrastructure/host_export_bridge.h app/workbench/page.tsx
+
+Selected hits:
+- src/file/infrastructure/host_export_bridge.h:7-12,25
+- src/file/infrastructure/host_export_bridge.cpp:6-7 platform notes
+- src/file/infrastructure/host_export_bridge.cpp:81-87 window.vscodeApi postMessage type exportFile
+- src/file/infrastructure/host_export_bridge.cpp:95,103 browser download URL.createObjectURL path
+- src/file/infrastructure/host_export_bridge.cpp:175-176 /api/integrate-xsf post path
+- app/workbench/page.tsx:162-173 host-side message/export handling
+
+8. About/status contract
+
+Command:
+rg -n "Phase 10-1|Phase 11|Phase 10|completed|About Crystal Viewer|renderAboutPopup|Phase title|Phase status|BUILD_TARGET" src/app.cpp docs/refactoring/phase10_1_detailed_work_result.md docs/refactoring/phase11_detailed_work_plan.md
+
+Selected hits:
+- src/app.cpp:489 renderAboutPopup call
+- src/app.cpp:618 renderAboutPopup implementation
+- docs/refactoring/phase10_1_detailed_work_result.md records Phase 10-1 completion status
+- docs/refactoring/phase11_detailed_work_plan.md states Phase 11 completed judgment belongs to final completion criteria, not Phase 11-0
+
+Result:
+- Baseline contract scan captured current source-level contracts for Web/WASM/VSCode/File/About surfaces.
+- This log is not a build, smoke, or artifact verification.
+- No Phase 11 completed judgment is made.

@@ -1,0 +1,15 @@
+﻿
+Path                         Exists
+----                         ------
+src\atoms\ui                   True
+src\utilities\domain          False
+src\utilities\infrastructure  False
+src\viewer\domain             False
+src\ui\common                 False
+src\icon                      False
+src\build\infrastructure      False
+src\edit\infrastructure       False
+src\windows\infrastructure    False
+
+
+

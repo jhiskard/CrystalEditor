@@ -1,0 +1,153 @@
+﻿P12-F dependency scan:
+CMakeLists.txt:305:  webassembly/src/mesh/domain/lcrs_tree.cpp                         webassembly/src/mesh/domain/lcrs_tree.h
+CMakeLists.txt:306:  webassembly/src/mesh/infrastructure/mesh.cpp                      webassembly/src/mesh/infrastructure/mesh.h
+CMakeLists.txt:307:  webassembly/src/mesh/application/mesh_manager.cpp                 webassembly/src/mesh/application/mesh_manager.h
+CMakeLists.txt:308:  webassembly/src/ui/windows/model_tree_window.cpp                  webassembly/src/ui/windows/model_tree_window.h
+CMakeLists.txt:314:  webassembly/src/ui/windows/mesh_detail_window.cpp                 webassembly/src/ui/windows/mesh_detail_window.h
+CMakeLists.txt:318:  webassembly/src/mesh/infrastructure/mesh_group.cpp                webassembly/src/mesh/infrastructure/mesh_group.h
+CMakeLists.txt:319:  webassembly/src/ui/windows/mesh_group_detail_window.cpp           webassembly/src/ui/windows/mesh_group_detail_window.h
+src\bind_function.cpp:3:#include "mesh/application/mesh_manager.h"
+src\atoms\atoms_template.cpp:14:#include "ui/windows/model_tree_window.h"
+src\atoms\atoms_template.cpp:15:#include "mesh/application/mesh_manager.h"
+src\atoms\atoms_template.cpp:1003:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\atoms\atoms_template.cpp:1031:    const TreeNode* node = MeshManager::Instance().GetMeshTree()->GetTreeNodeById(meshId);
+src\atoms\atoms_template.cpp:1045:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1083:    const TreeNode* node = MeshManager::Instance().GetMeshTree()->GetTreeNodeById(meshId);
+src\atoms\atoms_template.cpp:1113:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\atoms\atoms_template.cpp:1126:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1161:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1190:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1218:    const Mesh* mesh = MeshManager::Instance().GetMeshById(meshId);
+src\atoms\atoms_template.cpp:1442:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1485:    int32_t treeSelected = ModelTree::Instance().GetSelectedMeshId();
+src\atoms\atoms_template.cpp:1540:                MeshManager::Instance().GetMeshById(m_ActiveChargeDensityGridMeshId);
+src\atoms\atoms_template.cpp:1776:                MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1811:                    int32_t treeSelected = ModelTree::Instance().GetSelectedMeshId();
+src\atoms\atoms_template.cpp:1897:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1906:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:1944:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:5055:        MeshManager& meshManager = MeshManager::Instance();
+src\atoms\atoms_template.cpp:5168:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:19:#include "mesh/application/mesh_manager.h"
+src\atoms\ui\charge_density_ui.cpp:20:#include "mesh/domain/lcrs_tree.h"
+src\atoms\ui\charge_density_ui.cpp:444:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:1115:                MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:3496:    MeshManager& meshManager = MeshManager::Instance();
+src\atoms\ui\charge_density_ui.cpp:3577:            const Mesh* mesh = MeshManager::Instance().GetMeshById(entry.id);
+src\atoms\ui\charge_density_ui.cpp:3597:        const Mesh* mesh = MeshManager::Instance().GetMeshById(gridMeshes.front().id);
+src\main.cpp:6:#include "mesh/application/mesh_manager.h"   // Mesh tree와 mesh 상태를 관리하는 싱글턴
+src\main.cpp:87:    MeshManager& meshManager = MeshManager::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:12:#include "mesh/application/mesh_manager.h"
+src\file\infrastructure\file_loader_runtime_adapter.cpp:456:    const LcrsTreeUPtr& meshTree = MeshManager::Instance().GetMeshTree();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:509:    MeshManager& meshManager = MeshManager::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:542:    MeshManager& meshManager = MeshManager::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:746:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:764:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), nullptr, nullptr, volumeDataSet);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:782:    Mesh* newMesh = MeshManager::Instance().InsertMesh(fileNameOnly.c_str(), 
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1245:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1270:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1328:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1337:        MeshManager& meshManager = MeshManager::Instance();
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1488:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1546:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1577:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1635:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1659:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1718:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1742:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1801:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1825:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1884:        structureId = MeshManager::Instance().RegisterXsfStructure(fileNameOnly);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1908:            MeshManager::Instance().DeleteXsfStructure(structureId);
+src\file\infrastructure\file_loader_runtime_adapter.cpp:1958:        structureId = MeshManager::Instance().RegisterXsfStructure(structureName);
+src\mesh\infrastructure\legacy_mesh_volume_settings_gateway.cpp:7:#include "ui/windows/mesh_detail_window.h"
+src\mesh\infrastructure\legacy_mesh_volume_settings_gateway.cpp:15:    MeshDetail::Instance().RenderVolumeControls(meshId, controlId, showHeader);
+src\mesh\infrastructure\legacy_mesh_volume_settings_gateway.cpp:19:    MeshDetail::Instance().SetUiVolumeMeshVisibility(visible);
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:17:#include "mesh/application/mesh_manager.h"
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:1953:    MeshManager& meshManager = MeshManager::Instance();
+src\viewer\infrastructure\vtk_viewer_runtime_adapter.cpp:2003:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh\infrastructure\mesh.cpp:11:#include "mesh/infrastructure/mesh.h"
+src\mesh\infrastructure\mesh.h:2: * @file mesh/infrastructure/mesh.h
+src\mesh\infrastructure\mesh.h:17:#include "mesh/infrastructure/mesh_group.h"
+src\mesh\domain\lcrs_tree.h:2: * @file mesh/domain/lcrs_tree.h
+src\mesh\infrastructure\mesh_group.cpp:1:#include "mesh/infrastructure/mesh_group.h"
+src\mesh\domain\lcrs_tree.cpp:10:#include "mesh/domain/lcrs_tree.h"
+src\ui\windows\model_tree_window.h:2: * @file ui/windows/model_tree_window.h
+src\mesh\infrastructure\unv_reader.cpp:12:#include "mesh/infrastructure/mesh_group.h"
+src\ui\windows\model_tree_window.cpp:16:#include "ui/windows/model_tree_window.h"
+src\ui\windows\model_tree_window.cpp:19:#include "mesh/application/mesh_manager.h"
+src\ui\windows\model_tree_window.cpp:20:#include "mesh/domain/lcrs_tree.h"
+src\ui\windows\model_tree_window.cpp:21:#include "ui/windows/mesh_detail_window.h"
+src\ui\windows\model_tree_window.cpp:143:            const Mesh* mesh = MeshManager::Instance().GetMeshById(s_PendingDeleteMeshId);
+src\ui\windows\model_tree_window.cpp:168:                    MeshManager::Instance().DeleteXsfStructure(s_PendingDeleteMeshId);
+src\ui\windows\model_tree_window.cpp:173:                    MeshManager::Instance().DeleteMesh(s_PendingDeleteMeshId);
+src\ui\windows\model_tree_window.cpp:342:                    MeshManager::Instance().HideMesh(entry.id);
+src\ui\windows\model_tree_window.cpp:355:                    MeshManager::Instance().ShowMesh(entry.id);
+src\ui\windows\model_tree_window.cpp:1267:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\model_tree_window.cpp:2144:        MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\model_tree_window.cpp:2153:    MeshDetail& meshDetail = MeshDetail::Instance();
+src\ui\windows\model_tree_window.cpp:2156:            MeshManager::Instance().DeleteMesh(s_DeleteMeshId);
+src\ui\windows\model_tree_window.cpp:2189:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\model_tree_window.cpp:2241:        MeshDetail& meshDetail = MeshDetail::Instance();
+src\mesh\infrastructure\unv_reader.h:12:#include "mesh/infrastructure/mesh_group.h"
+src\ui\windows\mesh_group_detail_window.cpp:1:#include "ui/windows/mesh_group_detail_window.h"
+src\ui\windows\mesh_group_detail_window.cpp:2:#include "mesh/infrastructure/mesh.h"
+src\ui\windows\mesh_group_detail_window.cpp:5:#include "mesh/application/mesh_manager.h"
+src\ui\windows\mesh_group_detail_window.cpp:27:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.h:2: * @file ui/windows/mesh_detail_window.h
+src\ui\windows\mesh_detail_window.h:17:#include "mesh/application/mesh_manager.h"
+src\mesh\application\mesh_manager.h:2: * @file mesh/application/mesh_manager.h
+src\mesh\application\mesh_manager.h:18:#include "mesh/domain/lcrs_tree.h"
+src\mesh\application\mesh_manager.h:19:#include "mesh/infrastructure/mesh.h"
+src\mesh\application\mesh_manager.cpp:10:#include "mesh/application/mesh_manager.h"
+src\mesh\application\mesh_manager.cpp:214:    MeshManager& meshManager = MeshManager::Instance();
+src\mesh\application\mesh_manager.cpp:369:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:11:#include "ui/windows/mesh_detail_window.h"
+src\ui\windows\mesh_detail_window.cpp:14:#include "mesh/application/mesh_manager.h"
+src\ui\windows\mesh_detail_window.cpp:50:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:145:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:251:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:320:    Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:429:        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:447:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:467:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:483:        Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:501:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:521:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:541:            Mesh* mesh = MeshManager::Instance().GetMeshByIdMutable(meshId);
+src\ui\windows\mesh_detail_window.cpp:558:        MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:609:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:628:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:653:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:670:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:693:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:712:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:750:            MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:792:            MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:816:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:845:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:863:            MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:889:    MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1244:            MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1277:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1296:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1320:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1343:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1373:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1396:                MeshManager& meshManager = MeshManager::Instance();
+src\ui\windows\mesh_detail_window.cpp:1430:        MeshManager::Instance().GetGlobalVolumeDataRange(rangeMin, rangeMax);
+src\ui\viewer\toolbar.cpp:20:#include "mesh/application/mesh_manager.h"
+src\ui\viewer\toolbar.cpp:321:        MeshManager& meshManager = MeshManager::Instance();
+src\ui\app_shell\app_runtime.cpp:12:#include "ui/windows/model_tree_window.h"
+src\ui\app_shell\app_runtime.cpp:13:#include "ui/windows/mesh_detail_window.h"
+src\ui\app_shell\app_runtime.cpp:14:#include "mesh/application/mesh_manager.h"
+src\ui\app_shell\app_runtime.cpp:15:#include "ui/windows/mesh_group_detail_window.h"
+src\ui\app_shell\app_runtime.cpp:346:    ModelTree& modelTree = ModelTree::Instance();
+src\ui\app_shell\app_runtime.cpp:347:    MeshDetail& meshDetail = MeshDetail::Instance();
+src\ui\app_shell\app_runtime.cpp:348:    MeshGroupDetail& meshGroupDetail = MeshGroupDetail::Instance();
+src\ui\app_shell\app_runtime.cpp:542:        ModelTree::Instance().Render(&m_WindowState.modelTree);
+src\ui\app_shell\app_runtime.cpp:574:    const int32_t selectedMeshId = ModelTree::Instance().GetSelectedMeshId();
+src\ui\app_shell\app_runtime.cpp:576:        MeshDetail::Instance().Render(selectedMeshId, &m_bShowMeshDetail);
+src\ui\app_shell\app_runtime.cpp:578:    const Mesh* mesh = MeshManager::Instance().GetMeshById(selectedMeshId);
+src\ui\app_shell\app_runtime.cpp:581:            MeshGroupDetail::Instance().Render(selectedMeshId);
+LASTEXITCODE=0

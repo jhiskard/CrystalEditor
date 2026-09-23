@@ -1,0 +1,182 @@
+Phase 11-3 artifact/public contract scan
+Generated: 2026-08-28 14:21:54 +09:00
+
+## main bootstrap / frame loop anchors
+> rg -n main\(|setup\(|emscripten_set_main_loop|App::Initialize|App::Render|LoadFilesFromBrowserArguments src/main.cpp src/app.cpp src/app.h
+src/app.cpp:356:void App::Render() {
+src/main.cpp:3:// 매 프레임 렌더링 제어권을 App::Render()로 위임하는 부트스트랩 역할을 담당한다.
+src/main.cpp:34:// main() 안에서 일반 루프처럼 읽히도록 만든 매크로 쌍이다.
+src/main.cpp:35:// 내부적으로는 emscripten_set_main_loop()에 callback을 등록해 브라우저 이벤트 루프에 제어권을 넘긴다.
+src/main.cpp:37:#define EMSCRIPTEN_MAINLOOP_END         while (0); }; emscripten_set_main_loop(MainLoopForEmscripten, 0, true)
+src/main.cpp:78:int main(int argc, char* argv[]) {
+
+## embind public API names
+> rg -n EMSCRIPTEN_BINDINGS|\.function\(|LoadFile|LoadSampleFile|LoadFilesFromBrowserArguments|RenderFrame|ResizeCanvas|SetHostCapabilities|RunIntegratedXsf src/bind_function.cpp
+9:EMSCRIPTEN_BINDINGS(Constant) {
+
+## File menu/progress/MemFS/export bridge anchors
+> rg -n FileActions|RenderFileDialogs|ProgressPopup|MEMFS|FS\.writeFile|exportFile|postMessage|download|/api/integrate-xsf|integrate-xsf src app/workbench/page.tsx
+app/workbench/page.tsx:29:  showProgressPopup?: (show: boolean) => void;
+app/workbench/page.tsx:30:  setProgressPopupText?: (title: string, text: string) => void;
+app/workbench/page.tsx:111:      vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading... ${percent}%`);
+app/workbench/page.tsx:166:    vm.setProgressPopupText?.("Loading structure file", `File(${safeName}) is loading, please wait...`);
+app/workbench/page.tsx:167:    vm.showProgressPopup?.(true);
+app/workbench/page.tsx:303:      window.parent?.postMessage(req, "*");
+app/workbench/page.tsx:304:      window.opener?.postMessage(req, "*");
+app/workbench/page.tsx:441:        window.parent?.postMessage(req, "*");
+app/workbench/page.tsx:442:        window.opener?.postMessage(req, "*");
+src\app.h:228:    void SetProgress(float progress) { m_ProgressPopupState.progress = progress; }
+src\app.h:236:    static void ShowProgressPopup(bool show) { Instance().showProgressPopup(show); }
+src\app.h:244:    static void SetProgressPopupText(const std::string& title, const std::string& text);
+src\app.h:392:    ui::dialogs::ProgressPopupState m_ProgressPopupState;              ///< Phase 4 책임 분리: loading progress popup 상태.
+src\app.h:467:    void renderProgressPopup();
+src\app.h:474:    void showProgressPopup(bool show);
+src\app.h:482:    void setProgressPopupText(const std::string& title, const std::string& text);
+src\app.cpp:391:        file::application::FileActions::OpenStructureFile();
+src\app.cpp:394:        file::application::FileActions::ExportXsf();
+src\app.cpp:397:        file::application::FileActions::ExportCif();
+src\app.cpp:400:        file::application::FileActions::ExportMol();
+src\app.cpp:603:    if (m_ProgressPopupState.show) {
+src\app.cpp:604:        renderProgressPopup();
+src\app.cpp:606:    file::application::FileActions::RenderFileDialogs();
+src\app.cpp:660:void App::renderProgressPopup() {
+src\app.cpp:662:    ui::dialogs::ProgressPopup::Render(m_ProgressPopupState);
+src\app.cpp:665:void App::showProgressPopup(bool show) {
+src\app.cpp:666:    m_ProgressPopupState.show = show;
+src\app.cpp:669:        ui::dialogs::ProgressPopup::ResetForShow(m_ProgressPopupState);
+src\app.cpp:672:        ui::dialogs::ProgressPopup::ResetForHide(m_ProgressPopupState);
+src\app.cpp:676:void App::SetProgressPopupText(const std::string& title, const std::string& text) {
+src\app.cpp:677:    Instance().setProgressPopupText(title, text);
+src\app.cpp:711:void App::setProgressPopupText(const std::string& title, const std::string& text) {
+src\app.cpp:712:    m_ProgressPopupState.title = title;
+src\app.cpp:713:    m_ProgressPopupState.text = text;
+src\atoms\ui\charge_density_ui.h:803:     * @brief slice preview/popup/download cache와 GL texture를 해제한다.
+src\atoms\ui\charge_density_ui.cpp:47:EM_JS(void, download_slice_png, (const uint8_t* data, int width, int height, const char* filename, int nameLength), {
+src\atoms\ui\charge_density_ui.cpp:52:        console.error("HEAPU8 is not available for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:58:        console.error("Invalid slice size for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:64:        console.error("Invalid slice data for PNG download.");
+src\atoms\ui\charge_density_ui.cpp:105:        link.download = name || 'slice.png';
+src\atoms\ui\charge_density_ui.cpp:1575:            download_slice_png(m_sliceDownloadPixels.data(),
+src\bind_function.cpp:25:    emscripten::function("showProgressPopup", &App::ShowProgressPopup);
+src\bind_function.cpp:26:    emscripten::function("setProgressPopupText", &App::SetProgressPopupText);
+src\file_loader.h:6: * glue를 유지한다. File menu action은 file/application/FileActions로, structure dialog host 호출은
+src\file_loader.h:223:    void RenderFileDialogs();
+src\file_loader.h:461:     * @note Phase 11-2 책임 분리: public App/Menu 경계는 RenderFileDialogs()만 호출한다.
+src\file_loader.cpp:433:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:434:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:531:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:539:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:568:    runtime.showProgressPopup = [](bool show) {
+src\file_loader.cpp:569:        App::Instance().ShowProgressPopup(show);
+src\file_loader.cpp:752:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:755:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:770:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:773:            App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1106:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1184:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1397:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1481:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1558:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1636:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1713:        App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1794:    App::Instance().ShowProgressPopup(false);
+src\file_loader.cpp:1841:void FileLoader::RenderFileDialogs() {
+src\file_loader.cpp:1856:            App::Instance().SetProgressPopupText(
+src\file_loader.cpp:1859:            App::Instance().ShowProgressPopup(true);
+src\file_loader.cpp:1875:        App::Instance().ShowProgressPopup(false);
+src\platform\host_capabilities.h:29:    bool canUseVscodePostMessage = false; ///< `window.vscodeApi.postMessage` bridge 사용 가능 여부.
+src\platform\host_capabilities.h:30:    bool canUseBrowserDownload = true;    ///< Browser Blob download fallback 사용 가능 여부.
+src\platform\host_capabilities.h:31:    bool canUseParentPostMessage = true;  ///< parent/opener `postMessage` bridge 사용 가능 여부.
+src\file\infrastructure\host_import_bridge.cpp:33:            VtkModule.setProgressPopupText("Loading structure file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:34:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:54:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:59:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:82:            VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:83:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:96:                        VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:140:                VtkModule.setProgressPopupText("Loading file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:141:                VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:163:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:192:            VtkModule.setProgressPopupText("Loading XSF file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:193:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:206:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:211:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:234:            VtkModule.setProgressPopupText("Loading XSF grid file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:235:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:247:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:252:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:275:            VtkModule.setProgressPopupText("Loading CHGCAR file", `File(${file.name}) is loading, please wait...`);
+src\file\infrastructure\host_import_bridge.cpp:276:            VtkModule.showProgressPopup(true);
+src\file\infrastructure\host_import_bridge.cpp:289:                    VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_import_bridge.cpp:294:                VtkModule.showProgressPopup(false);
+src\file\infrastructure\host_export_port.h:5: * @details VSCode `exportFile` postMessage 우선, browser download fallback,
+src\file\infrastructure\host_export_port.h:6: * `/api/integrate-xsf` POST 계약은 host_export_bridge에 남기고 이 port가 application coordinator와 연결한다.
+src\windows\infrastructure\app_window_shell_controller.cpp:23:    App::SetProgressPopupText(title, text);
+src\windows\infrastructure\app_window_shell_controller.cpp:31:    App::ShowProgressPopup(show);
+src\file\infrastructure\host_export_bridge.h:7: * @details Phase 1 리팩터링에서 FileLoader가 생성한 text payload를 VSCode WebView postMessage,
+src\file\infrastructure\host_export_bridge.h:8: * browser Blob download fallback, Next.js `/api/integrate-xsf` route로 넘기는 host bridge 책임을
+src\file\infrastructure\host_export_bridge.h:11: * @warning VSCode extension host는 `{ type: 'exportFile', fileName, content }` message payload를
+src\file\infrastructure\host_export_bridge.h:12: * 기대하고, web workbench는 Blob download fallback과 `/api/integrate-xsf` route 계약을 사용한다.
+src\file\infrastructure\host_export_bridge.h:22: * @param[in] fileName 저장 dialog 또는 download fallback에 사용할 파일명.
+src\file\infrastructure\host_export_bridge.h:25: * @post VSCode/WebView에서는 extension host postMessage를 우선 시도하고, 실패하거나 일반 browser이면
+src\file\infrastructure\host_export_bridge.h:26: * Blob download fallback을 실행한다.
+src\file\infrastructure\host_export_bridge.cpp:3: * @brief Export/download와 integrate host bridge의 Emscripten JavaScript 호출부를 구현한다.
+src\file\infrastructure\host_export_bridge.cpp:6: * WebAssembly heap decoding, VSCode WebView postMessage 우선 경로, browser Blob download fallback,
+src\file\infrastructure\host_export_bridge.cpp:7: * `/api/integrate-xsf` POST 계약을 소유한다.
+src\file\infrastructure\host_export_bridge.cpp:17: * @brief WebAssembly heap의 text buffer를 host 환경에 맞게 파일 download 요청으로 전달한다.
+src\file\infrastructure\host_export_bridge.cpp:19:EM_JS(void, download_text_file,
+src\file\infrastructure\host_export_bridge.cpp:26:        console.error("HEAPU8 is not available for file download.");
+src\file\infrastructure\host_export_bridge.cpp:36:        console.error("Invalid filename for file download.");
+src\file\infrastructure\host_export_bridge.cpp:41:        console.error("Invalid content for file download.");
+src\file\infrastructure\host_export_bridge.cpp:82:    if (window.vscodeApi && typeof window.vscodeApi.postMessage === 'function') {
+src\file\infrastructure\host_export_bridge.cpp:86:            window.vscodeApi.postMessage({
+src\file\infrastructure\host_export_bridge.cpp:87:                type: 'exportFile',
+src\file\infrastructure\host_export_bridge.cpp:95:            console.error("[export] failed to postMessage to VS Code extension host.", e);
+src\file\infrastructure\host_export_bridge.cpp:106:        link.download = name;
+src\file\infrastructure\host_export_bridge.cpp:114:        console.log("[export] browser download triggered:", name);
+src\file\infrastructure\host_export_bridge.cpp:116:        console.error("[export] browser download failed.", e);
+src\file\infrastructure\host_export_bridge.cpp:175:    console.log("[integrate] POST /api/integrate-xsf name=", name, "bytes=", dataLen);
+src\file\infrastructure\host_export_bridge.cpp:176:    fetch("/api/integrate-xsf", {
+src\file\infrastructure\host_export_bridge.cpp:200:    download_text_file(fileName.c_str(),
+src\file\infrastructure\file_loader_application_adapter.h:6: * App/FileActions 경계는 이 adapter가 제공하는 application port만 호출한다.
+src\file\infrastructure\file_loader_application_adapter.h:32:    void RenderFileDialogs() override;
+src\file\infrastructure\file_loader_application_adapter.cpp:40:void FileLoaderApplicationAdapter::RenderFileDialogs() {
+src\file\infrastructure\file_loader_application_adapter.cpp:41:    FileLoader::Instance().RenderFileDialogs();
+src\file\application\file_actions.h:15:class FileActions {
+src\file\application\file_actions.h:48:    static void RenderFileDialogs();
+src\file\application\file_actions.cpp:22:void FileActions::OpenStructureFile() {
+src\file\application\file_actions.cpp:26:void FileActions::ExportXsf() {
+src\file\application\file_actions.cpp:30:void FileActions::ExportCif() {
+src\file\application\file_actions.cpp:34:void FileActions::ExportMol() {
+src\file\application\file_actions.cpp:38:void FileActions::IntegrateXsf() {
+src\file\application\file_actions.cpp:42:void FileActions::RenderFileDialogs() {
+src\file\application\file_actions.cpp:43:    Service().RenderFileDialogs();
+src\file\application\file_action_service.cpp:30:void FileActionService::RenderFileDialogs() const {
+src\file\application\file_action_service.cpp:31:    m_DialogRenderer.RenderFileDialogs();
+src\file\application\file_action_service.h:49:    void RenderFileDialogs() const;
+src\file\application\file_dialog_renderer.h:24:    virtual void RenderFileDialogs() = 0;
+src\file\application\structure_export_coordinator.h:48:     * @brief VSCode postMessage 우선 및 browser download fallback 계약으로 text file을 전달한다.
+src\file\application\structure_export_coordinator.h:53:     * @brief `/api/integrate-xsf` route 계약으로 XSF text를 전달한다.
+src\file\application\structure_export_coordinator.h:72:     * @brief XSF text를 생성해 `/api/integrate-xsf` host bridge로 전달한다.
+src\file\application\structure_import_coordinator.cpp:33:        if (runtime.showProgressPopup) {
+src\file\application\structure_import_coordinator.cpp:34:            runtime.showProgressPopup(false);
+src\file\application\structure_import_coordinator.h:31:    std::function<void(bool)> showProgressPopup; ///< progress popup 표시 상태를 바꾼다.
+src\ui\dialogs\progress_popup.h:17:struct ProgressPopupState {
+src\ui\dialogs\progress_popup.h:27:class ProgressPopup {
+src\ui\dialogs\progress_popup.h:32:    static void Render(const ProgressPopupState& state);
+src\ui\dialogs\progress_popup.h:37:    static void ResetForShow(ProgressPopupState& state);
+src\ui\dialogs\progress_popup.h:42:    static void ResetForHide(ProgressPopupState& state);
+src\ui\dialogs\progress_popup.cpp:14:void ProgressPopup::Render(const ProgressPopupState& state) {
+src\ui\dialogs\progress_popup.cpp:34:void ProgressPopup::ResetForShow(ProgressPopupState& state) {
+src\ui\dialogs\progress_popup.cpp:38:void ProgressPopup::ResetForHide(ProgressPopupState& state) {
+src\ui\menu\main_menu_bar.cpp:103:        // XSF integration은 web shell의 /api/integrate-xsf bridge를 전제로 하는 메뉴이다.
+
+## WASM build outputs
+> Get-ChildItem build-wasm-output\web\VTK-Workbench.* build-wasm-output\vscode\VTK-Workbench.*
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\web\VTK-Workbench.data
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\web\VTK-Workbench.js
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\web\VTK-Workbench.wasm
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\vscode\VTK-Workbench.data
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\vscode\VTK-Workbench.js
+C:\Users\user\Downloads\CrystalViewer-master\build-wasm-output\vscode\VTK-Workbench.wasm
+

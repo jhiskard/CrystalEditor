@@ -1,0 +1,39 @@
+﻿git : warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+위치 줄:73 문자:37
++ Save-Command 'git_diff_check.log' { git diff --check }
++                                     ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'src/atoms/atoms_template.cpp', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'src/bind_function.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/file/application/file_actions.h', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'src/file/infrastructure/legacy_file_action_handlers.cpp', LF will be replaced by CRLF 
+the next time Git touches it
+warning: in the working copy of 'src/file/infrastructure/legacy_file_loader_adapter.cpp', LF will be replaced by CRLF t
+he next time Git touches it
+warning: in the working copy of 'src/font_manager.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh/infrastructure/unv_reader.cpp', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'src/mesh_detail.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesh_group_detail.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/model_tree.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/data/charge_density_toolbar_panel.cpp', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'src/ui/dialogs/about_dialog.cpp', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'src/ui/measurement/measurement_overlay_panel.cpp', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'src/ui/utilities/bz_plot_ui.cpp', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'src/ui/viewer/toolbar.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/widgets/custom_ui.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ui/widgets/ui_metrics.cpp', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'src/vtk_viewer.cpp', LF will be replaced by CRLF the next time Git touches it
+
+LASTEXITCODE=0

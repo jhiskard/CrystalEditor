@@ -1,0 +1,8 @@
+﻿src\mesh\application\mesh_manager.cpp:129:Mesh* MeshManager::RegisterMesh(std::unique_ptr<Mesh> newMesh, int32_t parentId) {
+src\mesh\application\mesh_manager.cpp:321:// Shared volume setting은 MeshDetail UI snapshot을 보관하고, 기존 Mesh와 이후 RegisterMesh()로 들어오는
+src\mesh\application\mesh_manager.h:35: * @details 생성 시 root Mesh와 root tree node를 만들고, 이후 RegisterMesh()로 들어오는 Mesh를
+src\mesh\application\mesh_manager.h:54:     * ApplySharedVolumeDisplaySettingsToAllMeshes() 또는 새 RegisterMesh() 경로에서 volume Mesh에
+src\mesh\application\mesh_manager.h:97:    Mesh* RegisterMesh(std::unique_ptr<Mesh> mesh, int32_t parentId = 0);
+src\mesh\application\mesh_manager.h:175:     * @return MeshDetail shared control과 새 RegisterMesh()에 적용할 설정 참조.
+src\mesh\application\mesh_manager.h:285:    VolumeDisplaySettings m_SharedVolumeDisplaySettings; ///< 모든 volume Mesh와 새 RegisterMesh()에 적용할 shared 표시 설정.
+EXIT_CODE=0
